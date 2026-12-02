@@ -1,7 +1,7 @@
 {
   "code": "vision",
   "name": "Vision",
-  "position": 26,
+  "position": 27,
   "cards": [
     {
       "code": "26001",
@@ -420,7 +420,10 @@
         }
       ],
       "back": "player",
-      "quantity": 3
+      "quantity": 3,
+      "aliases": [
+        "64015"
+      ]
     },
     {
       "code": "26022",

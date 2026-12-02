@@ -1,7 +1,7 @@
 {
   "code": "phoenix",
   "name": "Phoenix",
-  "position": 34,
+  "position": 35,
   "cards": [
     {
       "code": "34001",
@@ -736,7 +736,7 @@
         }
       ],
       "back": "player",
-      "quantity": 1
+      "quantity": 2
     }
   ],
   "sets": [

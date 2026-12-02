@@ -227,6 +227,15 @@ func applySetDefs(
 			return fmt.Errorf("curated set %s is not in the catalog", code)
 		}
 		def := defs[code]
+		// The sources mistype some sets, e.g. list a main scheme set or an
+		// underling set as a villain set: the curated kind is set first, for
+		// the checks below that depend on it.
+		if def.MainScheme {
+			set.Kind = pack.SetKindMainScheme
+		}
+		if def.Kind != "" {
+			set.Kind = def.Kind
+		}
 		if err := checkInPlay(*set, def.InPlay, faceCounts); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
@@ -238,11 +247,6 @@ func applySetDefs(
 		}
 		if err := checkMainScheme(*set, def.MainScheme, mainSchemeCards); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
-		}
-		// The sources list a main scheme set as a villain set: its kind is
-		// set before checkSetAside, which accepts a main scheme set.
-		if def.MainScheme {
-			set.Kind = pack.SetKindMainScheme
 		}
 		if err := checkSetAside(*set, def.SetAside, cardCodes); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)

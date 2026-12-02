@@ -81,10 +81,21 @@
       "position": 9
     },
     {
+      "code": "ron",
+      "name": "Ronan Modular Set",
+      "file": "ron.json",
+      "position": 10,
+      "localized": {
+        "fr": {
+          "name": "Set Modulaire Ronan"
+        }
+      }
+    },
+    {
       "code": "trors",
       "name": "The Rise of Red Skull",
       "file": "trors.json",
-      "position": 10,
+      "position": 11,
       "localized": {
         "fr": {
           "name": "L'Avènement de Crâne Rouge"
@@ -95,7 +106,7 @@
       "code": "toafk",
       "name": "The Once and Future Kang",
       "file": "toafk.json",
-      "position": 11,
+      "position": 12,
       "localized": {
         "fr": {
           "name": "Kang le Conquérant"
@@ -106,13 +117,13 @@
       "code": "ant",
       "name": "Ant-Man",
       "file": "ant.json",
-      "position": 12
+      "position": 13
     },
     {
       "code": "wsp",
       "name": "Wasp",
       "file": "wsp.json",
-      "position": 13,
+      "position": 14,
       "localized": {
         "fr": {
           "name": "La Guêpe"
@@ -123,7 +134,7 @@
       "code": "qsv",
       "name": "Quicksilver",
       "file": "qsv.json",
-      "position": 14,
+      "position": 15,
       "localized": {
         "fr": {
           "name": "Vif-Argent"
@@ -134,7 +145,7 @@
       "code": "scw",
       "name": "Scarlet Witch",
       "file": "scw.json",
-      "position": 15,
+      "position": 16,
       "localized": {
         "fr": {
           "name": "La Sorcière Rouge"
@@ -145,7 +156,7 @@
       "code": "gmw",
       "name": "The Galaxy's Most Wanted",
       "file": "gmw.json",
-      "position": 16,
+      "position": 17,
       "localized": {
         "fr": {
           "name": "Convoitise Galactique"
@@ -156,31 +167,31 @@
       "code": "stld",
       "name": "Star-Lord",
       "file": "stld.json",
-      "position": 17
+      "position": 18
     },
     {
       "code": "gam",
       "name": "Gamora",
       "file": "gam.json",
-      "position": 18
+      "position": 19
     },
     {
       "code": "drax",
       "name": "Drax",
       "file": "drax.json",
-      "position": 19
+      "position": 20
     },
     {
       "code": "vnm",
       "name": "Venom",
       "file": "vnm.json",
-      "position": 20
+      "position": 21
     },
     {
       "code": "mts",
       "name": "The Mad Titan's Shadow",
       "file": "mts.json",
-      "position": 21,
+      "position": 22,
       "localized": {
         "fr": {
           "name": "L'Ombre du Titan Fou"
@@ -191,37 +202,37 @@
       "code": "nebu",
       "name": "Nebula",
       "file": "nebu.json",
-      "position": 22
+      "position": 23
     },
     {
       "code": "warm",
       "name": "War Machine",
       "file": "warm.json",
-      "position": 23
+      "position": 24
     },
     {
       "code": "hood",
       "name": "The Hood",
       "file": "hood.json",
-      "position": 24
+      "position": 25
     },
     {
       "code": "valk",
       "name": "Valkyrie",
       "file": "valk.json",
-      "position": 25
+      "position": 26
     },
     {
       "code": "vision",
       "name": "Vision",
       "file": "vision.json",
-      "position": 26
+      "position": 27
     },
     {
       "code": "sm",
       "name": "Sinister Motives",
       "file": "sm.json",
-      "position": 27,
+      "position": 28,
       "localized": {
         "fr": {
           "name": "Sinistres Motivations"
@@ -232,19 +243,19 @@
       "code": "nova",
       "name": "Nova",
       "file": "nova.json",
-      "position": 28
+      "position": 29
     },
     {
       "code": "ironheart",
       "name": "Ironheart",
       "file": "ironheart.json",
-      "position": 29
+      "position": 30
     },
     {
       "code": "spiderham",
       "name": "Spider-Ham",
       "file": "spiderham.json",
-      "position": 30,
+      "position": 31,
       "localized": {
         "fr": {
           "name": "Spider-Cochon"
@@ -255,13 +266,13 @@
       "code": "spdr",
       "name": "SP//dr",
       "file": "spdr.json",
-      "position": 31
+      "position": 32
     },
     {
       "code": "mut_gen",
       "name": "Mutant Genesis",
       "file": "mut_gen.json",
-      "position": 32,
+      "position": 33,
       "localized": {
         "fr": {
           "name": "La Genèse des Mutants"
@@ -272,7 +283,7 @@
       "code": "cyclops",
       "name": "Cyclops",
       "file": "cyclops.json",
-      "position": 33,
+      "position": 34,
       "localized": {
         "fr": {
           "name": "Cyclope"
@@ -283,7 +294,7 @@
       "code": "phoenix",
       "name": "Phoenix",
       "file": "phoenix.json",
-      "position": 34,
+      "position": 35,
       "localized": {
         "fr": {
           "name": "Phénix"
@@ -294,13 +305,13 @@
       "code": "wolv",
       "name": "Wolverine",
       "file": "wolv.json",
-      "position": 35
+      "position": 36
     },
     {
       "code": "storm",
       "name": "Storm",
       "file": "storm.json",
-      "position": 36,
+      "position": 37,
       "localized": {
         "fr": {
           "name": "Tornade"
@@ -311,13 +322,13 @@
       "code": "gambit",
       "name": "Gambit",
       "file": "gambit.json",
-      "position": 37
+      "position": 38
     },
     {
       "code": "rogue",
       "name": "Rogue",
       "file": "rogue.json",
-      "position": 38,
+      "position": 39,
       "localized": {
         "fr": {
           "name": "Malicia"
@@ -328,7 +339,7 @@
       "code": "mojo",
       "name": "Mojo Mania",
       "file": "mojo.json",
-      "position": 39,
+      "position": 40,
       "localized": {
         "fr": {
           "name": "MojoMania"
@@ -339,37 +350,37 @@
       "code": "next_evol",
       "name": "NeXt Evolution",
       "file": "next_evol.json",
-      "position": 40
+      "position": 41
     },
     {
       "code": "psylocke",
       "name": "Psylocke",
       "file": "psylocke.json",
-      "position": 41
+      "position": 42
     },
     {
       "code": "angel",
       "name": "Angel",
       "file": "angel.json",
-      "position": 42
+      "position": 43
     },
     {
       "code": "x23",
       "name": "X-23",
       "file": "x23.json",
-      "position": 43
+      "position": 44
     },
     {
       "code": "deadpool",
       "name": "Deadpool",
       "file": "deadpool.json",
-      "position": 44
+      "position": 45
     },
     {
       "code": "aoa",
       "name": "Age of Apocalypse",
       "file": "aoa.json",
-      "position": 45,
+      "position": 46,
       "localized": {
         "fr": {
           "name": "L'Ère d'Apocalypse"
@@ -380,7 +391,7 @@
       "code": "iceman",
       "name": "Iceman",
       "file": "iceman.json",
-      "position": 46,
+      "position": 47,
       "localized": {
         "fr": {
           "name": "Iceberg"
@@ -391,7 +402,7 @@
       "code": "jubilee",
       "name": "Jubilee",
       "file": "jubilee.json",
-      "position": 47,
+      "position": 48,
       "localized": {
         "fr": {
           "name": "Jubilé"
@@ -402,7 +413,7 @@
       "code": "ncrawler",
       "name": "Nightcrawler",
       "file": "ncrawler.json",
-      "position": 48,
+      "position": 49,
       "localized": {
         "fr": {
           "name": "Diablo"
@@ -413,13 +424,13 @@
       "code": "magneto",
       "name": "Magneto",
       "file": "magneto.json",
-      "position": 49
+      "position": 50
     },
     {
       "code": "aos",
       "name": "Agents of S.H.I.E.L.D.",
       "file": "aos.json",
-      "position": 50,
+      "position": 51,
       "localized": {
         "fr": {
           "name": "Agents du S.H.I.E.L.D."
@@ -430,19 +441,19 @@
       "code": "bp",
       "name": "Black Panther",
       "file": "bp.json",
-      "position": 51
+      "position": 52
     },
     {
       "code": "silk",
       "name": "Silk",
       "file": "silk.json",
-      "position": 52
+      "position": 53
     },
     {
       "code": "falcon",
       "name": "Falcon",
       "file": "falcon.json",
-      "position": 53,
+      "position": 54,
       "localized": {
         "fr": {
           "name": "Le Faucon"
@@ -453,7 +464,7 @@
       "code": "winter",
       "name": "Winter Soldier",
       "file": "winter.json",
-      "position": 54,
+      "position": 55,
       "localized": {
         "fr": {
           "name": "Le Soldat de l'Hiver"
@@ -464,7 +475,7 @@
       "code": "tt",
       "name": "Trickster Takeover",
       "file": "tt.json",
-      "position": 55,
+      "position": 56,
       "localized": {
         "fr": {
           "name": "La Félonie du Filou"
@@ -475,13 +486,13 @@
       "code": "cw",
       "name": "Civil War",
       "file": "cw.json",
-      "position": 56
+      "position": 57
     },
     {
       "code": "synthezoid",
       "name": "Synthezoid Smackdown",
       "file": "synthezoid.json",
-      "position": 57,
+      "position": 58,
       "localized": {
         "fr": {
           "name": "Le Clash des Synthézoïdes"
@@ -492,13 +503,13 @@
       "code": "wonder_man",
       "name": "Wonder Man",
       "file": "wonder_man.json",
-      "position": 58
+      "position": 59
     },
     {
       "code": "hercules",
       "name": "Hercules",
       "file": "hercules.json",
-      "position": 59,
+      "position": 60,
       "localized": {
         "fr": {
           "name": "Hercule"
@@ -509,7 +520,7 @@
       "code": "fne",
       "name": "Fear No Evil",
       "file": "fne.json",
-      "position": 60,
+      "position": 61,
       "localized": {
         "fr": {
           "name": "Peur de Rien"
@@ -520,24 +531,25 @@
       "code": "jj",
       "name": "Jessica Jones",
       "file": "jj.json",
-      "position": 61
+      "position": 62
     },
     {
       "code": "luke_cage",
       "name": "Luke Cage",
       "file": "luke_cage.json",
-      "position": 62
+      "position": 63
     },
     {
-      "code": "ron",
-      "name": "Ronan Modular Set",
-      "file": "ron.json",
-      "position": 900,
-      "localized": {
-        "fr": {
-          "name": "Set Modulaire Ronan"
-        }
-      }
+      "code": "elektra",
+      "name": "Elektra",
+      "file": "elektra.json",
+      "position": 64
+    },
+    {
+      "code": "iron_fist",
+      "name": "Iron Fist",
+      "file": "iron_fist.json",
+      "position": 65
     }
   ],
   "scenarios": [
@@ -1505,6 +1517,17 @@
       "localized": {
         "fr": {
           "name": "Ingérence en Cours"
+        }
+      }
+    },
+    {
+      "code": "kree_fanatic",
+      "name": "Kree Fanatic",
+      "pack": "ron",
+      "kind": "modular",
+      "localized": {
+        "fr": {
+          "name": "Fanatique Kree"
         }
       }
     },
@@ -2899,17 +2922,6 @@
       "localized": {
         "fr": {
           "name": "Mafia des Survêtes"
-        }
-      }
-    },
-    {
-      "code": "kree_fanatic",
-      "name": "Kree Fanatic",
-      "pack": "ron",
-      "kind": "modular",
-      "localized": {
-        "fr": {
-          "name": "Fanatique Kree"
         }
       }
     }

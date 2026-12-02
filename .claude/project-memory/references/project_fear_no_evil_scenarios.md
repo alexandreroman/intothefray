@@ -12,7 +12,9 @@ type: project
 - The five Underlings (Bullseye, Electro, Hammerhead, Purple Man, Typhoid
   Mary; sets of kind `underling`) are villains of the lobby's villain list,
   each a curated scenario whose `mainSchemes` names the five main scheme
-  sets.
+  sets. marvelcdb types their sets as villain sets: `"kind": "underling"`
+  in `packs/curated/sets.json` sets their kind. The campaign set
+  `fne_campaign` is unlisted, like the other campaign sets.
 - Art Museum Heist, The Getaway, Protection Racket, Stop The Presses! and
   The Raft Breakout are sets of kind `main_scheme` (`"mainScheme": true` in
   `packs/curated/sets.json`). The host picks exactly one in the Modular sets

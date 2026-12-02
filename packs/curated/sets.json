@@ -36,6 +36,12 @@
       "expert": [{"card": "60143", "face": 0}]
     }
   },
+  "bullseye": {"kind": "underling"},
+  "electro": {"kind": "underling"},
+  "hammerhead": {"kind": "underling"},
+  "purple_man": {"kind": "underling"},
+  "typhoid_mary": {"kind": "underling"},
+  "fne_campaign": {"unlisted": true},
   "doctor_strange_invocation_deck": {"side": {"label": "Invocation", "topFaceUp": true, "discard": "own", "back": "player"}},
   "storm_weather_deck": {"side": {"label": "Weather", "discard": "none", "back": "player"}},
   "daredevil_sense_deck": {"side": {"label": "Sense", "topFaceUp": true, "discard": "bottom", "back": "player"}},

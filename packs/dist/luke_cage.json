@@ -1,7 +1,7 @@
 {
   "code": "luke_cage",
   "name": "Luke Cage",
-  "position": 62,
+  "position": 63,
   "cards": [
     {
       "code": "62001",
@@ -513,7 +513,10 @@
         }
       ],
       "back": "player",
-      "quantity": 1
+      "quantity": 1,
+      "aliases": [
+        "64024"
+      ]
     },
     {
       "code": "62028",

@@ -1,0 +1,532 @@
+{
+  "code": "iron_fist",
+  "name": "Iron Fist",
+  "position": 65,
+  "cards": [
+    {
+      "code": "64001",
+      "faces": [
+        {
+          "name": "Iron Fist",
+          "type": "hero",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64001a.10e6e923f1ca.avif"
+          ],
+          "handSize": 5
+        },
+        {
+          "name": "Danny Rand",
+          "type": "alter_ego",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64001b.b9acda0ab681.avif"
+          ],
+          "handSize": 6
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1,
+      "aliases": [
+        "64001a",
+        "64001b"
+      ]
+    },
+    {
+      "code": "64002",
+      "faces": [
+        {
+          "name": "Deep Breathing",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64002.b209cc06e519.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64003",
+      "faces": [
+        {
+          "name": "Dragon Punch",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64003.308a10202e07.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64004",
+      "faces": [
+        {
+          "name": "Fists of Fury",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64004.4318a8c530f6.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "64005",
+      "faces": [
+        {
+          "name": "The Way of Things",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64005.c425d08a3235.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "64006",
+      "faces": [
+        {
+          "name": "Lei Kung",
+          "type": "support",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64006.1ced9b4c2f28.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64007",
+      "faces": [
+        {
+          "name": "Book of the Iron Fist",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64007.ba3ed67997a9.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64008",
+      "faces": [
+        {
+          "name": "Channel the Iron Fist",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64008.6eae12a2a049.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64009",
+      "faces": [
+        {
+          "name": "Embody the Dragon",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64009.1ba215026f87.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64010",
+      "faces": [
+        {
+          "name": "Feel the Flow",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64010.b11a182c5894.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64011",
+      "faces": [
+        {
+          "name": "Keep 'Em Coming",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64011.12f4cbc18a2e.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64012",
+      "faces": [
+        {
+          "name": "Redirect Chi",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64012.3b3a48d8a83b.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64013",
+      "faces": [
+        {
+          "name": "Helpful Bystander",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64013.f235a87203cc.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64014",
+      "faces": [
+        {
+          "name": "Iron Fist",
+          "subname": "Lin Lie",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64014.dd1e580966f8.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64016",
+      "faces": [
+        {
+          "name": "Demoralize",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64016.0340982e32c4.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64018",
+      "faces": [
+        {
+          "name": "Redirection Mastery",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64018.2d7b344b52fc.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64019",
+      "faces": [
+        {
+          "name": "No Time to Bleed",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64019.536b97b01a36.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64020",
+      "faces": [
+        {
+          "name": "Tonfa",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64020.29a19bfa3e7f.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64021",
+      "faces": [
+        {
+          "name": "Colleen Wing",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64021.c656168512e1.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64022",
+      "faces": [
+        {
+          "name": "Luke Cage",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64022.b838e756ce12.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64023",
+      "faces": [
+        {
+          "name": "Punch, Reverse Punch",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64023.715df3bc0bb3.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64025",
+      "faces": [
+        {
+          "name": "Thunder Dojo",
+          "type": "support",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64025.6b2e0ecfdce2.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "64026",
+      "faces": [
+        {
+          "name": "Lack of Chi",
+          "type": "obligation",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64026.96c285f33255.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "64027",
+      "faces": [
+        {
+          "name": "Davos",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64027.7e20af83a743.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "64028",
+      "faces": [
+        {
+          "name": "Crane Daughter",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64028.396ece5f84a1.avif"
+          ]
+        }
+      ],
+      "set": "iron_fist_nemesis",
+      "back": "encounter",
+      "quantity": 3
+    },
+    {
+      "code": "64029",
+      "faces": [
+        {
+          "name": "Steel Serpent",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64029.785bd1d30f4a.avif"
+          ],
+          "startingThreat": {
+            "value": 4,
+            "perPlayer": true
+          }
+        }
+      ],
+      "set": "iron_fist_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "64030",
+      "faces": [
+        {
+          "name": "Death by a Thousand Cuts",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64030.04931ed4d457.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64031",
+      "faces": [
+        {
+          "name": "Zen-Like Calm",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64031.545e1ad31978.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64032",
+      "faces": [
+        {
+          "name": "Sensei",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64032.2b38b35d5ef4.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "64033",
+      "faces": [
+        {
+          "name": "The Defenders",
+          "type": "resource",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/64033.cc3f368a0e66.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    }
+  ],
+  "sets": [
+    {
+      "code": "iron_fist",
+      "name": "Iron Fist",
+      "kind": "hero",
+      "cards": [
+        "64001",
+        "64002",
+        "64003",
+        "64004",
+        "64005",
+        "64006",
+        "64007",
+        "64008",
+        "64009",
+        "64010",
+        "64011",
+        "64012",
+        "64026"
+      ]
+    },
+    {
+      "code": "iron_fist_nemesis",
+      "name": "Iron Fist Nemesis",
+      "kind": "nemesis",
+      "cards": [
+        "64027",
+        "64028",
+        "64029"
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "identity": "64001",
+      "set": "iron_fist",
+      "obligation": "64026",
+      "nemesis": "iron_fist_nemesis"
+    }
+  ]
+}

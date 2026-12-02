@@ -56,6 +56,7 @@ func TestLoad(t *testing.T) {
 		"taskmaster":         {Exclude: []string{"10098"}},
 		"morlock_siege":      {Villains: []string{"marauders"}},
 		"on_the_run":         {Villains: []string{"marauders"}, ImageCard: "40074"},
+		"bullseye":           {Kind: pack.SetKindUnderling},
 	}
 	if !reflect.DeepEqual(loaded.Sets, wantSets) {
 		t.Errorf("got sets %+v, want %+v", loaded.Sets, wantSets)
@@ -170,6 +171,12 @@ func TestLoadRejectsInvalidSets(t *testing.T) {
 			"side deck with an unknown discard rule",
 			`{"hercules_labor_deck":{"side":{"label":"Labor","back":"player","discard":"victory"}}}`,
 			`set "hercules_labor_deck": side deck has an unknown discard rule "victory"`,
+		},
+		{"unknown kind", `{"bullseye":{"kind":"boss"}}`, `set "bullseye": unknown kind "boss"`},
+		{
+			"kind of a main scheme set",
+			`{"art_museum_heist":{"mainScheme":true,"kind":"modular"}}`,
+			`set "art_museum_heist": kind and mainScheme both decide the set kind`,
 		},
 		{"side deck with a boolean discard", `{"hercules_labor_deck":{"side":{"label":"Labor","discard":true}}}`, "discard"},
 	}
