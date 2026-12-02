@@ -126,6 +126,94 @@ func TestWithFallbackPacksAndReport(t *testing.T) {
 	}
 }
 
+func TestWithFallbackBorrowsImages(t *testing.T) {
+	mcCard := func(code, imageSrc string) marvelcdb.Card {
+		return marvelcdb.Card{
+			Code: code, Name: "Card " + code, TypeCode: "event", FactionCode: "hero", PackCode: "elektra",
+			SetCode: "elektra", ImageSrc: imageSrc, Quantity: 1,
+		}
+	}
+	mc4dbCard := func(code, creator, imageSrc string) mc4db.Card {
+		return mc4db.Card{
+			Card: marvelcdb.Card{
+				Code: code, Name: "mc4db " + code, TypeCode: "ally", PackCode: "elektra_by_ffg",
+				SetCode: "elektra_by_ffg", ImageSrc: imageSrc, Quantity: 2,
+			},
+			PackCreator: creator,
+		}
+	}
+	mc := []marvelcdb.Card{
+		mcCard("63002", ""),
+		mcCard("63003", "/bundles/cards/63003.png"),
+		mcCard("63004", ""),
+		mcCard("63005", ""),
+		mcCard("63006a", ""),
+		mcCard("63007", ""),
+	}
+	mc4dbCards := []mc4db.Card{
+		mc4dbCard("63002", mc4db.OfficialCreator, "/bundles/cards/EN/elektra_by_ffg/63002.webp"),
+		mc4dbCard("63003", mc4db.OfficialCreator, "/bundles/cards/EN/elektra_by_ffg/63003.webp"),
+		mc4dbCard("63004", "Merlin", "/bundles/cards/EN/elektra_by_merlin/63004.webp"),
+		mc4dbCard("63005", mc4db.OfficialCreator, ""),
+		mc4dbCard("63006", mc4db.OfficialCreator, "/bundles/cards/EN/elektra_by_ffg/63006.webp"),
+	}
+	wantMC := slices.Clone(mc)
+	wantMC4DB := slices.Clone(mc4dbCards)
+
+	cards, _, added, _ := withFallback(mc, nil, mc4dbCards, nil)
+
+	if len(added) != 0 || len(cards) != len(mc) {
+		t.Fatalf("got %d records and added %+v, want the %d marvelcdb records only", len(cards), added, len(mc))
+	}
+	if !reflect.DeepEqual(mc, wantMC) {
+		t.Errorf("marvelcdb records changed to %+v", mc)
+	}
+	if !reflect.DeepEqual(mc4dbCards, wantMC4DB) {
+		t.Errorf("mc4db records changed to %+v", mc4dbCards)
+	}
+
+	tests := []struct {
+		name     string
+		code     string
+		wantSrc  string
+		wantHost string
+		wantURL  string // the record image of the face
+	}{
+		{
+			"imageless record borrows the official image", "63002",
+			"/bundles/cards/EN/elektra_by_ffg/63002.webp", mc4db.BaseURL,
+			"https://mc4db.merlindumesnil.net/bundles/cards/EN/elektra_by_ffg/63002.webp",
+		},
+		{
+			"record keeps its own image", "63003",
+			"/bundles/cards/63003.png", "", "https://marvelcdb.com/bundles/cards/63003.png",
+		},
+		{"fan-made record lends no image", "63004", "", "", ""},
+		{"imageless official record lends nothing", "63005", "", "", ""},
+		{"only the exact code lends its image", "63006a", "", "", ""},
+		{"no mc4db record", "63007", "", "", ""},
+	}
+	for i, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := cards[i]
+			if got.Code != tt.code {
+				t.Fatalf("got record %s, want %s", got.Code, tt.code)
+			}
+			// Only the image changes: the record keeps its marvelcdb data.
+			want := mc[i]
+			want.ImageSrc = tt.wantSrc
+			want.ImageHost = tt.wantHost
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("got %+v, want %+v", got, want)
+			}
+			if url := recordImage(got); url != tt.wantURL {
+				t.Errorf("got record image %q, want %q", url, tt.wantURL)
+			}
+		})
+	}
+}
+
 func TestBuildSupportsScenarioOverFallbackSet(t *testing.T) {
 	villain := pack.FaceRef{Card: "60159", Face: 0}
 	scheme := pack.FaceRef{Card: "60161", Face: 0}

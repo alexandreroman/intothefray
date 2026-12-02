@@ -44,6 +44,13 @@ type: reference
   Packs list: `/api/public/packs/` (names and positions of the packs
   marvelcdb lacks). The report lists the records taken from mc4db per
   pack. Fear No Evil is the pack it completes (171 records).
+- mc4db also lends images: a marvelcdb record without `imagesrc` keeps
+  its data and takes the image of the official mc4db record of exactly
+  its code (absolute URL on the mc4db host). This covers packs marvelcdb
+  lists without images, such as Elektra (63xxx) and Iron Fist (64xxx).
+  mc4db English images are `.webp`, about 300 px wide; intothefray-img
+  decodes them (sharp) like any other source. A face with no image in
+  either source (Elektra's obligation 63028) has only its OCTGN stem.
 - mc4db answers every French image path it holds with HTTP 200 and one
   placeholder picture (`image/png`, 46,376 bytes, `Cache-Control: no-store`)
   stating that mc4db serves no French images. French scans come from the
@@ -58,7 +65,8 @@ type: reference
   `packs/images/manifest.json`.
 - For each face, the generator lists the candidate image sources in
   `packs/images/sources.json` (`make sources`): the Cerebro image, the
-  source record's image (marvelcdb, or mc4db for fallback cards), the
+  source record's image (marvelcdb, or mc4db for fallback cards and
+  borrowed images), the
   OCTGN file stem and whether the face is landscape. intothefray-img
   picks and publishes the images from it.
 - OCTGN file stems: the OCTGN packs name an image after the face's

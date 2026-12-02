@@ -39,7 +39,8 @@ type Inputs struct {
 	// no other source translates them.
 	CGBuilder cgbuilder.Site
 	// MC4DB and MC4DBPacks complete MC and MCPacks with the official cards
-	// marvelcdb lacks (see withFallback).
+	// marvelcdb lacks, and with the images of the marvelcdb records that have
+	// none (see withFallback).
 	MC4DB      []mc4db.Card
 	MC4DBPacks []marvelcdb.Pack
 	// Manifest holds the image of each face on the image CDN, per language. A

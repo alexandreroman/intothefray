@@ -21,9 +21,10 @@ func marvelcdbCode(mc4dbCode string) string {
 }
 
 // withFallback completes the marvelcdb records and packs with the official
-// mc4db records of the cards marvelcdb lacks. It lists the records it adds,
-// sorted by pack and code, and the candidates it cannot add, sorted by
-// code. Its arguments are left unchanged.
+// mc4db records of the cards marvelcdb lacks, and the marvelcdb records
+// without an image with the image of the official mc4db record of the same
+// code. It lists the records it adds, sorted by pack and code, and the
+// candidates it cannot add, sorted by code. Its arguments are left unchanged.
 //
 // A card's faces never mix sources: the mc4db records of a base code are all
 // added, and only when marvelcdb has no record of that base code. An added
@@ -36,6 +37,10 @@ func marvelcdbCode(mc4dbCode string) string {
 // A record that holds both faces of a card under one code (it has a back
 // image) is left out and reported: the marvelcdb schema has one image per
 // record, so its back would be lost.
+//
+// A marvelcdb record that has no image, e.g. those of the Elektra pack, keeps
+// its data and borrows only the image path, relative to the mc4db host, of the
+// official mc4db record of exactly its code. A record with an image keeps it.
 func withFallback(
 	mc []marvelcdb.Card,
 	mcPacks []marvelcdb.Pack,
@@ -49,6 +54,7 @@ func withFallback(
 	mapper := newPackMapper(mcPacks, mc4dbPacks)
 
 	cards = slices.Clone(mc)
+	borrowImages(cards, mc4dbCards)
 	for _, card := range mc4dbCards {
 		if card.PackCreator != mc4db.OfficialCreator || knownBases[baseCode(card.Code)] {
 			continue
@@ -80,6 +86,25 @@ func withFallback(
 	})
 	slices.SortFunc(unsupported, func(a, b report.Unsupported) int { return cmp.Compare(a.Code, b.Code) })
 	return cards, mapper.packs, added, unsupported
+}
+
+// borrowImages gives each record without an image the image of the official
+// mc4db record of the same code, when that record has one.
+func borrowImages(cards []marvelcdb.Card, mc4dbCards []mc4db.Card) {
+	images := make(map[string]string)
+	for _, card := range mc4dbCards {
+		if card.PackCreator == mc4db.OfficialCreator && card.ImageSrc != "" {
+			images[card.Code] = card.ImageSrc
+		}
+	}
+	for i := range cards {
+		image, found := images[cards[i].Code]
+		if cards[i].ImageSrc != "" || !found {
+			continue
+		}
+		cards[i].ImageSrc = image
+		cards[i].ImageHost = mc4db.BaseURL
+	}
 }
 
 // packMapper maps mc4db pack codes to marvelcdb pack codes, adding to its
