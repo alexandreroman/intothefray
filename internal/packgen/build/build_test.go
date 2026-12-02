@@ -503,6 +503,37 @@ func TestBuildMakesCuratedMainSchemeSets(t *testing.T) {
 	}
 }
 
+func TestBuildAppliesCuratedSetKinds(t *testing.T) {
+	in := standardSetsInputs(t, map[string]curated.SetDef{
+		// The sources type a set as a villain set the curated data makes an
+		// underling set, as marvelcdb does for the Fear No Evil Underlings.
+		"klaw": {Kind: pack.SetKindUnderling},
+		// The set-aside cards are checked against the curated kind: a villain
+		// set could not set cards aside, a modular set can.
+		"rhino": {Kind: pack.SetKindModular, SetAside: []string{"01098"}},
+	})
+
+	result, err := Build(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sets := make(map[string]pack.Set)
+	for _, set := range result.Packs[0].Sets {
+		sets[set.Code] = set
+	}
+	if got := sets["klaw"].Kind; got != pack.SetKindUnderling {
+		t.Errorf("got klaw kind %q, want %q", got, pack.SetKindUnderling)
+	}
+	rhino := sets["rhino"]
+	if rhino.Kind != pack.SetKindModular {
+		t.Errorf("got rhino kind %q, want %q", rhino.Kind, pack.SetKindModular)
+	}
+	if got, want := rhino.SetAside, []string{"01098"}; !slices.Equal(got, want) {
+		t.Errorf("got rhino set-aside cards %v, want %v", got, want)
+	}
+}
+
 // heroSetsInputs returns the core fixture plus two hero_special sets of
 // Spider-Man and a card of his hero set, for the side-deck and set-aside data.
 func heroSetsInputs(t *testing.T, defs map[string]curated.SetDef) Inputs {
@@ -747,6 +778,7 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 	}{
 		{"unknown face code", "01001c", curated.CardOverride{Cerebro: "01001A"}},
 		{"card code of a multi-face card", "01001", curated.CardOverride{Size: pack.SizeLand}},
+		{"image on the card code", "01001", curated.CardOverride{Image: "https://example.test/01001.png"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -760,7 +792,7 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 
 			_, err := Build(in)
 
-			want := "curated card " + tt.code + ": size, Cerebro and OCTGN overrides need the code of a face"
+			want := "curated card " + tt.code + ": size, Cerebro, OCTGN and image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("got error %v, want one containing %q", err, want)
 			}

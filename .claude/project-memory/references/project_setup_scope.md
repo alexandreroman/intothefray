@@ -19,7 +19,9 @@ four signature side schemes, The Red House, Hela's Gnipahellir and
 Garm), and the attachments or allies it attaches to a stage, laid out by
 that stage for the players to attach (Ronan's Universal Weapon, Tower
 Defense's Focused Defense, Hela's captive Odin). Setup places no threat
-and no token on any card. Players do the rest by hand: they resolve the
+and no token on any card. Starting threat is outside the app's scope:
+the app never reads a face's `startingThreat`, and packgen keeps the
+source value as is, with no curated correction. Players do the rest by hand: they resolve the
 1A Setup text, advance the scheme to 1B, place the starting threat of
 every scheme in play, place counters, draw their opening hand and
 mulligan. The one card setup puts in a hand is a deck's Starting card

@@ -173,6 +173,7 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 	}{
 		{"unknown face code", "01097c", curated.CardOverride{Octgn: "8646001097c"}},
 		{"card code of a multi-face card", "01097", curated.CardOverride{Size: pack.SizeLand}},
+		{"image on the card code", "01097", curated.CardOverride{Image: "https://example.test/01097.png"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -183,7 +184,7 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 
 			_, err := Sources(in)
 
-			want := "curated card " + tt.code + ": size, Cerebro and OCTGN overrides need the code of a face"
+			want := "curated card " + tt.code + ": size, Cerebro, OCTGN and image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("Sources error = %v, want one containing %q", err, want)
 			}
@@ -239,6 +240,51 @@ func TestSourcesOctgnOverride(t *testing.T) {
 		if got := sourceOf(t, faces, code).Octgn; got != stem {
 			t.Errorf("face %s OCTGN stem = %q, want %q", code, got, stem)
 		}
+	}
+}
+
+func TestSourcesImageOverride(t *testing.T) {
+	const image = "https://example.test/cards/01097a.png"
+	in := Inputs{
+		MC: marvelcdbCards(t, "01097a", "01097b"),
+		Curated: curated.Curated{Cards: map[string]curated.CardOverride{
+			"01097a": {Image: image},
+		}},
+	}
+
+	faces := sourcesOf(t, in)
+
+	if got := sourceOf(t, faces, "01097a").Record; got != image {
+		t.Errorf("01097a record image = %q, want the curated %q", got, image)
+	}
+	if got := sourceOf(t, faces, "01097b").Record; got != "https://marvelcdb.com/bundles/cards/01097b.png" {
+		t.Errorf("01097b record image = %q, want its own record's", got)
+	}
+}
+
+func TestSourcesRejectsImageOverrideOfNoHTTPSURL(t *testing.T) {
+	tests := []struct {
+		name  string
+		image string
+	}{
+		{"http URL", "http://example.test/01097a.png"},
+		{"relative path", "/bundles/cards/01097a.png"},
+		{"no host", "https:///01097a.png"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := Inputs{
+				MC:      marvelcdbCards(t, "01097a", "01097b"),
+				Curated: curated.Curated{Cards: map[string]curated.CardOverride{"01097a": {Image: tt.image}}},
+			}
+
+			_, err := Sources(in)
+
+			want := "curated card 01097a: image \"" + tt.image + "\" is not an absolute https URL"
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("Sources error = %v, want one containing %q", err, want)
+			}
+		})
 	}
 }
 

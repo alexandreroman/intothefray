@@ -1,0 +1,630 @@
+{
+  "code": "elektra",
+  "name": "Elektra",
+  "position": 64,
+  "cards": [
+    {
+      "code": "63001",
+      "faces": [
+        {
+          "name": "Elektra",
+          "type": "hero",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63001a.776bafe90030.avif"
+          ],
+          "handSize": 5
+        },
+        {
+          "name": "Elektra Natchios",
+          "type": "alter_ego",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63001b.fbe107ca82e6.avif"
+          ],
+          "handSize": 6
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1,
+      "aliases": [
+        "63001a",
+        "63001b"
+      ]
+    },
+    {
+      "code": "63002",
+      "faces": [
+        {
+          "name": "Ninja Stars",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63002.ba11eaf95a6c.avif"
+          ]
+        }
+      ],
+      "set": "elektra_ninja_deck",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63003",
+      "faces": [
+        {
+          "name": "Ninja Strike",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63003.1055a29d55bd.avif"
+          ]
+        }
+      ],
+      "set": "elektra_ninja_deck",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63004",
+      "faces": [
+        {
+          "name": "Ninja Vanish",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63004.1b6b41a8f4d1.avif"
+          ]
+        }
+      ],
+      "set": "elektra_ninja_deck",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63005",
+      "faces": [
+        {
+          "name": "Daredevil",
+          "subname": "Matt Murdock",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63005.9aa329989b9b.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63006",
+      "faces": [
+        {
+          "name": "Acrobatic Prowess",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63006.45e2e38904ff.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63007",
+      "faces": [
+        {
+          "name": "Killer Blow",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63007.f7c903efa531.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63008",
+      "faces": [
+        {
+          "name": "Move Unseen",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63008.67b6ef182939.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63009",
+      "faces": [
+        {
+          "name": "Sai Strike",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63009.1a6d06798909.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63010",
+      "faces": [
+        {
+          "name": "Resurrection Altar",
+          "type": "support",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63010.f07da0da7d31.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63011",
+      "faces": [
+        {
+          "name": "White Tiger",
+          "type": "support",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63011.e4eef2eb5be6.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63012",
+      "faces": [
+        {
+          "name": "Elektra's Sai",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63012.874971814cf0.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 2
+    },
+    {
+      "code": "63013",
+      "faces": [
+        {
+          "name": "History with the Hand",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63013.15bd5f71e634.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63014",
+      "faces": [
+        {
+          "name": "Stealth Mastery",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63014.11419c1d6d4d.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63015",
+      "faces": [
+        {
+          "name": "Shang-Chi",
+          "subname": "Zheng Shang-Chi",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63015.8958954d6b0c.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63016",
+      "faces": [
+        {
+          "name": "Black Cat",
+          "subname": "Felicia Hardy",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63016.9f7d3504c6c9.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63017",
+      "faces": [
+        {
+          "name": "Combo Move",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63017.a3951e297a7a.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63018",
+      "faces": [
+        {
+          "name": "Chain Reaction",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63018.917fe8eaaf81.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63019",
+      "faces": [
+        {
+          "name": "Nerve Strike",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63019.aaf96789be6e.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63020",
+      "faces": [
+        {
+          "name": "Flow of Battle",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63020.c2e4fa761de9.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63021",
+      "faces": [
+        {
+          "name": "Shuriken",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63021.e82269cb57a5.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63022",
+      "faces": [
+        {
+          "name": "Stone",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63022.b5ce79240466.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63023",
+      "faces": [
+        {
+          "name": "Hunting Shadows",
+          "type": "event",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63023.81c8bde3aca0.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 3
+    },
+    {
+      "code": "63028",
+      "faces": [
+        {
+          "name": "Conditioned by the Hand",
+          "type": "obligation",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63028.0b6b057ae70e.avif"
+          ]
+        }
+      ],
+      "set": "elektra",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63029",
+      "faces": [
+        {
+          "name": "Aka",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63029.01e4b2c62a8b.avif"
+          ]
+        }
+      ],
+      "set": "elektra_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63030",
+      "faces": [
+        {
+          "name": "The Fist Fits in the Hand",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63030.243a1454de78.avif"
+          ],
+          "startingThreat": {
+            "value": 3,
+            "perPlayer": true
+          }
+        }
+      ],
+      "set": "elektra_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63031",
+      "faces": [
+        {
+          "name": "Hand Katana",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63031.8081bb281596.avif"
+          ]
+        }
+      ],
+      "set": "elektra_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63032",
+      "faces": [
+        {
+          "name": "Hand Blademaster",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63032.03e42787e907.avif"
+          ]
+        }
+      ],
+      "set": "elektra_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63033",
+      "faces": [
+        {
+          "name": "Hand Archer",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63033.6f390ccaf91a.avif"
+          ]
+        }
+      ],
+      "set": "elektra_nemesis",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "63034",
+      "faces": [
+        {
+          "name": "Double-Cross",
+          "type": "player_side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63034.ad6200a9e4f8.avif"
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          }
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63035",
+      "faces": [
+        {
+          "name": "Backstab",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63035.055e8febd96b.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63036",
+      "faces": [
+        {
+          "name": "Misdirect",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63036.e8da45a2ed57.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63037",
+      "faces": [
+        {
+          "name": "Sabotage",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63037.c24e7540fd5c.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63038",
+      "faces": [
+        {
+          "name": "Moondragon",
+          "subname": "Heather Douglas",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63038.32176aa361c6.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    },
+    {
+      "code": "63039",
+      "faces": [
+        {
+          "name": "Moon Knight",
+          "subname": "Marc Spector",
+          "type": "ally",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/63039.1f010b340915.avif"
+          ]
+        }
+      ],
+      "back": "player",
+      "quantity": 1
+    }
+  ],
+  "sets": [
+    {
+      "code": "elektra",
+      "name": "Elektra",
+      "kind": "hero",
+      "cards": [
+        "63001",
+        "63005",
+        "63006",
+        "63007",
+        "63008",
+        "63009",
+        "63010",
+        "63011",
+        "63012",
+        "63013",
+        "63014",
+        "63028"
+      ]
+    },
+    {
+      "code": "elektra_nemesis",
+      "name": "Elektra Nemesis",
+      "kind": "nemesis",
+      "cards": [
+        "63029",
+        "63030",
+        "63031",
+        "63032",
+        "63033"
+      ]
+    },
+    {
+      "code": "elektra_ninja_deck",
+      "name": "Ninja Deck",
+      "kind": "hero_special",
+      "cards": [
+        "63002",
+        "63003",
+        "63004"
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "identity": "63001",
+      "set": "elektra",
+      "obligation": "63028",
+      "nemesis": "elektra_nemesis"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "code": "ant",
   "name": "Ant-Man",
-  "position": 12,
+  "position": 13,
   "cards": [
     {
       "code": "12001",
@@ -309,6 +309,7 @@
       "faces": [
         {
           "name": "Giant-Man",
+          "subname": "Raz Malhotra",
           "type": "ally",
           "size": "std",
           "images": [

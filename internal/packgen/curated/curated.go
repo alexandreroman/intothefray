@@ -29,6 +29,11 @@ type CardOverride struct {
 	// one derived from its octgn_id, for cards whose source records carry a
 	// wrong OCTGN id. It is only valid on the code of a face.
 	Octgn string `json:"octgn,omitempty"`
+	// Image is the absolute https URL of an image of the face, listed as its
+	// source record image instead of the record's own, for faces whose
+	// sources have no image or a low-resolution one. It is only valid on the
+	// code of a face.
+	Image string `json:"image,omitempty"`
 	// SetAside lists the cards that a deck containing this card puts aside,
 	// out of play, at setup. It is only valid on the code of a card, not on
 	// the code of one of its faces.
@@ -91,6 +96,10 @@ type SetDef struct {
 	// MainScheme makes the set a main scheme set, which the sources list as a
 	// villain set although it has no villain card.
 	MainScheme bool `json:"mainScheme,omitempty"`
+	// Kind is the set kind to use instead of the one the sources give, for
+	// the sets they mistype, e.g. the Fear No Evil Underlings, which marvelcdb
+	// types as villain sets. A main scheme set uses MainScheme instead.
+	Kind string `json:"kind,omitempty"`
 	// Exclude lists the cards the sources wrongly put in the set, e.g. a
 	// player-side reprint of an encounter card. They become cards without a
 	// set, with the back such a card has, and stay in their pack, where a
@@ -368,13 +377,22 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 }
 
 // checkSetDefs rejects the in-play cards listed under an unknown difficulty,
-// which setup would silently ignore, the side decks without a label, which
-// the table could not name, the side decks without a back, whose cards would
-// keep backs of their own that give away the face-down top card, and the side
-// decks with an unknown back or discard rule.
+// which setup would silently ignore, the unknown set kinds, the kinds given
+// to a main scheme set, which MainScheme already decides, the side decks
+// without a label, which the table could not name, the side decks without a
+// back, whose cards would keep backs of their own that give away the face-down
+// top card, and the side decks with an unknown back or discard rule.
 func checkSetDefs(defs map[string]SetDef) error {
 	for _, code := range slices.Sorted(maps.Keys(defs)) {
 		def := defs[code]
+		if def.Kind != "" {
+			if !validSetKind(def.Kind) {
+				return fmt.Errorf("set %q: unknown kind %q", code, def.Kind)
+			}
+			if def.MainScheme {
+				return fmt.Errorf("set %q: kind and mainScheme both decide the set kind", code)
+			}
+		}
 		for _, difficulty := range slices.Sorted(maps.Keys(def.InPlay)) {
 			if difficulty != pack.Standard && difficulty != pack.Expert {
 				return fmt.Errorf("set %q: unknown difficulty %q", code, difficulty)
@@ -417,6 +435,18 @@ func checkNames(names map[string]Names) error {
 		}
 	}
 	return nil
+}
+
+// validSetKind reports whether kind is one of the set kinds the code reads.
+func validSetKind(kind string) bool {
+	switch kind {
+	case pack.SetKindHero, pack.SetKindHeroSpecial, pack.SetKindVillain, pack.SetKindLeader,
+		pack.SetKindUnderling, pack.SetKindModular, pack.SetKindStandard, pack.SetKindExpert,
+		pack.SetKindMainScheme, pack.SetKindNemesis:
+		return true
+	default:
+		return false
+	}
 }
 
 // validSideBack reports whether back is one of the printed backs a side deck

@@ -11,5 +11,6 @@
   "valk": {"setAside": ["25002"]},
   "taskmaster": {"exclude": ["10098"]},
   "morlock_siege": {"villains": ["marauders"]},
-  "on_the_run": {"villains": ["marauders"], "imageCard": "40074"}
+  "on_the_run": {"villains": ["marauders"], "imageCard": "40074"},
+  "bullseye": {"kind": "underling"}
 }

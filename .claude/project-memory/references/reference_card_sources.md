@@ -44,6 +44,20 @@ type: reference
   Packs list: `/api/public/packs/` (names and positions of the packs
   marvelcdb lacks). The report lists the records taken from mc4db per
   pack. Fear No Evil is the pack it completes (171 records).
+- mc4db also lends images: a marvelcdb record without `imagesrc` keeps
+  its data and takes the image of the official mc4db record of exactly
+  its code (absolute URL on the mc4db host), for packs marvelcdb lists
+  without images. mc4db English images are `.webp`, about 300 px wide;
+  intothefray-img decodes them (sharp) like any other source.
+- An `image` override in `packs/curated/cards.json` (absolute https URL,
+  face codes only) replaces a face's record image in `sources.json`.
+  Elektra (63xxx) and Iron Fist (64xxx) use it: their 67 faces point at
+  the scans of bluefireF5ran in the fan-made digital game repository
+  `quincarter/marvel-champions-digital-game` (PR #1015, pinned commit
+  `93daffc7`, `incoming/assets/card-art/bundles/cards/<code>.png`, WebP
+  628×900 despite the extension). They are the only source of 63028 and
+  sharper than mc4db's. Spanish scans sit next to them (`card-art-locales/es`).
+  Once OCTGN packs 063 and 064 exist, their scans take precedence.
 - mc4db answers every French image path it holds with HTTP 200 and one
   placeholder picture (`image/png`, 46,376 bytes, `Cache-Control: no-store`)
   stating that mc4db serves no French images. French scans come from the
@@ -58,8 +72,9 @@ type: reference
   `packs/images/manifest.json`.
 - For each face, the generator lists the candidate image sources in
   `packs/images/sources.json` (`make sources`): the Cerebro image, the
-  source record's image (marvelcdb, or mc4db for fallback cards), the
-  OCTGN file stem and whether the face is landscape. intothefray-img
+  source record's image (marvelcdb, or mc4db for fallback cards and
+  borrowed images, or the curated `image` override), the OCTGN file
+  stem and whether the face is landscape. intothefray-img
   picks and publishes the images from it.
 - OCTGN file stems: the OCTGN packs name an image after the face's
   `octgn_id`. When faces of one base code share an `octgn_id` (the faces

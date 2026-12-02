@@ -1,7 +1,7 @@
 {
   "code": "gmw",
   "name": "The Galaxy's Most Wanted",
-  "position": 16,
+  "position": 17,
   "cards": [
     {
       "code": "16001",
@@ -3134,7 +3134,7 @@
       "code": "16126",
       "faces": [
         {
-          "name": "Vandarian Power Stone",
+          "name": "Vandarian Power Wand",
           "type": "attachment",
           "size": "std",
           "images": [

@@ -1,7 +1,7 @@
 {
   "code": "fne",
   "name": "Fear No Evil",
-  "position": 60,
+  "position": 61,
   "cards": [
     {
       "code": "60001",
@@ -735,7 +735,10 @@
         }
       ],
       "back": "player",
-      "quantity": 2
+      "quantity": 2,
+      "aliases": [
+        "63027"
+      ]
     },
     {
       "code": "60032",
@@ -1595,7 +1598,7 @@
       "code": "60069",
       "faces": [
         {
-          "name": "Raise The Stakes",
+          "name": "Raise the Stakes",
           "type": "attachment",
           "size": "std",
           "images": [
@@ -1718,7 +1721,7 @@
       "code": "60074",
       "faces": [
         {
-          "name": "Everything Is A Weapon",
+          "name": "Everything is a Weapon",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -1862,7 +1865,7 @@
       "code": "60080",
       "faces": [
         {
-          "name": "Drained Of Power",
+          "name": "Drained of Power",
           "type": "attachment",
           "size": "std",
           "images": [
@@ -2257,7 +2260,7 @@
       "code": "60096",
       "faces": [
         {
-          "name": "\"head First!\"",
+          "name": "\"Head First!\"",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -2476,7 +2479,7 @@
       "code": "60105",
       "faces": [
         {
-          "name": "\"fight.\"",
+          "name": "\"Fight.\"",
           "type": "obligation",
           "size": "std",
           "images": [
@@ -2500,7 +2503,7 @@
       "code": "60106",
       "faces": [
         {
-          "name": "\"protect.\"",
+          "name": "\"Protect.\"",
           "type": "obligation",
           "size": "std",
           "images": [
@@ -2524,7 +2527,7 @@
       "code": "60107",
       "faces": [
         {
-          "name": "\"serve.\"",
+          "name": "\"Serve.\"",
           "type": "obligation",
           "size": "std",
           "images": [
@@ -2548,7 +2551,7 @@
       "code": "60108",
       "faces": [
         {
-          "name": "Power Of Suggestion",
+          "name": "Power of Suggestion",
           "type": "side_scheme",
           "size": "land",
           "images": [
@@ -2576,7 +2579,7 @@
       "code": "60109",
       "faces": [
         {
-          "name": "Sway The Masses",
+          "name": "Sway the Masses",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -2857,7 +2860,7 @@
       "code": "60118",
       "faces": [
         {
-          "name": "Hail Of Blades",
+          "name": "Hail of Blades",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -3099,7 +3102,7 @@
       "code": "60127",
       "faces": [
         {
-          "name": "Tug Of War",
+          "name": "Tug of War",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -3334,7 +3337,7 @@
           }
         },
         {
-          "name": "Battle In The Bodega",
+          "name": "Battle in the Bodega",
           "type": "main_scheme",
           "stage": "1B",
           "size": "land",
@@ -3343,7 +3346,7 @@
           ],
           "startingThreat": {
             "value": 0,
-            "perPlayer": true
+            "perPlayer": false
           },
           "localized": {
             "fr": {
@@ -3384,7 +3387,7 @@
           }
         },
         {
-          "name": "Bull In A China Shop",
+          "name": "Bull in a China Shop",
           "type": "main_scheme",
           "stage": "1B",
           "size": "land",
@@ -3393,7 +3396,7 @@
           ],
           "startingThreat": {
             "value": 0,
-            "perPlayer": true
+            "perPlayer": false
           },
           "localized": {
             "fr": {
@@ -3434,7 +3437,7 @@
           }
         },
         {
-          "name": "Hung Out To Dry",
+          "name": "Hung Out to Dry",
           "type": "main_scheme",
           "stage": "1B",
           "size": "land",
@@ -3443,7 +3446,7 @@
           ],
           "startingThreat": {
             "value": 0,
-            "perPlayer": true
+            "perPlayer": false
           },
           "localized": {
             "fr": {
@@ -3493,7 +3496,7 @@
           ],
           "startingThreat": {
             "value": 0,
-            "perPlayer": true
+            "perPlayer": false
           },
           "localized": {
             "fr": {
@@ -3534,7 +3537,7 @@
           }
         },
         {
-          "name": "A Slice Of The Pizza Dough",
+          "name": "A Slice of the Pizza Dough",
           "type": "main_scheme",
           "stage": "1B",
           "size": "land",
@@ -3543,7 +3546,7 @@
           ],
           "startingThreat": {
             "value": 0,
-            "perPlayer": true
+            "perPlayer": false
           },
           "localized": {
             "fr": {
@@ -3615,7 +3618,7 @@
       "code": "60141",
       "faces": [
         {
-          "name": "Change Of Venue",
+          "name": "Change of Venue",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -3877,7 +3880,7 @@
       "code": "60151",
       "faces": [
         {
-          "name": "Stop The Presses!",
+          "name": "Stop the Presses!",
           "type": "main_scheme",
           "stage": "1A",
           "size": "land",
@@ -3894,7 +3897,7 @@
           }
         },
         {
-          "name": "Stop The Presses!",
+          "name": "Stop the Presses!",
           "type": "main_scheme",
           "stage": "1B",
           "size": "land",
@@ -4401,7 +4404,7 @@
       "code": "60167",
       "faces": [
         {
-          "name": "Mountain Of Muscle",
+          "name": "Mountain of Muscle",
           "type": "attachment",
           "size": "std",
           "images": [
@@ -4598,7 +4601,7 @@
       "code": "60175",
       "faces": [
         {
-          "name": "Bag Of Tricks",
+          "name": "Bag of Tricks",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -4746,7 +4749,7 @@
       "code": "60181",
       "faces": [
         {
-          "name": "Bystanders In Peril",
+          "name": "Bystanders in Peril",
           "type": "treachery",
           "size": "std",
           "images": [
@@ -4850,7 +4853,7 @@
           ],
           "startingThreat": {
             "value": 3,
-            "perPlayer": false
+            "perPlayer": true
           },
           "localized": {
             "fr": {
@@ -4950,7 +4953,7 @@
           ],
           "startingThreat": {
             "value": 2,
-            "perPlayer": false
+            "perPlayer": true
           },
           "localized": {
             "fr": {
@@ -5090,7 +5093,7 @@
       "code": "60195",
       "faces": [
         {
-          "name": "Cold As Ice",
+          "name": "Cold as Ice",
           "type": "attachment",
           "size": "std",
           "images": [
@@ -5114,7 +5117,7 @@
       "code": "60196",
       "faces": [
         {
-          "name": "Hard As Marble",
+          "name": "Hard as Marble",
           "type": "attachment",
           "size": "std",
           "images": [
@@ -5140,7 +5143,6 @@
         {
           "name": "Beetle",
           "type": "minion",
-          "stage": "5",
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/60197.79db943447cd.avif"
@@ -5369,8 +5371,8 @@
           }
         }
       ],
-      "set": "campaign",
-      "back": "player",
+      "set": "fne_campaign",
+      "back": "encounter",
       "quantity": 1,
       "aliases": [
         "60205a",
@@ -5413,8 +5415,8 @@
           }
         }
       ],
-      "set": "campaign",
-      "back": "player",
+      "set": "fne_campaign",
+      "back": "encounter",
       "quantity": 1,
       "aliases": [
         "60206a",
@@ -5457,8 +5459,8 @@
           }
         }
       ],
-      "set": "campaign",
-      "back": "player",
+      "set": "fne_campaign",
+      "back": "encounter",
       "quantity": 1,
       "aliases": [
         "60207a",
@@ -5501,8 +5503,8 @@
           }
         }
       ],
-      "set": "campaign",
-      "back": "player",
+      "set": "fne_campaign",
+      "back": "encounter",
       "quantity": 1,
       "aliases": [
         "60208a",
@@ -5513,7 +5515,7 @@
       "code": "60209",
       "faces": [
         {
-          "name": "Stop The Presses!",
+          "name": "Stop the Presses!",
           "type": "environment",
           "size": "std",
           "images": [
@@ -5529,7 +5531,7 @@
           }
         },
         {
-          "name": "Stop The Presses!",
+          "name": "Stop the Presses!",
           "type": "environment",
           "size": "std",
           "images": [
@@ -5545,8 +5547,8 @@
           }
         }
       ],
-      "set": "campaign",
-      "back": "player",
+      "set": "fne_campaign",
+      "back": "encounter",
       "quantity": 1,
       "aliases": [
         "60209a",
@@ -5590,7 +5592,7 @@
           }
         }
       ],
-      "set": "campaign",
+      "set": "fne_campaign",
       "back": "player",
       "quantity": 1,
       "aliases": [
@@ -5636,19 +5638,6 @@
         "60073",
         "60074",
         "60075"
-      ]
-    },
-    {
-      "code": "campaign",
-      "name": "Campaign",
-      "kind": "campaign",
-      "cards": [
-        "60205",
-        "60206",
-        "60207",
-        "60208",
-        "60209",
-        "60210"
       ]
     },
     {
@@ -5783,6 +5772,20 @@
         "60084",
         "60085"
       ]
+    },
+    {
+      "code": "fne_campaign",
+      "name": "Campaign",
+      "kind": "modular",
+      "cards": [
+        "60205",
+        "60206",
+        "60207",
+        "60208",
+        "60209",
+        "60210"
+      ],
+      "unlisted": true
     },
     {
       "code": "hammerhead",

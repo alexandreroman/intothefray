@@ -1,6 +1,8 @@
 package build
 
 import (
+	"cmp"
+
 	"github.com/alexandreroman/intothefray/internal/pack"
 	"github.com/alexandreroman/intothefray/internal/packgen/cdn"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
@@ -10,9 +12,11 @@ import (
 // order, for the image pipeline's sources.json. Faces are listed before any
 // card is dropped: the pipeline is what finds them an image. The curated
 // Cerebro overrides apply, so swapped Cerebro images stay fixed, and so do the
-// curated OCTGN overrides, for faces whose records carry a wrong OCTGN id.
-// Like Build, it fails when an override is not keyed by the code of a face or
-// names an image Cerebro does not have.
+// curated OCTGN overrides, for faces whose records carry a wrong OCTGN id,
+// and the curated image overrides, which replace the record image of faces
+// whose sources have none or a low-resolution one. Like Build, it fails when
+// an override is not keyed by the code of a face, names an image Cerebro does
+// not have, or gives an image that is not an absolute https URL.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	// The same merged records as Build, so every face it builds is listed.
 	mc, _, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
@@ -33,7 +37,7 @@ func Sources(in Inputs) ([]cdn.SourceFace, error) {
 				Code:      entry.Code,
 				Landscape: size == pack.SizeLand || size == pack.SizeDoubleLand,
 				Cerebro:   cerebroImage(entry, override.Cerebro, cerebroIDs),
-				Record:    recordImage(entry),
+				Record:    cmp.Or(override.Image, recordImage(entry)),
 				Octgn:     octgnStem(entry, override.Octgn, sharedID),
 			})
 		}
