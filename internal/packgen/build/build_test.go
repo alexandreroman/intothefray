@@ -747,6 +747,7 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 	}{
 		{"unknown face code", "01001c", curated.CardOverride{Cerebro: "01001A"}},
 		{"card code of a multi-face card", "01001", curated.CardOverride{Size: pack.SizeLand}},
+		{"image on the card code", "01001", curated.CardOverride{Image: "https://example.test/01001.png"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -760,7 +761,7 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 
 			_, err := Build(in)
 
-			want := "curated card " + tt.code + ": size, Cerebro and OCTGN overrides need the code of a face"
+			want := "curated card " + tt.code + ": size, Cerebro, OCTGN and image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("got error %v, want one containing %q", err, want)
 			}

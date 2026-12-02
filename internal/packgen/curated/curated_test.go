@@ -38,6 +38,9 @@ func TestLoad(t *testing.T) {
 	if got := loaded.Cards["01043b"].Octgn; got != "9129d847" {
 		t.Errorf("got override OCTGN stem %q, want 9129d847", got)
 	}
+	if got := loaded.Cards["01002"].Image; got != "https://example.test/01002.png" {
+		t.Errorf("got override image %q, want https://example.test/01002.png", got)
+	}
 
 	wantSets := map[string]SetDef{
 		"standard_ii": {InPlay: map[pack.Difficulty][]pack.FaceRef{

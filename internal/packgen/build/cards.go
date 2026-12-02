@@ -9,6 +9,7 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
+	"net/url"
 	"slices"
 	"strings"
 	"unicode"
@@ -114,9 +115,10 @@ func cerebroIDsOf(cb []cerebro.Card) map[string]string {
 }
 
 // checkCardOverrides fails when a curated card override would silently do
-// nothing: its size, Cerebro or OCTGN override is keyed by a code that is not
-// the code of a face of the records (a misspelt code, or the card code of a
-// multi-face card), or it names a Cerebro image that Cerebro does not have.
+// nothing or list an unusable image: its size, Cerebro, OCTGN or image
+// override is keyed by a code that is not the code of a face of the records (a
+// misspelt code, or the card code of a multi-face card), it names a Cerebro
+// image that Cerebro does not have, or its image is not an absolute https URL.
 func checkCardOverrides(
 	overrides map[string]curated.CardOverride,
 	mc []marvelcdb.Card,
@@ -132,11 +134,14 @@ func checkCardOverrides(
 
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
 		override := overrides[code]
-		if override.Size == "" && override.Cerebro == "" && override.Octgn == "" {
+		if override.Size == "" && override.Cerebro == "" && override.Octgn == "" && override.Image == "" {
 			continue
 		}
 		if !faceCodes[code] {
-			return fmt.Errorf("curated card %s: size, Cerebro and OCTGN overrides need the code of a face", code)
+			return fmt.Errorf("curated card %s: size, Cerebro, OCTGN and image overrides need the code of a face", code)
+		}
+		if override.Image != "" && !isHTTPSURL(override.Image) {
+			return fmt.Errorf("curated card %s: image %q is not an absolute https URL", code, override.Image)
 		}
 		if override.Cerebro == "" {
 			continue
@@ -146,6 +151,13 @@ func checkCardOverrides(
 		}
 	}
 	return nil
+}
+
+// isHTTPSURL reports whether s is an absolute https URL, the only kind the
+// image pipeline fetches.
+func isHTTPSURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && u.Scheme == "https" && u.Host != ""
 }
 
 // canonicalCodes maps the code of each marvelcdb record that is a card or a

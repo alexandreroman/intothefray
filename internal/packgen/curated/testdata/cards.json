@@ -1,5 +1,6 @@
 {
   "01097a": {"size": "land"},
   "01001a": {"cerebro": "01001B"},
-  "01043b": {"octgn": "9129d847"}
+  "01043b": {"octgn": "9129d847"},
+  "01002": {"image": "https://example.test/01002.png"}
 }

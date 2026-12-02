@@ -29,6 +29,11 @@ type CardOverride struct {
 	// one derived from its octgn_id, for cards whose source records carry a
 	// wrong OCTGN id. It is only valid on the code of a face.
 	Octgn string `json:"octgn,omitempty"`
+	// Image is the absolute https URL of an image of the face, listed as its
+	// source record image instead of the record's own, for faces whose
+	// sources have no image or a low-resolution one. It is only valid on the
+	// code of a face.
+	Image string `json:"image,omitempty"`
 	// SetAside lists the cards that a deck containing this card puts aside,
 	// out of play, at setup. It is only valid on the code of a card, not on
 	// the code of one of its faces.
