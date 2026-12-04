@@ -40,6 +40,32 @@ func TestPrintFallback(t *testing.T) {
 	}
 }
 
+func TestPrintCurated(t *testing.T) {
+	var entries []report.Fallback
+	for i := range 93 {
+		entries = append(entries, report.Fallback{Pack: "shadowland", Code: fmt.Sprintf("65%03d", i+1)})
+	}
+	entries = append(entries, report.Fallback{Pack: "zz", Code: "99001"})
+
+	var out strings.Builder
+	printCurated(&out, entries, []string{"65005"}, []string{"65001", "65010"})
+
+	want := "curated: shadowland 93 records\ncurated: zz 1 record\nsuperseded curated records: 65005\n" +
+		"curated records kept for their images: 65001, 65010\n"
+	if got := out.String(); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestPrintCuratedWithoutSuperseded(t *testing.T) {
+	var out strings.Builder
+	printCurated(&out, nil, nil, nil)
+
+	if got := out.String(); got != "" {
+		t.Errorf("got %q, want nothing", got)
+	}
+}
+
 // fixtureInputs is the smallest source data Build turns into a pack: one villain card.
 func fixtureInputs() build.Inputs {
 	return build.Inputs{

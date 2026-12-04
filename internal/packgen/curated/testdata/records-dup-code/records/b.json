@@ -1,0 +1,9 @@
+{
+  "source": "Second file",
+  "pack": {"code": "two", "name": "Two", "position": 2},
+  "image": "https://example.test/{face}.png",
+  "sets": {"s": {"name": "S", "type": "modular"}},
+  "cards": [
+    {"code": "65005", "set": "s", "type": "minion", "faces": [{"name": "Black Tarantula"}]}
+  ]
+}

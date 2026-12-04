@@ -26,7 +26,7 @@
 - [Tech stack choices](references/project_tech_stack.md) — Go + Redis backend, Svelte SPA on GitHub Pages, path routes (/g/?id=), why
 - [Product constraints](references/project_constraints.md) — anti-cheat, images on img.intothefray.xyz, 24 h expiry, pack scope, accepted limits
 - [Card image CDN](references/project_image_cdn.md) — img.intothefray.xyz is the only image origin; filled by intothefray-img `make publish`; AVIF
-- [Card data sources](references/reference_card_sources.md) — marvelcdb primary, mc4db fallback and images; curated image URLs; sources.json
+- [Card data sources](references/reference_card_sources.md) — marvelcdb primary, mc4db fallback, hand-written records; curated image URLs; sources.json
 - [Automated setup scope](references/project_setup_scope.md) — scheme on 1A, environments and printed side schemes placed, no threat
 - [Replayable board state](references/project_replayable_state.md) — seed at start, full action history, snapshots every 10 actions
 - [Moving card stacks](references/project_stack_moves.md) — chain down-right, first card on a scheme centred; a deck top dropped on a card joins it
@@ -58,6 +58,7 @@
 - [Green Goblin scenarios](references/project_green_goblin_scenarios.md) — Risky Business, Mutagen Formula curated; Goblin Thralls by hand
 - [Galaxy's Most Wanted scenarios](references/project_galaxys_most_wanted_scenarios.md) — five scenarios curated; Milano, Power Stone placed
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
+- [Shadowland scenarios](references/project_shadowland_scenarios.md) — hand-written records; Dark Protégé pick manual; trap deck; English only
 - [Scenario out-of-play areas](references/project_scenario_areas.md) — curated `areas` (The Collection): public pile, star chip before victory
 - [Campaign player card backs](references/project_campaign_card_backs.md) — faction campaign + player card type gets the player back
 - [Rise of Red Skull scenarios](references/project_red_skull_scenarios.md) — five villains curated; weapons and side-scheme decks; searches manual

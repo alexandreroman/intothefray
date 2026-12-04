@@ -96,5 +96,6 @@
   "aoa_mission": {"unlisted": true},
   "aoa_basic_campaign": {"unlisted": true},
   "aoa_campaign": {"unlisted": true},
-  "overseer": {"unlisted": true}
+  "overseer": {"unlisted": true},
+  "black_flower": {"setAside": ["65072"]}
 }

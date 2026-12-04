@@ -1,5 +1,6 @@
 // Package report describes the problems met while generating the packs, the
-// records taken from fallback sources, and how much of the packs is localized.
+// records taken from fallback sources and hand-written files, and how much of
+// the packs is localized.
 package report
 
 import (
@@ -15,7 +16,8 @@ type Unsupported struct {
 	Reason string
 }
 
-// Fallback is a record taken from mc4db because marvelcdb lacks its card.
+// Fallback is a record taken from mc4db, or from a hand-written record file,
+// because the sources before it lack its card.
 type Fallback struct {
 	Pack string // marvelcdb pack code
 	Code string

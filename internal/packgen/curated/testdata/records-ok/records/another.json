@@ -1,0 +1,9 @@
+{
+  "source": "Transcribed from other test scans",
+  "pack": {"code": "another", "name": "Another", "position": 70},
+  "image": "https://example.test/{face}.webp",
+  "sets": {"expert_x": {"name": "Expert X", "type": "expert"}},
+  "cards": [
+    {"code": "70001", "set": "expert_x", "type": "treachery", "faces": [{"name": "Hard Times"}]}
+  ]
+}

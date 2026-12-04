@@ -486,3 +486,36 @@ func TestLoadRejectsBadSets(t *testing.T) {
 		t.Fatalf("got error %v, want none for a scenario with an encounter set", err)
 	}
 }
+
+func TestLoadReadsRecommended(t *testing.T) {
+	dir := t.TempDir()
+	scenarios := filepath.Join(dir, "scenarios")
+	if err := os.Mkdir(scenarios, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","recommended":["ninja_swarm"],` + emptyStart + `}`
+	if err := os.WriteFile(filepath.Join(scenarios, "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.Scenarios[0].Recommended; !reflect.DeepEqual(got, []string{"ninja_swarm"}) {
+		t.Errorf("got recommended sets %v, want [ninja_swarm]", got)
+	}
+}
+
+func TestLoadRejectsDuplicateRecommended(t *testing.T) {
+	wantScenarioError(t, `{"id":"x","villainSet":"x","recommended":["a","b","a"],`+emptyStart+`}`,
+		`duplicate recommended set "a"`)
+}
+
+// TestLoadRepositoryData loads the repository's own curated files, so that a
+// mistake in them fails the tests and not only make packs.
+func TestLoadRepositoryData(t *testing.T) {
+	if _, err := Load(filepath.Join("..", "..", "..", "packs", "curated")); err != nil {
+		t.Fatal(err)
+	}
+}

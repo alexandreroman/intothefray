@@ -58,6 +58,19 @@ type: reference
   628×900 despite the extension). They are the only source of 63028 and
   sharper than mc4db's. Spanish scans sit next to them (`card-art-locales/es`).
   Once OCTGN packs 063 and 064 exist, their scans take precedence.
+- Hand-written records (`packs/curated/records/<pack>.json`) describe
+  official cards neither marvelcdb nor mc4db holds: the pack, its sets and
+  each card's type, quantity, stage and faces, with an image URL template.
+  They join after the mc4db fallback, a card only while no source holds
+  its base code (all faces from one source); a source record without an
+  image borrows the hand-written face's image. The packgen report lists
+  the records taken, the superseded ones to delete, and those kept only
+  because a source record borrows their images. Shadowland (65xxx)
+  uses them: transcribed from the scans shared on Reddit by
+  u/Ok-Replacement-9793, served as members of the release asset
+  `card-art-fne.zip` of `quincarter/marvel-champions-content` (tag
+  `card-art-fne-6697cf521a7c`; WebP 632×900 despite `.png`). Card data is
+  read from the scans, never copied from that AGPL fan repository.
 - mc4db answers every French image path it holds with HTTP 200 and one
   placeholder picture (`image/png`, 46,376 bytes, `Cache-Control: no-store`)
   stating that mc4db serves no French images. French scans come from the

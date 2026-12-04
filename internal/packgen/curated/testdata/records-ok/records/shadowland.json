@@ -1,0 +1,18 @@
+{
+  "source": "Transcribed from test scans",
+  "pack": {"code": "shadowland", "name": "Shadowland", "position": 66},
+  "image": "https://example.test/scans.zip#{face}.png",
+  "sets": {
+    "sitn": {"name": "Shadows in the Night", "type": "villain"},
+    "ninja_swarm": {"name": "Ninja Swarm", "type": "modular"}
+  },
+  "cards": [
+    {"code": "65001", "set": "sitn", "type": "main_scheme",
+     "faces": [{"name": "A Barricade of Blades", "stage": "1A"},
+               {"name": "A Barricade of Blades", "stage": "1B"}]},
+    {"code": "65005", "set": "sitn", "type": "minion", "quantity": 2,
+     "faces": [{"name": "Black Tarantula", "subname": "Carlos LaMuerto"}]},
+    {"code": "65070", "set": "ninja_swarm", "type": "treachery", "faction": "encounter",
+     "faces": [{"name": "Ninja Ambush"}, {"name": "Ninja Ambush", "type": "side_scheme"}]}
+  ]
+}

@@ -22,7 +22,9 @@ type: project
   `packs/images/manifest.json` in the app repo; packgen builds
   `packs/dist` from that manifest. The R2 token lives in its local `.env`.
 - Sources: English is Cerebro, then OCTGN EN, then the source record's
-  image (marvelcdb, or mc4db for fallback cards). French is OCTGN FR
+  image (marvelcdb, or mc4db for fallback cards). A record URL
+  `<archive>.zip#<member>` names a member of a zip archive, downloaded
+  once and cached like any other source. French is OCTGN FR
   only; a face without a French scan falls back to English. OCTGN packs
   are the official `.o8c` archives (`NNN` below 997, no "FM") of the EN
   and FR Google Drive folders of the OCTGN plugin; card images are named

@@ -29420,6 +29420,471 @@
       "octgn": "0ece1226-050f-4b59-b353-8bd0de064033"
     },
     {
+      "code": "65001a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65001a.png"
+    },
+    {
+      "code": "65001b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65001b.png"
+    },
+    {
+      "code": "65002a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65002a.png"
+    },
+    {
+      "code": "65002b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65002b.png"
+    },
+    {
+      "code": "65003a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65003a.png"
+    },
+    {
+      "code": "65003b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65003b.png"
+    },
+    {
+      "code": "65004a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65004a.png"
+    },
+    {
+      "code": "65004b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65004b.png"
+    },
+    {
+      "code": "65005",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65005.png"
+    },
+    {
+      "code": "65006",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65006.png"
+    },
+    {
+      "code": "65007",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65007.png"
+    },
+    {
+      "code": "65008",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65008.png"
+    },
+    {
+      "code": "65009",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65009.png"
+    },
+    {
+      "code": "65010",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65010.png"
+    },
+    {
+      "code": "65011",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65011.png"
+    },
+    {
+      "code": "65012a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65012a.png"
+    },
+    {
+      "code": "65012b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65012b.png"
+    },
+    {
+      "code": "65013a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65013a.png"
+    },
+    {
+      "code": "65013b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65013b.png"
+    },
+    {
+      "code": "65014a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65014a.png"
+    },
+    {
+      "code": "65014b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65014b.png"
+    },
+    {
+      "code": "65015a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65015a.png"
+    },
+    {
+      "code": "65015b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65015b.png"
+    },
+    {
+      "code": "65016a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65016a.png"
+    },
+    {
+      "code": "65016b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65016b.png"
+    },
+    {
+      "code": "65017a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65017a.png"
+    },
+    {
+      "code": "65017b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65017b.png"
+    },
+    {
+      "code": "65018",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65018.png"
+    },
+    {
+      "code": "65019",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65019.png"
+    },
+    {
+      "code": "65020",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65020.png"
+    },
+    {
+      "code": "65021",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65021.png"
+    },
+    {
+      "code": "65022",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65022.png"
+    },
+    {
+      "code": "65023",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65023.png"
+    },
+    {
+      "code": "65024",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65024.png"
+    },
+    {
+      "code": "65025",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65025.png"
+    },
+    {
+      "code": "65026",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65026.png"
+    },
+    {
+      "code": "65027",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65027.png"
+    },
+    {
+      "code": "65028",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65028.png"
+    },
+    {
+      "code": "65029",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65029.png"
+    },
+    {
+      "code": "65030",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65030.png"
+    },
+    {
+      "code": "65031",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65031.png"
+    },
+    {
+      "code": "65032",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65032.png"
+    },
+    {
+      "code": "65033",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65033.png"
+    },
+    {
+      "code": "65034",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65034.png"
+    },
+    {
+      "code": "65035",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65035.png"
+    },
+    {
+      "code": "65036",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65036.png"
+    },
+    {
+      "code": "65037",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65037.png"
+    },
+    {
+      "code": "65038a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65038a.png"
+    },
+    {
+      "code": "65038b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65038b.png"
+    },
+    {
+      "code": "65039a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65039a.png"
+    },
+    {
+      "code": "65039b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65039b.png"
+    },
+    {
+      "code": "65040",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65040.png"
+    },
+    {
+      "code": "65041",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65041.png"
+    },
+    {
+      "code": "65042",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65042.png"
+    },
+    {
+      "code": "65043",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65043.png"
+    },
+    {
+      "code": "65044",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65044.png"
+    },
+    {
+      "code": "65045",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65045.png"
+    },
+    {
+      "code": "65046",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65046.png"
+    },
+    {
+      "code": "65047",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65047.png"
+    },
+    {
+      "code": "65048",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65048.png"
+    },
+    {
+      "code": "65049",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65049.png"
+    },
+    {
+      "code": "65050",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65050.png"
+    },
+    {
+      "code": "65051",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65051.png"
+    },
+    {
+      "code": "65052",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65052.png"
+    },
+    {
+      "code": "65053",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65053.png"
+    },
+    {
+      "code": "65054",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65054.png"
+    },
+    {
+      "code": "65055",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65055.png"
+    },
+    {
+      "code": "65056",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65056.png"
+    },
+    {
+      "code": "65057",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65057.png"
+    },
+    {
+      "code": "65058",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65058.png"
+    },
+    {
+      "code": "65059",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65059.png"
+    },
+    {
+      "code": "65060a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65060a.png"
+    },
+    {
+      "code": "65060b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65060b.png"
+    },
+    {
+      "code": "65061a",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65061a.png"
+    },
+    {
+      "code": "65061b",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65061b.png"
+    },
+    {
+      "code": "65062",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65062.png"
+    },
+    {
+      "code": "65063",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65063.png"
+    },
+    {
+      "code": "65064",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65064.png"
+    },
+    {
+      "code": "65065",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65065.png"
+    },
+    {
+      "code": "65066",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65066.png"
+    },
+    {
+      "code": "65067",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65067.png"
+    },
+    {
+      "code": "65068",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65068.png"
+    },
+    {
+      "code": "65069",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65069.png"
+    },
+    {
+      "code": "65070",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65070.png"
+    },
+    {
+      "code": "65071",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65071.png"
+    },
+    {
+      "code": "65072a",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65072a.png"
+    },
+    {
+      "code": "65072b",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65072b.png"
+    },
+    {
+      "code": "65073",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65073.png"
+    },
+    {
+      "code": "65074",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65074.png"
+    },
+    {
+      "code": "65075",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65075.png"
+    },
+    {
+      "code": "65076",
+      "landscape": true,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65076.png"
+    },
+    {
+      "code": "65077",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65077.png"
+    },
+    {
+      "code": "65078",
+      "landscape": false,
+      "record": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#65078.png"
+    },
+    {
       "code": "90001",
       "landscape": false,
       "record": "https://marvelcdb.com/bundles/cards/90001.png",

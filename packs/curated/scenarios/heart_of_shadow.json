@@ -1,0 +1,55 @@
+{
+  "id": "heart_of_shadow",
+  "villainSet": "heart_of_shadow",
+  "sets": [
+    "black_flower"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "65057",
+        "65058",
+        "65059"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "65060",
+        "65061"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "65057",
+          "face": 0
+        },
+        "scheme": {
+          "card": "65060",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "65058",
+          "face": 0
+        },
+        "scheme": {
+          "card": "65060",
+          "face": 0
+        }
+      }
+    }
+  },
+  "recommended": [
+    "ninja_swarm"
+  ]
+}
