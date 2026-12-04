@@ -5,7 +5,13 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const NODE_FILES = ['vite.config.ts', 'eslint.config.js', 'seo.ts', 'seo.test.ts'];
+const NODE_FILES = [
+  'vite.config.ts',
+  'eslint.config.js',
+  'seo.ts',
+  'seo.test.ts',
+  'images/table-art.ts',
+];
 
 export default defineConfig(
   { ignores: ['dist/'] },

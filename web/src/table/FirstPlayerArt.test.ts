@@ -13,7 +13,7 @@ describe('FirstPlayerArt', () => {
 
   it('shows the image of an explicit theme over the stored one', () => {
     localStorage.setItem('itf-theme', 'minimal');
-    render(FirstPlayerArt, { theme: 'felt' });
+    render(FirstPlayerArt, { theme: 'space' });
     expect(screen.getByRole('img', { name: 'First player' }).getAttribute('src')).toBe(
       FIRST_PLAYER,
     );

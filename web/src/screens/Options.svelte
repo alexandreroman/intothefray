@@ -19,12 +19,13 @@
   import { FIRST_PLAYER_BOX, PORTRAIT_CARD } from '../table/layout';
 
   // Each card shows its theme whatever the current one, drawn by the table's own pieces: the
-  // table's colours (tokens.css, under the preview's data-theme), a player card back and the
+  // table's colours and art (tokens.css, under the preview's data-theme), a player card back and the
   // first player token, as large next to the card as on the table.
   const THEME_LABELS: Record<Theme, string> = {
     official: 'Official',
     minimal: 'Minimal',
-    felt: 'Green felt',
+    rooftop: 'Night rooftop',
+    space: 'Deep space',
   };
 
   let name = $state(storedName());

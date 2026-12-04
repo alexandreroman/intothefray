@@ -3141,7 +3141,11 @@
 
   /*
     No stacking context of its own: the arrows inside it stack with the page's layers
-    (Arrows.svelte), while the surface isolates the cards' own z-indexes.
+    (Arrows.svelte), while the surface isolates the cards' own z-indexes. The scroller is the
+    table's in every mode, dock mode included (the page itself never scrolls, .fixed-screen), so
+    the theme's art (--table-art, tokens.css), its own background, stays put as the table pans and
+    zooms: a scroll container's background is fixed to its box and painted once, where
+    background-attachment: fixed would repaint on every scroll frame in Chrome.
   */
   .tablewrap {
     grid-area: table;
@@ -3149,19 +3153,27 @@
     scrollbar-width: thin;
     scrollbar-color: #2c3654 transparent;
     position: relative;
-    background: var(--table-bg);
+    background-color: var(--table-bg);
+    background-image: var(--table-art);
+    background-size: var(--table-art-size);
+    background-position: var(--table-art-position);
+    background-repeat: var(--table-art-repeat);
     min-width: 0;
   }
 
   /*
     As wide and tall as the surface, which the padding keeps off the scroller's edges, and off the
-    top bar floating over it (--bar-start).
+    top bar floating over it (--bar-start). The theme's grain (--table-grain) lies on it rather
+    than on the surface, so that it covers the padding too: scaled by the zoom, it pans and zooms
+    with the cards.
   */
   .table {
     position: relative;
     width: max-content;
     padding: calc(var(--content-gutter) + var(--bar-start)) var(--content-gutter)
       var(--content-gutter);
+    background-image: var(--table-grain);
+    background-size: calc(var(--table-grain-size) * var(--z, 1));
   }
 
   /*
@@ -3248,7 +3260,7 @@
 
   /* The 10-unit grid shows more clearly while something is dragged. */
   .app.dragging {
-    --dot: #34405f;
+    --dot: var(--dot-drag);
   }
 
   /*

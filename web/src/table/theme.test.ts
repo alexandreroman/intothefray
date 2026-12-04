@@ -10,9 +10,11 @@ describe('table theme assets', () => {
     expect(firstPlayerUrl('official')).toBe(ASSETS + 'first-player-v2.avif');
   });
 
-  it('felt keeps the official images', () => {
-    expect(backUrl('encounter', 'felt')).toBe(ASSETS + 'back-encounter.avif');
-    expect(firstPlayerUrl('felt')).toBe(ASSETS + 'first-player-v2.avif');
+  it('the art themes keep the official images', () => {
+    for (const theme of ['rooftop', 'space'] as const) {
+      expect(backUrl('villain', theme)).toBe(ASSETS + 'back-villain.avif');
+      expect(firstPlayerUrl(theme)).toBe(ASSETS + 'first-player-v2.avif');
+    }
   });
 
   it('minimal uses no images', () => {

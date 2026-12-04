@@ -2,9 +2,9 @@ import { getPref, setPref } from './prefs';
 
 const THEME_KEY = 'itf-theme';
 
-export type Theme = 'official' | 'minimal' | 'felt';
+export type Theme = 'official' | 'minimal' | 'rooftop' | 'space';
 
-export const THEMES: readonly Theme[] = ['official', 'minimal', 'felt'];
+export const THEMES: readonly Theme[] = ['official', 'minimal', 'rooftop', 'space'];
 
 function isTheme(value: string | null): value is Theme {
   return THEMES.some((theme) => theme === value);
