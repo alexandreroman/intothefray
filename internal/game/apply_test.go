@@ -531,10 +531,15 @@ func TestToPile(t *testing.T) {
 func TestToPileRefusesOtherPiles(t *testing.T) {
 	table := newTestTable()
 
-	for _, target := range []string{"deck:p0", "disc:p0", PileEncounter, "nope"} {
+	for _, target := range []string{"deck:p0", PileEncounter, "nope"} {
 		if err := apply(table, Action{Kind: ActToPile, Card: "c7", Target: target}); !errors.Is(err, ErrInvalid) {
 			t.Errorf("target %q: err = %v, want ErrInvalid", target, err)
 		}
+	}
+	// A player's discard pile takes an encounter card by hand, not their own
+	// cards (see TestEncounterCardToPlayerDiscard).
+	if err := apply(table, Action{Kind: ActToPile, Card: "c1", Target: "disc:p0"}); !errors.Is(err, ErrInvalid) {
+		t.Errorf("player card to disc:p0: err = %v, want ErrInvalid", err)
 	}
 }
 

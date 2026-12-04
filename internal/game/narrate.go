@@ -502,11 +502,16 @@ func (n narrator) drawText(a Action) string {
 	return text + " from " + n.game.pileName(n.who, deck.ID)
 }
 
-// faceDownPlayEvent narrates a play that lands face down (see landsFaceDown)
-// without naming the card: "played a card face down from their deck", and
-// with a target, "… under Rhino".
+// faceDownPlayEvent narrates a play that lands face down (see
+// playedFaceDown) without naming the card: "played a card face down from
+// their deck", "… from their hand", and with a target, "… under Rhino".
 func (n narrator) faceDownPlayEvent(a Action) logLine {
-	text := join(words("played a card face down from "), n.pile(n.before.Cards[a.Card].Pile))
+	played := n.before.Cards[a.Card]
+	from := words("their hand")
+	if played.Zone == ZonePile {
+		from = n.pile(played.Pile)
+	}
+	text := join(words("played a card face down from "), from)
 	if a.Target == "" {
 		return logLine{text: text}
 	}

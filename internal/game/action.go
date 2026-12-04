@@ -535,13 +535,18 @@ func usableTableCard(t *Table, who actor, id string) (*Card, error) {
 	return c, nil
 }
 
+// resolveToHand checks that who may take the card into a hand: one of their
+// own cards, or an encounter card already in their hand (see handFor).
 func resolveToHand(t *Table, who actor, a Action) (Action, error) {
 	c, err := usableCard(t, who, a.Card)
 	if err != nil {
 		return a, err
 	}
 	if c.Owner == NoOwner {
-		return a, forbidden("encounter card %q cannot go to a hand", c.ID)
+		if handOf(t, c.ID) == "" {
+			return a, forbidden("encounter card %q cannot go to a hand", c.ID)
+		}
+		return a, nil
 	}
 	if !who.owns(c.Owner) {
 		return a, forbidden("card %q belongs to another player", c.ID)
