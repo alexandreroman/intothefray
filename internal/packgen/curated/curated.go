@@ -1,4 +1,6 @@
-// Package curated holds the hand-written data that completes the card sources.
+// Package curated holds the hand-written data that completes the card sources:
+// scenario setups, card and set overrides, translated names, and card records
+// for the packs the sources do not hold yet.
 package curated
 
 import (
@@ -70,6 +72,9 @@ type ScenarioDef struct {
 	// shared, public pile per area, next to the victory display; players move
 	// cards in and out of it by hand.
 	Areas []pack.ScenarioArea `json:"areas,omitempty"`
+	// Recommended lists the modular sets the scenario recommends, replacing
+	// Cerebro's list, for scenarios Cerebro does not know.
+	Recommended []string `json:"recommended,omitempty"`
 }
 
 // SetDef completes a generated set with hand-written setup data.
@@ -138,10 +143,14 @@ type Curated struct {
 	// Names is keyed by language code, e.g. "fr". Whether each pack, set and
 	// face exists is checked at build time too.
 	Names map[string]Names
+	// Records are the hand-written card records, one per file, in file name
+	// order. Their pack, set and card codes are checked against the sources at
+	// build time, which supersede them card by card.
+	Records []RecordPack
 }
 
-// Load reads dir/scenarios/*.json and the optional dir/cards.json,
-// dir/sets.json and dir/names.json.
+// Load reads dir/scenarios/*.json and the optional dir/records/*.json,
+// dir/cards.json, dir/sets.json and dir/names.json.
 // Unknown fields are rejected so that typos in hand-written files surface.
 func Load(dir string) (Curated, error) {
 	var curated Curated
@@ -169,6 +178,11 @@ func Load(dir string) (Curated, error) {
 		idFiles[def.ID] = path
 		villainSetFiles[def.VillainSet] = path
 		curated.Scenarios = append(curated.Scenarios, def)
+	}
+
+	curated.Records, err = loadRecords(dir)
+	if err != nil {
+		return Curated{}, err
 	}
 
 	err = readStrict(filepath.Join(dir, "cards.json"), &curated.Cards)
@@ -239,6 +253,9 @@ func checkScenarioDef(def ScenarioDef) error {
 		return err
 	}
 	if err := checkAreas(def.Areas); err != nil {
+		return err
+	}
+	if err := checkRecommended(def.Recommended); err != nil {
 		return err
 	}
 
@@ -333,6 +350,18 @@ func checkAreas(areas []pack.ScenarioArea) error {
 		}
 		keys[area.Key] = true
 		labels[area.Label] = true
+	}
+	return nil
+}
+
+// checkRecommended rejects the recommended modular sets listed twice.
+func checkRecommended(codes []string) error {
+	listed := make(map[string]bool, len(codes))
+	for _, code := range codes {
+		if listed[code] {
+			return fmt.Errorf("duplicate recommended set %q", code)
+		}
+		listed[code] = true
 	}
 	return nil
 }
