@@ -127,18 +127,170 @@
 /*
   The colours a theme changes: the table, its dots and the thin lines. Set again on any element
   with a theme, so that a preview of another theme (Options) gets them back under the page's.
+
+  A theme may also lay art under the cards, in two kinds of layers, none by default:
+  - --table-art stays put while the table pans and zooms (edge decoration, light, skyline). It is the
+    table scroller's own background (Table.svelte), which a scroll container keeps fixed to its box:
+    painted once, again only on a resize. Its -size, -position and -repeat lists give one entry per
+    layer, as the end screen and the previews stack them with the grain and the dots (.table-bg).
+  - --table-grain is one tile, --table-grain-size wide at 100 %, laid under the dots: it pans and
+    zooms with the cards, like the texture of a real tabletop.
+  images/table-art.ts draws the art into public/table-art/.
 */
 :root,
 [data-theme] {
   --table-bg: #07090f;
   --line: #232b40;
   --dot: #161c2b;
+  /* The dots while something is dragged (Table.svelte), the grid showing more clearly. */
+  --dot-drag: #34405f;
+  --table-art: none;
+  --table-art-size: auto;
+  --table-art-position: 0 0;
+  --table-art-repeat: repeat;
+  --table-grain: none;
+  --table-grain-size: 256px;
 }
 
 [data-theme='felt'] {
   --table-bg: #0e2419;
   --dot: #1b3a2a;
   --line: #2d5a42;
+}
+
+/* A comic halftone screen, at 45°, its dots growing and brightening towards a light at the top right. */
+[data-theme='halftone'] {
+  --table-bg: #0a0c15;
+  --dot: #1c1f30;
+  --dot-drag: #3b3f5c;
+  --line: #262a3e;
+  --table-art: url('/table-art/halftone.svg');
+  --table-art-size: 100% 100%;
+  --table-art-repeat: no-repeat;
+}
+
+/*
+  A darkened old comic page: the paper's grain on the table, and the gutters between panels along the
+  screen's edges, their borders a little lighter than the ground, fading out towards the middle. The
+  layers, from the top: the fade, the page's margins, the two gutters across, then each tier's gutters
+  down, every tier as high as from one gutter's middle to the next, where the gutter across hides
+  their ends.
+*/
+[data-theme='newsprint'] {
+  --table-bg: #13110e;
+  --dot: #2b261f;
+  --dot-drag: #4d4536;
+  --line: #3a3329;
+  --np-gutter: color-mix(in srgb, #e8dcc4 4%, var(--table-bg));
+  --np-border: color-mix(in srgb, #e8dcc4 10%, var(--table-bg));
+  --table-art:
+    radial-gradient(ellipse 62% 62% at 50% 50%, var(--table-bg) 45%, transparent),
+    linear-gradient(
+      180deg,
+      var(--np-gutter) 12px,
+      var(--np-border) 0 14px,
+      transparent 0 calc(100% - 14px),
+      var(--np-border) 0 calc(100% - 12px),
+      var(--np-gutter) 0
+    ),
+    linear-gradient(
+      90deg,
+      var(--np-gutter) 12px,
+      var(--np-border) 0 14px,
+      transparent 0 calc(100% - 14px),
+      var(--np-border) 0 calc(100% - 12px),
+      var(--np-gutter) 0
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(31% - 7px),
+      var(--np-border) 0 calc(31% - 5px),
+      var(--np-gutter) 0 calc(31% + 5px),
+      var(--np-border) 0 calc(31% + 7px),
+      transparent 0 calc(67% - 7px),
+      var(--np-border) 0 calc(67% - 5px),
+      var(--np-gutter) 0 calc(67% + 5px),
+      var(--np-border) 0 calc(67% + 7px),
+      transparent 0
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(38% - 7px),
+      var(--np-border) 0 calc(38% - 5px),
+      var(--np-gutter) 0 calc(38% + 5px),
+      var(--np-border) 0 calc(38% + 7px),
+      transparent 0 calc(74% - 7px),
+      var(--np-border) 0 calc(74% - 5px),
+      var(--np-gutter) 0 calc(74% + 5px),
+      var(--np-border) 0 calc(74% + 7px),
+      transparent 0
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(23% - 7px),
+      var(--np-border) 0 calc(23% - 5px),
+      var(--np-gutter) 0 calc(23% + 5px),
+      var(--np-border) 0 calc(23% + 7px),
+      transparent 0 calc(57% - 7px),
+      var(--np-border) 0 calc(57% - 5px),
+      var(--np-gutter) 0 calc(57% + 5px),
+      var(--np-border) 0 calc(57% + 7px),
+      transparent 0
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(44% - 7px),
+      var(--np-border) 0 calc(44% - 5px),
+      var(--np-gutter) 0 calc(44% + 5px),
+      var(--np-border) 0 calc(44% + 7px),
+      transparent 0 calc(81% - 7px),
+      var(--np-border) 0 calc(81% - 5px),
+      var(--np-gutter) 0 calc(81% + 5px),
+      var(--np-border) 0 calc(81% + 7px),
+      transparent 0
+    );
+  /* The middle tier spans 31 % to 67 %: a 36 % high layer starts at 31 % from 31 / (100 - 36) = 48.4375 %. */
+  --table-art-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 31%, 100% 36%, 100% 33%;
+  --table-art-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 48.4375%, 0 100%;
+  --table-art-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  --table-grain: url('/table-art/paper.svg');
+  --table-grain-size: 256px;
+}
+
+/*
+  A city rooftop at night: asphalt on the table, and a skyline along the screen's bottom edge, a
+  sodium haze rising behind it.
+*/
+[data-theme='rooftop'] {
+  --table-bg: #0d0f12;
+  --dot: #22262d;
+  --dot-drag: #414753;
+  --line: #2c3139;
+  --table-art:
+    url('/table-art/skyline.svg'), linear-gradient(0deg, rgb(201 122 58 / 8%) 30%, transparent);
+  --table-art-size: auto min(16%, 140px), 100% min(36%, 300px);
+  --table-art-position: 0 100%, 0 100%;
+  --table-art-repeat: repeat-x, no-repeat;
+  --table-grain: url('/table-art/asphalt.svg');
+  --table-grain-size: 200px;
+}
+
+/*
+  Deep space: three layers of stars, from the brightest, and a faint nebula in two corners. The stars
+  stay put with the nebula: a sky lies at infinity, so it does not pan with the cards, and a star
+  under a pixel wide would flicker as the table zooms out.
+*/
+[data-theme='space'] {
+  --table-bg: #04050a;
+  --dot: #161927;
+  --dot-drag: #353a55;
+  --line: #20233a;
+  --table-art:
+    url('/table-art/stars-near.svg'), url('/table-art/stars-mid.svg'),
+    url('/table-art/stars-far.svg'), url('/table-art/nebula.svg');
+  --table-art-size: auto, auto, auto, 100% 100%;
+  --table-art-position: 0 0, 137px 59px, 311px 211px, 0 0;
+  --table-art-repeat: repeat, repeat, repeat, no-repeat;
 }
 
 * {
@@ -845,16 +997,29 @@ a.btn-primary {
   white-space: nowrap;
 }
 
-/* The table's dots, one every grid step (table/grid.ts): on the table itself, and under .table-bg. */
-.table-dots,
-.table-bg {
+/* The table's dots, one every grid step (table/grid.ts): on the table itself, and over .table-bg. */
+.table-dots {
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
   background-size: 10px 10px;
 }
 
-/* The empty table: dotted felt, for the end screen (Ended) and the theme previews (Options). */
+/*
+  The empty table, for the end screen (Ended) and the theme previews (Options): the dots over the
+  theme's grain and art, as the table lays them, the art at the box's own scale.
+*/
 .table-bg {
   background-color: var(--table-bg);
+  background-image:
+    radial-gradient(circle, var(--dot) 1px, transparent 1.2px), var(--table-grain), var(--table-art);
+  background-size:
+    10px 10px,
+    var(--table-grain-size),
+    var(--table-art-size);
+  background-position:
+    0 0,
+    0 0,
+    var(--table-art-position);
+  background-repeat: repeat, repeat, var(--table-art-repeat);
 }
 
 /* A bar floating over the table (zoom control, Undo, hero selector): its buttons on a raised panel. */

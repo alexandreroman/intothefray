@@ -1,6 +1,6 @@
 // What a theme changes on the table: card backs, the first player token
-// image and the table colours. The theme key and applyTheme() live in
-// lib/theme.ts, and tokens.css paints the colours under [data-theme]; this
+// image and the table colours and art. The theme key and applyTheme() live in
+// lib/theme.ts, and tokens.css paints the colours and art under [data-theme]; this
 // module only holds each theme's images.
 
 import { storedTheme, type Theme } from '../lib/theme';
@@ -28,6 +28,10 @@ const THEME_ASSETS: Record<Theme, ThemeAssets> = {
   official: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
   minimal: { backs: null, firstPlayer: null },
   felt: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
+  halftone: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
+  newsprint: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
+  rooftop: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
+  space: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
 };
 
 /** The back image of a card, or null when the theme draws its backs. */

@@ -174,6 +174,10 @@ describe('Options', () => {
       ['Official', 'official'],
       ['Minimal', 'minimal'],
       ['Green felt', 'felt'],
+      ['Comic halftone', 'halftone'],
+      ['Dark newsprint', 'newsprint'],
+      ['Night rooftop', 'rooftop'],
+      ['Deep space', 'space'],
     ]) {
       const surface = screen.getByRole('button', { name }).querySelector<HTMLElement>('.surface');
       expect(surface?.dataset.theme).toBe(key);
