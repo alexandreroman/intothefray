@@ -568,3 +568,87 @@ func TestScenarioWithBadMainSchemeIsUnsupported(t *testing.T) {
 		t.Errorf("got problem codes %v, want %v", codes, want)
 	}
 }
+
+// withNinjaSwarm adds the modular set Ninja Swarm to the core pack of the
+// fixture, which Cerebro does not recommend for Rhino.
+func withNinjaSwarm(f scenarioFixture) scenarioFixture {
+	f.sets["core"] = append(f.sets["core"], pack.Set{Code: "ninja_swarm", Name: "Ninja Swarm", Kind: pack.SetKindModular})
+	return f
+}
+
+func TestScenarioRecommendedOverride(t *testing.T) {
+	f := withNinjaSwarm(newScenarioFixture(t))
+	def := rhinoDef()
+	def.Recommended = []string{"ninja_swarm"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 {
+		t.Fatalf("got problems %+v, want none", problems)
+	}
+	want := []string{"ninja_swarm"}
+	if ref := findRef(t, refs, "rhino"); !ref.Supported || !reflect.DeepEqual(ref.Recommended, want) {
+		t.Errorf("got ref %+v, want supported with recommended %v", ref, want)
+	}
+	got := scenarios["core"]
+	if len(got) != 1 || !reflect.DeepEqual(got[0].Recommended, want) {
+		t.Errorf("got scenarios %+v, want rhino with recommended %v", got, want)
+	}
+}
+
+func TestScenarioRecommendedEmpty(t *testing.T) {
+	f := withNinjaSwarm(newScenarioFixture(t))
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{rhinoDef()}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 {
+		t.Fatalf("got problems %+v, want none", problems)
+	}
+	// A definition without recommended sets keeps Cerebro's list.
+	want := []string{"bomb_scare"}
+	if ref := findRef(t, refs, "rhino"); !reflect.DeepEqual(ref.Recommended, want) {
+		t.Errorf("got ref recommended %v, want %v", ref.Recommended, want)
+	}
+	if got := scenarios["core"]; len(got) != 1 || !reflect.DeepEqual(got[0].Recommended, want) {
+		t.Errorf("got scenarios %+v, want rhino with recommended %v", got, want)
+	}
+}
+
+func TestScenarioRecommendedUnknown(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.Recommended = []string{"nope"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if findRef(t, refs, "rhino").Supported {
+		t.Error("rhino is supported despite an unknown recommended set")
+	}
+	if len(scenarios) != 0 {
+		t.Errorf("got scenarios %v, want none", scenarios)
+	}
+	if len(problems) != 1 || problems[0].Code != "nope" ||
+		problems[0].Reason != "scenario rhino names unknown set nope" {
+		t.Errorf("got problems %+v, want one about the unknown set nope", problems)
+	}
+}
+
+func TestScenarioRecommendedNotModular(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	// klaw is a set of the catalog, but a villain set.
+	def.Recommended = []string{"klaw"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if findRef(t, refs, "rhino").Supported {
+		t.Error("rhino is supported despite a recommended set that is not modular")
+	}
+	if len(scenarios) != 0 {
+		t.Errorf("got scenarios %v, want none", scenarios)
+	}
+	if len(problems) != 1 || problems[0].Code != "klaw" ||
+		problems[0].Reason != "scenario rhino recommends klaw, which is not a modular set" {
+		t.Errorf("got problems %+v, want one about klaw, which is not a modular set", problems)
+	}
+}

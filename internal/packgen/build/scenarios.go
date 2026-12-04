@@ -31,8 +31,9 @@ type villainSet struct {
 // they are not listed separately. A set without villain card takes its image
 // from the lowest-code villain card of the sets it absorbs; naming villain
 // sets alone does not make its scenario playable. The image card of a curated
-// set wins over both images. setDefs is keyed by set code, cards and sets by
-// pack code. The scenario of a set belongs to the pack of that set. The
+// set wins over both images. A definition's recommended modular sets, when it
+// lists any, replace the ones Cerebro recommends; each must be a modular set.
+// setDefs is keyed by set code, cards and sets by pack code. The scenario of a set belongs to the pack of that set. The
 // references are ordered by the code of the first villain card of the set.
 func buildScenarios(
 	defs []curated.ScenarioDef,
@@ -98,6 +99,11 @@ func buildScenarios(
 			ref.SelfContained = def.SelfContained
 			ref.MainSchemes = def.MainSchemes
 			ref.Sets = scenarioSets(def, cardsByCode)
+			// Cerebro does not know every scenario. The clone keeps the
+			// deletion below from writing into the definition.
+			if def.Recommended != nil {
+				ref.Recommended = slices.Clone(def.Recommended)
+			}
 			// A set that comes with the scenario is not a modular set to recommend.
 			ref.Recommended = slices.DeleteFunc(ref.Recommended, func(code string) bool {
 				return slices.Contains(ref.Sets, code)
@@ -133,7 +139,16 @@ func buildScenarios(
 					Reason: fmt.Sprintf("scenario %s names %s, which is not a main scheme set", def.ID, code),
 				})
 			}
-			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 {
+			badRecommended := badRecommendedSets(def, setKinds)
+			for _, code := range badRecommended {
+				problems = append(problems, report.Unsupported{
+					Code:   code,
+					Name:   villain.set.Name,
+					Pack:   villain.pack,
+					Reason: fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code),
+				})
+			}
+			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 {
 				ref.Supported = true
 				scenarios[villain.pack] = append(scenarios[villain.pack], pack.Scenario{
 					ID:            def.ID,
@@ -277,10 +292,10 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 }
 
 // missingSetCodes returns the sorted set codes the definition names, as its
-// encounter sets or in its decks, that are not in the catalog. setKinds maps
-// a set code to its kind.
+// encounter sets, in its decks or as recommended modular sets, that are not in
+// the catalog. setKinds maps a set code to its kind.
 func missingSetCodes(def curated.ScenarioDef, setKinds map[string]string) []string {
-	named := slices.Clone(def.Sets)
+	named := slices.Concat(def.Sets, def.Recommended)
 	for _, deck := range def.Decks {
 		named = append(named, deck.Sets...)
 	}
@@ -299,6 +314,16 @@ func missingSetCodes(def curated.ScenarioDef, setKinds map[string]string) []stri
 func badMainSchemes(def curated.ScenarioDef, setKinds map[string]string) []string {
 	return slices.DeleteFunc(slices.Sorted(slices.Values(def.MainSchemes)), func(code string) bool {
 		return setKinds[code] == pack.SetKindMainScheme
+	})
+}
+
+// badRecommendedSets returns the sorted recommended set codes of the definition
+// that name a set of the catalog that is not modular. missingSetCodes reports
+// the codes of no set. setKinds maps a set code to its kind.
+func badRecommendedSets(def curated.ScenarioDef, setKinds map[string]string) []string {
+	return slices.DeleteFunc(slices.Sorted(slices.Values(def.Recommended)), func(code string) bool {
+		kind, found := setKinds[code]
+		return !found || kind == pack.SetKindModular
 	})
 }
 
