@@ -12,9 +12,9 @@ import (
 	"github.com/alexandreroman/intothefray/internal/pack"
 )
 
-// faceCodePlaceholder is the part of a record image URL template that the
+// FacePlaceholder is the part of a record image URL template that the
 // build replaces with the face code.
-const faceCodePlaceholder = "{face}"
+const FacePlaceholder = "{face}"
 
 // RecordPack is a hand-written file of card records, for a pack the sources
 // do not hold yet. The build expands each card into marvelcdb records, and
@@ -153,8 +153,8 @@ func checkRecordImage(image string) error {
 	if err != nil || u.Scheme != "https" || u.Host == "" {
 		return fmt.Errorf("image %q is not an absolute https URL", image)
 	}
-	if !strings.Contains(image, faceCodePlaceholder) {
-		return fmt.Errorf("image %q has no %s for the face code", image, faceCodePlaceholder)
+	if !strings.Contains(image, FacePlaceholder) {
+		return fmt.Errorf("image %q has no %s for the face code", image, FacePlaceholder)
 	}
 	return nil
 }

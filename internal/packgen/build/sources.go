@@ -9,7 +9,8 @@ import (
 )
 
 // Sources lists the image sources of every face Build builds, in no particular
-// order, for the image pipeline's sources.json. Faces are listed before any
+// order, for the image pipeline's sources.json. It sees the records Build
+// sees, the mc4db and hand-written ones included. Faces are listed before any
 // card is dropped: the pipeline is what finds them an image. The curated
 // Cerebro overrides apply, so swapped Cerebro images stay fixed, and so do the
 // curated OCTGN overrides, for faces whose records carry a wrong OCTGN id,
@@ -19,7 +20,8 @@ import (
 // not have, or gives an image that is not an absolute https URL.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	// The same merged records as Build, so every face it builds is listed.
-	mc, _, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
+	mc, mcPacks, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
+	mc, _, _, _ = withCurated(mc, mcPacks, in.Curated.Records)
 	if err := checkCardOverrides(in.Curated.Cards, mc, in.CB); err != nil {
 		return nil, err
 	}

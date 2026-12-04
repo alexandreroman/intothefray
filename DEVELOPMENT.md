@@ -84,6 +84,9 @@ Cerebro) and the French names (mc4db, fr.marvelcdb, cgbuilder), caches
 them in `packs/.cache`, merges the hand-written files of
 `packs/curated/`, and writes `packs/dist/`. Commit the regenerated files
 with the change that caused them; never edit `packs/dist/` by hand.
+`packs/curated/records/` holds hand-written card records for the packs
+the sources lack; marvelcdb and mc4db win as soon as they hold a card,
+and the report lists the superseded records to delete.
 
 Card images are served from `https://img.intothefray.xyz`.
 `make sources` lists the candidate images of every face in

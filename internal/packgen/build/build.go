@@ -55,17 +55,27 @@ type Result struct {
 	Report []report.Unsupported
 	// Fallback lists the records taken from mc4db, sorted by pack and code.
 	Fallback []report.Fallback
+	// Curated lists the records taken from the hand-written record files,
+	// sorted by pack and code.
+	Curated []report.Fallback
+	// Superseded lists the codes of the hand-written cards a source holds, so
+	// their records can be deleted, sorted.
+	Superseded []string
 	// Coverage counts the localized faces, one entry per language.
 	Coverage []report.Coverage
 }
 
-// Build derives the packs and the index from the sources. Content that
-// cannot be displayed is left out and listed in the report.
+// Build derives the packs and the index from the sources. The marvelcdb
+// records are completed with the mc4db ones (see withFallback), then with the
+// hand-written ones (see withCurated). Content that cannot be displayed is left
+// out and listed in the report.
 func Build(in Inputs) (Result, error) {
 	// Every step below sees the merged records, as Sources does.
-	var fallback []report.Fallback
+	var fallback, curatedAdded []report.Fallback
 	var fallbackProblems []report.Unsupported
+	var superseded []string
 	in.MC, in.MCPacks, fallback, fallbackProblems = withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
+	in.MC, in.MCPacks, curatedAdded, superseded = withCurated(in.MC, in.MCPacks, in.Curated.Records)
 	var err error
 	if in.MC, err = excludeSetCards(in.MC, in.Curated.Sets); err != nil {
 		return Result{}, err
@@ -121,11 +131,13 @@ func Build(in Inputs) (Result, error) {
 	index := buildIndex(packs, refs, mainSchemeRecommendations(sets, in.CBSets))
 	localizeIndex(&index, in.Curated.Scenarios, fr)
 	return Result{
-		Packs:    packs,
-		Index:    index,
-		Report:   problems,
-		Fallback: fallback,
-		Coverage: []report.Coverage{frenchCoverage(packs)},
+		Packs:      packs,
+		Index:      index,
+		Report:     problems,
+		Fallback:   fallback,
+		Curated:    curatedAdded,
+		Superseded: superseded,
+		Coverage:   []report.Coverage{frenchCoverage(packs)},
 	}, nil
 }
 

@@ -241,6 +241,7 @@ func printReport(w io.Writer, result build.Result) {
 		}
 	}
 	printFallback(w, result.Fallback)
+	printCurated(w, result.Curated, result.Superseded)
 	for _, coverage := range result.Coverage {
 		_, _ = fmt.Fprintln(w, coverage)
 	}
@@ -284,5 +285,31 @@ func printFallback(w io.Writer, entries []report.Fallback) {
 		}
 		_, _ = fmt.Fprintf(w, "from mc4db (%s): %d %s: %s\n", first.Pack, len(codes), noun, strings.Join(codes, ", "))
 		entries = entries[len(codes):]
+	}
+}
+
+// printCurated prints one line per pack with the records taken from the
+// hand-written record files, e.g. "curated: shadowland 93 records", then, when
+// a source holds some of their cards, the codes of those cards, whose records
+// the maintainer should delete. The entries are sorted by pack and code.
+func printCurated(w io.Writer, entries []report.Fallback, superseded []string) {
+	for len(entries) > 0 {
+		first := entries[0]
+		count := 0
+		for _, entry := range entries {
+			if entry.Pack != first.Pack {
+				break
+			}
+			count++
+		}
+		noun := "records"
+		if count == 1 {
+			noun = "record"
+		}
+		_, _ = fmt.Fprintf(w, "curated: %s %d %s\n", first.Pack, count, noun)
+		entries = entries[count:]
+	}
+	if len(superseded) > 0 {
+		_, _ = fmt.Fprintf(w, "superseded curated records: %s\n", strings.Join(superseded, ", "))
 	}
 }

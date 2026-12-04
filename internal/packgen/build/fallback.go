@@ -25,6 +25,7 @@ func marvelcdbCode(mc4dbCode string) string {
 // without an image with the image of the official mc4db record of the same
 // code. It lists the records it adds, sorted by pack and code, and the
 // candidates it cannot add, sorted by code. Its arguments are left unchanged.
+// withCurated then adds the hand-written records of the cards both lack.
 //
 // A card's faces never mix sources: the mc4db records of a base code are all
 // added, and only when marvelcdb has no record of that base code. An added
