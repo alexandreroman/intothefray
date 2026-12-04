@@ -550,6 +550,12 @@
       "name": "Iron Fist",
       "file": "iron_fist.json",
       "position": 65
+    },
+    {
+      "code": "shadowland",
+      "name": "Shadowland",
+      "file": "shadowland.json",
+      "position": 66
     }
   ],
   "scenarios": [
@@ -1038,6 +1044,38 @@
       "recommended": []
     },
     {
+      "id": "morlock_siege",
+      "name": "Morlock Siege",
+      "pack": "next_evol",
+      "image": "https://img.intothefray.xyz/cards/en/40070a.150ea81581cf.avif",
+      "supported": false,
+      "recommended": [
+        "military_grade",
+        "mutant_slayers"
+      ],
+      "localized": {
+        "fr": {
+          "name": "Le Siège des Morlocks"
+        }
+      }
+    },
+    {
+      "id": "on_the_run",
+      "name": "On the Run",
+      "pack": "next_evol",
+      "image": "https://img.intothefray.xyz/cards/en/40074a.9b38e4dc8b0a.avif",
+      "supported": false,
+      "recommended": [
+        "military_grade",
+        "nasty_boys"
+      ],
+      "localized": {
+        "fr": {
+          "name": "En Fuite"
+        }
+      }
+    },
+    {
       "id": "juggernaut",
       "name": "Juggernaut",
       "pack": "next_evol",
@@ -1077,38 +1115,6 @@
         "extreme_measures",
         "mutant_insurrection"
       ]
-    },
-    {
-      "id": "morlock_siege",
-      "name": "Morlock Siege",
-      "pack": "next_evol",
-      "image": "https://img.intothefray.xyz/cards/en/40070a.150ea81581cf.avif",
-      "supported": false,
-      "recommended": [
-        "military_grade",
-        "mutant_slayers"
-      ],
-      "localized": {
-        "fr": {
-          "name": "Le Siège des Morlocks"
-        }
-      }
-    },
-    {
-      "id": "on_the_run",
-      "name": "On the Run",
-      "pack": "next_evol",
-      "image": "https://img.intothefray.xyz/cards/en/40074a.9b38e4dc8b0a.avif",
-      "supported": false,
-      "recommended": [
-        "military_grade",
-        "nasty_boys"
-      ],
-      "localized": {
-        "fr": {
-          "name": "En Fuite"
-        }
-      }
     },
     {
       "id": "unus",
@@ -1406,6 +1412,46 @@
           "name": "Le Caïd"
         }
       }
+    },
+    {
+      "id": "shadows_in_the_night",
+      "name": "Shadows in the Night",
+      "pack": "shadowland",
+      "image": "https://img.intothefray.xyz/cards/en/65012a.1ccdad37e387.avif",
+      "supported": true,
+      "recommended": [
+        "ninja_swarm"
+      ],
+      "sets": [
+        "dark_protege"
+      ]
+    },
+    {
+      "id": "shadow_labyrinth",
+      "name": "Shadow Labyrinth",
+      "pack": "shadowland",
+      "image": "https://img.intothefray.xyz/cards/en/65037.c98f48f841d1.avif",
+      "supported": true,
+      "recommended": [
+        "ninja_swarm"
+      ],
+      "sets": [
+        "deadly_contraptions",
+        "dark_protege"
+      ]
+    },
+    {
+      "id": "heart_of_shadow",
+      "name": "Heart of Shadow",
+      "pack": "shadowland",
+      "image": "https://img.intothefray.xyz/cards/en/65057.20be9359fa57.avif",
+      "supported": true,
+      "recommended": [
+        "ninja_swarm"
+      ],
+      "sets": [
+        "black_flower"
+      ]
     }
   ],
   "sets": [
@@ -2924,6 +2970,24 @@
           "name": "Mafia des Survêtes"
         }
       }
+    },
+    {
+      "code": "black_flower",
+      "name": "Black Flower",
+      "pack": "shadowland",
+      "kind": "modular"
+    },
+    {
+      "code": "deadly_contraptions",
+      "name": "Deadly Contraptions",
+      "pack": "shadowland",
+      "kind": "modular"
+    },
+    {
+      "code": "ninja_swarm",
+      "name": "Ninja Swarm",
+      "pack": "shadowland",
+      "kind": "modular"
     }
   ]
 }

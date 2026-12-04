@@ -1,0 +1,1832 @@
+{
+  "code": "shadowland",
+  "name": "Shadowland",
+  "position": 66,
+  "cards": [
+    {
+      "code": "65001",
+      "faces": [
+        {
+          "name": "A Barricade of Blades",
+          "type": "main_scheme",
+          "stage": "1A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65001a.7a2c39609830.avif"
+          ]
+        },
+        {
+          "name": "A Barricade of Blades",
+          "type": "main_scheme",
+          "stage": "1B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65001b.6b5487f60d6a.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65001a",
+        "65001b"
+      ]
+    },
+    {
+      "code": "65002",
+      "faces": [
+        {
+          "name": "Fortress Lockdown",
+          "type": "main_scheme",
+          "stage": "2A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65002a.85c97ecacf0f.avif"
+          ]
+        },
+        {
+          "name": "Fortress Lockdown",
+          "type": "main_scheme",
+          "stage": "2B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65002b.fff02e1afe69.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65002a",
+        "65002b"
+      ]
+    },
+    {
+      "code": "65003",
+      "faces": [
+        {
+          "name": "The Streets Below",
+          "type": "environment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65003a.2aeed0faf6a4.avif"
+          ]
+        },
+        {
+          "name": "Atop the Tenshu",
+          "type": "environment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65003b.0a877fb6d486.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1,
+      "aliases": [
+        "65003a",
+        "65003b"
+      ]
+    },
+    {
+      "code": "65004",
+      "faces": [
+        {
+          "name": "The Streets Below",
+          "type": "environment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65004a.1f85c52c4257.avif"
+          ]
+        },
+        {
+          "name": "Atop the Tenshu",
+          "type": "environment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65004b.d19252c685f5.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1,
+      "aliases": [
+        "65004a",
+        "65004b"
+      ]
+    },
+    {
+      "code": "65005",
+      "faces": [
+        {
+          "name": "Black Tarantula",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65005.c882f3cc62af.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65006",
+      "faces": [
+        {
+          "name": "Ghost Maker",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65006.aa36207d062c.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65007",
+      "faces": [
+        {
+          "name": "Sealed Entrances",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65007.c9fcb75d722d.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65008",
+      "faces": [
+        {
+          "name": "Strategic Positioning",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65008.994abd4f847e.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65009",
+      "faces": [
+        {
+          "name": "Surround the Fortress",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65009.d869e85377a3.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65010",
+      "faces": [
+        {
+          "name": "Chaos in Hell's Kitchen",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65010.fbc63406dfcf.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65011",
+      "faces": [
+        {
+          "name": "Moonlit Silhouette",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65011.5f6632fb4185.avif"
+          ]
+        }
+      ],
+      "set": "shadows_in_the_night",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65012",
+      "faces": [
+        {
+          "name": "Archpriestess",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65012a.1ccdad37e387.avif"
+          ]
+        },
+        {
+          "name": "Archpriestess",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65012b.0e3b3b3015fc.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65012a",
+        "65012b"
+      ]
+    },
+    {
+      "code": "65013",
+      "faces": [
+        {
+          "name": "Daredevil",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65013a.87ca94089962.avif"
+          ]
+        },
+        {
+          "name": "Daredevil",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65013b.b1868192e241.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65013a",
+        "65013b"
+      ]
+    },
+    {
+      "code": "65014",
+      "faces": [
+        {
+          "name": "Elektra",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65014a.7e011c0a4946.avif"
+          ]
+        },
+        {
+          "name": "Elektra",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65014b.582e115e9769.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65014a",
+        "65014b"
+      ]
+    },
+    {
+      "code": "65015",
+      "faces": [
+        {
+          "name": "Gorgon",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65015a.a3f49c2c8878.avif"
+          ]
+        },
+        {
+          "name": "Gorgon",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65015b.a7c148be952c.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65015a",
+        "65015b"
+      ]
+    },
+    {
+      "code": "65016",
+      "faces": [
+        {
+          "name": "Lady Bullseye",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65016a.c3f110979f81.avif"
+          ]
+        },
+        {
+          "name": "Lady Bullseye",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65016b.9316f0999cd9.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65016a",
+        "65016b"
+      ]
+    },
+    {
+      "code": "65017",
+      "faces": [
+        {
+          "name": "White Tiger",
+          "type": "villain",
+          "stage": "A",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65017a.cf696908e6e5.avif"
+          ]
+        },
+        {
+          "name": "White Tiger",
+          "type": "villain",
+          "stage": "B",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65017b.eb4e4ac99e9d.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65017a",
+        "65017b"
+      ]
+    },
+    {
+      "code": "65018",
+      "faces": [
+        {
+          "name": "Art of the Kill",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65018.c72edef8df8d.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65019",
+      "faces": [
+        {
+          "name": "Krahllak's Blessing",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65019.910cac8dbb40.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65020",
+      "faces": [
+        {
+          "name": "Archpriestess",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65020.255001dfaf5d.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65021",
+      "faces": [
+        {
+          "name": "Gorgon",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65021.9cba3082c705.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65022",
+      "faces": [
+        {
+          "name": "Lady Bullseye",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65022.bed9457ac0e4.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65023",
+      "faces": [
+        {
+          "name": "White Tiger",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65023.b24fe996f836.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65024",
+      "faces": [
+        {
+          "name": "Rite of Offering",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65024.3bbb09cf54b1.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65025",
+      "faces": [
+        {
+          "name": "Shadowy Plot",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65025.e973b9312ab8.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65026",
+      "faces": [
+        {
+          "name": "Darkness Within",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65026.48442e7a308e.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65027",
+      "faces": [
+        {
+          "name": "Embraced by Darkness",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65027.8bb2f00a92b2.avif"
+          ]
+        }
+      ],
+      "set": "dark_protege",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65028",
+      "faces": [
+        {
+          "name": "Black Mountain",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65028.786e97302d79.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65029",
+      "faces": [
+        {
+          "name": "Kirigi",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65029.290cf914410e.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65030",
+      "faces": [
+        {
+          "name": "Bo Staff Ninja",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65030.43f98c987c7b.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65031",
+      "faces": [
+        {
+          "name": "Fukiya Ninja",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65031.8f96c122da88.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65032",
+      "faces": [
+        {
+          "name": "Katana Ninja",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65032.7146fe9770ae.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65033",
+      "faces": [
+        {
+          "name": "Kusarigama Ninja",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65033.62d9c922535a.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65034",
+      "faces": [
+        {
+          "name": "Shuriken Ninja",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65034.6dad743963c4.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65035",
+      "faces": [
+        {
+          "name": "Dancing Shadows",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65035.2eaf48616d81.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65036",
+      "faces": [
+        {
+          "name": "Countless Numbers",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65036.84caf78eb810.avif"
+          ]
+        }
+      ],
+      "set": "ninja_swarm",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65037",
+      "faces": [
+        {
+          "name": "Shifting Corridors",
+          "type": "villain",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65037.c98f48f841d1.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "villain",
+      "quantity": 1
+    },
+    {
+      "code": "65038",
+      "faces": [
+        {
+          "name": "Into the Labyrinth",
+          "type": "main_scheme",
+          "stage": "1A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65038a.8048ce9cac08.avif"
+          ]
+        },
+        {
+          "name": "Into the Labyrinth",
+          "type": "main_scheme",
+          "stage": "1B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65038b.035fa0bcd2dd.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65038a",
+        "65038b"
+      ]
+    },
+    {
+      "code": "65039",
+      "faces": [
+        {
+          "name": "Chamber of Vile Secrets",
+          "type": "main_scheme",
+          "stage": "2A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65039a.6e1a9afb17f2.avif"
+          ]
+        },
+        {
+          "name": "Chamber of Vile Secrets",
+          "type": "main_scheme",
+          "stage": "2B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65039b.ca2732278c2f.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65039a",
+        "65039b"
+      ]
+    },
+    {
+      "code": "65040",
+      "faces": [
+        {
+          "name": "Whisper in the Dark",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65040.c44087825071.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65041",
+      "faces": [
+        {
+          "name": "Lord Deathstrike",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65041.a92572d55303.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65042",
+      "faces": [
+        {
+          "name": "Dead End",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65042.a5f87989161a.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65043",
+      "faces": [
+        {
+          "name": "Hall of Hidden Doors",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65043.02a98fcd2b77.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65044",
+      "faces": [
+        {
+          "name": "No Time to Think!",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65044.7b18cea28ed3.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65045",
+      "faces": [
+        {
+          "name": "Sudden Shift",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65045.a69b74a9591d.avif"
+          ]
+        }
+      ],
+      "set": "shadow_labyrinth",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65046",
+      "faces": [
+        {
+          "name": "Nervous Jitters",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65046.6898fa74086f.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65047",
+      "faces": [
+        {
+          "name": "Iron Monk",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65047.6bac21f2b68a.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65048",
+      "faces": [
+        {
+          "name": "Hall of Punishment",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65048.f6a6394081f5.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65049",
+      "faces": [
+        {
+          "name": "Path of a Thousand Cuts",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65049.405d36c19e7f.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65050",
+      "faces": [
+        {
+          "name": "Blinding Powder",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65050.6f8e3e47e391.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65051",
+      "faces": [
+        {
+          "name": "Caltrops",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65051.6d0aaf2fdff2.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65052",
+      "faces": [
+        {
+          "name": "Flame Spout",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65052.6e198d3f5c74.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65053",
+      "faces": [
+        {
+          "name": "Oil Slick",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65053.96e1d2885ea4.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65054",
+      "faces": [
+        {
+          "name": "Poison Darts",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65054.df1b610e8801.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65055",
+      "faces": [
+        {
+          "name": "Pressure Plate",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65055.e8687f82f870.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65056",
+      "faces": [
+        {
+          "name": "Tripwire",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65056.d1e5b33fd7e5.avif"
+          ]
+        }
+      ],
+      "set": "deadly_contraptions",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65057",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "type": "villain",
+          "stage": "I",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65057.20be9359fa57.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "villain",
+      "quantity": 1
+    },
+    {
+      "code": "65058",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "type": "villain",
+          "stage": "II",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65058.96990f21ebb3.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "villain",
+      "quantity": 1
+    },
+    {
+      "code": "65059",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "type": "villain",
+          "stage": "III",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65059.ed89efef4389.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "villain",
+      "quantity": 1
+    },
+    {
+      "code": "65060",
+      "faces": [
+        {
+          "name": "Dark Invitation",
+          "type": "main_scheme",
+          "stage": "1A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65060a.61bc5a38d931.avif"
+          ]
+        },
+        {
+          "name": "Dark Invitation",
+          "type": "main_scheme",
+          "stage": "1B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65060b.9f582f7dd0ba.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65060a",
+        "65060b"
+      ]
+    },
+    {
+      "code": "65061",
+      "faces": [
+        {
+          "name": "Beast Be Praised",
+          "type": "main_scheme",
+          "stage": "2A",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65061a.1287c8100c96.avif"
+          ]
+        },
+        {
+          "name": "Beast Be Praised",
+          "type": "main_scheme",
+          "stage": "2B",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65061b.1d98b406b7f3.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "villain",
+      "quantity": 1,
+      "aliases": [
+        "65061a",
+        "65061b"
+      ]
+    },
+    {
+      "code": "65062",
+      "faces": [
+        {
+          "name": "Dark Shroud",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65062.fa78f257d1ff.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65063",
+      "faces": [
+        {
+          "name": "Fear Projection",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65063.9af553633e5d.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65064",
+      "faces": [
+        {
+          "name": "Mark of the Wicked",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65064.5598b04b1086.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65065",
+      "faces": [
+        {
+          "name": "Pull of Power",
+          "type": "attachment",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65065.e38338819797.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65066",
+      "faces": [
+        {
+          "name": "Fist",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65066.1ffdf52680fe.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65067",
+      "faces": [
+        {
+          "name": "Hellbride",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65067.a2825387a87a.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65068",
+      "faces": [
+        {
+          "name": "Retainer",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65068.8a7500952143.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65069",
+      "faces": [
+        {
+          "name": "Snakeroot Elders",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65069.15561e3f6c85.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65070",
+      "faces": [
+        {
+          "name": "Veil of Nightmares",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65070.ebc3a908364e.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65071",
+      "faces": [
+        {
+          "name": "Submit or Suffer",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65071.988bcdaeea93.avif"
+          ]
+        }
+      ],
+      "set": "heart_of_shadow",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65072",
+      "faces": [
+        {
+          "name": "Creeping Corruption",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65072a.4edfe85ac44d.avif"
+          ]
+        },
+        {
+          "name": "Creeping Corruption",
+          "type": "upgrade",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65072b.c67d921868dd.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 4,
+      "aliases": [
+        "65072a",
+        "65072b"
+      ]
+    },
+    {
+      "code": "65073",
+      "faces": [
+        {
+          "name": "Aka",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65073.3b8b7a90bc41.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65074",
+      "faces": [
+        {
+          "name": "Tongue of the Beast",
+          "type": "minion",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65074.76d3c46f33a0.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65075",
+      "faces": [
+        {
+          "name": "Binding Ritual",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65075.bd105898d2d2.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 1
+    },
+    {
+      "code": "65076",
+      "faces": [
+        {
+          "name": "Roots of a Black Flower",
+          "type": "side_scheme",
+          "size": "land",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65076.a4436cda2ef3.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65077",
+      "faces": [
+        {
+          "name": "Malediction",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65077.848f405d48ff.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 2
+    },
+    {
+      "code": "65078",
+      "faces": [
+        {
+          "name": "Invasive Thoughts",
+          "type": "treachery",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/65078.4b72f08b83e5.avif"
+          ]
+        }
+      ],
+      "set": "black_flower",
+      "back": "encounter",
+      "quantity": 2
+    }
+  ],
+  "sets": [
+    {
+      "code": "black_flower",
+      "name": "Black Flower",
+      "kind": "modular",
+      "cards": [
+        "65072",
+        "65073",
+        "65074",
+        "65075",
+        "65076",
+        "65077",
+        "65078"
+      ],
+      "setAside": [
+        "65072"
+      ]
+    },
+    {
+      "code": "dark_protege",
+      "name": "Dark Protégé",
+      "kind": "villain",
+      "cards": [
+        "65012",
+        "65013",
+        "65014",
+        "65015",
+        "65016",
+        "65017",
+        "65018",
+        "65019",
+        "65020",
+        "65021",
+        "65022",
+        "65023",
+        "65024",
+        "65025",
+        "65026",
+        "65027"
+      ]
+    },
+    {
+      "code": "deadly_contraptions",
+      "name": "Deadly Contraptions",
+      "kind": "modular",
+      "cards": [
+        "65046",
+        "65047",
+        "65048",
+        "65049",
+        "65050",
+        "65051",
+        "65052",
+        "65053",
+        "65054",
+        "65055",
+        "65056"
+      ]
+    },
+    {
+      "code": "heart_of_shadow",
+      "name": "Heart of Shadow",
+      "kind": "villain",
+      "cards": [
+        "65057",
+        "65058",
+        "65059",
+        "65060",
+        "65061",
+        "65062",
+        "65063",
+        "65064",
+        "65065",
+        "65066",
+        "65067",
+        "65068",
+        "65069",
+        "65070",
+        "65071"
+      ]
+    },
+    {
+      "code": "ninja_swarm",
+      "name": "Ninja Swarm",
+      "kind": "modular",
+      "cards": [
+        "65028",
+        "65029",
+        "65030",
+        "65031",
+        "65032",
+        "65033",
+        "65034",
+        "65035",
+        "65036"
+      ]
+    },
+    {
+      "code": "shadow_labyrinth",
+      "name": "Shadow Labyrinth",
+      "kind": "villain",
+      "cards": [
+        "65037",
+        "65038",
+        "65039",
+        "65040",
+        "65041",
+        "65042",
+        "65043",
+        "65044",
+        "65045"
+      ]
+    },
+    {
+      "code": "shadows_in_the_night",
+      "name": "Shadows in the Night",
+      "kind": "villain",
+      "cards": [
+        "65001",
+        "65002",
+        "65003",
+        "65004",
+        "65005",
+        "65006",
+        "65007",
+        "65008",
+        "65009",
+        "65010",
+        "65011"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "shadows_in_the_night",
+      "name": "Shadows in the Night",
+      "pack": "shadowland",
+      "villainSet": "shadows_in_the_night",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "65012",
+            "65013",
+            "65014",
+            "65015",
+            "65016",
+            "65017"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "65001",
+            "65002"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "65001",
+              "face": 0
+            },
+            "villain": {
+              "card": "65012",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "65003",
+              "face": 0
+            },
+            {
+              "card": "65004",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "65001",
+              "face": 0
+            },
+            "villain": {
+              "card": "65012",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "65003",
+              "face": 0
+            },
+            {
+              "card": "65004",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "setAside": [
+        "65018",
+        "65019",
+        "65020",
+        "65021",
+        "65022",
+        "65023",
+        "65024",
+        "65025",
+        "65026",
+        "65027"
+      ],
+      "recommended": [
+        "ninja_swarm"
+      ]
+    },
+    {
+      "id": "shadow_labyrinth",
+      "name": "Shadow Labyrinth",
+      "pack": "shadowland",
+      "villainSet": "shadow_labyrinth",
+      "sets": [
+        "deadly_contraptions"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "65037"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "65038",
+            "65039"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "65038",
+              "face": 0
+            },
+            "villain": {
+              "card": "65037",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "65038",
+              "face": 0
+            },
+            "villain": {
+              "card": "65037",
+              "face": 0
+            }
+          }
+        }
+      },
+      "setAside": [
+        "65012",
+        "65013",
+        "65014",
+        "65015",
+        "65016",
+        "65017",
+        "65018",
+        "65019",
+        "65020",
+        "65021",
+        "65022",
+        "65023",
+        "65024",
+        "65025",
+        "65026",
+        "65027"
+      ],
+      "recommended": [
+        "ninja_swarm"
+      ],
+      "decks": [
+        {
+          "key": "traps",
+          "label": "Trap",
+          "cards": [
+            "65040",
+            "65050",
+            "65051",
+            "65052",
+            "65053",
+            "65054",
+            "65055",
+            "65056"
+          ],
+          "discard": "own"
+        }
+      ]
+    },
+    {
+      "id": "heart_of_shadow",
+      "name": "Heart of Shadow",
+      "pack": "shadowland",
+      "villainSet": "heart_of_shadow",
+      "sets": [
+        "black_flower"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "65057",
+            "65058",
+            "65059"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "65060",
+            "65061"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "65060",
+              "face": 0
+            },
+            "villain": {
+              "card": "65058",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "65060",
+              "face": 0
+            },
+            "villain": {
+              "card": "65057",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "ninja_swarm"
+      ]
+    }
+  ]
+}
