@@ -188,20 +188,26 @@ function stars(layer: StarLayer): string {
 }
 
 /*
-  A faint nebula, as large as its box: violet and dim magenta in the top left corner, deep teal in the
-  bottom right one, broken into clouds by a noise mask, over a softer unbroken wash of the same.
+  A faint nebula, as large as its box: a violet cloud in the middle of the screen, a dim magenta one a
+  little off its centre so that the two do not read as a disc, and deep teal in the bottom right
+  corner, broken into clouds by a noise mask, over a softer unbroken wash of the same.
+  A radius in % is of the box's diagonal over √2: 32 % fades out before the edges both on a 16:10
+  screen (384px of a 1440×900 one, its top 450px away) and on a tall phone (210px of a 390×844 one,
+  its sides 195px away, nearly gone by then). Cards lie in the middle: at the densest of the cloud, the
+  villain's purple and the seat colours still pass 4.5:1 on it.
 */
 function nebula(): string {
   return svg(
     'width="100%" height="100%"',
     `<defs>
-  <radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="70%">
-    <stop offset="0" stop-color="#7448a8" stop-opacity="0.22"/>
-    <stop offset="0.5" stop-color="#5e3a8c" stop-opacity="0.07"/>
+  <radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="50%" cy="50%" r="32%">
+    <stop offset="0" stop-color="#7448a8" stop-opacity="0.16"/>
+    <stop offset="0.45" stop-color="#5e3a8c" stop-opacity="0.07"/>
+    <stop offset="0.8" stop-color="#5e3a8c" stop-opacity="0.015"/>
     <stop offset="1" stop-color="#5e3a8c" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="magenta" gradientUnits="userSpaceOnUse" cx="22%" cy="6%" r="32%">
-    <stop offset="0" stop-color="#8c3a78" stop-opacity="0.12"/>
+  <radialGradient id="magenta" gradientUnits="userSpaceOnUse" cx="44%" cy="42%" r="20%">
+    <stop offset="0" stop-color="#8c3a78" stop-opacity="0.08"/>
     <stop offset="1" stop-color="#8c3a78" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="teal" gradientUnits="userSpaceOnUse" cx="100%" cy="100%" r="60%">
