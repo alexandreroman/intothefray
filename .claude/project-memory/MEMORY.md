@@ -60,6 +60,7 @@
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
 - [Shadowland scenarios](references/project_shadowland_scenarios.md) — hand-written records; Dark Protégé pick manual; trap deck; English only
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
+- [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per difficulty; Stage 3 deck; no obligations
 - [Encounter cards in a player's cards](references/project_encounter_cards_in_player_cards.md) — deck, hand, discard hold encounter cards
 - [Scenario out-of-play areas](references/project_scenario_areas.md) — curated `areas` (The Collection): public pile, star chip before victory
 - [Campaign player card backs](references/project_campaign_card_backs.md) — faction campaign + player card type gets the player back

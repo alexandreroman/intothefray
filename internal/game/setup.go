@@ -266,6 +266,9 @@ type tableBuilder struct {
 	// selfContained tells that the scenario uses only its own cards: heroes
 	// bring no obligation and no nemesis set.
 	selfContained bool
+	// noObligations tells that heroes bring no obligation, while their nemesis
+	// sets are set aside as usual (see pack.Scenario.NoObligations).
+	noObligations bool
 }
 
 // newCard creates one card instance. The code may be any alias; the card
@@ -407,6 +410,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	apart := map[string]bool{}
 	b.apart = apart
 	b.selfContained = scenario.SelfContained
+	b.noObligations = scenario.NoObligations
 
 	// The scenario's own out-of-play areas lie with the victory display.
 	for _, area := range scenario.Areas {
@@ -497,13 +501,27 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		}
 		apart[c.Code] = true
 	}
-	for _, code := range scenario.SetAside {
+	// The cards set aside at this difficulty only come after the scenario's
+	// own, so a scenario without any draws the same card ids for a seed.
+	setAside := slices.Concat(scenario.SetAside, start.SetAside)
+	for _, code := range setAside {
 		c, _, err := b.newEncounterCard(code)
 		if err != nil {
 			return pack.Scenario{}, err
 		}
 		b.pushToPile(PileScenarioAside, c)
 		apart[c.Code] = true
+	}
+	// A villain-set card another difficulty sets aside, and this one does not,
+	// is out of the game: Standard Kang's later versions in an Expert game.
+	for _, other := range scenario.Start {
+		for _, code := range other.SetAside {
+			canonical, err := b.canonical(code)
+			if err != nil {
+				return pack.Scenario{}, err
+			}
+			apart[canonical] = true
+		}
 	}
 
 	// The sets the scenario requires come right after the villain set, so a
@@ -918,7 +936,7 @@ func (b *tableBuilder) setupPlayer(seat int, deck *DeckChoice) error {
 		b.table.FirstPlayer = &spot
 	}
 
-	if hero.Obligation != "" && !b.selfContained {
+	if hero.Obligation != "" && !b.selfContained && !b.noObligations {
 		c, _, err := b.newEncounterCard(hero.Obligation)
 		if err != nil {
 			return err

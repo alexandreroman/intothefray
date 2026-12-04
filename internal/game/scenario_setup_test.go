@@ -17,7 +17,8 @@ import (
 // and side schemes lie in the row, the same one with decks of the standard size, one whose encounter deck leaves a
 // villain-set card over, one with an ordered deck, and
 // a classic one whose scenario decks take villain-set cards, by set and by card, and a modular set's cards, and two
-// that require an encounter set: a classic one and a self-contained one with its own encounter deck.
+// that require an encounter set: a classic one and a self-contained one with its own encounter deck, and a classic one
+// that sets cards aside at one difficulty only, one of them from an Expert set, and whose heroes bring no obligation.
 func setupCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
 	card := func(code, kind string, size pack.Size, qty int) pack.Card {
@@ -31,6 +32,11 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 	hero := card("01001", "hero", pack.SizeStd, 1)
 	hero.Aliases = []string{"01001a"}
 	hero.Faces = append(hero.Faces, pack.Face{Name: "Alter", Type: "alter_ego", Size: pack.SizeStd, Images: []string{"x"}})
+	// The lobby tells the set of a set-aside card from the card.
+	expertFirst := card("30011", "villain", pack.SizeStd, 1)
+	expertFirst.Set = "vs_k_exp"
+	expertLater := card("30012", "villain", pack.SizeStd, 1)
+	expertLater.Set = "vs_k_exp"
 
 	file := pack.PackFile{
 		Code: "t",
@@ -56,6 +62,11 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			card("21003", "attachment", pack.SizeStd, 2),
 			// An encounter set a scenario requires.
 			card("22001", "minion", pack.SizeStd, 2),
+			// A scenario with later villains set aside, Standard and Expert.
+			card("30001", "villain", pack.SizeStd, 1), card("30002", "villain", pack.SizeStd, 1),
+			card("30003", "main_scheme", pack.SizeLand, 1), card("30004", "side_scheme", pack.SizeLand, 2),
+			card("30005", "minion", pack.SizeStd, 2),
+			expertFirst, expertLater,
 		},
 		Sets: []pack.Set{
 			{Code: "hset", Name: "Hero", Kind: "hero", Cards: []string{"01001"}},
@@ -74,6 +85,9 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			},
 			{Code: "vs_d_side", Name: "Decks side schemes", Kind: "modular", Cards: []string{"21001", "21002"}},
 			{Code: "req", Name: "Required", Kind: "modular", Cards: []string{"22001"}},
+			{Code: "vs_k", Name: "Later", Kind: "villain", Cards: []string{"30001", "30002", "30003", "30004", "30005"}},
+			// The sources type Expert Kang as a modular set.
+			{Code: "vs_k_exp", Name: "Expert Later", Kind: "modular", Cards: []string{"30011", "30012"}},
 			// Side decks, one per discard rule.
 			{Code: "side_owner", Name: "Web", Kind: "hero_special", Cards: []string{}, Side: &pack.SideDeck{Label: "Web"}},
 			{
@@ -178,6 +192,24 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 				}},
 			},
 			{
+				ID: "later", VillainSet: "vs_k", NoObligations: true,
+				Piles: []pack.Pile{
+					{Key: "villain", Label: "Villain", Cards: []string{"30001", "30011"}},
+					{Key: "scheme", Label: "Scheme", Cards: []string{"30003"}},
+				},
+				SetAside: []string{"30004", "30004"},
+				Start: map[pack.Difficulty]pack.Start{
+					pack.Standard: {
+						Top:      map[string]pack.FaceRef{"villain": {Card: "30001"}, "scheme": {Card: "30003"}},
+						SetAside: []string{"30002"},
+					},
+					pack.Expert: {
+						Top:      map[string]pack.FaceRef{"villain": {Card: "30011"}, "scheme": {Card: "30003"}},
+						SetAside: []string{"30012"},
+					},
+				},
+			},
+			{
 				ID: "required_own_deck", VillainSet: "vs_o", SelfContained: true, Sets: []string{"req"},
 				Piles: []pack.Pile{{Key: "v1", Label: "One", Cards: []string{"10001", "10002"}}},
 				Decks: []pack.ScenarioDeck{{Key: "da", Label: "Deck A", Sets: []string{"sa"}, Encounter: true}},
@@ -204,11 +236,17 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 	return cat
 }
 
-// scenarioTable runs the scenario setup of the in-test catalog on a table of one seat.
+// scenarioTable runs the Standard scenario setup of the in-test catalog on a table of one seat.
 func scenarioTable(t *testing.T, id string) (*tableBuilder, error) {
 	t.Helper()
+	return scenarioTableAt(t, id, pack.Standard)
+}
+
+// scenarioTableAt runs the scenario setup of the in-test catalog at the given difficulty on a table of one seat.
+func scenarioTableAt(t *testing.T, id string, difficulty pack.Difficulty) (*tableBuilder, error) {
+	t.Helper()
 	b := &tableBuilder{cat: setupCatalog(t), rng: newTestRNG(), table: newEmptyTable(1)}
-	scenario, err := b.setupScenario(LobbyConfig{Scenario: id, Difficulty: pack.Standard})
+	scenario, err := b.setupScenario(LobbyConfig{Scenario: id, Difficulty: difficulty})
 	if err != nil {
 		return b, err
 	}
@@ -720,5 +758,84 @@ func TestSetupMarksLeaderStageAsVillain(t *testing.T) {
 
 	if want := map[string]int{"thr": 1}; !maps.Equal(next.Tokens, want) {
 		t.Errorf("Iron Man II tokens = %v, want %v", next.Tokens, want)
+	}
+}
+
+// TestSetAsideAtOneDifficulty checks the cards a scenario sets aside at one
+// difficulty only: they follow its own set-aside cards on the set-aside pile,
+// one per code listed, and the cards another difficulty sets aside are out of
+// the game, neither created nor in the encounter deck.
+func TestSetAsideAtOneDifficulty(t *testing.T) {
+	tests := []struct {
+		difficulty pack.Difficulty
+		aside      []string // in pile order, bottom first
+		outOfGame  string
+	}{
+		{pack.Standard, []string{"30004", "30004", "30002"}, "30012"},
+		{pack.Expert, []string{"30004", "30004", "30012"}, "30002"},
+	}
+	for _, tt := range tests {
+		t.Run(string(tt.difficulty), func(t *testing.T) {
+			b, err := scenarioTableAt(t, "later", tt.difficulty)
+			if err != nil {
+				t.Fatal(err)
+			}
+			table := b.table
+
+			var aside []string
+			for _, id := range table.Piles[PileScenarioAside].Cards {
+				aside = append(aside, table.Cards[id].Code)
+			}
+			if !slices.Equal(aside, tt.aside) {
+				t.Errorf("set-aside pile = %v, want %v", aside, tt.aside)
+			}
+			for _, c := range table.Cards {
+				if c.Code == tt.outOfGame {
+					t.Errorf("card %s is in pile %q, want it out of the game", c.Code, c.Pile)
+				}
+			}
+			// Only the minions of the villain set are left for the encounter deck.
+			if got := codesOf(table, table.Piles[PileEncounter].Cards); !slices.Equal(got, []string{"30005", "30005"}) {
+				t.Errorf("encounter deck = %v, want the two copies of 30005", got)
+			}
+		})
+	}
+}
+
+// TestNoObligationsKeepsNemesis checks that a scenario whose heroes bring no
+// obligation still sets their nemesis set aside.
+func TestNoObligationsKeepsNemesis(t *testing.T) {
+	b, err := scenarioTable(t, "later")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.setupPlayer(0, &DeckChoice{Hero: "01001a"}); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, c := range b.table.Cards {
+		if c.Code == "01090" {
+			t.Errorf("obligation 01090 is in pile %q, want it out of the game", c.Pile)
+		}
+	}
+	nemesis := b.table.Piles["aside:"+string(PlayerArea(0))].Cards
+	if got := codesOf(b.table, nemesis); !slices.Equal(got, []string{"02001"}) {
+		t.Errorf("player set-aside pile = %v, want the nemesis set [02001]", got)
+	}
+}
+
+// TestConfigRejectsDifficultySetAsideSetAsModular checks that a set with a card
+// the scenario sets aside at one difficulty only, as Expert Kang's, is no
+// modular set to pick, whatever the difficulty.
+func TestConfigRejectsDifficultySetAsideSetAsModular(t *testing.T) {
+	cat := setupCatalog(t)
+	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+		cfg := LobbyConfig{Scenario: "later", Difficulty: difficulty, Modulars: []string{"vs_k_exp"}}
+
+		err := validateConfig(cfg, cat)
+
+		if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), `"vs_k_exp" is already part of scenario "later"`) {
+			t.Errorf("%s: got error %v, want the Expert set rejected as a modular set", difficulty, err)
+		}
 	}
 }

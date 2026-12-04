@@ -61,6 +61,10 @@ type ScenarioDef struct {
 	Decks []pack.ScenarioDeck `json:"decks,omitempty"`
 	// SelfContained scenarios use only their own cards: no modular set is picked.
 	SelfContained bool `json:"selfContained,omitempty"`
+	// NoObligations keeps the heroes' obligations out of the encounter deck,
+	// for a scenario whose setup removes them from the game, as Kang's does.
+	// The nemesis sets are still set aside.
+	NoObligations bool `json:"noObligations,omitempty"`
 	// Active is the key of the stage the active counter starts under.
 	Active string `json:"active,omitempty"`
 	// MainSchemes lists the main scheme sets the scenario is played with, for

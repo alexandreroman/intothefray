@@ -704,9 +704,12 @@
       "name": "Kang",
       "pack": "toafk",
       "image": "https://img.intothefray.xyz/cards/en/11001.8efcd2e43016.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "temporal"
+      ],
+      "sets": [
+        "exp_kang"
       ]
     },
     {
@@ -1633,17 +1636,6 @@
       "localized": {
         "fr": {
           "name": "Les Anachronautes"
-        }
-      }
-    },
-    {
-      "code": "exp_kang",
-      "name": "Expert Kang",
-      "pack": "toafk",
-      "kind": "modular",
-      "localized": {
-        "fr": {
-          "name": "Kang Expert"
         }
       }
     },

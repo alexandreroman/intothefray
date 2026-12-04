@@ -149,8 +149,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 35 {
-			t.Errorf("supported scenarios = %d, want 35", supported)
+		if supported != 36 {
+			t.Errorf("supported scenarios = %d, want 36", supported)
 		}
 	})
 }
@@ -613,6 +613,216 @@ func TestEmbeddedRiseOfRedSkull(t *testing.T) {
 			})
 		}
 	}
+}
+
+// TestEmbeddedOnceAndFutureKang checks the Kang scenario of The Once and
+// Future Kang: Kang I and the main schemes of stages 1, 2 and 4 on their
+// stages, the four stage 3 schemes in a deck of their own laid out with the
+// main scheme, the four Kang's Dominion and the Kang II and III versions of the
+// difficulty set aside, those of the other difficulty out of the game, and no
+// hero obligation, the nemesis sets still set aside.
+func TestEmbeddedOnceAndFutureKang(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	const (
+		stage3Deck    = "sdeck:stage3"
+		kangsDominion = "11023"
+	)
+	stage3 := []string{"11009", "11010", "11011", "11012"}
+	stages := []pack.Pile{
+		{Key: "villain", Label: "Villain", Cards: []string{"11001", "11034"}},
+		{Key: "scheme", Label: "Main scheme", Cards: []string{"11007", "11008", "11013"}, Deck: "stage3"},
+	}
+	standardLater := []string{"11002", "11003", "11004", "11005", "11006"}
+	expertLater := []string{"11035", "11036", "11037", "11038", "11039"}
+	allKangs := slices.Concat([]string{"11001", "11034"}, standardLater, expertLater)
+
+	tests := []struct {
+		difficulty pack.Difficulty
+		// first is the Kang I the villain stage starts on.
+		first string
+		// later are the Kang II and III versions set aside, outOfGame those of
+		// the other difficulty.
+		later     []string
+		outOfGame []string
+	}{
+		{pack.Standard, "11001", standardLater, expertLater},
+		{pack.Expert, "11034", expertLater, standardLater},
+	}
+
+	t.Run("index", func(t *testing.T) {
+		ref := scenarioRef(t, cat, "kang")
+		if !ref.Supported || ref.SelfContained || ref.Pack != "toafk" || !slices.Equal(ref.Sets, []string{"exp_kang"}) ||
+			!slices.Equal(ref.Recommended, []string{"temporal"}) {
+			t.Errorf("kang ref = %+v, want supported, not self-contained, in pack toafk, with sets [exp_kang] "+
+				"and Temporal recommended", ref)
+		}
+		// Expert Kang holds villains: the lobby does not offer it as a
+		// modular set.
+		if set, ok := cat.Set("exp_kang"); !ok || !set.Unlisted {
+			t.Errorf("set exp_kang = %+v, want unlisted", set)
+		}
+		if slices.ContainsFunc(cat.Index().Sets, func(ref pack.SetRef) bool { return ref.Code == "exp_kang" }) {
+			t.Error("the index offers exp_kang")
+		}
+	})
+
+	t.Run("starts", func(t *testing.T) {
+		scenario, ok := cat.Scenario("kang")
+		if !ok {
+			t.Fatal("scenario kang not found")
+		}
+		if !slices.EqualFunc(scenario.Piles, stages, samePile) {
+			t.Errorf("stages = %+v, want %+v", scenario.Piles, stages)
+		}
+		if !scenario.NoObligations || scenario.SelfContained {
+			t.Errorf("noObligations = %v, selfContained = %v, want no obligations and not self-contained",
+				scenario.NoObligations, scenario.SelfContained)
+		}
+		wantDecks := []pack.ScenarioDeck{
+			{Key: "stage3", Label: "Stage 3 schemes", Cards: stage3, Discard: pack.DiscardNone},
+		}
+		if !slices.EqualFunc(scenario.Decks, wantDecks, func(a, b pack.ScenarioDeck) bool {
+			return a.Key == b.Key && a.Label == b.Label && slices.Equal(a.Cards, b.Cards) && len(a.Sets) == 0 &&
+				a.Discard == b.Discard && a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
+		}) {
+			t.Errorf("decks = %+v, want %+v", scenario.Decks, wantDecks)
+		}
+		if want := slices.Repeat([]string{kangsDominion}, 4); !slices.Equal(scenario.SetAside, want) {
+			t.Errorf("set aside = %v, want %v", scenario.SetAside, want)
+		}
+		for _, tt := range tests {
+			start := scenario.Start[tt.difficulty]
+			wantTop := map[string]pack.FaceRef{"villain": {Card: tt.first}, "scheme": {Card: "11007"}}
+			if !maps.Equal(start.Top, wantTop) {
+				t.Errorf("%s tops = %v, want %v", tt.difficulty, start.Top, wantTop)
+			}
+			if len(start.InPlay) != 0 || !slices.Equal(start.SetAside, tt.later) {
+				t.Errorf("%s in play = %v, set aside = %v, want none in play and %v set aside",
+					tt.difficulty, start.InPlay, start.SetAside, tt.later)
+			}
+		}
+	})
+
+	hero, ok := cat.HeroByIdentity("01001a")
+	if !ok || hero.Obligation == "" || hero.Nemesis == "" {
+		t.Fatalf("hero 01001a = %+v, want one with an obligation and a nemesis set", hero)
+	}
+	nemesis, ok := cat.Set(hero.Nemesis)
+	if !ok {
+		t.Fatalf("no nemesis set %s", hero.Nemesis)
+	}
+
+	for _, tt := range tests {
+		t.Run(string(tt.difficulty), func(t *testing.T) {
+			cfg := game.LobbyConfig{Scenario: "kang", Difficulty: tt.difficulty, Modulars: []string{}}
+			table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+			// Kang I and Kang's Arrival start on their first face, the other
+			// main schemes waiting in the main scheme stage.
+			tops := map[string]string{"villain": tt.first, "scheme": "11007"}
+			if len(table.Stages) != len(stages) {
+				t.Fatalf("%d stages, want %d", len(table.Stages), len(stages))
+			}
+			for i, stage := range table.Stages {
+				if stage.Key != stages[i].Key {
+					t.Errorf("stage %d = %s, want %s", i, stage.Key, stages[i].Key)
+					continue
+				}
+				current := table.Cards[stage.Current]
+				if current.Code != tops[stage.Key] || current.Face != 0 {
+					t.Errorf("stage %s shows %s face %d, want %s face 0", stage.Key, current.Code, current.Face,
+						tops[stage.Key])
+				}
+				if got := pileCodes(table, stage.Cards); !slices.Equal(got, stages[i].Cards) {
+					t.Errorf("stage %s holds %v, want %v", stage.Key, got, stages[i].Cards)
+				}
+			}
+
+			// The stage 3 schemes wait face down in their own deck, never
+			// discarded, laid out right before the main scheme.
+			deck := table.Piles[stage3Deck]
+			if deck == nil {
+				t.Fatalf("no pile %s", stage3Deck)
+			}
+			if got := pileCodes(table, deck.Cards); deck.Kind != game.KindScenarioDeck || deck.Discard != "" ||
+				!slices.Equal(got, stage3) {
+				t.Errorf("%s = kind %s, discard %q, cards %v, want a scenario deck of %v discarded nowhere",
+					stage3Deck, deck.Kind, deck.Discard, got, stage3)
+			}
+			villainX := table.Cards[table.Stages[0].Current].X
+			schemeX := table.Cards[table.Stages[1].Current].X
+			if deck.X <= villainX || deck.X >= schemeX {
+				t.Errorf("%s at x %d, want it between the villain (%d) and the main scheme (%d)",
+					stage3Deck, deck.X, villainX, schemeX)
+			}
+
+			// The four Kang's Dominion and the later Kangs of this difficulty
+			// are set aside; those of the other difficulty are out of the game.
+			wantAside := slices.Concat(slices.Repeat([]string{kangsDominion}, 4), tt.later)
+			slices.Sort(wantAside)
+			if got := pileCodes(table, table.Piles[game.PileScenarioAside].Cards); !slices.Equal(got, wantAside) {
+				t.Errorf("scenario set-aside pile = %v, want %v", got, wantAside)
+			}
+			for _, code := range tt.outOfGame {
+				if places := placesOf(table, code); len(places) != 0 {
+					t.Errorf("copies of %s lie in %v, want none", code, places)
+				}
+			}
+
+			// No Kang, of either difficulty, joins the encounter deck; the
+			// other cards of the villain set do.
+			for _, code := range allKangs {
+				if slices.Contains(placesOf(table, code), game.PileEncounter) {
+					t.Errorf("Kang %s is in the encounter deck", code)
+				}
+			}
+			want := encounterPlaces(t, cat, []string{"kang"})
+			placed := slices.Concat(allKangs, stages[1].Cards, stage3, []string{kangsDominion})
+			for _, code := range placed {
+				delete(want, code)
+			}
+			for code, places := range want {
+				if got := placesOf(table, code); !slices.Equal(got, places) {
+					t.Errorf("copies of %s lie in %v, want %v", code, got, places)
+				}
+			}
+
+			// The hero's obligation is out of the game; the nemesis set waits
+			// aside for Kang's Wrath 4B.
+			if places := placesOf(table, hero.Obligation); len(places) != 0 {
+				t.Errorf("obligation %s lies in %v, want it out of the game", hero.Obligation, places)
+			}
+			aside := table.Piles["aside:"+string(game.PlayerArea(0))]
+			if aside == nil {
+				t.Fatal("no player set-aside pile")
+			}
+			for _, code := range nemesis.Cards {
+				if places := placesOf(table, code); len(places) == 0 || slices.ContainsFunc(places, func(place string) bool {
+					return place != aside.ID
+				}) {
+					t.Errorf("nemesis card %s lies in %v, want it on %s", code, places, aside.ID)
+				}
+			}
+		})
+	}
+
+	// With the sets a lobby would bring, every card of the encounter sets
+	// exists exactly as many times as printed. Only Standard has them all:
+	// Expert takes the Standard Kang II and III versions out of the game.
+	t.Run("standard/copies", func(t *testing.T) {
+		checkLobbyCopies(t, cat, "kang", pack.Standard)
+	})
+}
+
+// pileCodes returns the codes of the cards with the given ids, sorted.
+func pileCodes(table *game.Table, ids []string) []string {
+	codes := make([]string, 0, len(ids))
+	for _, id := range ids {
+		codes = append(codes, table.Cards[id].Code)
+	}
+	slices.Sort(codes)
+	return codes
 }
 
 // TestEmbeddedGalaxysMostWanted checks the five scenarios of The Galaxy's
@@ -1751,6 +1961,9 @@ func TestEmbeddedDataInvariants(t *testing.T) {
 					}
 					for _, ref := range start.InPlay {
 						requireFace(t, what, ref)
+					}
+					for _, code := range start.SetAside {
+						requireCard(t, what, code)
 					}
 				}
 			}

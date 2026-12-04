@@ -59,6 +59,7 @@
   "hydra_camp": {"unlisted": true},
   "expcamp": {"unlisted": true},
   "exper_weapon": {"unlisted": true},
+  "exp_kang": {"unlisted": true},
   "ship_command": {
     "inPlay": {
       "standard": [{"card": "16142", "face": 0}],

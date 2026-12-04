@@ -1460,7 +1460,8 @@
         "11037",
         "11038",
         "11039"
-      ]
+      ],
+      "unlisted": true
     },
     {
       "code": "kang",
@@ -1520,6 +1521,97 @@
         "11032",
         "11033"
       ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "kang",
+      "name": "Kang",
+      "pack": "toafk",
+      "villainSet": "kang",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "11001",
+            "11034"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "11007",
+            "11008",
+            "11013"
+          ],
+          "deck": "stage3"
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "11007",
+              "face": 0
+            },
+            "villain": {
+              "card": "11034",
+              "face": 0
+            }
+          },
+          "setAside": [
+            "11035",
+            "11036",
+            "11037",
+            "11038",
+            "11039"
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "11007",
+              "face": 0
+            },
+            "villain": {
+              "card": "11001",
+              "face": 0
+            }
+          },
+          "setAside": [
+            "11002",
+            "11003",
+            "11004",
+            "11005",
+            "11006"
+          ]
+        }
+      },
+      "setAside": [
+        "11023",
+        "11023",
+        "11023",
+        "11023"
+      ],
+      "recommended": [
+        "temporal"
+      ],
+      "decks": [
+        {
+          "key": "stage3",
+          "label": "Stage 3 schemes",
+          "cards": [
+            "11009",
+            "11010",
+            "11011",
+            "11012"
+          ],
+          "discard": "none"
+        }
+      ],
+      "noObligations": true
     }
   ]
 }

@@ -266,6 +266,11 @@ type ScenarioArea struct {
 type Start struct {
 	Top    map[string]FaceRef `json:"top"`
 	InPlay []FaceRef          `json:"inPlay,omitempty"`
+	// SetAside lists the cards set aside at this difficulty only, one card per
+	// code listed, after the scenario's own set-aside cards: Kang's later
+	// versions, Standard or Expert. A villain-set card another difficulty sets
+	// aside and this one does not is out of the game at this difficulty.
+	SetAside []string `json:"setAside,omitempty"`
 }
 
 // Scenario is a hand-curated scenario setup.
@@ -284,6 +289,10 @@ type Scenario struct {
 	Decks       []ScenarioDeck       `json:"decks,omitempty"`
 	// SelfContained scenarios use only their own cards.
 	SelfContained bool `json:"selfContained,omitempty"`
+	// NoObligations keeps the heroes' obligations out of the encounter deck,
+	// as Kang's setup removes them from the game; their nemesis sets are set
+	// aside as usual.
+	NoObligations bool `json:"noObligations,omitempty"`
 	// Active is the key of the stage the active counter starts under; empty
 	// when the scenario has no active counter.
 	Active string `json:"active,omitempty"`
@@ -339,8 +348,8 @@ type ScenarioRef struct {
 	// Sets lists the encounter sets that come with the scenario besides its
 	// villain set, which the lobby does not offer as modular sets: the sets its
 	// rules add to the villain set (Scenario.Sets), then those with a card it
-	// sets aside (Scenario.SetAside), such as the Ship Command set Escape the
-	// Museum sets aside whole.
+	// sets aside (Scenario.SetAside, then Start.SetAside), such as the Ship
+	// Command set Escape the Museum sets aside whole.
 	Sets []string `json:"sets,omitempty"`
 	// Localized holds the overrides of the entry per language code, e.g. "fr".
 	Localized map[string]Localized `json:"localized,omitempty"`

@@ -408,6 +408,35 @@ func TestLoadReadsMainSchemes(t *testing.T) {
 	}
 }
 
+func TestLoadReadsNoObligationsAndDifficultySetAside(t *testing.T) {
+	dir := t.TempDir()
+	scenarios := filepath.Join(dir, "scenarios")
+	if err := os.Mkdir(scenarios, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","noObligations":true,"piles":[` + stageV + `],` +
+		`"start":{"standard":{"top":{"v":{"card":"1","face":0}},"setAside":["3"]},` +
+		`"expert":{"top":{"v":{"card":"2","face":0}},"setAside":["4","5"]}}}`
+	if err := os.WriteFile(filepath.Join(scenarios, "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := loaded.Scenarios[0]
+	if !def.NoObligations {
+		t.Error("got noObligations false, want true")
+	}
+	if got := def.Start[pack.Standard].SetAside; !reflect.DeepEqual(got, []string{"3"}) {
+		t.Errorf("got standard set-aside %v, want [3]", got)
+	}
+	if got := def.Start[pack.Expert].SetAside; !reflect.DeepEqual(got, []string{"4", "5"}) {
+		t.Errorf("got expert set-aside %v, want [4 5]", got)
+	}
+}
+
 func TestLoadRejectsBadMainSchemes(t *testing.T) {
 	tests := []struct{ name, content, want string }{
 		{
