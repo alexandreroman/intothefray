@@ -1,6 +1,6 @@
 ---
 name: "Moving card stacks"
-description: "A stack is a chain; new cards go to its end, offset down-right, the first under a scheme centred on it; the main card moves the whole stack, a tucked card moves alone (drag, or Detach on touch)"
+description: "A stack is a chain; new cards go to its end, offset down-right, the first under a scheme centred on it unless hidden there; the main card moves the whole stack, a tucked card moves alone (drag, or Detach on touch)"
 type: project
 ---
 
@@ -29,16 +29,19 @@ down and to the right of the previous one, `attachOffsetX` (10) right and
 `attachOffsetY` (20) below, so every card stays readable. Under a main card
 that shows a scheme face up (main scheme, side scheme or player side
 scheme), the first tucked card is centred on it on both axes, as players lay
-a card on a scheme, but never past the table's top or left edge
-(coordinates stay at 0 or more); the cards after it keep the usual offset
-from the card before them. The server knows each face's size and whether it
-is a scheme from `Card.Shapes`, filled at setup from the catalog, and sizes a
-card as the client draws it (face down: a portrait back). A flip or a stage
-change of a stacked card places its stack again, Zs untouched. The client does
-not predict that spot: a drop lands where it was let go and slides to the
-server's layout. The chain takes fresh Zs from `NextZ` (unique, positive),
-the main card on top and each card beneath the previous one, which brings
-the stack to the top of the table as a move does.
+a card on a scheme, but never past the table's top or left edge (coordinates
+stay at 0 or more); the cards after it keep the usual offset from the card
+before them. A first card whose box fits within the scheme's (a side scheme
+under a main scheme, such as Kang's Dominion under Kang's Wrath) would lie
+hidden there: it takes the usual offset instead. The server knows each
+face's size and whether it is a scheme from `Card.Shapes`, filled at setup
+from the catalog, and sizes a card as the client draws it (face down: a
+portrait back). A flip or a stage change of a stacked card places its stack
+again, Zs untouched. The client does not predict that spot: a drop lands
+where it was let go and slides to the server's layout. The chain takes fresh
+Zs from `NextZ` (unique, positive), the main card on top and each card
+beneath the previous one, which brings the stack to the top of the table as
+a move does.
 
 Moving the main card moves the whole stack. Moving a tucked card takes it
 alone: the chain closes (the next card attaches to the previous one) and the

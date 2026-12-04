@@ -105,9 +105,9 @@ func checkIntegrity(t *testing.T, table *Table) {
 // following the cards it is tucked under leads to a main card without a
 // cycle, and each tucked card lies beneath the card it is tucked under,
 // attachOffsetX to the right of and attachOffsetY below it, except the first
-// one under a main card showing a scheme, which lies centred on it but not
-// past the top or left edge of the table. Every table card has a Z of its
-// own, above 0.
+// one under a main card showing a scheme that it reaches past (see
+// centresOnScheme), which lies centred on it but not past the top or left
+// edge of the table. Every table card has a Z of its own, above 0.
 func checkStacks(t *testing.T, table *Table) {
 	t.Helper()
 	tuckedUnder := map[string]string{}
@@ -147,7 +147,7 @@ func checkStacks(t *testing.T, table *Table) {
 		}
 		above := table.Cards[c.Parent]
 		wantX, wantY := above.X+attachOffsetX, above.Y+attachOffsetY
-		if above == main && showsScheme(main) {
+		if above == main && centresOnScheme(main, c) {
 			mainWidth, mainHeight := tableBox(main)
 			width, height := tableBox(c)
 			wantX = max(0, main.X+(mainWidth-width)/2)

@@ -376,13 +376,14 @@ func (t *Table) layOutStack(main *Card) {
 // placeStack places the tucked cards of the stack of main, a main card, and
 // leaves every Z as it is. Each tucked card lies attachOffsetX to the right of
 // and attachOffsetY below the card it is tucked under, so that every card
-// stays readable, except the first one under a main card that shows a scheme:
-// it lies centred on the scheme, as players lay a card they put on it, but
-// never past the top or left edge of the table.
+// stays readable, except the first one under a main card that shows a scheme,
+// when centring leaves part of it in sight (see centresOnScheme): it lies
+// centred on the scheme, as players lay a card they put on it, but never past
+// the top or left edge of the table.
 func (t *Table) placeStack(main *Card) {
 	above := main
 	for _, c := range t.chain(main) {
-		if above == main && showsScheme(main) {
+		if above == main && centresOnScheme(main, c) {
 			mainWidth, mainHeight := tableBox(main)
 			width, height := tableBox(c)
 			c.X = max(0, main.X+(mainWidth-width)/2)
@@ -393,6 +394,19 @@ func (t *Table) placeStack(main *Card) {
 		}
 		above = c
 	}
+}
+
+// centresOnScheme tells whether c, tucked first under main, lies centred on
+// it: main shows a scheme and c reaches past the scheme's box on at least one
+// axis. A card whose box fits within the scheme's would lie hidden beneath it,
+// so it takes the usual offset instead.
+func centresOnScheme(main, c *Card) bool {
+	if !showsScheme(main) {
+		return false
+	}
+	mainWidth, mainHeight := tableBox(main)
+	width, height := tableBox(c)
+	return width > mainWidth || height > mainHeight
 }
 
 // tableBox returns the width and height of c as the client draws it on the
