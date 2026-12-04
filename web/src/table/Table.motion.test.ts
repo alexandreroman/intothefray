@@ -1173,6 +1173,74 @@ describe('Table animations', () => {
       expect(keyframes[0]).toMatchObject({ translate: '-50px 0px' });
     });
 
+    describe("another player's drop of a deck's unknown top card", () => {
+      /**
+       * Alex drags Sam's deck's top to 250, 100, then lets go: the card is unknown to the others,
+       * so its ghost goes by the deck's id (Presence.svelte) and stays there.
+       */
+      async function dragDeckTop(session: { presence: SvelteMap<number, PresenceState> }) {
+        session.presence.set(0, {
+          color: 0,
+          name: 'Alex',
+          at: Date.now(),
+          drag: { cards: ['deck:p1'], x: 250, y: 100 },
+        });
+        const ghost = () => document.querySelector('.presence .card.ghost[data-id="deck:p1"]');
+        await waitFor(() => expect(ghost()).not.toBeNull());
+        session.presence.set(0, { color: 0, name: 'Alex', at: Date.now(), drag: null });
+        await settle();
+      }
+
+      /** The first translate of each slide of a card on the table. */
+      const slidesOf = (id: string) =>
+        animationsOf(`.surface .card[data-id="${id}"]`).flatMap(([keyframes]) => {
+          const translate = keyframes[0]?.translate;
+          return typeof translate === 'string' ? [translate] : [];
+        });
+
+      it('on the table enters from their ghost, not from the deck', async () => {
+        const { next, session } = await renderTable(makeView([], { piles: [samDeck(30)] }));
+        await dragDeckTop(session);
+
+        await next(makeView([card('c7', { owner: 1, x: 300, y: 100 })], { piles: [samDeck(29)] }));
+        await waitFor(() => expect(slidesOf('c7')).toHaveLength(1));
+        expect(slidesOf('c7')).toEqual(['-50px 0px']);
+      });
+
+      it('on a discard pile flies there from their ghost', async () => {
+        const samDiscard = (cards: string[]) => discard(cards, 'disc:p1', 1, 840);
+        const { next, session, container } = await renderTable(
+          makeView([], { piles: [samDeck(30), samDiscard([])] }),
+        );
+        await dragDeckTop(session);
+
+        await next(
+          makeView([card('c7', { owner: 1, zone: 'pile' })], {
+            piles: [samDeck(29), samDiscard(['c7'])],
+          }),
+        );
+        await waitFor(() => expect(container.querySelector('.fly')).not.toBeNull());
+        const fly = container.querySelector<HTMLElement>('.fly');
+        expect(Number.parseFloat(fly?.style.left ?? '')).toBeCloseTo(250);
+        expect(Number.parseFloat(fly?.style.top ?? '')).toBeCloseTo(100);
+      });
+
+      it('stands for one card: of two entering from the deck, only one leaves the ghost', async () => {
+        const { next, session } = await renderTable(makeView([], { piles: [samDeck(30)] }));
+        await dragDeckTop(session);
+
+        const entering = [
+          card('c7', { owner: 1, x: 300, y: 100 }),
+          card('c8', { owner: 1, x: 400, y: 100 }),
+        ];
+        await next(makeView(entering, { piles: [samDeck(28)] }));
+        await waitFor(() => expect([...slidesOf('c7'), ...slidesOf('c8')]).toHaveLength(2));
+        // From the ghost a card slides along its row; from the deck, at y 0, it also slides down.
+        const fromGhost = [...slidesOf('c7'), ...slidesOf('c8')].filter((t) => t.endsWith(' 0px'));
+        expect(fromGhost).toHaveLength(1);
+      });
+    });
+
     describe("the viewer's own drop on the table", () => {
       const drop = (lifted: string[]) =>
         interaction.land({

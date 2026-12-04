@@ -673,11 +673,31 @@ function unknownTopGhost(
  * id it had there for a card that got a new one, or the pile it leaves. The
  * viewer's own drop slipping under a pile, flying to one, or tucked into a
  * stack, lies where it landed.
+ *
+ * A card leaving a pile that no ghost of another player shows under its own
+ * id leaves their ghost of the pile's unknown top card, which goes by the
+ * pile's id (Presence.svelte): the card was unknown to the others while it was
+ * dragged. That ghost stands for one card: the first to take it adds it to
+ * pileGhostsTaken, and the other cards leaving the pile in the same view leave
+ * from where they would without it.
  */
-function originOf(root: HTMLElement, anim: Anim, piles: readonly PileView[]): HTMLElement | null {
+function originOf(
+  root: HTMLElement,
+  anim: Anim,
+  piles: readonly PileView[],
+  pileGhostsTaken: Set<HTMLElement>,
+): HTMLElement | null {
   const find = (selector: string) => root.querySelector<HTMLElement>(selector);
   const placed = (id: string) => `${tableCard(id)}, ${handCard(id)}`;
   const unknownTop = (fromPile: string | undefined) => unknownTopGhost(root, fromPile, piles);
+  const pileGhost = (fromPile: string | undefined) => {
+    const ghost = fromPile === undefined ? null : find(remoteGhost(fromPile));
+    if (ghost === null || pileGhostsTaken.has(ghost)) {
+      return null;
+    }
+    pileGhostsTaken.add(ghost);
+    return ghost;
+  };
   switch (anim.kind) {
     case 'move': {
       const landed = anim.dropped ? find(ownGhost(anim.id)) : null;
@@ -687,17 +707,20 @@ function originOf(root: HTMLElement, anim: Anim, piles: readonly PileView[]): HT
       return find(remoteGhost(anim.id)) ?? find(placed(anim.id));
     case 'under': {
       const place = anim.fromPile === undefined ? placed(anim.id) : pilePlace(anim.fromPile);
-      return find(remoteGhost(anim.id)) ?? find(ownGhost(anim.id)) ?? find(place);
+      const ghost = find(remoteGhost(anim.id)) ?? pileGhost(anim.fromPile);
+      return ghost ?? find(ownGhost(anim.id)) ?? find(place);
     }
     case 'fly': {
       const place = anim.fromPile === undefined ? placed(anim.id) : pilePlace(anim.fromPile);
-      const ghost = find(remoteGhost(anim.id)) ?? find(ownGhost(anim.id));
+      const ghost =
+        find(remoteGhost(anim.id)) ?? pileGhost(anim.fromPile) ?? find(ownGhost(anim.id));
       const top = anim.dropped ? unknownTop(anim.fromPile) : null;
       return ghost ?? top ?? find(place);
     }
     case 'enter': {
       const landed = anim.dropped ? (find(ownGhost(anim.id)) ?? unknownTop(anim.fromPile)) : null;
-      return find(remoteGhost(anim.id)) ?? landed ?? find(pilePlace(anim.fromPile));
+      const ghost = find(remoteGhost(anim.id)) ?? pileGhost(anim.fromPile);
+      return ghost ?? landed ?? find(pilePlace(anim.fromPile));
     }
     default:
       return null;
@@ -1160,8 +1183,11 @@ class TableMotion {
     // Where each card about to travel shows now (originOf, measureOrigin).
     // eslint-disable-next-line svelte/prefer-svelte-reactivity
     const before = new Map<string, Measured>();
+    const pileGhostsTaken = new Set<HTMLElement>();
     for (const anim of shown) {
-      const element = root ? originOf(root, anim, tables.before?.piles ?? []) : null;
+      const element = root
+        ? originOf(root, anim, tables.before?.piles ?? [], pileGhostsTaken)
+        : null;
       if (element && 'id' in anim) {
         before.set(anim.id, measureOrigin(element, zoom));
       }
