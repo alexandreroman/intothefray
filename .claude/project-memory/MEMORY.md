@@ -116,3 +116,4 @@
 - [Pages end with their content](references/project_page_height.md) — dvh or fixed inset 0; absolute boxes in columns need a positioned row
 - [Dialogs take the focus without a focus ring](references/project_dialog_focus.md) — quiet focus on open, focusOnOpen; menus: focusAfterPress
 - [Home Screen status bar](references/project_home_screen_status_bar.md) — fullscreen manifest; data-installed; --status-room; 100lvh
+- [Game title](references/project_game_title.md) — villain, then scenario if different, " / "; no sets; crumb and tab title
