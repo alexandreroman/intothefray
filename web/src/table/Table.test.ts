@@ -7,6 +7,7 @@ import type { Lang } from '../lib/lang';
 import surfaceSource from './Surface.svelte?raw';
 import markerSource from './MarkerToken.svelte?raw';
 import tableSource from './Table.svelte?raw';
+import { gameTitle } from '../lib/gameTitle.svelte';
 import { cutShort } from '../lib/overflowTip.testing';
 import { IPAD, resetDevice, setDevice } from '../lib/platform.testing';
 import type { CardView as TableCard, Index, PackFace, PileView, View } from '../lib/types';
@@ -80,6 +81,20 @@ const INDEX: Index = {
   ],
 };
 
+/** The fixture's scenario in the index, which a test may rename. */
+function rhinoScenario(): Index['scenarios'][number] {
+  const scenario = INDEX.scenarios[0];
+  if (!scenario) {
+    throw new Error('no scenario');
+  }
+  return scenario;
+}
+
+/** The top bar's crumb, as read. */
+function crumbsText(container: HTMLElement): string | undefined {
+  return container.querySelector('header .crumbs')?.textContent?.trim();
+}
+
 const FIRST_PLAYER_TOKEN = 'https://img.intothefray.xyz/assets/first-player-v2.avif';
 
 // The catalog of the fixture: code -> face 0.
@@ -121,7 +136,7 @@ function makeView(extra: { cards?: TableCard[]; piles?: PileView[] } = {}): View
     table: {
       cards,
       piles,
-      stages: [VILLAIN_STAGE],
+      stages: [{ ...VILLAIN_STAGE, villain: true }],
     },
   });
 }
@@ -971,7 +986,7 @@ describe('Table', () => {
     expect(preview().closest('.peek')?.classList).toContain('land');
   });
 
-  it('names the scenario and its modular sets in the top bar, not the difficulty', async () => {
+  it('names the villain in the top bar, once when the scenario has its name, no set nor difficulty', async () => {
     const view = makeView();
     view.config = {
       ...view.config,
@@ -981,10 +996,95 @@ describe('Table', () => {
     const { container } = render(Table, { session: fakeSession(), view });
 
     await waitFor(() => {
-      expect(container.querySelector('header .crumbs')?.textContent?.trim()).toBe(
-        'Rhino / Bomb Scare / Masters of Evil',
-      );
+      expect(crumbsText(container)).toBe('Rhino');
     });
+    expect(container.querySelector('header .crumbs b')?.textContent).toBe('Rhino');
+  });
+
+  it('names the villain, then the scenario when their names differ', async () => {
+    vi.mocked(loadIndex).mockResolvedValue({
+      ...INDEX,
+      scenarios: [{ ...rhinoScenario(), name: 'The Break-In' }],
+    });
+    const { container } = render(Table, { session: fakeSession(), view: makeView() });
+
+    await waitFor(() => {
+      expect(crumbsText(container)).toBe('Rhino / The Break-In');
+    });
+    expect(container.querySelector('header .crumbs b')?.textContent).toBe('Rhino');
+  });
+
+  it('follows the face the villain shows', async () => {
+    vi.mocked(knownCard).mockImplementation(
+      infoFrom({ ...FACES, '01094': [{ name: 'Rhino' }, { name: 'Raging Rhino' }] }),
+    );
+    const view = makeView();
+    const { container, rerender } = render(Table, { session: fakeSession(), view });
+    await waitFor(() => {
+      expect(crumbsText(container)).toBe('Rhino');
+    });
+
+    const flipped = structuredClone(view);
+    const villain = flipped.table?.cards.find((c) => c.id === 'v');
+    if (villain) {
+      villain.face = 1;
+    }
+    await rerender({ view: flipped });
+    expect(crumbsText(container)).toBe('Raging Rhino / Rhino');
+  });
+
+  it('names the scenario alone while the villain is face down', async () => {
+    vi.mocked(loadIndex).mockResolvedValue({
+      ...INDEX,
+      scenarios: [{ ...rhinoScenario(), name: 'The Break-In' }],
+    });
+    const view = makeView();
+    const villain = view.table?.cards.find((c) => c.id === 'v');
+    if (villain) {
+      villain.faceDown = true;
+    }
+    const { container } = render(Table, { session: fakeSession(), view });
+
+    await waitFor(() => {
+      expect(crumbsText(container)).toBe('The Break-In');
+    });
+  });
+
+  it('names the scenario alone with several villains', async () => {
+    vi.mocked(loadIndex).mockResolvedValue({
+      ...INDEX,
+      scenarios: [{ ...rhinoScenario(), name: 'Wrecking Crew' }],
+    });
+    const view = makeView();
+    view.table?.cards.push(
+      card('w', { code: '01094', owner: -1, back: 'villain', x: 460, y: 200 }),
+    );
+    view.table?.stages.push({
+      key: 'villain2',
+      label: 'Villain',
+      current: 'w',
+      cards: ['w'],
+      villain: true,
+    });
+    const { container } = render(Table, { session: fakeSession(), view });
+
+    await waitFor(() => {
+      expect(crumbsText(container)).toBe('Wrecking Crew');
+    });
+  });
+
+  it('titles the tab after the game while the table shows', async () => {
+    vi.mocked(loadIndex).mockResolvedValue({
+      ...INDEX,
+      scenarios: [{ ...rhinoScenario(), name: 'The Break-In' }],
+    });
+    const { unmount } = render(Table, { session: fakeSession(), view: makeView() });
+
+    await waitFor(() => {
+      expect(gameTitle.current).toBe('Rhino / The Break-In');
+    });
+    unmount();
+    expect(gameTitle.current).toBeNull();
   });
 
   it('shows card names, images, history and crumbs in French when chosen', async () => {
@@ -1005,12 +1105,8 @@ describe('Table', () => {
     vi.mocked(loadIndex).mockResolvedValue({
       ...INDEX,
       scenarios: INDEX.scenarios.map((s) => ({ ...s, localized: { fr: { name: 'Rhinocéros' } } })),
-      sets: INDEX.sets.map((s) =>
-        s.code === 'bomb_scare' ? { ...s, localized: { fr: { name: 'Alerte à la bombe' } } } : s,
-      ),
     });
     const view = makeView();
-    view.config = { ...view.config, modulars: ['bomb_scare', 'masters_of_evil'] };
     view.log = [
       {
         who: 'Alex',
@@ -1030,9 +1126,7 @@ describe('Table', () => {
     const history = screen.getByRole('list', { name: 'History' });
     expect(within(history).getByText('Rhinocéros').tagName).toBe('B');
     await waitFor(() => {
-      expect(container.querySelector('header .crumbs')?.textContent?.trim()).toBe(
-        'Rhinocéros / Alerte à la bombe / Masters of Evil',
-      );
+      expect(crumbsText(container)).toBe('Rhinocéros');
     });
   });
 
@@ -1041,6 +1135,7 @@ describe('Table', () => {
     const { container } = render(Table, { session: fakeSession(), view: makeView() });
     await catalogLoaded();
     expect(container.querySelector('header .crumbs')).toBeNull();
+    expect(gameTitle.current).toBeNull();
   });
 
   it('Ready all readies every card, whoever owns it; spectators have no such button', async () => {

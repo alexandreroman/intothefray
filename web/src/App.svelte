@@ -1,5 +1,6 @@
 <script lang="ts">
   import Tooltip from './components/Tooltip.svelte';
+  import { gameTitle } from './lib/gameTitle.svelte';
   import { route } from './lib/router.svelte';
   import { appTitle } from './lib/title';
   import About from './screens/About.svelte';
@@ -10,7 +11,7 @@
   const instance = import.meta.env.APP_INSTANCE as string | undefined;
 
   $effect(() => {
-    document.title = appTitle(route.current.name, instance);
+    document.title = appTitle(route.current.name, instance, gameTitle.current);
   });
 </script>
 

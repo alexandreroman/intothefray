@@ -30,8 +30,10 @@ type: project
   rendered with headless Chrome (command in `DEVELOPMENT.md`).
 - The tab title follows the screen: "Into the Fray · Play Marvel
   Champions in your browser", "About · Into the Fray", "Options · Into
-  the Fray", "Game · Into the Fray"; `APP_INSTANCE` adds "(name)" after
-  "Into the Fray".
+  the Fray", "Game · Into the Fray"; while the table shows, the game
+  page takes the game's title, "Rhino · Into the Fray" (see
+  [[project_game_title]]); `APP_INSTANCE` adds "(name)" after "Into the
+  Fray".
 - Page text names Marvel Champions and stays an unofficial fan project,
   in line with the About screen's disclaimer.
 

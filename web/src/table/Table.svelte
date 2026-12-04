@@ -20,6 +20,7 @@
   import { TOP_BAR_HEIGHT } from '../lib/autoHide.svelte';
   import { byId } from '../lib/byId';
   import { gameCards, knownCard, loadGameCards, loadIndex } from '../lib/catalog';
+  import { gameTitle } from '../lib/gameTitle.svelte';
   import { storedLang } from '../lib/lang';
   import { localizedFace, localizedName } from '../lib/localize';
   import { playerColorVar } from '../lib/playerColor';
@@ -39,7 +40,6 @@
     CardView as TableCard,
     FaceRef,
     Index,
-    LobbyConfig,
     MarkerName,
     PackFace,
     PileView,
@@ -92,6 +92,7 @@
   import { DRAG_THRESHOLD, intersect, sourceOf, takesHandDrop } from './drag';
   import Flights from './Flights.svelte';
   import { backCaption, isHidden, pileBack } from './face';
+  import { titleParts } from './gameTitle';
   import Hand from './Hand.svelte';
   import HandSheet from './HandSheet.svelte';
   import HeroPicker, { type HeroEntry } from './HeroPicker.svelte';
@@ -275,7 +276,7 @@
     return faceOf(card)?.size ?? 'std';
   }
 
-  // The pack index names the scenario and the modular sets of the top bar's crumb.
+  // The pack index names the scenario in the top bar's crumb.
   let index = $state.raw<Index | null>(null);
   loadIndex().then(
     (loaded) => (index = loaded),
@@ -283,24 +284,41 @@
     () => {},
   );
 
-  /** "Rhino / Bomb Scare": the scenario, then its modular sets. */
-  function crumbsOf(config: LobbyConfig, names: Index | null): string[] {
-    const scenario = names?.scenarios.find((s) => s.id === config.scenario);
-    if (!names || !scenario) {
-      return [];
-    }
-    const modulars = config.modulars.map((code) => {
-      const set = names.sets.find((s) => s.code === code);
-      return set ? localizedName(set, lang) : code;
-    });
-    return [localizedName(scenario, lang), ...modulars];
-  }
-
-  const crumbs = $derived(crumbsOf(view.config, index));
-
   const cards = $derived(view.table?.cards ?? []);
   const piles = $derived(view.table?.piles ?? []);
   const cardsById = $derived(byId(cards));
+
+  // ---- The game's title ----
+
+  /**
+   * The villain in play: the face showing of the table's one villain stage. None with no villain
+   * stage or several (The Sinister Six, Wrecking Crew), nor while that face is hidden or unknown.
+   */
+  const villainName = $derived.by((): string | undefined => {
+    const stages = view.table?.stages.filter((s) => s.villain) ?? [];
+    const stage = stages.length === 1 ? stages[0] : undefined;
+    if (stage === undefined) {
+      return undefined;
+    }
+    return faceOf(cardsById.get(stage.current))?.name;
+  });
+
+  /** The scenario's name in the viewer's language; none while the pack index is unknown. */
+  const scenarioName = $derived.by((): string | undefined => {
+    const scenario = index?.scenarios.find((s) => s.id === view.config.scenario);
+    return scenario ? localizedName(scenario, lang) : undefined;
+  });
+
+  /** "Norman Osborn / Risky Business": the top bar's crumb; none while the scenario is unknown. */
+  const crumbs = $derived(scenarioName === undefined ? [] : titleParts(scenarioName, villainName));
+
+  // The tab's title, as the crumb reads, while the table shows.
+  $effect(() => {
+    gameTitle.current = crumbs.length > 0 ? crumbs.join(' / ') : null;
+    return () => {
+      gameTitle.current = null;
+    };
+  });
 
   // ---- The viewer's decks ----
 
