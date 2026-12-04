@@ -52,14 +52,17 @@ const (
 
 // Card is one physical card on the table.
 type Card struct {
-	ID        string         `json:"id"`   // opaque and random (see newCardID)
-	Code      string         `json:"code"` // canonical pack code
-	Face      int            `json:"face"`
-	Faces     int            `json:"faces"` // number of faces, filled at setup
-	FaceDown  bool           `json:"faceDown,omitempty"`
-	Back      pack.Back      `json:"back"`
-	Owner     int            `json:"owner"` // seat, or NoOwner
-	Home      string         `json:"home"`  // id of its deck: the one it starts in, then the last a toDeck put it into
+	ID       string    `json:"id"`   // opaque and random (see newCardID)
+	Code     string    `json:"code"` // canonical pack code
+	Face     int       `json:"face"`
+	Faces    int       `json:"faces"` // number of faces, filled at setup
+	FaceDown bool      `json:"faceDown,omitempty"`
+	Back     pack.Back `json:"back"`
+	Owner    int       `json:"owner"` // seat, or NoOwner
+	// Home is the id of its deck: the one it starts in, then the last a toDeck
+	// put it into. An encounter card put into a player's deck keeps its
+	// encounter home, where it is discarded (see discardPileID).
+	Home      string         `json:"home"`
 	Zone      Zone           `json:"zone"`
 	X         int            `json:"x"`
 	Y         int            `json:"y"`

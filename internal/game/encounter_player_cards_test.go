@@ -358,8 +358,8 @@ func TestPlayerCardStillRefusedByOtherDeck(t *testing.T) {
 
 		err := f.do("b", Action{Kind: ActToDeck, Card: card, Pile: hostDeck, Where: whereTop}, at(2))
 
-		if err == nil {
-			t.Error("Bob put his card into Host's deck")
+		if !errors.Is(err, ErrForbidden) {
+			t.Errorf("err = %v, want ErrForbidden", err)
 		}
 	})
 }
@@ -392,8 +392,9 @@ func TestPlayerDiscardRefusesOtherPlayersCard(t *testing.T) {
 	hostCard := topCards(f.g.Table.Piles[hostDeck], 1)[0]
 	f.mustDo(t, "h", Action{Kind: ActDraw, N: 1}, at(2))
 
-	if err := f.do("b", Action{Kind: ActToPile, Card: bobCard, Target: hostDiscard}, at(3)); !errors.Is(err, ErrInvalid) {
-		t.Errorf("Bob's card to Host's discard pile: err = %v, want ErrInvalid", err)
+	// Only Host adds cards to his discard pile by hand.
+	if err := f.do("b", Action{Kind: ActToPile, Card: bobCard, Target: hostDiscard}, at(3)); !errors.Is(err, ErrForbidden) {
+		t.Errorf("Bob's card to Host's discard pile: err = %v, want ErrForbidden", err)
 	}
 	// A player's own card goes to their discard pile by a Discard, as before.
 	if err := f.do("h", Action{Kind: ActToPile, Card: hostCard, Target: hostDiscard}, at(4)); !errors.Is(err, ErrInvalid) {
@@ -427,5 +428,176 @@ func TestEncounterCardInPlayerDeckHidesItsFace(t *testing.T) {
 	}
 	if back := pileSeenBy(t, f.g, "b", hostDeck).TopBack; back != pack.BackPlayer {
 		t.Errorf("Bob sees the top of %s with back %q, want %q", hostDeck, back, pack.BackPlayer)
+	}
+}
+
+func TestOtherPlayerCannotAddEncounterCardToHostsCards(t *testing.T) {
+	tests := []struct {
+		name   string
+		action func(card string) Action
+	}{
+		{"toDeck into Host's deck", func(card string) Action {
+			return Action{Kind: ActToDeck, Card: card, Pile: hostDeck, Where: whereTop}
+		}},
+		{"toPile onto Host's discard pile", func(card string) Action {
+			return Action{Kind: ActToPile, Card: card, Target: hostDiscard}
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newDoFixture(t)
+			dealt := f.dealtEncounterCard(t, 1)
+
+			err := f.do("b", tt.action(dealt), at(2))
+
+			if !errors.Is(err, ErrForbidden) {
+				t.Errorf("err = %v, want ErrForbidden", err)
+			}
+			if c := f.g.Table.Cards[dealt]; c.Zone != ZoneTable {
+				t.Errorf("card = %+v, want still on the table", c)
+			}
+		})
+	}
+}
+
+func TestGroupMixingEncounterAndPlayerCards(t *testing.T) {
+	t.Run("toDeck from the table", func(t *testing.T) {
+		f := newDoFixture(t)
+		played := f.playCards(t, "h", "p0", 1)[0]
+		dealt := f.dealtEncounterCard(t, 2)
+		deckSize := len(f.g.Table.Piles[hostDeck].Cards)
+
+		f.mustDo(t, "h", group(
+			Action{Kind: ActToDeck, Card: played, Pile: hostDeck, Where: whereTop},
+			Action{Kind: ActToDeck, Card: dealt, Pile: hostDeck, Where: whereTop},
+		), at(3))
+
+		tb := f.g.Table
+		if got := len(tb.Piles[hostDeck].Cards); got != deckSize+2 {
+			t.Errorf("%s holds %d cards, want %d", hostDeck, got, deckSize+2)
+		}
+		checkEncounterCardIn(t, tb, f.renamedID(t, dealt), hostDeck)
+		if c := tb.Cards[f.renamedID(t, played)]; c.Pile != hostDeck || c.Owner != 0 {
+			t.Errorf("player card = %+v, want in %s", c, hostDeck)
+		}
+		checkIntegrity(t, tb)
+		checkHistory(t, f.g)
+		checkReplay(t, f)
+	})
+
+	t.Run("discard from hand", func(t *testing.T) {
+		f := newDoFixture(t)
+		encounter := f.encounterCardInHand(t, 1)
+		player := topCards(f.g.Table.Piles[hostDeck], 1)[0]
+		f.mustDo(t, "h", Action{Kind: ActDraw, N: 1}, at(4))
+
+		f.mustDo(t, "h", group(
+			Action{Kind: ActDiscard, Card: encounter},
+			Action{Kind: ActDiscard, Card: player},
+		), at(5))
+
+		tb := f.g.Table
+		checkEncounterCardIn(t, tb, encounter, PileEncounterDiscard)
+		if got := tb.Piles[hostDiscard].Cards; !slices.Equal(got, []string{player}) {
+			t.Errorf("%s = %v, want [%s]", hostDiscard, got, player)
+		}
+		checkIntegrity(t, tb)
+		checkHistory(t, f.g)
+		checkReplay(t, f)
+	})
+}
+
+// TestEncounterCardFromHandIntoAnotherDeckOfThePlayer moves an encounter
+// card from the hand of seat 0 into the deck of seat 1, both held by Alex.
+func TestEncounterCardFromHandIntoAnotherDeckOfThePlayer(t *testing.T) {
+	f := multiDeckFixture(t)
+	f.mustDoAs(t, "a", 0, Action{Kind: ActDeal, Area: "p0", X: 500, Y: 400}, at(1))
+	dealt := f.lastEvent(t).Action.Cards[0]
+	f.mustDoAs(t, "a", 0, Action{Kind: ActToDeck, Card: dealt, Pile: "deck:p0", Where: whereTop}, at(2))
+	id := f.renamedID(t, dealt)
+	f.mustDoAs(t, "a", 0, Action{Kind: ActDraw, N: 1}, at(3))
+	checkInHand(t, f.g.Table, id, "p0")
+
+	f.mustDoAs(t, "a", 0, Action{Kind: ActToDeck, Card: id, Pile: "deck:p1", Where: whereTop}, at(4))
+
+	checkEncounterCardIn(t, f.g.Table, f.renamedID(t, id), "deck:p1")
+	checkIntegrity(t, f.g.Table)
+	checkHistory(t, f.g)
+}
+
+func TestEncounterCardToHandFromPlayerPiles(t *testing.T) {
+	tests := []struct {
+		name  string
+		place func(t *testing.T, f *doFixture) string // puts an encounter card in p0's piles
+	}{
+		{"own discard pile", func(t *testing.T, f *doFixture) string {
+			dealt := f.dealtEncounterCard(t, 1)
+			f.mustDo(t, "h", Action{Kind: ActToPile, Card: dealt, Target: hostDiscard}, at(2))
+			return dealt
+		}},
+		{"own deck, searched", func(t *testing.T, f *doFixture) string {
+			dealt := f.dealtEncounterCard(t, 1)
+			f.mustDo(t, "h", Action{Kind: ActToDeck, Card: dealt, Pile: hostDeck, Where: whereBottom}, at(2))
+			id := f.renamedID(t, dealt)
+			f.mustDo(t, "h", Action{Kind: ActSearch, Pile: hostDeck}, at(2))
+			return id
+		}},
+		{"revealed on own deck", func(t *testing.T, f *doFixture) string {
+			dealt := f.dealtEncounterCard(t, 1)
+			f.mustDo(t, "h", Action{Kind: ActToDeck, Card: dealt, Pile: hostDeck, Where: whereTop}, at(2))
+			return f.revealTop(t, "h", hostDeck, 2)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newDoFixture(t)
+			id := tt.place(t, f)
+
+			if err := f.do("b", Action{Kind: ActToHand, Card: id}, at(3)); err == nil {
+				t.Error("Bob took the encounter card in Host's pile into a hand")
+			}
+			f.mustDo(t, "h", Action{Kind: ActToHand, Card: id}, at(4))
+
+			checkInHand(t, f.g.Table, id, "p0")
+			checkIntegrity(t, f.g.Table)
+			checkHistory(t, f.g)
+			checkReplay(t, f)
+		})
+	}
+}
+
+func TestEncounterCardStillGoesToNoHandFromTheTable(t *testing.T) {
+	f := newDoFixture(t)
+	dealt := f.dealtEncounterCard(t, 1)
+
+	if err := f.do("h", Action{Kind: ActToHand, Card: dealt}, at(2)); !errors.Is(err, ErrForbidden) {
+		t.Errorf("err = %v, want ErrForbidden", err)
+	}
+}
+
+func TestTopBackOnlyForAPlayerDeckWithNothingRevealed(t *testing.T) {
+	f := newDoFixture(t)
+	dealt := f.dealtEncounterCard(t, 1)
+	f.mustDo(t, "h", Action{Kind: ActToDeck, Card: dealt, Pile: hostDeck, Where: whereTop}, at(2))
+	if back := pileSeenBy(t, f.g, "b", hostDeck).TopBack; back != pack.BackEncounter {
+		t.Fatalf("top back of %s = %q, want %q", hostDeck, back, pack.BackEncounter)
+	}
+
+	for _, id := range []string{PileEncounter, "deck:p1"} {
+		want := pack.Back("")
+		if id == "deck:p1" {
+			want = pack.BackPlayer
+		}
+		if back := pileSeenBy(t, f.g, "b", id).TopBack; back != want {
+			t.Errorf("top back of %s = %q, want %q", id, back, want)
+		}
+	}
+
+	// The card under a revealed card shows no back.
+	f.revealTop(t, "h", hostDeck, 3)
+	for _, token := range []string{"h", "b"} {
+		if back := pileSeenBy(t, f.g, token, hostDeck).TopBack; back != "" {
+			t.Errorf("%s sees the top back of %s under a revealed card as %q, want none", token, hostDeck, back)
+		}
 	}
 }
