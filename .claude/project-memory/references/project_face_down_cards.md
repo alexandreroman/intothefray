@@ -27,8 +27,10 @@ type: project
   to the table or onto a card, lands the card face down; the player may
   flip it by hand. A card revealed on such a deck lands face up (see
   [[project_deck_reveal]]). Out of a hand, a discard pile or a face-up
-  side deck (Invocation, Sense), it lands face up. Setup placement is face
-  up.
+  side deck (Invocation, Sense), it lands face up, but for an encounter
+  card out of a hand, which lands face down, dealt, unless played face up
+  (see [[project_encounter_cards_in_player_cards]]). Setup placement is
+  face up.
 - Face down, a card's code leaves every view, its owner's included, and
   every history line that named it loses its card id (`logViews`).
 - A card leaving the table loses its face-down state wherever it goes:
@@ -36,7 +38,8 @@ type: project
   onto a deck it also gets a new id (see [[project_constraints]]).
 - History: "turned Hydra Soldier face down", "turned Hydra Soldier face
   up", "played a card face down from their deck" (with a target: "…
-  under Rhino"), "dealt an encounter card face down to Bob" (with a
+  under Rhino"), "played a card face down from their hand" (an
+  encounter card), "dealt an encounter card face down to Bob" (with a
   target: "… under Rhino"); flipping back within one burst removes the
   line.
 

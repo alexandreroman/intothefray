@@ -33,7 +33,9 @@ type: project
   to the Sense deck, a player card of another set never enters it. Every
   other deck (a player's deck, the encounter deck, a scenario deck) takes
   any card of its owner: a player's cards go to that player's decks, cards
-  owned by nobody to the encounter and scenario decks. A drag onto the deck
+  owned by nobody to the encounter and scenario decks. A player's deck
+  takes encounter cards too, which keep their encounter home there (see
+  [[project_encounter_cards_in_player_cards]]). A drag onto the deck
   puts the card on top (`toDeck` with `pile`), a Sense card included; the
   deck becomes its home, so its discard follows that deck's rule: a modular
   side scheme shuffled into Red Skull's side-scheme deck is discarded to
