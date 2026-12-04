@@ -8,6 +8,7 @@ import redSkull from '../assets/news/2026-11-01-red-skull.webp';
 import shareLink from '../assets/news/2026-11-03-share-link.webp';
 import galaxysMostWanted from '../assets/news/2026-11-05-galaxys-most-wanted.webp';
 import madTitansShadow from '../assets/news/2026-11-11-mad-titans-shadow.webp';
+import elektraIronFist from '../assets/news/2026-12-02-elektra-iron-fist.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -26,6 +27,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-02-elektra-iron-fist',
+    title: 'Elektra and Iron Fist',
+    text:
+      'Two new heroes join the fray: load an Elektra or Iron Fist deck and play the deadly assassin ' +
+      "or the living weapon of K'un-Lun, on your own or side by side.",
+    image: { src: elektraIronFist, alt: 'The Elektra hero card on the table' },
+  },
   {
     id: '2026-11-11-mad-titans-shadow',
     title: "The Mad Titan's Shadow scenarios",
