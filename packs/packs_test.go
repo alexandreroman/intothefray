@@ -955,6 +955,230 @@ func TestEmbeddedMadTitansShadow(t *testing.T) {
 	}
 }
 
+// TestEmbeddedShadowland checks the three scenarios of Shadowland, played with
+// their recommended Ninja Swarm: the Dark Protégé villains Shadows in the
+// Night starts its villain stage with, the Dark Protégé cards it and Shadow
+// Labyrinth set aside for the random pick, the Trap deck Shadow Labyrinth makes
+// of Deadly Contraptions, and the Creeping Corruption copies Black Flower sets
+// aside for Heart of Shadow.
+func TestEmbeddedShadowland(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	const modular = "ninja_swarm"
+	darkProtege, ok := cat.Set("dark_protege")
+	if !ok {
+		t.Fatal("set dark_protege not found")
+	}
+
+	tests := []struct {
+		scenario string
+		// standard and expert are the villain cards each difficulty starts
+		// on, villains every card of the villain stage, scheme the main scheme
+		// both difficulties start on.
+		standard pack.FaceRef
+		expert   pack.FaceRef
+		villains []string
+		scheme   pack.FaceRef
+		// inPlay lists the cards setup lays on the table, on face 0.
+		inPlay []string
+		// deck is the scenario deck and the cards it holds, out of the
+		// encounter deck; discard is the pile its cards are discarded to.
+		deck      string
+		deckCards []string
+		discard   string
+		// setAside lists the cards whose every copy waits on the encounter
+		// set-aside pile.
+		setAside []string
+		// sets are the sets the scenario requires. Every copy of their cards
+		// and of the villain set's, but the ones placed above or on a stage,
+		// lies in the encounter deck.
+		sets []string
+		// lobbySets are the sets the index keeps out of the lobby for the
+		// scenario: the sets it requires, then those it sets cards aside from.
+		lobbySets []string
+	}{
+		{
+			// The players swap the starting Dark Protégé for a random one and
+			// shuffle its cards into the encounter deck by hand.
+			scenario: "shadows_in_the_night",
+			standard: pack.FaceRef{Card: "65012", Face: 0},
+			expert:   pack.FaceRef{Card: "65012", Face: 0},
+			villains: []string{"65012", "65013", "65014", "65015", "65016", "65017"},
+			scheme:   pack.FaceRef{Card: "65001", Face: 0},
+			inPlay:   []string{"65003", "65004"},
+			setAside: []string{
+				"65018", "65019", "65020", "65021", "65022", "65023", "65024", "65025", "65026", "65027",
+			},
+			lobbySets: []string{"dark_protege"},
+		},
+		{
+			scenario:  "shadow_labyrinth",
+			standard:  pack.FaceRef{Card: "65037", Face: 0},
+			expert:    pack.FaceRef{Card: "65037", Face: 0},
+			villains:  []string{"65037"},
+			scheme:    pack.FaceRef{Card: "65038", Face: 0},
+			deck:      "sdeck:traps",
+			deckCards: []string{"65040", "65050", "65051", "65052", "65053", "65054", "65055", "65056"},
+			discard:   "sdisc:traps",
+			setAside:  darkProtege.Cards,
+			sets:      []string{"deadly_contraptions"},
+			lobbySets: []string{"deadly_contraptions", "dark_protege"},
+		},
+		{
+			scenario:  "heart_of_shadow",
+			standard:  pack.FaceRef{Card: "65057", Face: 0},
+			expert:    pack.FaceRef{Card: "65058", Face: 0},
+			villains:  []string{"65057", "65058", "65059"},
+			scheme:    pack.FaceRef{Card: "65060", Face: 0},
+			setAside:  []string{"65072"},
+			sets:      []string{"black_flower"},
+			lobbySets: []string{"black_flower"},
+		},
+	}
+
+	t.Run("index", func(t *testing.T) {
+		var ids []string
+		for _, ref := range cat.Index().Scenarios {
+			if ref.Pack == "shadowland" {
+				ids = append(ids, ref.ID)
+			}
+		}
+		if want := []string{"shadows_in_the_night", "shadow_labyrinth", "heart_of_shadow"}; !slices.Equal(ids, want) {
+			t.Errorf("shadowland scenario refs = %v, want %v", ids, want)
+		}
+		for _, tt := range tests {
+			ref := scenarioRef(t, cat, tt.scenario)
+			if !ref.Supported || ref.SelfContained || !slices.Equal(ref.Recommended, []string{modular}) ||
+				!slices.Equal(ref.Sets, tt.lobbySets) {
+				t.Errorf("%s ref = %+v, want supported, not self-contained, recommending %s, with sets %v",
+					tt.scenario, ref, modular, tt.lobbySets)
+			}
+		}
+		if slices.ContainsFunc(cat.Index().Scenarios, func(ref pack.ScenarioRef) bool { return ref.ID == "dark_protege" }) {
+			t.Error("dark_protege is listed as a scenario")
+		}
+		// Outside the scenario requiring it, a lobby offers each as a modular.
+		for _, code := range []string{"deadly_contraptions", "black_flower"} {
+			i := slices.IndexFunc(cat.Index().Sets, func(ref pack.SetRef) bool { return ref.Code == code })
+			if i < 0 || cat.Index().Sets[i].Kind != "modular" {
+				t.Errorf("set %s is not offered as a modular set", code)
+			}
+		}
+	})
+
+	for _, tt := range tests {
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty), func(t *testing.T) {
+				cfg := game.LobbyConfig{Scenario: tt.scenario, Difficulty: difficulty, Modulars: []string{modular}}
+				table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+				villain := tt.standard
+				if difficulty == pack.Expert {
+					villain = tt.expert
+				}
+				checkShadowlandStage(t, table, "villain", villain, tt.villains)
+				checkShadowlandStage(t, table, "scheme", tt.scheme, nil)
+
+				if tt.deck != "" {
+					deck := table.Piles[tt.deck]
+					if deck == nil {
+						t.Fatalf("no pile %s", tt.deck)
+					}
+					var codes []string
+					for _, id := range deck.Cards {
+						codes = append(codes, table.Cards[id].Code)
+					}
+					slices.Sort(codes)
+					if !slices.Equal(codes, tt.deckCards) {
+						t.Errorf("%s holds %v, want %v", tt.deck, codes, tt.deckCards)
+					}
+					if deck.Discard != tt.discard || table.Piles[tt.discard] == nil {
+						t.Errorf("%s discards to %q, want the existing pile %s", tt.deck, deck.Discard, tt.discard)
+					}
+				}
+				for _, c := range table.Cards {
+					if slices.Contains(tt.inPlay, c.Code) && c.Face != 0 {
+						t.Errorf("%s on face %d, want face 0", c.Code, c.Face)
+					}
+				}
+
+				// Each card lies in one place only: a card on the table, set
+				// aside or in the scenario deck is out of the encounter deck.
+				// The stages' cards are checked above.
+				scenario, _ := cat.Scenario(tt.scenario)
+				want := encounterPlaces(t, cat, slices.Concat([]string{scenario.VillainSet}, tt.sets, []string{modular}))
+				for _, stage := range scenario.Piles {
+					for _, code := range stage.Cards {
+						delete(want, code)
+					}
+				}
+				everyCopy := func(code, place string) []string {
+					card, _, err := cat.Card(code)
+					if err != nil {
+						t.Fatal(err)
+					}
+					return slices.Repeat([]string{place}, card.Quantity)
+				}
+				for _, code := range tt.inPlay {
+					want[code] = everyCopy(code, "table")
+				}
+				for _, code := range tt.deckCards {
+					want[code] = everyCopy(code, tt.deck)
+				}
+				for _, code := range tt.setAside {
+					want[code] = everyCopy(code, game.PileScenarioAside)
+				}
+				for code, places := range want {
+					if got := placesOf(table, code); !slices.Equal(got, places) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, places)
+					}
+				}
+				for _, id := range table.Piles[game.PileEncounter].Cards {
+					if code := table.Cards[id].Code; slices.Contains(darkProtege.Cards, code) {
+						t.Errorf("Dark Protégé card %s lies in the encounter deck", code)
+					}
+				}
+			})
+		}
+	}
+
+	// With the sets a lobby would bring, every card of the encounter sets and
+	// of the Trap deck's exists exactly as many times as printed.
+	for _, tt := range tests {
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty)+"/copies", func(t *testing.T) {
+				checkLobbyCopies(t, cat, tt.scenario, difficulty)
+			})
+		}
+	}
+}
+
+// checkShadowlandStage verifies that the stage key shows the card top on its
+// face and, when cards is not nil, that it holds exactly cards.
+func checkShadowlandStage(t *testing.T, table *game.Table, key string, top pack.FaceRef, cards []string) {
+	t.Helper()
+	i := slices.IndexFunc(table.Stages, func(s *game.Stage) bool { return s.Key == key })
+	if i < 0 {
+		t.Fatalf("no stage %s", key)
+	}
+	stage := table.Stages[i]
+	current := table.Cards[stage.Current]
+	if current.Code != top.Card || current.Face != top.Face {
+		t.Errorf("stage %s shows %s on face %d, want %+v", key, current.Code, current.Face, top)
+	}
+	if cards == nil {
+		return
+	}
+	var codes []string
+	for _, id := range stage.Cards {
+		codes = append(codes, table.Cards[id].Code)
+	}
+	slices.Sort(codes)
+	if !slices.Equal(codes, cards) {
+		t.Errorf("stage %s holds %v, want %v", key, codes, cards)
+	}
+}
+
 // TestEmbeddedSpectrumEnergyForms checks Monica Rambeau's "Setup: Put all 3
 // energy form upgrades into play, facedown.": Gamma, Photon and Pulsar lie in
 // Spectrum's row, face up since a face-down table card hides its code even
