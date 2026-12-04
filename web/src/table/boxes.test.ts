@@ -188,6 +188,22 @@ describe('a discard pile box', () => {
     expect(tiles[1]?.run()).toEqual({ kind: 'toDeck', card: 'e', where: 'shuffle' });
   });
 
+  it("keeps an encounter card of an own deck or discard pile out of the hand (the server's rule)", () => {
+    // Mysterio: an encounter card put into the viewer's deck, or onto their discard pile.
+    const view = viewWithDiscards();
+    const deck = tileActions(pileCard('e', -1), pileOf('deck:p1'), contextOf(view));
+    expect(deck.map((tile) => tile.id)).toEqual(['play', 'discard', 'bottom']);
+    // Under the deck it lies in, which is not its home.
+    expect(deck[2]?.run()).toEqual({
+      kind: 'toDeck',
+      card: 'e',
+      where: 'bottom',
+      pile: 'deck:p1',
+    });
+    const discard = tileActions(pileCard('e', -1), discardOf('disc:p1'), contextOf(view));
+    expect(discard.map((tile) => tile.id)).toEqual(['play', 'shuffle']);
+  });
+
   it('does not shuffle without a home deck', () => {
     const view = viewWithDiscards(false);
     const tiles = tileActions(pileCard('e', -1), discardOf('encd'), contextOf(view));

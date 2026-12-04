@@ -58,6 +58,20 @@ describe('handActions', () => {
     expect(discard?.reason).toBeTruthy();
   });
 
+  it('plays an encounter card of the own hand to its row and discards it to the encounter discard', () => {
+    // Mysterio: an encounter card drawn from the player's deck belongs to nobody, in that hand.
+    const view = handView();
+    view.table!.cards.push(card('trick', { zone: 'hand', owner: -1, back: 'encounter' }));
+    view.table!.piles.push(pile('encd', { kind: 'encounterDiscard', count: 0, cards: [] }));
+    view.table!.hands = { p0: ['h', 'trick'] };
+
+    const [play, discard] = handActions('trick', view, sizeOf);
+
+    expect(play?.run?.()).toEqual({ kind: 'play', card: 'trick', x: 260, y: 330 });
+    expect(discard?.disabled).toBeUndefined();
+    expect(discard?.run?.()).toEqual({ kind: 'discard', card: 'trick' });
+  });
+
   it('offers nothing on a card outside the own hand', () => {
     const view = handView();
 

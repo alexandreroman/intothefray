@@ -71,6 +71,15 @@ const FAN_OVERLAP = 40;
 const FAN_SIDE_ROOM = 112;
 const FAN_TILT_ROOM = 0.35;
 
+/**
+ * Whether a card played out of a hand without asking for its face lands face down, as
+ * playedFaceDown has it on the server: an encounter card (Mysterio), which a player deals to
+ * themselves face down, as encounter cards are dealt.
+ */
+export function playsFaceDownFromHand(card: CardView): boolean {
+  return card.owner === -1;
+}
+
 /** The box a card takes on the table. */
 export function cardBox(size: Size, opts: { faceDown?: boolean; onPile?: boolean }): Box {
   if (opts.faceDown) {
@@ -808,8 +817,10 @@ export function freeSlot(
   seat: number,
   sizeOf: (card: CardView) => Size,
 ): { x: number; y: number } {
-  // Played from the hand or explicitly from a pile, a card lands face up (applyPlay, internal/game/apply.go).
-  const width = cardBox(sizeOf(played), { faceDown: false }).w;
+  // Played from the hand or explicitly from a pile, a card lands face up (applyPlay, internal/game/apply.go),
+  // but an encounter card out of a hand.
+  const faceDown = played.zone === 'hand' && playsFaceDownFromHand(played);
+  const width = cardBox(sizeOf(played), { faceDown }).w;
   const deck = table.piles.find((pile) => pile.kind === 'deck' && pile.owner === seat);
   return slotInRow(width, { x: deck?.x ?? 0, y: deck?.y ?? 0 }, table, sizeOf);
 }

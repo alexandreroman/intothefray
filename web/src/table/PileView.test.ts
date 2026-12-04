@@ -95,6 +95,13 @@ describe('PileView', () => {
     expect(screen.getByRole('img', { name: 'Player card back' })).toBeTruthy();
   });
 
+  it("a player deck shows the back of its top card: an encounter card's back", () => {
+    // Mysterio: an encounter card put into a player's deck shows its encounter back on top.
+    const deck = pile('deck:p0', { kind: 'deck', owner: 0, count: 30 });
+    render(PileView, { pile: { ...deck, topBack: 'encounter' } });
+    expect(screen.getByRole('img', { name: 'Encounter card back' })).toBeTruthy();
+  });
+
   it('a side deck with its own back draws that back captioned, one without the player back', () => {
     const gift = pile('side:p0:0', { kind: 'sideDeck', owner: 0, count: 3, label: 'Gift' });
     render(PileView, { pile: { ...gift, back: 'encounter' } });

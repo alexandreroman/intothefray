@@ -20,13 +20,23 @@ import {
   decksFor,
   discardPileOf,
   homeDeckOf,
+  isEncounterCard,
   staysOnTable,
+  yourDeckName,
+  yourDiscardLabel,
 } from './actions';
 import type { Pressable } from './interaction.svelte';
 import { FINE_GRID, floorTo, snapTo, type SnapGrid } from './grid';
 import { isDiscardPile, TABLE_LIMIT } from './layout';
 import { ALL_TABLE, ROW_LABEL_ROOM, type TableMap } from './rows';
-import { areaOf, isScenarioDeckId, isSideDeckId, ownSeats, PILE_ENCOUNTER } from './seats';
+import {
+  areaOf,
+  discardId,
+  isScenarioDeckId,
+  isSideDeckId,
+  ownSeats,
+  PILE_ENCOUNTER,
+} from './seats';
 
 /** A press turns into a drag once the pointer has moved this far, in screen pixels. */
 export const DRAG_THRESHOLD = 4;
@@ -37,6 +47,12 @@ export const DRAG_THRESHOLD = 4;
  */
 export const ENCOUNTER_TOP_ID = 'encounter-top';
 export const DECK_TOP_ID = 'deck-top';
+
+/**
+ * The stand-in the other players are told of for an encounter card of the viewer's hand
+ * (Mysterio): they see its encounter back, which is public, never its id.
+ */
+export const HIDDEN_ENCOUNTER_CARD = 'hidden-encounter';
 
 /** The id the ghost of a pile's unknown top card goes by, when that card is dragged. */
 export function unknownTopId(pile: Pick<PileView, 'kind'>): string {
@@ -513,8 +529,10 @@ export interface PileTarget {
  * (decksFor: those of its owner, a side deck only for a card of its own, its
  * home deck first; the viewer's own cards and cards of nobody's only), any
  * deck but its home an exact target (see PileTarget), and its discard pile,
- * when it has one; none when it stays on the table. Move to ▾ offers its home
- * deck only. The top card of a deck goes to the pile that deck discards to
+ * when it has one; none when it stays on the table. An encounter card also
+ * goes into the viewer's own decks and onto their discard piles (Mysterio),
+ * each an exact target. Move to ▾ offers the same piles. The top card of a
+ * deck goes to the pile that deck discards to
  * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's
  * to the encounter discard pile, a side or scenario deck's to the pile it
  * names. A deck's top card also takes its own deck, an exact target, where a
@@ -556,7 +574,9 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const targets: PileTarget[] = [];
   const home = homeDeckOf(card);
   for (const deck of decksFor(card, seats, table.piles)) {
-    const target: PileTarget = { pile: deck.id, drop: 'top', label: `Top of ${deckName(deck)}` };
+    // An encounter card goes into a player's deck that is not its owner's.
+    const name = deck.owner === card.owner ? deckName(deck) : yourDeckName(view, deck.owner);
+    const target: PileTarget = { pile: deck.id, drop: 'top', label: `Top of ${name}` };
     if (deck.id !== home) {
       // Side decks lie next to the identity, scenario decks among the villain's cards: a card
       // dropped near one is placed on the table, not put into it.
@@ -568,6 +588,18 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const discard = discardPileOf(card, table.piles);
   if (discard !== null && !targets.some((target) => target.pile === discard)) {
     targets.push({ pile: discard, drop: 'discard', label: 'Discard' });
+  }
+  // A player's discard pile lies next to their deck and cards: as a deck that is not the card's
+  // home, it takes an encounter card only right over it.
+  if (isEncounterCard(card)) {
+    for (const seat of seats) {
+      targets.push({
+        pile: discardId(seat),
+        drop: 'pile',
+        label: yourDiscardLabel(view, seat),
+        exact: true,
+      });
+    }
   }
   return targets.filter(exists);
 }

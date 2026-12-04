@@ -92,6 +92,29 @@ describe('diffViews', () => {
     ]);
   });
 
+  it('an encounter card played out of the hand turns face down as it lands', () => {
+    // Mysterio: an encounter card drawn from a player's deck is dealt face down out of the hand.
+    const prev = view({
+      cards: [card('e', { code: '01002', zone: 'hand', owner: -1, back: 'encounter' })],
+      hands: { p0: ['e'] },
+    });
+    const next = view({
+      cards: [card('e', { code: undefined, faceDown: true, owner: -1, back: 'encounter', x: 300 })],
+      hands: { p0: [] },
+      log: [OLD_LINE, line('played a card face down from their hand')],
+    });
+
+    expect(diffViews(prev, next)).toEqual([
+      {
+        kind: 'move',
+        id: 'e',
+        from: { zone: 'hand', x: 0, y: 0 },
+        to: { zone: 'table', x: 300, y: 0 },
+      },
+      { kind: 'flip', id: 'e' },
+    ]);
+  });
+
   it('a card taken face down off the table into the hand turns face up there', () => {
     const prev = view({ cards: [card('d', { faceDown: true, x: 100 })] });
     const next = view({

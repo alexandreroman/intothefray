@@ -189,6 +189,11 @@ export interface PileView {
    * or its owner's ("disc:p0", "encd"); absent when they are never discarded.
    */
   discard?: string;
+  /**
+   * The back of the top card of a pile that hides its cards, shown to everyone: an encounter card
+   * on top of a player's deck shows its encounter back. Absent for a public or an empty pile.
+   */
+  topBack?: Back;
 }
 
 /** One deck slot of a player: a seat at the table once the game starts. */

@@ -22,6 +22,7 @@
   import { playerColorVar } from '../lib/playerColor';
   import { PRESENCE_INTERVAL_MS } from '../lib/session.svelte';
   import type {
+    Back,
     CardView as TableCard,
     MarkerName,
     PackFace,
@@ -34,7 +35,7 @@
   } from '../lib/types';
   import { MARKERS, markerPoint } from '../lib/types';
   import CardView from './CardView.svelte';
-  import { contains } from './drag';
+  import { contains, HIDDEN_ENCOUNTER_CARD } from './drag';
   import MarkerToken from './MarkerToken.svelte';
   import { backCaption, pileBack } from './face';
   import { interaction, LANDING_MS } from './interaction.svelte';
@@ -415,12 +416,19 @@
    */
   function hiddenCard(id: string, x: number, y: number): TableCard {
     const pile = view.table?.piles.find((p) => p.id === id);
-    // A hidden hand card carries no pile: it shows the player back, whatever its own back.
+    // A hidden hand card carries no pile: it shows the player back, but an encounter card's
+    // (Mysterio), whose back is public.
+    let back: Back = 'player';
+    if (pile) {
+      back = pileBack(pile);
+    } else if (id === HIDDEN_ENCOUNTER_CARD) {
+      back = 'encounter';
+    }
     return {
       id,
       face: 0,
       faceDown: true,
-      back: pile ? pileBack(pile) : 'player',
+      back,
       // A side deck's own back is captioned with the deck's label.
       home: pile?.kind === 'sideDeck' ? pile.id : undefined,
       owner: -1,

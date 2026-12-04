@@ -60,6 +60,7 @@
     takesHandDrop,
     tucks,
     unshifted,
+    HIDDEN_ENCOUNTER_CARD,
     type DragSource,
     type DropRect,
     type DropSpot,
@@ -73,7 +74,14 @@
   import { HOLD_MS } from './gestures';
   import { FINE_GRID, type SnapGrid } from './grid';
   import { interaction, type DropOn, type Held, type Pressable } from './interaction.svelte';
-  import { cardBox, HAND_CARD, isLandscape, MARKER_BOXES, type Box } from './layout';
+  import {
+    cardBox,
+    HAND_CARD,
+    isLandscape,
+    MARKER_BOXES,
+    playsFaceDownFromHand,
+    type Box,
+  } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
   import { ALL_TABLE, drawnDelta, type TableMap } from './rows';
   import { surfaceRect, tableCard, tablePile, toScreen, toTable } from './screen';
@@ -644,11 +652,12 @@
       return cardBox('std', {});
     }
     // A table card keeps its side, lying as the table draws it: a card revealed on a deck leaves
-    // the deck's slot. A card from the hand or a pile comes into play face up.
+    // the deck's slot. A card from the hand or a pile comes into play face up, but an encounter
+    // card out of the hand.
     if (from.kind === 'card') {
       return cardBox(sizeOf(card), { faceDown: card.faceDown });
     }
-    return cardBox(sizeOf(card), {});
+    return cardBox(sizeOf(card), { faceDown: from.kind === 'hand' && playsFaceDownFromHand(card) });
   }
 
   /**
@@ -1136,8 +1145,11 @@
       case 'encounter':
       case 'deck':
         return [from.pile];
-      case 'hand':
-        return [HIDDEN_CARD];
+      case 'hand': {
+        // An encounter card's back is public: the others see that back, still not its id.
+        const card = cardsById.get(from.card);
+        return [card && playsFaceDownFromHand(card) ? HIDDEN_ENCOUNTER_CARD : HIDDEN_CARD];
+      }
     }
   }
 
@@ -1186,6 +1198,10 @@
     const card = cardsById.get(from.card);
     if (!card) {
       return [];
+    }
+    if (from.kind === 'hand' && playsFaceDownFromHand(card)) {
+      // It lands face down: dragged over the table, it shows the back it will show there.
+      return [{ ...asPlayed(card, x, y), faceDown: true }];
     }
     if (from.kind !== 'card') {
       return [asPlayed(card, x, y)];

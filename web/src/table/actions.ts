@@ -21,6 +21,7 @@ import {
   PILE_ENCOUNTER_DISCARD,
   PILE_SCENARIO_ASIDE,
   PILE_VICTORY,
+  seatHero,
   seatPlayer,
 } from './seats';
 import { groupUnits } from './selection';
@@ -713,8 +714,10 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
  * The Move to submenu of a card or a group. Encounter cards go to no hand;
  * the viewer's cards to the hand of their own deck (the server picks it). A
  * deck shows when every unit may return to its home deck (homeDeckFor),
- * named "decks" when those differ. Only a single card shuffles into its
- * deck: the server refuses to shuffle a group (resolveGroup).
+ * named "decks" when those differ. Encounter cards also go into the viewer's
+ * own decks and onto their discard piles (playerPileItems). Only a single
+ * card shuffles into a deck: the server refuses to shuffle a group
+ * (resolveGroup).
  */
 function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
   const menu: ActionItem[] = [];
@@ -791,10 +794,77 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     });
   }
 
-  if (menu.length > 0 && outOfPlay.length > 0) {
-    menu.push(SEPARATOR);
+  const sections = [menu, playerPileItems(units, context), outOfPlay].filter(
+    (section) => section.length > 0,
+  );
+  return sections.flatMap((section, index) => (index === 0 ? section : [SEPARATOR, ...section]));
+}
+
+/**
+ * The viewer's own decks and discard piles, for encounter cards only (Mysterio: "cards from the
+ * encounter deck may be added to your player deck, hand, or discard pile"): the top and the bottom
+ * of each deck, a shuffle into it for a single card, and its discard pile, seat by seat. Another
+ * player's deck is theirs alone (checkPile), and their discard pile is left to them.
+ */
+function playerPileItems(units: readonly CardView[], context: Context): ActionItem[] {
+  if (!units.every(isEncounterCard)) {
+    return [];
   }
-  return [...menu, ...outOfPlay];
+  const items: ActionItem[] = [];
+  for (const seat of context.seats) {
+    const deck = deckId(seat);
+    if (hasPile(context.table, deck)) {
+      const name = yourDeckName(context.view, seat);
+      items.push(
+        {
+          id: `deckTop:${deck}`,
+          label: `Top of ${name}`,
+          group: 0,
+          run: () => actionOver(units, (unit) => toDeck(unit, 'top', deck)),
+        },
+        {
+          id: `deckBottom:${deck}`,
+          label: `Bottom of ${name}`,
+          group: 0,
+          run: () => actionOver(units, (unit) => toDeck(unit, 'bottom', deck)),
+        },
+      );
+      const [card] = units;
+      if (card && units.length === 1) {
+        items.push({
+          id: `deckShuffle:${deck}`,
+          label: `Shuffle into ${name}`,
+          group: 0,
+          run: () => toDeck(card, 'shuffle', deck),
+        });
+      }
+    }
+    const discard = discardId(seat);
+    if (hasPile(context.table, discard)) {
+      items.push({
+        id: discard,
+        label: yourDiscardLabel(context.view, seat),
+        group: 0,
+        run: () => actionOver(units, (unit) => toPile(unit, discard)),
+      });
+    }
+  }
+  return items;
+}
+
+/**
+ * How one of the viewer's own decks reads: "your deck", or after its hero when they play several
+ * decks, "your Iron Man deck".
+ */
+export function yourDeckName(view: View, seat: number): string {
+  const hero = seatHero(view, seat);
+  return hero ? `your ${hero} deck` : 'your deck';
+}
+
+/** How one of the viewer's own discard piles reads: "Your discard pile", "Your Iron Man discard pile". */
+export function yourDiscardLabel(view: View, seat: number): string {
+  const hero = seatHero(view, seat);
+  return hero ? `Your ${hero} discard pile` : 'Your discard pile';
 }
 
 /**
@@ -846,6 +916,14 @@ export function homeDeckOf(card: CardView): string {
 }
 
 /**
+ * Whether the card is an encounter card a player's deck and discard pile take (Mysterio): owned by
+ * nobody and shown by no stage, as checkTakes has it on the server.
+ */
+export function isEncounterCard(card: CardView): boolean {
+  return card.owner === -1 && card.stage === undefined;
+}
+
+/**
  * Whether the viewer, seated at `seats`, may put the card into a deck: a deck is private to its
  * owner, so the viewer's own cards and cards of nobody's (encounter and scenario cards) only.
  */
@@ -874,19 +952,23 @@ const DECK_KINDS: readonly PileKind[] = ['deck', 'sideDeck', 'encounter', 'scena
 
 /**
  * Whether the deck takes the card, as checkTakes has it on the server: a deck of the card's owner,
- * and a side deck only a card of its own (`sideDeck`).
+ * a side deck only a card of its own (`sideDeck`), and a player's deck (not a side deck) an
+ * encounter card too (isEncounterCard).
  */
 function deckTakes(deck: PileView, card: CardView): boolean {
-  if (!DECK_KINDS.includes(deck.kind) || deck.owner !== card.owner) {
+  if (!DECK_KINDS.includes(deck.kind)) {
     return false;
+  }
+  if (deck.owner !== card.owner) {
+    return deck.kind === 'deck' && isEncounterCard(card);
   }
   return deck.kind !== 'sideDeck' || card.sideDeck === deck.id;
 }
 
 /**
  * The decks on the table that take the card (deckTakes): a player's deck for that player's card,
- * and the side deck it belongs to, the encounter and scenario decks for a card of nobody's. Its
- * home deck (homeDeckOf) comes first.
+ * and the side deck it belongs to, the encounter and scenario decks and every player's deck for a
+ * card of nobody's. Its home deck (homeDeckOf) comes first.
  */
 export function decksOf(card: CardView, piles: readonly PileView[]): PileView[] {
   const decks = piles.filter((pile) => deckTakes(pile, card));
@@ -898,7 +980,7 @@ export function decksOf(card: CardView, piles: readonly PileView[]): PileView[] 
 
 /**
  * The decks (decksOf) the viewer may put the card into (mayPutInDeck): none for another player's
- * card.
+ * card, and never another player's deck, private to them as checkPile has it.
  */
 export function decksFor(
   card: CardView,
@@ -908,7 +990,7 @@ export function decksFor(
   if (!mayPutInDeck(card, seats)) {
     return [];
   }
-  return decksOf(card, piles);
+  return decksOf(card, piles).filter((deck) => deck.owner === -1 || seats.includes(deck.owner));
 }
 
 /**
@@ -986,8 +1068,12 @@ function asidePileOf(card: CardView, seats: readonly number[]): string {
   return seats.includes(card.owner) ? asideId(card.owner) : PILE_SCENARIO_ASIDE;
 }
 
-function toDeck(card: CardView, where: 'top' | 'bottom' | 'shuffle'): Action {
-  return { kind: 'toDeck', card: card.id, where };
+/** The card into a deck: its home deck, or the deck `pile` names. */
+function toDeck(card: CardView, where: 'top' | 'bottom' | 'shuffle', pile?: string): Action {
+  if (pile === undefined) {
+    return { kind: 'toDeck', card: card.id, where };
+  }
+  return { kind: 'toDeck', card: card.id, where, pile };
 }
 
 function toPile(card: CardView, target: string): Action {

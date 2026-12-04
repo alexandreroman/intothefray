@@ -22,6 +22,7 @@ import { decksOf, discardPileOf, homeDeckOf, sideLabel } from './actions';
 import { markerItemId } from './dockItems';
 import { stackOf } from './drag';
 import { isHidden } from './face';
+import { playsFaceDownFromHand } from './layout';
 import type { Landing } from './interaction.svelte';
 import {
   isScenarioDeckId,
@@ -611,7 +612,8 @@ function turnOf(id: string, before: TableView, after: TableView): Turn | undefin
  * A table card that shows another side: flipped face down or face up, turned
  * to another face, or come face up out of a pile that does not show its
  * cards (a deck the viewer was looking through). A card that lay face down on
- * the table shows its face once in the viewer's hand: it turns over there too.
+ * the table shows its face once in the viewer's hand: it turns over there too,
+ * as a card of the hand played face down turns on the table.
  */
 function isTurnedOver(was: CardView, card: CardView, before: TableView): boolean {
   if (card.zone === 'hand') {
@@ -622,6 +624,11 @@ function isTurnedOver(was: CardView, card: CardView, before: TableView): boolean
   }
   if (was.zone === 'table') {
     return was.face !== card.face || !!was.faceDown !== !!card.faceDown;
+  }
+  // An encounter card played out of the viewer's hand lands face down (Mysterio). A player card put
+  // back face down by an undo just moves there.
+  if (was.zone === 'hand') {
+    return playsFaceDownFromHand(was) && !isHidden(was) && isHidden(card);
   }
   const wasPublic = before.piles.some((pile) => pile.cards?.includes(was.id));
   return was.zone === 'pile' && !wasPublic && !isHidden(card);

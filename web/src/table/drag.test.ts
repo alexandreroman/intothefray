@@ -676,7 +676,9 @@ describe('pileTargets', () => {
     ]);
     expect(of('minion')).toEqual([
       ['enc', 'top', 'Top of deck'],
+      ['deck:p0', 'top', 'Top of your deck'],
       ['encd', 'discard', 'Discard'],
+      ['disc:p0', 'pile', 'Your discard pile'],
     ]);
   });
 
@@ -687,8 +689,8 @@ describe('pileTargets', () => {
   it('offers nothing for the card a stage shows, or a card it is tucked under', () => {
     expect(of('v')).toEqual([]);
     expect(of('over')).toEqual([]);
-    // What is tucked under it can go: on top of the deck, or to the discard pile.
-    expect(of('under')).toHaveLength(2);
+    // What is tucked under it can go: on top of a deck, or to a discard pile.
+    expect(of('under')).toHaveLength(4);
   });
 
   it('offers nothing for an identity card, or a card it is tucked under', () => {
@@ -1456,11 +1458,13 @@ describe('a deck takes the cards of its owner', () => {
   const of = (id: string) =>
     pileTargets({ kind: 'card', card: id, x: 0, y: 0 }, view).map((t) => [t.pile, t.drop, t.label]);
 
-  it('offers an encounter card the top of every deck of nobody, its home first', () => {
+  it("offers an encounter card the top of every deck of nobody, its home first, then the viewer's", () => {
     expect(of('patrol')).toEqual([
       ['enc', 'top', 'Top of deck'],
       ['sdeck:schemes', 'top', 'Top of Side-scheme deck'],
+      ['deck:p0', 'top', 'Top of your deck'],
       ['encd', 'discard', 'Discard'],
+      ['disc:p0', 'pile', 'Your discard pile'],
     ]);
   });
 
@@ -1483,7 +1487,9 @@ describe('a deck takes the cards of its owner', () => {
     expect(exact('patrol')).toEqual([
       ['enc', undefined],
       ['sdeck:schemes', true],
+      ['deck:p0', true],
       ['encd', undefined],
+      ['disc:p0', true],
     ]);
     expect(exact('sense')).toEqual([
       ['side:p0:0', undefined],
@@ -1518,6 +1524,102 @@ describe('a deck takes the cards of its owner', () => {
       where: 'top',
       pile: 'deck:p0',
     });
+  });
+});
+
+describe("encounter cards in a player's deck and discard pile", () => {
+  // Mysterio: an encounter card may go into the viewer's deck (face down) or onto their discard
+  // pile (face up). Alex (p0) plays Daredevil and his Sense deck; Sam (p1) sits at the table.
+  const piles = [
+    pile('enc', { kind: 'encounter' }),
+    pile('encd', { kind: 'encounterDiscard', count: 0, cards: [] }),
+    pile('deck:p0', { owner: 0 }),
+    pile('disc:p0', { kind: 'discard', owner: 0, count: 0, cards: [] }),
+    pile('side:p0:0', { kind: 'sideDeck', owner: 0, count: 5, label: 'Sense' }),
+    pile('deck:p1', { owner: 1 }),
+    pile('disc:p1', { kind: 'discard', owner: 1, count: 0, cards: [] }),
+  ];
+  const cards = [
+    card('patrol', { owner: -1, back: 'encounter' }),
+    card('v', { owner: -1, back: 'villain', stage: 'villain' }),
+    card('mine'),
+    card('drawn', { owner: -1, back: 'encounter', zone: 'hand' }),
+  ];
+  const view = makeView({ cards, piles, hands: { p0: ['drawn'] } });
+  const patrol: DragSource = { kind: 'card', card: 'patrol', x: 0, y: 0 };
+  const targetsOf = (drag: DragSource) =>
+    pileTargets(drag, view).map((t) => [t.pile, t.drop, t.exact]);
+  const onto = (pileId: string, drop: 'top' | 'pile'): DropRect => ({
+    kind: 'pile',
+    pile: pileId,
+    drop,
+    label: 'Top of deck',
+    rect: rect(0, 0, 1, 1),
+  });
+
+  it("offers an encounter card the viewer's deck and discard pile, only right over them", () => {
+    expect(targetsOf(patrol)).toEqual([
+      ['enc', 'top', undefined],
+      ['deck:p0', 'top', true],
+      ['encd', 'discard', undefined],
+      ['disc:p0', 'pile', true],
+    ]);
+  });
+
+  it("never offers an encounter card another player's piles, nor a side deck", () => {
+    const offered = pileTargets(patrol, view).map((t) => t.pile);
+    expect(offered).not.toContain('deck:p1');
+    expect(offered).not.toContain('disc:p1');
+    expect(offered).not.toContain('side:p0:0');
+  });
+
+  it('puts an encounter card dropped on the deck on top of it, naming that deck', () => {
+    expect(dropAction(patrol, onto('deck:p0', 'top'), AT_ORIGIN, DEAL_TO)).toEqual({
+      kind: 'toDeck',
+      card: 'patrol',
+      where: 'top',
+      pile: 'deck:p0',
+    });
+  });
+
+  it('puts an encounter card dropped on the discard pile there', () => {
+    expect(dropAction(patrol, onto('disc:p0', 'pile'), AT_ORIGIN, DEAL_TO)).toEqual({
+      kind: 'toPile',
+      card: 'patrol',
+      target: 'disc:p0',
+    });
+  });
+
+  it('keeps a stage card out of every pile', () => {
+    expect(pileTargets({ kind: 'card', card: 'v', x: 0, y: 0 }, view)).toEqual([]);
+  });
+
+  it("keeps a player card out of another seat's deck", () => {
+    const offered = pileTargets({ kind: 'card', card: 'mine', x: 0, y: 0 }, view);
+    expect(offered.map((t) => t.pile)).toEqual(['deck:p0', 'disc:p0']);
+  });
+
+  it('sends an encounter card of the hand back to the deck or the discard pile', () => {
+    const drawn: DragSource = { kind: 'hand', card: 'drawn', hand: ['drawn'], area: 'p0' };
+    expect(targetsOf(drawn)).toEqual([
+      ['enc', 'top', undefined],
+      ['deck:p0', 'top', true],
+      ['encd', 'discard', undefined],
+      ['disc:p0', 'pile', true],
+    ]);
+    expect(dropAction(drawn, onto('deck:p0', 'top'), AT_ORIGIN, DEAL_TO)).toEqual({
+      kind: 'toDeck',
+      card: 'drawn',
+      where: 'top',
+      pile: 'deck:p0',
+    });
+    // Dropped on the table, it is played as any hand card.
+    expect(dropAction(drawn, TABLE, { x: 400, y: 200 }, DEAL_TO)).toMatchObject({
+      kind: 'play',
+      card: 'drawn',
+    });
+    // It belongs to no hand but its own: no hand takes it from the table.
+    expect(handAreaOf(patrol, view)).toBeNull();
   });
 });
 

@@ -19,6 +19,10 @@ const ENCOUNTER_BACKS: readonly PileView['kind'][] = [
 
 /** The back a pile shows when its top card is not known: a side deck may have its own. */
 export function pileBack(pile: PileView): Back {
+  // A player's deck shows the back of its top card: an encounter card's, put there (Mysterio).
+  if (pile.kind === 'deck' && pile.topBack) {
+    return pile.topBack;
+  }
   if (pile.kind === 'sideDeck' && pile.back) {
     return pile.back;
   }

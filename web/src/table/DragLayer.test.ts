@@ -2089,6 +2089,17 @@ describe('telling the other players about the drag', () => {
     expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['hidden-0'] })]);
   });
 
+  it('shows an encounter card of the hand by its back, never its id, over the table', async () => {
+    // Mysterio: an encounter card drawn from a player's deck lies in their hand, its back public.
+    const cards = CARDS.map((c) =>
+      c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
+    );
+    const { session } = await renderTable(makeView({ cards }));
+    await press(handCard('h2'), 500, 780);
+    await moveTo(300, 450);
+    expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['hidden-encounter'] })]);
+  });
+
   it('keeps the real id of a card from a public pile', async () => {
     const { session } = await renderTable(makeView({ discarded: ['d1'] }));
     await press(placed('disc:p0'), 830, 410);
@@ -2221,6 +2232,27 @@ describe('a drop waiting for the server', () => {
     await rerender(played);
     expect(ghosts()).toEqual([]);
     expect(placed('h2').style.left).toBe('230px');
+  });
+
+  it('plays an encounter card of the hand face down, its back shown from the drag on', async () => {
+    // Mysterio: dealt to its player face down out of the hand, as encounter cards are.
+    const cards = CARDS.map((c) =>
+      c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
+    );
+    const { session } = await renderTable(makeView({ cards }));
+    await press(handCard('h2'), 500, 780);
+    await moveTo(300, 450);
+    const backOf = (ghost: HTMLElement | undefined) =>
+      ghost?.querySelector('[alt="Encounter card back"], [aria-label="Encounter card back"]');
+    expect(backOf(ghosts()[0])).not.toBeNull();
+
+    await release(300, 450);
+    expect(session.act).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'play', card: 'h2', x: 230, y: 340 },
+      expect.anything(),
+    );
+    // It lies face down where it landed, until the server answers.
+    expect(backOf(ghosts()[0])).not.toBeNull();
   });
 
   it('keeps the new order of a reordered hand', async () => {
