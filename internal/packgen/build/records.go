@@ -13,26 +13,39 @@ import (
 // defaultRecordFaction is the faction of a hand-written card that names none.
 const defaultRecordFaction = "encounter"
 
+// curatedMerge is what withCurated reports about the hand-written cards.
+type curatedMerge struct {
+	// added lists the records added, sorted by pack and code.
+	added []report.Fallback
+	// superseded lists the codes of the hand-written cards a source holds and
+	// whose images no source record borrows, sorted: their records can be
+	// deleted.
+	superseded []string
+	// imageOnly lists the codes of the hand-written cards a source holds but
+	// whose image a source record borrows, sorted: deleting their records
+	// would drop the source card.
+	imageOnly []string
+}
+
 // withCurated completes the source records and packs, merged by withFallback,
-// with the hand-written records of the curated record files. It lists the
-// records it adds, sorted by pack and code, and the codes of the hand-written
-// cards it skips because a source holds them, sorted. Its arguments are left
-// unchanged.
+// with the hand-written records of the curated record files, and reports what
+// it did with each hand-written card. Its arguments are left unchanged.
 //
 // A card's faces never mix sources: a hand-written card is added, with all its
 // faces, only when no source record has its base code. Otherwise it is
-// superseded, and the report asks the maintainer to delete it. Its records go
-// to the source pack of the file's pack code, else of its name, case ignored,
-// else to the file's pack, added to the packs.
+// superseded, and the report asks the maintainer to delete it, unless a source
+// record still borrows one of its images. Its records go to the source pack of
+// the file's pack code, else of its name, case ignored, else to the file's
+// pack, added to the packs.
 //
-// A source record without an image borrows the image of the hand-written face
-// of exactly its code, so a source arriving without images loses no card. A
-// record with an image keeps it.
+// A source record without an image borrows the image of the superseded
+// hand-written face of exactly its code, so a source arriving without images
+// loses no card. A record with an image keeps it.
 func withCurated(
 	cards []marvelcdb.Card,
 	packs []marvelcdb.Pack,
 	records []curated.RecordPack,
-) (merged []marvelcdb.Card, mergedPacks []marvelcdb.Pack, added []report.Fallback, superseded []string) {
+) (merged []marvelcdb.Card, mergedPacks []marvelcdb.Pack, merge curatedMerge) {
 	knownBases := make(map[string]bool, len(cards))
 	for _, card := range cards {
 		knownBases[baseCode(card.Code)] = true
@@ -40,7 +53,10 @@ func withCurated(
 	merged = slices.Clone(cards)
 	mergedPacks = slices.Clone(packs)
 
-	handWritten := make(map[string]marvelcdb.Card) // every hand-written face, by face code
+	// Only the faces of a superseded card can share their code with a source
+	// record: an added card has a base code no source record has.
+	supersededFaces := make(map[string]marvelcdb.Card) // by face code
+	var supersededCodes []string
 	for _, file := range records {
 		packCode, found := sourcePackCode(mergedPacks, file.Pack)
 		if !found {
@@ -53,27 +69,35 @@ func withCurated(
 		}
 		for _, card := range file.Cards {
 			faces := expandRecordCard(file, card, packCode)
-			for _, face := range faces {
-				handWritten[face.Code] = face
-			}
 			if knownBases[card.Code] {
-				superseded = append(superseded, card.Code)
+				supersededCodes = append(supersededCodes, card.Code)
+				for _, face := range faces {
+					supersededFaces[face.Code] = face
+				}
 				continue
 			}
 			merged = append(merged, faces...)
 			for _, face := range faces {
-				added = append(added, report.Fallback{Pack: packCode, Code: face.Code})
+				merge.added = append(merge.added, report.Fallback{Pack: packCode, Code: face.Code})
 			}
 		}
 	}
 	// Only the source records, at the start of merged, may lack an image.
-	borrowRecordImages(merged[:len(cards)], handWritten)
+	lenders := borrowRecordImages(merged[:len(cards)], supersededFaces)
+	for _, code := range supersededCodes {
+		if lenders[code] {
+			merge.imageOnly = append(merge.imageOnly, code)
+		} else {
+			merge.superseded = append(merge.superseded, code)
+		}
+	}
 
-	slices.SortFunc(added, func(a, b report.Fallback) int {
+	slices.SortFunc(merge.added, func(a, b report.Fallback) int {
 		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
 	})
-	slices.Sort(superseded)
-	return merged, mergedPacks, added, superseded
+	slices.Sort(merge.superseded)
+	slices.Sort(merge.imageOnly)
+	return merged, mergedPacks, merge
 }
 
 // sourcePackCode returns the code of the pack a record file belongs to among
@@ -139,19 +163,19 @@ func expandRecordCard(file curated.RecordPack, card curated.RecordCard, packCode
 // splitImageURL splits an absolute image URL into its scheme and host, e.g.
 // "https://example.test", and the rest, its path, query and fragment, so that
 // recordImage gives the URL back unchanged. The curated loader only accepts
-// absolute URLs.
+// absolute URLs that hold the face code placeholder, which url.Parse rejects
+// in the host: a '/', '?' or '#' always ends the host.
 func splitImageURL(imageURL string) (host, src string) {
 	scheme, rest, _ := strings.Cut(imageURL, "://")
 	hostEnd := strings.IndexAny(rest, "/?#")
-	if hostEnd < 0 {
-		return imageURL, ""
-	}
 	return scheme + "://" + rest[:hostEnd], rest[hostEnd:]
 }
 
 // borrowRecordImages gives each record without an image the image of the
-// hand-written face of the same code, when there is one.
-func borrowRecordImages(cards []marvelcdb.Card, handWritten map[string]marvelcdb.Card) {
+// hand-written face of the same code, when there is one. It returns the base
+// codes of the hand-written cards that lent an image.
+func borrowRecordImages(cards []marvelcdb.Card, handWritten map[string]marvelcdb.Card) map[string]bool {
+	lenders := make(map[string]bool)
 	for i := range cards {
 		face, found := handWritten[cards[i].Code]
 		if cards[i].ImageSrc != "" || !found {
@@ -159,5 +183,7 @@ func borrowRecordImages(cards []marvelcdb.Card, handWritten map[string]marvelcdb
 		}
 		cards[i].ImageSrc = face.ImageSrc
 		cards[i].ImageHost = face.ImageHost
+		lenders[baseCode(face.Code)] = true
 	}
+	return lenders
 }

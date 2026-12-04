@@ -149,8 +149,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 27 {
-			t.Errorf("supported scenarios = %d, want 27", supported)
+		if supported != 30 {
+			t.Errorf("supported scenarios = %d, want 30", supported)
 		}
 	})
 }

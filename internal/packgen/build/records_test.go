@@ -46,7 +46,7 @@ func recordsByCode(records []marvelcdb.Card) map[string]marvelcdb.Card {
 }
 
 func TestWithCuratedExpandsFaces(t *testing.T) {
-	cards, _, added, superseded := withCurated(nil, nil, shadowlandRecords())
+	cards, _, merge := withCurated(nil, nil, shadowlandRecords())
 	byCode := recordsByCode(cards)
 
 	want := []marvelcdb.Card{
@@ -77,11 +77,11 @@ func TestWithCuratedExpandsFaces(t *testing.T) {
 		{Pack: "shadowland", Code: "65001b"},
 		{Pack: "shadowland", Code: "65005"},
 	}
-	if !reflect.DeepEqual(added, wantAdded) {
-		t.Errorf("added = %+v, want %+v", added, wantAdded)
+	if !reflect.DeepEqual(merge.added, wantAdded) {
+		t.Errorf("added = %+v, want %+v", merge.added, wantAdded)
 	}
-	if len(superseded) != 0 {
-		t.Errorf("superseded = %v, want none", superseded)
+	if len(merge.superseded) != 0 || len(merge.imageOnly) != 0 {
+		t.Errorf("superseded = %v, image only = %v, want none", merge.superseded, merge.imageOnly)
 	}
 }
 
@@ -95,7 +95,7 @@ func TestWithCuratedFaceTypeAndDefaults(t *testing.T) {
 		},
 	}}
 
-	cards, _, _, _ := withCurated(nil, nil, records)
+	cards, _, _ := withCurated(nil, nil, records)
 	byCode := recordsByCode(cards)
 
 	first, second := byCode["65010a"], byCode["65010b"]
@@ -111,7 +111,7 @@ func TestWithCuratedFaceTypeAndDefaults(t *testing.T) {
 }
 
 func TestWithCuratedSingleFaceKeepsCode(t *testing.T) {
-	cards, _, _, _ := withCurated(nil, nil, shadowlandRecords())
+	cards, _, _ := withCurated(nil, nil, shadowlandRecords())
 
 	var codes []string
 	for _, card := range cards {
@@ -135,7 +135,7 @@ func TestWithCuratedSkipsKnownBase(t *testing.T) {
 	}}
 	packs := []marvelcdb.Pack{{Code: "shadowland", Name: "Shadowland", Position: 66}}
 
-	cards, _, added, superseded := withCurated(mc, packs, shadowlandRecords())
+	cards, _, merge := withCurated(mc, packs, shadowlandRecords())
 
 	var codes []string
 	for _, card := range cards {
@@ -147,18 +147,21 @@ func TestWithCuratedSkipsKnownBase(t *testing.T) {
 	if got := cards[0]; !reflect.DeepEqual(got, mc[0]) {
 		t.Errorf("source record = %+v, want it unchanged %+v", got, mc[0])
 	}
-	if !reflect.DeepEqual(added, []report.Fallback{{Pack: "shadowland", Code: "65005"}}) {
-		t.Errorf("added = %+v, want 65005 only", added)
+	if !reflect.DeepEqual(merge.added, []report.Fallback{{Pack: "shadowland", Code: "65005"}}) {
+		t.Errorf("added = %+v, want 65005 only", merge.added)
 	}
-	if !slices.Equal(superseded, []string{"65001"}) {
-		t.Errorf("superseded = %v, want [65001]", superseded)
+	if !slices.Equal(merge.superseded, []string{"65001"}) {
+		t.Errorf("superseded = %v, want [65001]", merge.superseded)
+	}
+	if len(merge.imageOnly) != 0 {
+		t.Errorf("image only = %v, want none: the source record has an image", merge.imageOnly)
 	}
 }
 
 func TestWithCuratedPackByName(t *testing.T) {
 	packs := []marvelcdb.Pack{{Code: "sl", Name: "shadowland", Position: 66}}
 
-	cards, gotPacks, added, _ := withCurated(nil, packs, shadowlandRecords())
+	cards, gotPacks, merge := withCurated(nil, packs, shadowlandRecords())
 
 	for _, card := range cards {
 		if card.PackCode != "sl" {
@@ -168,15 +171,15 @@ func TestWithCuratedPackByName(t *testing.T) {
 	if !reflect.DeepEqual(gotPacks, packs) {
 		t.Errorf("packs = %+v, want %+v with no pack added", gotPacks, packs)
 	}
-	if added[0].Pack != "sl" {
-		t.Errorf("added = %+v, want pack sl", added)
+	if merge.added[0].Pack != "sl" {
+		t.Errorf("added = %+v, want pack sl", merge.added)
 	}
 }
 
 func TestWithCuratedPackByCode(t *testing.T) {
 	packs := []marvelcdb.Pack{{Code: "shadowland", Name: "Shadowland Scenario Pack", Position: 66}}
 
-	cards, gotPacks, _, _ := withCurated(nil, packs, shadowlandRecords())
+	cards, gotPacks, _ := withCurated(nil, packs, shadowlandRecords())
 
 	if cards[0].PackCode != "shadowland" {
 		t.Errorf("record in pack %q, want shadowland", cards[0].PackCode)
@@ -189,7 +192,7 @@ func TestWithCuratedPackByCode(t *testing.T) {
 func TestWithCuratedAddsPack(t *testing.T) {
 	packs := []marvelcdb.Pack{{Code: "core", Name: "Core Set", Position: 1}}
 
-	_, gotPacks, _, _ := withCurated(nil, packs, shadowlandRecords())
+	_, gotPacks, _ := withCurated(nil, packs, shadowlandRecords())
 
 	want := []marvelcdb.Pack{
 		{Code: "core", Name: "Core Set", Position: 1},
@@ -209,7 +212,7 @@ func TestWithCuratedBorrowsImage(t *testing.T) {
 		{Code: "65006", Name: "Other", TypeCode: "minion", PackCode: "shadowland"},
 	}
 
-	cards, _, _, superseded := withCurated(mc, nil, shadowlandRecords())
+	cards, _, merge := withCurated(mc, nil, shadowlandRecords())
 	byCode := recordsByCode(cards)
 
 	if url := recordImage(byCode["65005"]); url != "https://github.com/q/r/x.zip#65005.png" {
@@ -221,8 +224,33 @@ func TestWithCuratedBorrowsImage(t *testing.T) {
 	if mc[0].ImageSrc != "" {
 		t.Errorf("the source records were changed: %+v", mc[0])
 	}
-	if !slices.Equal(superseded, []string{"65005"}) {
-		t.Errorf("superseded = %v, want [65005]", superseded)
+	// Deleting 65005's file would leave its source record without an image.
+	if len(merge.superseded) != 0 {
+		t.Errorf("superseded = %v, want none", merge.superseded)
+	}
+	if !slices.Equal(merge.imageOnly, []string{"65005"}) {
+		t.Errorf("image only = %v, want [65005]", merge.imageOnly)
+	}
+}
+
+func TestWithCuratedImageOnlyForOneBorrowedFace(t *testing.T) {
+	// The source holds both faces of 65001; only the second lacks an image.
+	mc := []marvelcdb.Card{
+		{Code: "65001a", TypeCode: "main_scheme", PackCode: "shadowland", ImageSrc: "/bundles/cards/65001a.png"},
+		{Code: "65001b", TypeCode: "main_scheme", PackCode: "shadowland"},
+		{Code: "65005", TypeCode: "minion", PackCode: "shadowland", ImageSrc: "/bundles/cards/65005.png"},
+	}
+
+	cards, _, merge := withCurated(mc, nil, shadowlandRecords())
+
+	if url := recordImage(recordsByCode(cards)["65001b"]); url != "https://github.com/q/r/x.zip#65001b.png" {
+		t.Errorf("image of 65001b = %q, want the file's URL", url)
+	}
+	if !slices.Equal(merge.superseded, []string{"65005"}) {
+		t.Errorf("superseded = %v, want [65005]", merge.superseded)
+	}
+	if !slices.Equal(merge.imageOnly, []string{"65001"}) {
+		t.Errorf("image only = %v, want [65001]", merge.imageOnly)
 	}
 }
 
@@ -232,7 +260,7 @@ func TestWithCuratedKeepsSourceImage(t *testing.T) {
 		ImageSrc: "/bundles/cards/65005.png",
 	}}
 
-	cards, _, _, _ := withCurated(mc, nil, shadowlandRecords())
+	cards, _, _ := withCurated(mc, nil, shadowlandRecords())
 
 	if url := recordImage(recordsByCode(cards)["65005"]); url != "https://marvelcdb.com/bundles/cards/65005.png" {
 		t.Errorf("image of 65005 = %q, want the marvelcdb one", url)
@@ -303,6 +331,9 @@ func TestBuildReportsCuratedRecords(t *testing.T) {
 	}
 	if !slices.Equal(result.Superseded, []string{"65005"}) {
 		t.Errorf("Superseded = %v, want [65005]", result.Superseded)
+	}
+	if len(result.ImageOnly) != 0 {
+		t.Errorf("ImageOnly = %v, want none", result.ImageOnly)
 	}
 	faceCounts := make(map[string]int)
 	for _, card := range result.Packs[0].Cards {

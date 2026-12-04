@@ -241,7 +241,7 @@ func printReport(w io.Writer, result build.Result) {
 		}
 	}
 	printFallback(w, result.Fallback)
-	printCurated(w, result.Curated, result.Superseded)
+	printCurated(w, result.Curated, result.Superseded, result.ImageOnly)
 	for _, coverage := range result.Coverage {
 		_, _ = fmt.Fprintln(w, coverage)
 	}
@@ -290,9 +290,11 @@ func printFallback(w io.Writer, entries []report.Fallback) {
 
 // printCurated prints one line per pack with the records taken from the
 // hand-written record files, e.g. "curated: shadowland 93 records", then, when
-// a source holds some of their cards, the codes of those cards, whose records
-// the maintainer should delete. The entries are sorted by pack and code.
-func printCurated(w io.Writer, entries []report.Fallback, superseded []string) {
+// a source holds some of their cards, the codes of the superseded cards, whose
+// records the maintainer should delete, and the codes of the image-only cards,
+// whose records stay because a source record borrows their image. The entries
+// are sorted by pack and code.
+func printCurated(w io.Writer, entries []report.Fallback, superseded, imageOnly []string) {
 	for len(entries) > 0 {
 		first := entries[0]
 		count := 0
@@ -311,5 +313,8 @@ func printCurated(w io.Writer, entries []report.Fallback, superseded []string) {
 	}
 	if len(superseded) > 0 {
 		_, _ = fmt.Fprintf(w, "superseded curated records: %s\n", strings.Join(superseded, ", "))
+	}
+	if len(imageOnly) > 0 {
+		_, _ = fmt.Fprintf(w, "curated records kept for their images: %s\n", strings.Join(imageOnly, ", "))
 	}
 }

@@ -48,9 +48,10 @@ func TestPrintCurated(t *testing.T) {
 	entries = append(entries, report.Fallback{Pack: "zz", Code: "99001"})
 
 	var out strings.Builder
-	printCurated(&out, entries, []string{"65005"})
+	printCurated(&out, entries, []string{"65005"}, []string{"65001", "65010"})
 
-	want := "curated: shadowland 93 records\ncurated: zz 1 record\nsuperseded curated records: 65005\n"
+	want := "curated: shadowland 93 records\ncurated: zz 1 record\nsuperseded curated records: 65005\n" +
+		"curated records kept for their images: 65001, 65010\n"
 	if got := out.String(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -58,7 +59,7 @@ func TestPrintCurated(t *testing.T) {
 
 func TestPrintCuratedWithoutSuperseded(t *testing.T) {
 	var out strings.Builder
-	printCurated(&out, nil, nil)
+	printCurated(&out, nil, nil, nil)
 
 	if got := out.String(); got != "" {
 		t.Errorf("got %q, want nothing", got)

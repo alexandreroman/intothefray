@@ -85,15 +85,18 @@ them in `packs/.cache`, merges the hand-written files of
 `packs/curated/`, and writes `packs/dist/`. Commit the regenerated files
 with the change that caused them; never edit `packs/dist/` by hand.
 `packs/curated/records/` holds hand-written card records for the packs
-the sources lack; marvelcdb and mc4db win as soon as they hold a card,
-and the report lists the superseded records to delete.
+the sources lack; marvelcdb and mc4db win as soon as they hold a card.
+The report lists the superseded records to delete, and apart from them
+the records kept for their images: a source record without an image
+still borrows the hand-written one.
 
 Card images are served from `https://img.intothefray.xyz`.
 `make sources` lists the candidate images of every face in
 `packs/images/sources.json`; `packs/images/manifest.json` gives each face
 its image URLs on the CDN. `make packs` fails without the manifest and
 drops a card that has a face without an English image. Its report lists
-the French coverage and the records taken from mc4db. The merging rules
+the French coverage and the records taken from mc4db and from the
+hand-written files. The merging rules
 are documented in `internal/packgen/`; the curated formats in
 `internal/packgen/curated/` and the pack types it reuses
 (`internal/pack/types.go`).

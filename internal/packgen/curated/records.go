@@ -59,7 +59,7 @@ type RecordCard struct {
 	// Type is the marvelcdb type_code of the card's faces.
 	Type     string       `json:"type"`
 	Quantity int          `json:"quantity,omitempty"`
-	Faction  string       `json:"faction,omitempty"`
+	Faction  string       `json:"faction,omitempty"` // marvelcdb faction_code
 	Faces    []RecordFace `json:"faces"`
 }
 
@@ -160,14 +160,18 @@ func checkRecordImage(image string) error {
 }
 
 // checkRecordCard rejects a card whose code is not 5 digits, without a type
-// or a face, with a negative quantity, of a set the file does not define, or
-// with a face without name.
+// or a face, of an unknown type or faction, with a negative quantity, of a set
+// the file does not define, or with a face without name or of an unknown type.
 func checkRecordCard(card RecordCard, sets map[string]RecordSet) error {
 	switch {
 	case !isCardCode(card.Code):
 		return fmt.Errorf("card %q: the code is not 5 digits", card.Code)
 	case card.Type == "":
 		return fmt.Errorf("card %q has no type", card.Code)
+	case !validRecordType(card.Type):
+		return fmt.Errorf("card %q: unknown type %q", card.Code, card.Type)
+	case card.Faction != "" && !validRecordFaction(card.Faction):
+		return fmt.Errorf("card %q: unknown faction %q", card.Code, card.Faction)
 	case card.Quantity < 0:
 		return fmt.Errorf("card %q: negative quantity %d", card.Code, card.Quantity)
 	case len(card.Faces) == 0:
@@ -179,6 +183,9 @@ func checkRecordCard(card RecordCard, sets map[string]RecordSet) error {
 	for i, face := range card.Faces {
 		if face.Name == "" {
 			return fmt.Errorf("card %q: face %d has no name", card.Code, i+1)
+		}
+		if face.Type != "" && !validRecordType(face.Type) {
+			return fmt.Errorf("card %q: face %d: unknown type %q", card.Code, i+1, face.Type)
 		}
 	}
 	return nil
@@ -202,6 +209,33 @@ func isCardCode(code string) bool {
 func validRecordSetType(setType string) bool {
 	switch setType {
 	case pack.SetKindVillain, pack.SetKindModular, pack.SetKindNemesis, pack.SetKindStandard, pack.SetKindExpert:
+		return true
+	default:
+		return false
+	}
+}
+
+// validRecordType reports whether typeCode is a marvelcdb type_code the
+// build knows: the face types it reads, the player card types and the other
+// encounter card types.
+func validRecordType(typeCode string) bool {
+	switch typeCode {
+	case pack.FaceTypeHero, pack.FaceTypeAlterEgo, pack.FaceTypeVillain, pack.FaceTypeLeader,
+		pack.FaceTypeMainScheme, pack.FaceTypeSideScheme, pack.FaceTypePlayerSideScheme, pack.FaceTypeObligation,
+		"ally", "event", "resource", "support", "upgrade",
+		"attachment", "environment", "minion", "treachery",
+		"evidence_means", "evidence_motive", "evidence_opportunity":
+		return true
+	default:
+		return false
+	}
+}
+
+// validRecordFaction reports whether faction is a marvelcdb faction_code:
+// the encounter and campaign factions the build reads, and the player ones.
+func validRecordFaction(faction string) bool {
+	switch faction {
+	case "encounter", "campaign", "hero", "basic", "aggression", "justice", "leadership", "protection", "pool":
 		return true
 	default:
 		return false

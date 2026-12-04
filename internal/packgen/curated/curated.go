@@ -144,8 +144,8 @@ type Curated struct {
 	// face exists is checked at build time too.
 	Names map[string]Names
 	// Records are the hand-written card records, one per file, in file name
-	// order. Their pack, set and card codes are checked against the sources at
-	// build time, which supersede them card by card.
+	// order. The build maps each file's pack to a source pack, and adds a card
+	// only while no source holds its base code.
 	Records []RecordPack
 }
 

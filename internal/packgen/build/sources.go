@@ -21,7 +21,7 @@ import (
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	// The same merged records as Build, so every face it builds is listed.
 	mc, mcPacks, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
-	mc, _, _, _ = withCurated(mc, mcPacks, in.Curated.Records)
+	mc, _, _ = withCurated(mc, mcPacks, in.Curated.Records)
 	if err := checkCardOverrides(in.Curated.Cards, mc, in.CB); err != nil {
 		return nil, err
 	}

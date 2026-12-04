@@ -357,6 +357,73 @@ func TestScenarioImageFromCuratedImageCard(t *testing.T) {
 	}
 }
 
+// refIDs returns the IDs of refs, in order.
+func refIDs(refs []pack.ScenarioRef) []string {
+	var ids []string
+	for _, ref := range refs {
+		ids = append(ids, ref.ID)
+	}
+	return ids
+}
+
+func TestScenarioWithoutVillainCardSortsByItsCoveredVillain(t *testing.T) {
+	card := func(code, set, kind string) pack.Card {
+		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
+	}
+	// As Shadows in the Night, whose villain is Dark Protégé, in a set of its own.
+	cards := map[string][]pack.Card{"p": {
+		card("65001", "shadows_in_the_night", "main_scheme"), card("65012", "dark_protege", "villain"),
+		card("65037", "shadow_labyrinth", "villain"), card("65057", "heart_of_shadow", "villain"),
+	}}
+	sets := map[string][]pack.Set{"p": {
+		{Code: "shadows_in_the_night", Name: "Shadows in the Night", Kind: "villain", Cards: []string{"65001"}},
+		{Code: "dark_protege", Name: "Dark Protégé", Kind: "villain", Cards: []string{"65012"}},
+		{Code: "shadow_labyrinth", Name: "Shadow Labyrinth", Kind: "villain", Cards: []string{"65037"}},
+		{Code: "heart_of_shadow", Name: "Heart of Shadow", Kind: "villain", Cards: []string{"65057"}},
+	}}
+	def := curated.ScenarioDef{
+		ID: "shadows_in_the_night", VillainSet: "shadows_in_the_night", Covers: []string{"dark_protege"},
+		Piles: []pack.Pile{{Key: "villain", Label: "Villain", Cards: []string{"65012"}}},
+	}
+
+	_, refs, _ := buildScenarios([]curated.ScenarioDef{def}, nil, cards, sets, nil)
+
+	want := []string{"shadows_in_the_night", "shadow_labyrinth", "heart_of_shadow"}
+	if got := refIDs(refs); !reflect.DeepEqual(got, want) {
+		t.Errorf("got order %v, want %v", got, want)
+	}
+}
+
+func TestScenarioWithoutVillainCardSortsByItsImageCard(t *testing.T) {
+	card := func(code, set, kind string) pack.Card {
+		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
+	}
+	// As Morlock Siege and On the Run, whose villains are the Marauders: both
+	// sort by the card of their image, among the other villains of the pack.
+	cards := map[string][]pack.Card{"p": {
+		card("40077", "morlock_siege", "main_scheme"), card("40084", "on_the_run", "main_scheme"),
+		card("40070", "marauders", "villain"), card("40074", "marauders", "villain"),
+		card("40072", "sabretooth", "villain"),
+	}}
+	sets := map[string][]pack.Set{"p": {
+		{Code: "morlock_siege", Name: "Morlock Siege", Kind: "villain", Cards: []string{"40077"}},
+		{Code: "on_the_run", Name: "On the Run", Kind: "villain", Cards: []string{"40084"}},
+		{Code: "marauders", Name: "Marauders", Kind: "villain", Cards: []string{"40070", "40074"}},
+		{Code: "sabretooth", Name: "Sabretooth", Kind: "villain", Cards: []string{"40072"}},
+	}}
+	setDefs := map[string]curated.SetDef{
+		"morlock_siege": {Villains: []string{"marauders"}},
+		"on_the_run":    {Villains: []string{"marauders"}, ImageCard: "40074"},
+	}
+
+	_, refs, _ := buildScenarios(nil, setDefs, cards, sets, nil)
+
+	want := []string{"morlock_siege", "sabretooth", "on_the_run"}
+	if got := refIDs(refs); !reflect.DeepEqual(got, want) {
+		t.Errorf("got order %v, want %v", got, want)
+	}
+}
+
 func TestScenarioWithUnknownDeckCardIsUnsupported(t *testing.T) {
 	f := newScenarioFixture(t)
 	def := rhinoDef()

@@ -22,6 +22,7 @@ type villainSet struct {
 	set       pack.Set
 	pack      string
 	firstCard *pack.Card // lowest-code card whose first face is a villain or leader, if any
+	imageCard *pack.Card // card whose first face is the scenario's lobby image, if any (see lobbyImageCard)
 }
 
 // buildScenarios lists a scenario for every villain, leader or underling set
@@ -34,7 +35,8 @@ type villainSet struct {
 // set wins over both images. A definition's recommended modular sets, when it
 // lists any, replace the ones Cerebro recommends; each must be a modular set.
 // setDefs is keyed by set code, cards and sets by pack code. The scenario of a set belongs to the pack of that set. The
-// references are ordered by the code of the first villain card of the set.
+// references are ordered by the code of the first villain card of the set, or, for a set without one, of the card it
+// takes its image from (see villainSet.sortKey).
 func buildScenarios(
 	defs []curated.ScenarioDef,
 	setDefs map[string]curated.SetDef,
@@ -70,6 +72,10 @@ func buildScenarios(
 			covered[code] = true
 		}
 	}
+	for i := range villains {
+		villains[i].imageCard = lobbyImageCard(villains[i], villains, defsBySet, setDefs, cardsByCode)
+	}
+	sortVillainSets(villains)
 
 	scenarios = make(map[string][]pack.Scenario)
 	for _, villain := range villains {
@@ -82,16 +88,8 @@ func buildScenarios(
 			ID:          villain.set.Code,
 			Name:        villain.set.Name,
 			Pack:        villain.pack,
-			Image:       imageOf(villain.firstCard),
+			Image:       imageOf(villain.imageCard),
 			Recommended: recommendedOf(villain.set.Name, cb, cerebroNames, modularCodes),
-		}
-		if villain.firstCard == nil {
-			absorbed := slices.Concat(defsBySet[villain.set.Code].Covers, setDefs[villain.set.Code].Villains)
-			ref.Image = imageOf(coveredVillainCard(absorbed, villains))
-		}
-		// applySetDefs has made sure the image card is a villain or leader card.
-		if imageCard, found := cardsByCode[setDefs[villain.set.Code].ImageCard]; found {
-			ref.Image = imageOf(&imageCard)
 		}
 
 		if def, found := defsBySet[villain.set.Code]; found {
@@ -200,6 +198,30 @@ func scenarioSets(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 	return sets
 }
 
+// lobbyImageCard returns the card whose first face is the lobby image of the
+// villain set's scenario: the image card of its curated set, else its first
+// villain card, else the lowest-code villain card of the sets it absorbs, the
+// sets its definition covers and the villain sets its curated set names. It
+// returns nil when there is none.
+func lobbyImageCard(
+	villain villainSet,
+	villains []villainSet,
+	defsBySet map[string]curated.ScenarioDef,
+	setDefs map[string]curated.SetDef,
+	cardsByCode map[string]pack.Card,
+) *pack.Card {
+	code := villain.set.Code
+	// applySetDefs has made sure the image card is a villain or leader card.
+	if imageCard, found := cardsByCode[setDefs[code].ImageCard]; found {
+		return &imageCard
+	}
+	if villain.firstCard != nil {
+		return villain.firstCard
+	}
+	absorbed := slices.Concat(defsBySet[code].Covers, setDefs[code].Villains)
+	return coveredVillainCard(absorbed, villains)
+}
+
 // coveredVillainCard returns the lowest-code villain or leader card among the
 // sets of codes, for a scenario whose own villain set has none.
 func coveredVillainCard(codes []string, villains []villainSet) *pack.Card {
@@ -213,8 +235,8 @@ func coveredVillainCard(codes []string, villains []villainSet) *pack.Card {
 	return lowest
 }
 
-// villainSetsOf returns the villain, leader and underling sets ordered by the code of
-// their first villain card. A set without villain card sorts by its set code.
+// villainSetsOf returns the villain, leader and underling sets, in no order,
+// each with its first villain card.
 func villainSetsOf(sets map[string][]pack.Set, cardsByCode map[string]pack.Card) []villainSet {
 	var villains []villainSet
 	for packCode, packSets := range sets {
@@ -229,9 +251,15 @@ func villainSetsOf(sets map[string][]pack.Set, cardsByCode map[string]pack.Card)
 			})
 		}
 	}
-
-	slices.SortFunc(villains, func(a, b villainSet) int { return cmp.Compare(a.sortKey(), b.sortKey()) })
 	return villains
+}
+
+// sortVillainSets orders the villain sets by their sort key, then by set code,
+// so that the order does not depend on the map iteration order of the sets.
+func sortVillainSets(villains []villainSet) {
+	slices.SortFunc(villains, func(a, b villainSet) int {
+		return cmp.Or(cmp.Compare(a.sortKey(), b.sortKey()), cmp.Compare(a.set.Code, b.set.Code))
+	})
 }
 
 // isScenarioSetKind reports whether a set of this kind is a scenario candidate.
@@ -239,11 +267,18 @@ func isScenarioSetKind(kind string) bool {
 	return kind == pack.SetKindVillain || kind == pack.SetKindLeader || kind == pack.SetKindUnderling
 }
 
+// sortKey is the code of the set's first villain card. A set without villain
+// card sorts by the card it takes its image from, next to the villains of its
+// scenario, else by its set code.
 func (v villainSet) sortKey() string {
-	if v.firstCard != nil {
+	switch {
+	case v.firstCard != nil:
 		return v.firstCard.Code
+	case v.imageCard != nil:
+		return v.imageCard.Code
+	default:
+		return v.set.Code
 	}
-	return v.set.Code
 }
 
 func firstVillainCard(set pack.Set, cardsByCode map[string]pack.Card) *pack.Card {
