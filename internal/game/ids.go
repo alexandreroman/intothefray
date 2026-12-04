@@ -66,8 +66,9 @@ func addFreshIDs(t *Table, renames map[string]string, ids []string, rng *rand.Ra
 // of its place, so that nobody can tie the card that comes out later to the
 // one they saw go: every card a sends onto a deck, but one that lands in
 // everybody's sight on a side deck that shows its top card (see
-// landsInSight), and a card taken into a hand out of a hand or face down off
-// the table. That covers a card
+// landsInSight), a card taken into a hand out of a hand or face down off
+// the table, and an encounter card played face down out of a hand, which may
+// have come there from a public pile (see playedFaceDown). That covers a card
 // discarded to the bottom of its deck (see discardTo) and the cards a card
 // leaving the table carries (see carried) that go to the bottom of a deck
 // (see tuckedDestination). The cards a shuffle into a deck gathers are left
@@ -101,6 +102,13 @@ func (t *Table) renamedOnTheWay(a Action) []string {
 			return nil
 		}
 		ids = append(ids, c.ID)
+	case ActPlay:
+		// A play takes no card under a deck: it moves a revealed card with
+		// its stack, and a card out of a hand or a pile comes alone.
+		if c.Zone == ZoneHand && !a.FaceUp && t.playedFaceDown(c) {
+			return []string{c.ID}
+		}
+		return nil
 	case ActToPile:
 	default:
 		return nil
@@ -260,16 +268,17 @@ func renamesCards(a Action) bool {
 	return takesAway[a.Kind] || producesShuffle(a) || a.Kind == ActReorderTop || a.Kind == ActDiscardTop
 }
 
-// takesAway are the kinds that may take a card out of its place, and with it
-// the cards it carries (see carried and renamedOnTheWay). A play is none: it
-// takes a card out of a hand or a pile into everybody's sight, and a card
-// revealed on a deck as it lies, its stack along (see applyPlay).
+// takesAway are the kinds that may take a card out of sight on its way, and
+// the cards it carries with it (see carried and renamedOnTheWay). A play
+// does so only for an encounter card it lays face down out of a hand; it
+// carries no card under a deck.
 var takesAway = map[Kind]bool{
 	ActToDeck:  true,
 	ActToHand:  true,
 	ActFlip:    true,
 	ActDiscard: true,
 	ActToPile:  true,
+	ActPlay:    true,
 }
 
 // checkRenames checks the renames of a shuffle: they must cover exactly the

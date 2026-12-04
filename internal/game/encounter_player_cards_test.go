@@ -264,15 +264,17 @@ func TestEncounterCardFromHandFaceDownToTable(t *testing.T) {
 
 		f.mustDo(t, "h", Action{Kind: ActPlay, Card: id, X: 600, Y: 400}, at(4))
 
-		c := f.g.Table.Cards[id]
-		if c.Zone != ZoneTable || !c.FaceDown || c.X != 600 || c.Y != 400 {
-			t.Errorf("card = %+v, want face down on the table at (600,400)", c)
+		// Face down, it lands under a new id.
+		played := f.renamedID(t, id)
+		c := f.g.Table.Cards[played]
+		if played == id || c == nil || c.Zone != ZoneTable || !c.FaceDown || c.X != 600 || c.Y != 400 {
+			t.Fatalf("card %s = %+v, want face down on the table at (600,400) under a new id", played, c)
 		}
 		if got, want := f.lastLog().Text, "played a card face down from their hand"; got != want {
 			t.Errorf("line = %q, want %q", got, want)
 		}
 		for _, token := range []string{"h", "b"} {
-			if cv, ok := seenBy(f.g, token, id); !ok || cv.Code != "" || cv.Back != pack.BackEncounter {
+			if cv, ok := seenBy(f.g, token, played); !ok || cv.Code != "" || cv.Back != pack.BackEncounter {
 				t.Errorf("%s sees the card as %+v, want its encounter back only", token, cv)
 			}
 		}
@@ -316,7 +318,7 @@ func TestEncounterCardBackIntoPlayerDeckFromHand(t *testing.T) {
 	checkReplay(t, f)
 }
 
-func TestSideDeckStillRefusesEncounterCard(t *testing.T) {
+func TestSideDeckRefusesEncounterCard(t *testing.T) {
 	for _, where := range []string{whereTop, whereBottom, whereShuffle} {
 		t.Run(where, func(t *testing.T) {
 			f := sideDeckFixture(t)
@@ -335,7 +337,7 @@ func TestSideDeckStillRefusesEncounterCard(t *testing.T) {
 	}
 }
 
-func TestPlayerCardStillRefusedByOtherDeck(t *testing.T) {
+func TestOtherDeckRefusesPlayerCard(t *testing.T) {
 	t.Run("another deck of the same player", func(t *testing.T) {
 		f := multiDeckFixture(t)
 		card := topCards(f.g.Table.Piles["deck:p0"], 1)[0]
@@ -396,7 +398,7 @@ func TestPlayerDiscardRefusesOtherPlayersCard(t *testing.T) {
 	if err := f.do("b", Action{Kind: ActToPile, Card: bobCard, Target: hostDiscard}, at(3)); !errors.Is(err, ErrForbidden) {
 		t.Errorf("Bob's card to Host's discard pile: err = %v, want ErrForbidden", err)
 	}
-	// A player's own card goes to their discard pile by a Discard, as before.
+	// A player's own card goes to their discard pile by a Discard.
 	if err := f.do("h", Action{Kind: ActToPile, Card: hostCard, Target: hostDiscard}, at(4)); !errors.Is(err, ErrInvalid) {
 		t.Errorf("Host's card to Host's discard pile: err = %v, want ErrInvalid", err)
 	}
@@ -566,7 +568,7 @@ func TestEncounterCardToHandFromPlayerPiles(t *testing.T) {
 	}
 }
 
-func TestEncounterCardStillGoesToNoHandFromTheTable(t *testing.T) {
+func TestEncounterCardGoesToNoHandFromTheTable(t *testing.T) {
 	f := newDoFixture(t)
 	dealt := f.dealtEncounterCard(t, 1)
 
@@ -599,5 +601,83 @@ func TestTopBackOnlyForAPlayerDeckWithNothingRevealed(t *testing.T) {
 		if back := pileSeenBy(t, f.g, token, hostDeck).TopBack; back != "" {
 			t.Errorf("%s sees the top back of %s under a revealed card as %q, want none", token, hostDeck, back)
 		}
+	}
+}
+
+// TestEncounterCardFromPublicPlaceToHandThenFaceDownGetsNewID takes an
+// encounter card everybody saw in Host's discard pile into his hand, then
+// plays it face down: it lands under a new id, so that nobody can tell which
+// card it is.
+func TestEncounterCardFromPublicPlaceToHandThenFaceDownGetsNewID(t *testing.T) {
+	tests := []struct {
+		name   string
+		target bool // tucked under the villain
+	}{
+		{"onto the table", false},
+		{"under a card", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newDoFixture(t)
+			dealt := f.dealtEncounterCard(t, 1)
+			f.mustDo(t, "h", Action{Kind: ActToPile, Card: dealt, Target: hostDiscard}, at(2))
+			f.mustDo(t, "h", Action{Kind: ActToHand, Card: dealt}, at(3))
+			if f.renamedID(t, dealt) != dealt {
+				t.Fatalf("card %s got a new id on its way to the hand", dealt)
+			}
+			play := Action{Kind: ActPlay, Card: dealt, X: 600, Y: 400}
+			if tt.target {
+				play.Target = f.villain()
+			}
+
+			f.mustDo(t, "h", play, at(4))
+
+			tb := f.g.Table
+			id := f.renamedID(t, dealt)
+			if _, ok := tb.Cards[dealt]; ok || id == dealt {
+				t.Fatalf("card %s keeps its id face down on the table", dealt)
+			}
+			c := tb.Cards[id]
+			if c == nil || c.Zone != ZoneTable || !c.FaceDown {
+				t.Fatalf("card = %+v, want face down on the table", c)
+			}
+			if tt.target && tb.mainCard(c).ID != f.villain() {
+				t.Errorf("card %s is tucked into the stack of %s, want %s", id, tb.mainCard(c).ID, f.villain())
+			}
+			for _, token := range []string{"h", "b"} {
+				checkNeverSeenAgain(t, f.g, token, dealt)
+			}
+
+			f.mustDo(t, "h", Action{Kind: ActUndo}, at(5))
+			checkInHand(t, f.g.Table, dealt, "p0")
+			checkIntegrity(t, f.g.Table)
+			checkHistory(t, f.g)
+			checkReplay(t, f)
+		})
+	}
+}
+
+// TestTopBackOfScenarioDeck shows the real back of a scenario deck's top
+// card, such as the villains of the Sinister Six's "Set-aside villains" deck.
+func TestTopBackOfScenarioDeck(t *testing.T) {
+	f := scenarioFixture(t)
+	tb := f.g.Table
+	for _, id := range tb.Piles["sdeck:x"].Cards {
+		tb.Cards[id].Back = pack.BackVillain
+	}
+	tb.Piles["sdeck:e"] = &Pile{ID: "sdeck:e", Kind: KindScenarioDeck, Owner: NoOwner, Cards: []string{}}
+	f.g.History = newHistory(testSeed, tb, testNow)
+
+	if back := pileSeenBy(t, f.g, "b", "sdeck:x").TopBack; back != pack.BackVillain {
+		t.Errorf("top back of sdeck:x = %q, want %q", back, pack.BackVillain)
+	}
+	if back := pileSeenBy(t, f.g, "b", "sdeck:e").TopBack; back != "" {
+		t.Errorf("top back of an empty scenario deck = %q, want none", back)
+	}
+
+	f.revealTop(t, "h", "sdeck:x", 1)
+
+	if back := pileSeenBy(t, f.g, "b", "sdeck:x").TopBack; back != "" {
+		t.Errorf("top back of sdeck:x under a revealed card = %q, want none", back)
 	}
 }

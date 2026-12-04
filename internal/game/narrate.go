@@ -267,7 +267,9 @@ func (n narrator) describe(a Action) (logLine, bool) {
 	case ActDetach:
 		return n.detachEvent(a), true
 	case ActPlay:
-		if n.after.Cards[a.Card].FaceDown {
+		// A card played face down out of a hand lands under a new id (see
+		// renamedOnTheWay).
+		if n.after.Cards[cmp.Or(a.Renames[a.Card], a.Card)].FaceDown {
 			return n.faceDownPlayEvent(a), true
 		}
 		if a.Target != "" {
@@ -515,7 +517,7 @@ func (n narrator) faceDownPlayEvent(a Action) logLine {
 	if a.Target == "" {
 		return logLine{text: text}
 	}
-	return n.underStackLine(text, a.Card)
+	return n.underStackLine(text, cmp.Or(a.Renames[a.Card], a.Card))
 }
 
 // dealEvent narrates a deal without naming the card, which lies face down:

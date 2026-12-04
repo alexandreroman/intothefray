@@ -527,20 +527,17 @@ export interface PileTarget {
 }
 
 /**
- * The piles a dragged card can go to: the top of every deck that takes it
- * (decksFor: those of its owner, a side deck only for a card of its own, its
- * home deck first; the viewer's own cards and cards of nobody's only), any
- * deck but its home an exact target (see PileTarget), and its discard pile,
- * when it has one; none when it stays on the table. An encounter card also
- * goes into the viewer's own decks and onto their discard piles (Mysterio),
- * each an exact target. Move to ▾ offers the same piles. The top card of a
- * deck goes to the pile that deck discards to
- * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's
- * to the encounter discard pile, a side or scenario deck's to the pile it
- * names. A deck's top card also takes its own deck, an exact target, where a
- * drop returns it and sends nothing. A deck whose cards are discarded to its
- * bottom (Sense) is no discard target of its own cards: a drop onto it puts
- * the card on top, or returns its top card.
+ * The piles a dragged card can go to: the top of every deck that takes it (decksFor: those of its
+ * owner, a side deck only for a card of its own, its home deck first; the viewer's own cards and
+ * cards of nobody's only), any deck but its home an exact target (see PileTarget), and its discard
+ * pile, when it has one; none when it stays on the table. An encounter card also goes into the
+ * viewer's own decks and onto their discard piles (Mysterio), each an exact target. Move to ▾
+ * offers the same piles. The top card of a deck goes to the pile that deck discards to
+ * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's to the encounter
+ * discard pile, a side or scenario deck's to the pile it names. A deck's top card also takes its
+ * own deck, an exact target, where a drop returns it and sends nothing. A deck whose cards are
+ * discarded to its bottom (Sense) is no discard target of its own cards: a drop onto it puts the
+ * card on top, or returns its top card.
  */
 export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const table = view.table;

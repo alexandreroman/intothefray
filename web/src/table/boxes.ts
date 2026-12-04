@@ -231,9 +231,9 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
 }
 
 /**
- * The card put at the bottom of the deck: its home deck, but the deck it lies in when that deck
- * belongs to someone else, an encounter card in a player's deck (Mysterio), whose home the client
- * cannot tell.
+ * The card put at the bottom of the deck it lies in. An encounter card in a player's deck
+ * (Mysterio) names that deck: without it, the server sends the card to its home, the encounter
+ * deck, not to the deck it is in.
  */
 function bottomOf(card: CardView, pile: PileView): Action {
   if (isDeck(pile) && pile.owner !== card.owner) {

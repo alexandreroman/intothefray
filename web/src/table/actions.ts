@@ -711,14 +711,12 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
 }
 
 /**
- * The Move to submenu of a card or a group. The viewer's cards go to the hand
- * of their own deck (the server picks it), an encounter card only off the
- * viewer's deck it is revealed on (handSeatOf). A
- * deck shows when every unit may return to its home deck (homeDeckFor),
- * named "decks" when those differ. Encounter cards also go into the viewer's
- * own decks and onto their discard piles (playerPileItems). Only a single
- * card shuffles into a deck: the server refuses to shuffle a group
- * (resolveGroup).
+ * The Move to submenu of a card or a group. The viewer's cards go to the hand of their own deck
+ * (the server picks it), an encounter card only off the viewer's deck it is revealed on
+ * (handSeatOf). A deck shows when every unit may return to its home deck (homeDeckFor), named
+ * "decks" when those differ. Encounter cards also go into the viewer's own decks and onto their
+ * discard piles (playerPileItems). Only a single card shuffles into a deck: the server refuses to
+ * shuffle a group (resolveGroup).
  */
 function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
   const menu: ActionItem[] = [];
@@ -1302,9 +1300,6 @@ function takeTopItem(pile: PileView, context: Context): ActionItem | undefined {
     run: () => ({ kind: 'toHand', card: top.id }),
   };
   // An encounter card in a player's discard pile goes to that player's hand (Mysterio).
-  if (top.owner === -1 && pile.kind !== 'discard') {
-    return { ...takeTop, disabled: true, reason: 'Encounter cards go to no hand' };
-  }
   const seat = top.owner === -1 ? pile.owner : top.owner;
   if (!context.seats.includes(seat)) {
     return { ...takeTop, disabled: true, reason: 'This card belongs to another player' };
