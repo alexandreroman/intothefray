@@ -1,6 +1,9 @@
 {
   "id": "shadows_in_the_night",
   "villainSet": "shadows_in_the_night",
+  "covers": [
+    "dark_protege"
+  ],
   "piles": [
     {
       "key": "villain",
