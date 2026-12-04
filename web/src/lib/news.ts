@@ -10,6 +10,7 @@ import galaxysMostWanted from '../assets/news/2026-11-05-galaxys-most-wanted.web
 import madTitansShadow from '../assets/news/2026-11-11-mad-titans-shadow.webp';
 import elektraIronFist from '../assets/news/2026-12-02-elektra-iron-fist.webp';
 import shadowland from '../assets/news/2026-12-04-shadowland.webp';
+import sinisterMotives from '../assets/news/2026-12-04-sinister-motives.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -28,6 +29,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-04-sinister-motives',
+    title: 'The Sinister Motives scenarios',
+    text:
+      "Spider-Man's enemies take over New York: face Sandman, Venom and Mysterio, whose illusions slip " +
+      'encounter cards into your deck, escape the Sinister Six, then stop Venom Goblin.',
+    image: { src: sinisterMotives, alt: 'The Venom Goblin villain card on the table' },
+  },
   {
     id: '2026-12-04-shadowland',
     title: 'The Shadowland scenarios',
