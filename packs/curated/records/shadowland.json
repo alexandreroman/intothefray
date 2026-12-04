@@ -1,0 +1,903 @@
+{
+  "source": "Transcribed from the card scans shared on Reddit by u/Ok-Replacement-9793",
+  "pack": {
+    "code": "shadowland",
+    "name": "Shadowland",
+    "position": 66
+  },
+  "image": "https://github.com/quincarter/marvel-champions-content/releases/download/card-art-fne-6697cf521a7c/card-art-fne.zip#{face}.png",
+  "sets": {
+    "shadows_in_the_night": {
+      "name": "Shadows in the Night",
+      "type": "villain"
+    },
+    "shadow_labyrinth": {
+      "name": "Shadow Labyrinth",
+      "type": "villain"
+    },
+    "heart_of_shadow": {
+      "name": "Heart of Shadow",
+      "type": "villain"
+    },
+    "dark_protege": {
+      "name": "Dark Protégé",
+      "type": "villain"
+    },
+    "black_flower": {
+      "name": "Black Flower",
+      "type": "modular"
+    },
+    "deadly_contraptions": {
+      "name": "Deadly Contraptions",
+      "type": "modular"
+    },
+    "ninja_swarm": {
+      "name": "Ninja Swarm",
+      "type": "modular"
+    }
+  },
+  "cards": [
+    {
+      "code": "65001",
+      "set": "shadows_in_the_night",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "A Barricade of Blades",
+          "stage": "1A"
+        },
+        {
+          "name": "A Barricade of Blades",
+          "stage": "1B"
+        }
+      ]
+    },
+    {
+      "code": "65002",
+      "set": "shadows_in_the_night",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "Fortress Lockdown",
+          "stage": "2A"
+        },
+        {
+          "name": "Fortress Lockdown",
+          "stage": "2B"
+        }
+      ]
+    },
+    {
+      "code": "65003",
+      "set": "shadows_in_the_night",
+      "type": "environment",
+      "faces": [
+        {
+          "name": "The Streets Below"
+        },
+        {
+          "name": "Atop the Tenshu"
+        }
+      ]
+    },
+    {
+      "code": "65004",
+      "set": "shadows_in_the_night",
+      "type": "environment",
+      "faces": [
+        {
+          "name": "The Streets Below"
+        },
+        {
+          "name": "Atop the Tenshu"
+        }
+      ]
+    },
+    {
+      "code": "65005",
+      "set": "shadows_in_the_night",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Black Tarantula"
+        }
+      ]
+    },
+    {
+      "code": "65006",
+      "set": "shadows_in_the_night",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Ghost Maker"
+        }
+      ]
+    },
+    {
+      "code": "65007",
+      "set": "shadows_in_the_night",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Sealed Entrances"
+        }
+      ]
+    },
+    {
+      "code": "65008",
+      "set": "shadows_in_the_night",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Strategic Positioning"
+        }
+      ]
+    },
+    {
+      "code": "65009",
+      "set": "shadows_in_the_night",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Surround the Fortress"
+        }
+      ]
+    },
+    {
+      "code": "65010",
+      "set": "shadows_in_the_night",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Chaos in Hell's Kitchen"
+        }
+      ]
+    },
+    {
+      "code": "65011",
+      "set": "shadows_in_the_night",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Moonlit Silhouette"
+        }
+      ]
+    },
+    {
+      "code": "65012",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Archpriestess",
+          "stage": "A"
+        },
+        {
+          "name": "Archpriestess",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65013",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Daredevil",
+          "stage": "A"
+        },
+        {
+          "name": "Daredevil",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65014",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Elektra",
+          "stage": "A"
+        },
+        {
+          "name": "Elektra",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65015",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Gorgon",
+          "stage": "A"
+        },
+        {
+          "name": "Gorgon",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65016",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Lady Bullseye",
+          "stage": "A"
+        },
+        {
+          "name": "Lady Bullseye",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65017",
+      "set": "dark_protege",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "White Tiger",
+          "stage": "A"
+        },
+        {
+          "name": "White Tiger",
+          "stage": "B"
+        }
+      ]
+    },
+    {
+      "code": "65018",
+      "set": "dark_protege",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Art of the Kill"
+        }
+      ]
+    },
+    {
+      "code": "65019",
+      "set": "dark_protege",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Krahllak's Blessing"
+        }
+      ]
+    },
+    {
+      "code": "65020",
+      "set": "dark_protege",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Archpriestess"
+        }
+      ]
+    },
+    {
+      "code": "65021",
+      "set": "dark_protege",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Gorgon"
+        }
+      ]
+    },
+    {
+      "code": "65022",
+      "set": "dark_protege",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Lady Bullseye"
+        }
+      ]
+    },
+    {
+      "code": "65023",
+      "set": "dark_protege",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "White Tiger"
+        }
+      ]
+    },
+    {
+      "code": "65024",
+      "set": "dark_protege",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Rite of Offering"
+        }
+      ]
+    },
+    {
+      "code": "65025",
+      "set": "dark_protege",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Shadowy Plot"
+        }
+      ]
+    },
+    {
+      "code": "65026",
+      "set": "dark_protege",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Darkness Within"
+        }
+      ]
+    },
+    {
+      "code": "65027",
+      "set": "dark_protege",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Embraced by Darkness"
+        }
+      ]
+    },
+    {
+      "code": "65028",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Black Mountain"
+        }
+      ]
+    },
+    {
+      "code": "65029",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Kirigi"
+        }
+      ]
+    },
+    {
+      "code": "65030",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Bo Staff Ninja"
+        }
+      ]
+    },
+    {
+      "code": "65031",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Fukiya Ninja"
+        }
+      ]
+    },
+    {
+      "code": "65032",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Katana Ninja"
+        }
+      ]
+    },
+    {
+      "code": "65033",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Kusarigama Ninja"
+        }
+      ]
+    },
+    {
+      "code": "65034",
+      "set": "ninja_swarm",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Shuriken Ninja"
+        }
+      ]
+    },
+    {
+      "code": "65035",
+      "set": "ninja_swarm",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Dancing Shadows"
+        }
+      ]
+    },
+    {
+      "code": "65036",
+      "set": "ninja_swarm",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Countless Numbers"
+        }
+      ]
+    },
+    {
+      "code": "65037",
+      "set": "shadow_labyrinth",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Shifting Corridors"
+        }
+      ]
+    },
+    {
+      "code": "65038",
+      "set": "shadow_labyrinth",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "Into the Labyrinth",
+          "stage": "1A"
+        },
+        {
+          "name": "Into the Labyrinth",
+          "stage": "1B"
+        }
+      ]
+    },
+    {
+      "code": "65039",
+      "set": "shadow_labyrinth",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "Chamber of Vile Secrets",
+          "stage": "2A"
+        },
+        {
+          "name": "Chamber of Vile Secrets",
+          "stage": "2B"
+        }
+      ]
+    },
+    {
+      "code": "65040",
+      "set": "shadow_labyrinth",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Whisper in the Dark"
+        }
+      ]
+    },
+    {
+      "code": "65041",
+      "set": "shadow_labyrinth",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Lord Deathstrike"
+        }
+      ]
+    },
+    {
+      "code": "65042",
+      "set": "shadow_labyrinth",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Dead End"
+        }
+      ]
+    },
+    {
+      "code": "65043",
+      "set": "shadow_labyrinth",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Hall of Hidden Doors"
+        }
+      ]
+    },
+    {
+      "code": "65044",
+      "set": "shadow_labyrinth",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "No Time to Think!"
+        }
+      ]
+    },
+    {
+      "code": "65045",
+      "set": "shadow_labyrinth",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Sudden Shift"
+        }
+      ]
+    },
+    {
+      "code": "65046",
+      "set": "deadly_contraptions",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Nervous Jitters"
+        }
+      ]
+    },
+    {
+      "code": "65047",
+      "set": "deadly_contraptions",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Iron Monk"
+        }
+      ]
+    },
+    {
+      "code": "65048",
+      "set": "deadly_contraptions",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Hall of Punishment"
+        }
+      ]
+    },
+    {
+      "code": "65049",
+      "set": "deadly_contraptions",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Path of a Thousand Cuts"
+        }
+      ]
+    },
+    {
+      "code": "65050",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Blinding Powder"
+        }
+      ]
+    },
+    {
+      "code": "65051",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Caltrops"
+        }
+      ]
+    },
+    {
+      "code": "65052",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Flame Spout"
+        }
+      ]
+    },
+    {
+      "code": "65053",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Oil Slick"
+        }
+      ]
+    },
+    {
+      "code": "65054",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Poison Darts"
+        }
+      ]
+    },
+    {
+      "code": "65055",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Pressure Plate"
+        }
+      ]
+    },
+    {
+      "code": "65056",
+      "set": "deadly_contraptions",
+      "type": "treachery",
+      "faces": [
+        {
+          "name": "Tripwire"
+        }
+      ]
+    },
+    {
+      "code": "65057",
+      "set": "heart_of_shadow",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "stage": "I"
+        }
+      ]
+    },
+    {
+      "code": "65058",
+      "set": "heart_of_shadow",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "stage": "II"
+        }
+      ]
+    },
+    {
+      "code": "65059",
+      "set": "heart_of_shadow",
+      "type": "villain",
+      "faces": [
+        {
+          "name": "Krahllak",
+          "stage": "III"
+        }
+      ]
+    },
+    {
+      "code": "65060",
+      "set": "heart_of_shadow",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "Dark Invitation",
+          "stage": "1A"
+        },
+        {
+          "name": "Dark Invitation",
+          "stage": "1B"
+        }
+      ]
+    },
+    {
+      "code": "65061",
+      "set": "heart_of_shadow",
+      "type": "main_scheme",
+      "faces": [
+        {
+          "name": "Beast Be Praised",
+          "stage": "2A"
+        },
+        {
+          "name": "Beast Be Praised",
+          "stage": "2B"
+        }
+      ]
+    },
+    {
+      "code": "65062",
+      "set": "heart_of_shadow",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Dark Shroud"
+        }
+      ]
+    },
+    {
+      "code": "65063",
+      "set": "heart_of_shadow",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Fear Projection"
+        }
+      ]
+    },
+    {
+      "code": "65064",
+      "set": "heart_of_shadow",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Mark of the Wicked"
+        }
+      ]
+    },
+    {
+      "code": "65065",
+      "set": "heart_of_shadow",
+      "type": "attachment",
+      "faces": [
+        {
+          "name": "Pull of Power"
+        }
+      ]
+    },
+    {
+      "code": "65066",
+      "set": "heart_of_shadow",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Fist"
+        }
+      ]
+    },
+    {
+      "code": "65067",
+      "set": "heart_of_shadow",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Hellbride"
+        }
+      ]
+    },
+    {
+      "code": "65068",
+      "set": "heart_of_shadow",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Retainer"
+        }
+      ]
+    },
+    {
+      "code": "65069",
+      "set": "heart_of_shadow",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Snakeroot Elders"
+        }
+      ]
+    },
+    {
+      "code": "65070",
+      "set": "heart_of_shadow",
+      "type": "side_scheme",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Veil of Nightmares"
+        }
+      ]
+    },
+    {
+      "code": "65071",
+      "set": "heart_of_shadow",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Submit or Suffer"
+        }
+      ]
+    },
+    {
+      "code": "65072",
+      "set": "black_flower",
+      "type": "upgrade",
+      "quantity": 4,
+      "faces": [
+        {
+          "name": "Creeping Corruption"
+        },
+        {
+          "name": "Creeping Corruption"
+        }
+      ]
+    },
+    {
+      "code": "65073",
+      "set": "black_flower",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Aka"
+        }
+      ]
+    },
+    {
+      "code": "65074",
+      "set": "black_flower",
+      "type": "minion",
+      "faces": [
+        {
+          "name": "Tongue of the Beast"
+        }
+      ]
+    },
+    {
+      "code": "65075",
+      "set": "black_flower",
+      "type": "side_scheme",
+      "faces": [
+        {
+          "name": "Binding Ritual"
+        }
+      ]
+    },
+    {
+      "code": "65076",
+      "set": "black_flower",
+      "type": "side_scheme",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Roots of a Black Flower"
+        }
+      ]
+    },
+    {
+      "code": "65077",
+      "set": "black_flower",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Malediction"
+        }
+      ]
+    },
+    {
+      "code": "65078",
+      "set": "black_flower",
+      "type": "treachery",
+      "quantity": 2,
+      "faces": [
+        {
+          "name": "Invasive Thoughts"
+        }
+      ]
+    }
+  ]
+}
