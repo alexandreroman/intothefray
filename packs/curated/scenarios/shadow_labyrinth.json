@@ -1,0 +1,88 @@
+{
+  "id": "shadow_labyrinth",
+  "villainSet": "shadow_labyrinth",
+  "sets": [
+    "deadly_contraptions"
+  ],
+  "decks": [
+    {
+      "key": "traps",
+      "label": "Trap",
+      "cards": [
+        "65040",
+        "65050",
+        "65051",
+        "65052",
+        "65053",
+        "65054",
+        "65055",
+        "65056"
+      ],
+      "discard": "own"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "65037"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "65038",
+        "65039"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "65037",
+          "face": 0
+        },
+        "scheme": {
+          "card": "65038",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "65037",
+          "face": 0
+        },
+        "scheme": {
+          "card": "65038",
+          "face": 0
+        }
+      }
+    }
+  },
+  "setAside": [
+    "65012",
+    "65013",
+    "65014",
+    "65015",
+    "65016",
+    "65017",
+    "65018",
+    "65019",
+    "65020",
+    "65021",
+    "65022",
+    "65023",
+    "65024",
+    "65025",
+    "65026",
+    "65027"
+  ],
+  "recommended": [
+    "ninja_swarm"
+  ]
+}
