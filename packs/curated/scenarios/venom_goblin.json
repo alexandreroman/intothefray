@@ -1,0 +1,84 @@
+{
+  "id": "venom_goblin",
+  "villainSet": "venom_goblin",
+  "sets": [
+    "symbiotic_strength"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "27113",
+        "27114",
+        "27115"
+      ]
+    },
+    {
+      "key": "lower",
+      "label": "Lower Manhattan",
+      "cards": [
+        "27117"
+      ]
+    },
+    {
+      "key": "midtown",
+      "label": "Midtown Manhattan",
+      "cards": [
+        "27118"
+      ]
+    },
+    {
+      "key": "upper",
+      "label": "Upper Manhattan",
+      "cards": [
+        "27119"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "27113",
+          "face": 0
+        },
+        "lower": {
+          "card": "27117",
+          "face": 0
+        },
+        "midtown": {
+          "card": "27118",
+          "face": 0
+        },
+        "upper": {
+          "card": "27119",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "27114",
+          "face": 0
+        },
+        "lower": {
+          "card": "27117",
+          "face": 0
+        },
+        "midtown": {
+          "card": "27118",
+          "face": 0
+        },
+        "upper": {
+          "card": "27119",
+          "face": 0
+        }
+      }
+    }
+  },
+  "setAside": [
+    "27116"
+  ]
+}

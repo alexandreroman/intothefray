@@ -1,0 +1,63 @@
+{
+  "id": "sandman",
+  "villainSet": "sandman",
+  "sets": [
+    "city_in_chaos"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "27061",
+        "27062",
+        "27063"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "27064"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "27061",
+          "face": 0
+        },
+        "scheme": {
+          "card": "27064",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "27065",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "27062",
+          "face": 0
+        },
+        "scheme": {
+          "card": "27064",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "27065",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

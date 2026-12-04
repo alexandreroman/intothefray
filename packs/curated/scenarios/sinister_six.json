@@ -1,0 +1,63 @@
+{
+  "id": "sinister_six",
+  "villainSet": "sinister_six",
+  "sets": [
+    "guerrilla_tactics"
+  ],
+  "active": "scheme",
+  "decks": [
+    {
+      "key": "villains",
+      "label": "Set-aside villains",
+      "cards": [
+        "27094",
+        "27095",
+        "27096",
+        "27097",
+        "27098",
+        "27099"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "27100",
+        "27101"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "scheme": {
+          "card": "27100",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "27102",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "scheme": {
+          "card": "27100",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "27102",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

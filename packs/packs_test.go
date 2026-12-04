@@ -149,8 +149,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 30 {
-			t.Errorf("supported scenarios = %d, want 30", supported)
+		if supported != 35 {
+			t.Errorf("supported scenarios = %d, want 35", supported)
 		}
 	})
 }
@@ -1177,6 +1177,279 @@ func checkShadowlandStage(t *testing.T, table *game.Table, key string, top pack.
 	if !slices.Equal(codes, cards) {
 		t.Errorf("stage %s holds %v, want %v", key, codes, cards)
 	}
+}
+
+// TestEmbeddedSinisterMotives checks the five scenarios of Sinister Motives:
+// their stages (three main schemes for Venom Goblin, no villain stage for The
+// Sinister Six), the cards they start in play or set aside, the encounter set
+// each requires, and The Sinister Six's shuffled deck of set-aside villains
+// with its active counter.
+func TestEmbeddedSinisterMotives(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	const villainDeck = "sdeck:villains"
+	sixVillains := []string{"27094", "27095", "27096", "27097", "27098", "27099"}
+
+	tests := []struct {
+		scenario string
+		// stages are the scenario's stages, in layout order.
+		stages []pack.Pile
+		// standard and expert are the cards each stage starts on, by stage
+		// key, at each difficulty.
+		standard map[string]pack.FaceRef
+		expert   map[string]pack.FaceRef
+		inPlay   []pack.FaceRef
+		setAside []string
+		sets     []string
+		// active is the key of the stage the active counter starts under,
+		// empty when the scenario has none.
+		active string
+		// hasVillainDeck tells whether the scenario has The Sinister Six's
+		// deck of set-aside villains.
+		hasVillainDeck bool
+	}{
+		{
+			// City Streets starts in play, without sand counters.
+			scenario: "sandman",
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"27061", "27062", "27063"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"27064"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "27061"}, "scheme": {Card: "27064"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "27062"}, "scheme": {Card: "27064"}},
+			inPlay:   []pack.FaceRef{{Card: "27065", Face: 0}},
+			sets:     []string{"city_in_chaos"},
+		},
+		{
+			// The Bell Tower starts on its quiet side, the one that
+			// accumulates chime counters.
+			scenario: "venom",
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"27073", "27074", "27075"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"27076"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "27073"}, "scheme": {Card: "27076"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "27074"}, "scheme": {Card: "27076"}},
+			inPlay:   []pack.FaceRef{{Card: "27077", Face: 0}},
+			sets:     []string{"symbiotic_strength"},
+		},
+		{
+			// The Shifting Apparitions stay in the encounter deck: players
+			// search it for them.
+			scenario: "mysterio",
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"27084", "27085", "27086"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"27087", "27088"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "27084"}, "scheme": {Card: "27087"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "27085"}, "scheme": {Card: "27087"}},
+			sets:     []string{"personal_nightmare"},
+		},
+		{
+			// No villain stage: the six villains wait face down in their
+			// own deck, players draw them and move the active counter by
+			// hand. Light at the End starts on its Trap! side.
+			scenario: "sinister_six",
+			stages: []pack.Pile{
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"27100", "27101"}},
+			},
+			standard:       map[string]pack.FaceRef{"scheme": {Card: "27100"}},
+			expert:         map[string]pack.FaceRef{"scheme": {Card: "27100"}},
+			inPlay:         []pack.FaceRef{{Card: "27102", Face: 0}},
+			sets:           []string{"guerrilla_tactics"},
+			active:         "scheme",
+			hasVillainDeck: true,
+		},
+		{
+			// One stage per main scheme; Skies Over New York waits aside,
+			// as its own setup says.
+			scenario: "venom_goblin",
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"27113", "27114", "27115"}},
+				{Key: "lower", Label: "Lower Manhattan", Cards: []string{"27117"}},
+				{Key: "midtown", Label: "Midtown Manhattan", Cards: []string{"27118"}},
+				{Key: "upper", Label: "Upper Manhattan", Cards: []string{"27119"}},
+			},
+			standard: map[string]pack.FaceRef{
+				"villain": {Card: "27113"}, "lower": {Card: "27117"}, "midtown": {Card: "27118"}, "upper": {Card: "27119"},
+			},
+			expert: map[string]pack.FaceRef{
+				"villain": {Card: "27114"}, "lower": {Card: "27117"}, "midtown": {Card: "27118"}, "upper": {Card: "27119"},
+			},
+			setAside: []string{"27116"},
+			sets:     []string{"symbiotic_strength"},
+		},
+	}
+
+	t.Run("index", func(t *testing.T) {
+		for _, tt := range tests {
+			ref := scenarioRef(t, cat, tt.scenario)
+			if !ref.Supported || ref.SelfContained || ref.Pack != "sm" || !slices.Equal(ref.Sets, tt.sets) {
+				t.Errorf("%s ref = %+v, want supported, not self-contained, in pack sm, with sets %v",
+					tt.scenario, ref, tt.sets)
+			}
+		}
+	})
+
+	for _, tt := range tests {
+		t.Run(tt.scenario+"/starts", func(t *testing.T) {
+			scenario, ok := cat.Scenario(tt.scenario)
+			if !ok {
+				t.Fatalf("scenario %s not found", tt.scenario)
+			}
+			if !slices.EqualFunc(scenario.Piles, tt.stages, samePile) {
+				t.Errorf("stages = %+v, want %+v", scenario.Piles, tt.stages)
+			}
+			tops := map[pack.Difficulty]map[string]pack.FaceRef{pack.Standard: tt.standard, pack.Expert: tt.expert}
+			for difficulty, top := range tops {
+				start := scenario.Start[difficulty]
+				if !maps.Equal(start.Top, top) {
+					t.Errorf("%s tops = %v, want %v", difficulty, start.Top, top)
+				}
+				if !slices.Equal(start.InPlay, tt.inPlay) {
+					t.Errorf("%s in play = %v, want %v", difficulty, start.InPlay, tt.inPlay)
+				}
+			}
+			if !slices.Equal(scenario.SetAside, tt.setAside) {
+				t.Errorf("set aside = %v, want %v", scenario.SetAside, tt.setAside)
+			}
+			if !slices.Equal(scenario.Sets, tt.sets) {
+				t.Errorf("sets = %v, want %v", scenario.Sets, tt.sets)
+			}
+			if scenario.Active != tt.active {
+				t.Errorf("active = %q, want %q", scenario.Active, tt.active)
+			}
+
+			if !tt.hasVillainDeck {
+				if len(scenario.Decks) != 0 {
+					t.Errorf("decks = %+v, want none", scenario.Decks)
+				}
+				return
+			}
+			if len(scenario.Decks) != 1 {
+				t.Fatalf("decks = %+v, want the set-aside villains only", scenario.Decks)
+			}
+			deck := scenario.Decks[0]
+			if deck.Key != "villains" || deck.Label != "Set-aside villains" || !slices.Equal(deck.Cards, sixVillains) ||
+				deck.Discard != pack.DiscardNone || deck.Ordered || deck.Encounter {
+				t.Errorf("deck = %+v, want the shuffled, never discarded, non-encounter deck "+
+					"\"Set-aside villains\" of %v", deck, sixVillains)
+			}
+		})
+
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty), func(t *testing.T) {
+				cfg := game.LobbyConfig{Scenario: tt.scenario, Difficulty: difficulty, Modulars: []string{}}
+				table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+				tops := tt.standard
+				if difficulty == pack.Expert {
+					tops = tt.expert
+				}
+				if len(table.Stages) != len(tops) {
+					t.Errorf("%d stages, want %d", len(table.Stages), len(tops))
+				}
+				for key, top := range tops {
+					i := slices.IndexFunc(table.Stages, func(s *game.Stage) bool { return s.Key == key })
+					if i < 0 {
+						t.Errorf("no stage %s", key)
+						continue
+					}
+					current := table.Cards[table.Stages[i].Current]
+					if current.Code != top.Card || current.Face != top.Face {
+						t.Errorf("stage %s shows %s face %d, want %s face %d",
+							key, current.Code, current.Face, top.Card, top.Face)
+					}
+				}
+				if hasActive := table.Active != nil; hasActive != (tt.active != "") {
+					t.Errorf("active counter = %v, want one: %v", table.Active, tt.active != "")
+				}
+
+				if tt.hasVillainDeck {
+					checkSetAsideVillains(t, cat, table, villainDeck, sixVillains)
+				}
+
+				// Each card lies in one place only: a card on the table, set
+				// aside or in the villain deck is out of the encounter deck.
+				want := encounterPlaces(t, cat, tt.sets)
+				for _, ref := range tt.inPlay {
+					want[ref.Card] = []string{"table"}
+				}
+				for _, code := range tt.setAside {
+					want[code] = []string{game.PileScenarioAside}
+				}
+				if tt.hasVillainDeck {
+					for _, code := range sixVillains {
+						want[code] = []string{villainDeck}
+					}
+				}
+				for code, places := range want {
+					if got := placesOf(table, code); !slices.Equal(got, places) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, places)
+					}
+				}
+				// Players place the starting threat and counters by hand.
+				for _, c := range table.Cards {
+					if slices.ContainsFunc(tt.inPlay, func(ref pack.FaceRef) bool { return ref.Card == c.Code }) {
+						if c.Face != 0 || len(c.Tokens) != 0 {
+							t.Errorf("%s = face %d, tokens %v, want face 0 and no tokens", c.Code, c.Face, c.Tokens)
+						}
+					}
+				}
+			})
+		}
+	}
+
+	// With the sets a lobby would bring, every card of the encounter sets,
+	// the villains of The Sinister Six's deck among them, exists exactly as
+	// many times as printed.
+	for _, tt := range tests {
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty)+"/copies", func(t *testing.T) {
+				checkLobbyCopies(t, cat, tt.scenario, difficulty)
+			})
+		}
+	}
+}
+
+// checkSetAsideVillains verifies The Sinister Six's villain deck: a face-down
+// scenario deck that holds exactly the given villains and never discards
+// them. No villain starts on the table.
+func checkSetAsideVillains(t *testing.T, cat *pack.Catalog, table *game.Table, deckID string, villains []string) {
+	t.Helper()
+	deck := table.Piles[deckID]
+	if deck == nil {
+		t.Fatalf("no pile %s", deckID)
+	}
+	// A scenario deck hides its cards, the top one too unless TopFaceUp.
+	if deck.Kind != game.KindScenarioDeck || deck.TopFaceUp {
+		t.Errorf("%s = kind %s, top face up %v, want a face-down scenario deck", deckID, deck.Kind, deck.TopFaceUp)
+	}
+	var codes []string
+	for _, id := range deck.Cards {
+		codes = append(codes, table.Cards[id].Code)
+	}
+	slices.Sort(codes)
+	if !slices.Equal(codes, villains) {
+		t.Errorf("%s holds %v, want %v", deckID, codes, villains)
+	}
+	if deck.Discard != "" {
+		t.Errorf("%s discards to %q, want nowhere", deckID, deck.Discard)
+	}
+	for _, c := range table.Cards {
+		if c.Zone != game.ZoneTable {
+			continue
+		}
+		if card, _, err := cat.Card(c.Code); err == nil && card.IsVillain() {
+			t.Errorf("villain %s starts on the table", c.Code)
+		}
+	}
+}
+
+// samePile tells whether two stages have the same key, label, cards and
+// linked deck.
+func samePile(a, b pack.Pile) bool {
+	return a.Key == b.Key && a.Label == b.Label && a.Deck == b.Deck && slices.Equal(a.Cards, b.Cards)
 }
 
 // TestEmbeddedSpectrumEnergyForms checks Monica Rambeau's "Setup: Put all 3
