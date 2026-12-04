@@ -27,9 +27,6 @@ const FIRST_PLAYER_TOKEN = ASSETS + 'first-player-v2.avif';
 const THEME_ASSETS: Record<Theme, ThemeAssets> = {
   official: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
   minimal: { backs: null, firstPlayer: null },
-  felt: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
-  halftone: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
-  newsprint: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
   rooftop: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
   space: { backs: OFFICIAL_BACKS, firstPlayer: FIRST_PLAYER_TOKEN },
 };

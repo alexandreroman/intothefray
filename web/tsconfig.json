@@ -15,5 +15,12 @@
     "skipLibCheck": true,
     "types": ["svelte", "vite/client", "vitest/globals"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts", "seo.ts", "seo.test.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.svelte",
+    "vite.config.ts",
+    "seo.ts",
+    "seo.test.ts",
+    "images/table-art.ts"
+  ]
 }

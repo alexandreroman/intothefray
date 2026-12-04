@@ -147,35 +147,32 @@ describe('Options', () => {
   it('stores the theme and applies it to the page', async () => {
     render(Options);
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Green felt' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Deep space' }));
 
-    expect(getPref('itf-theme')).toBe('felt');
-    expect(document.documentElement.dataset.theme).toBe('felt');
+    expect(getPref('itf-theme')).toBe('space');
+    expect(document.documentElement.dataset.theme).toBe('space');
   });
 
   it('marks the chosen theme as pressed', async () => {
     render(Options);
     const official = screen.getByRole('button', { name: 'Official' });
-    const felt = screen.getByRole('button', { name: 'Green felt' });
+    const space = screen.getByRole('button', { name: 'Deep space' });
     expect(official.getAttribute('aria-pressed')).toBe('true');
-    expect(felt.getAttribute('aria-pressed')).toBe('false');
+    expect(space.getAttribute('aria-pressed')).toBe('false');
 
-    await fireEvent.click(felt);
+    await fireEvent.click(space);
 
     expect(official.getAttribute('aria-pressed')).toBe('false');
-    expect(felt.getAttribute('aria-pressed')).toBe('true');
+    expect(space.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('previews each theme in its own colours, whatever the current one', () => {
-    applyTheme('felt');
+    applyTheme('space');
     render(Options);
 
     for (const [name, key] of [
       ['Official', 'official'],
       ['Minimal', 'minimal'],
-      ['Green felt', 'felt'],
-      ['Comic halftone', 'halftone'],
-      ['Dark newsprint', 'newsprint'],
       ['Night rooftop', 'rooftop'],
       ['Deep space', 'space'],
     ]) {

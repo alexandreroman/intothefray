@@ -1,7 +1,7 @@
-// Writes the table art of the halftone, newsprint, rooftop and space themes into public/table-art/,
-// where tokens.css draws it from: `node images/table-art.ts`, from web/. Every piece is drawn here, by
-// code, as a small SVG: a tile that repeats, or a picture as large as the box it is drawn in. The
-// random parts (skyline, stars) come from a fixed seed, so a run writes the same files again.
+// Writes the table art of the rooftop and space themes into public/table-art/, where tokens.css draws
+// it from: `node images/table-art.ts`, from web/. Every piece is drawn here, by code, as a small SVG:
+// a tile that repeats, or a picture as large as the box it is drawn in. The random parts (skyline,
+// stars) come from a fixed seed, so a run writes the same files again.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -26,80 +26,6 @@ function n(value: number): string {
 
 function svg(attributes: string, body: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}>\n${body}\n</svg>\n`;
-}
-
-/*
-  A comic halftone screen at 45°, as large as its box: each cell of the screen is a radial ramp, the
-  light from the top right corner lifts it, and a threshold turns it into a dot, so a dot grows with
-  the light, as in print. The dots are drawn once, by a filter on a still image: nothing on the table
-  carries it.
-*/
-function halftone(): string {
-  // The pitch of the screen, well apart from the 10px grid dots and not a multiple of them.
-  const pitch = 22;
-  return svg(
-    'width="100%" height="100%"',
-    `<defs>
-  <radialGradient id="cell">
-    <stop offset="0" stop-color="#fff"/>
-    <stop offset="1" stop-color="#000"/>
-  </radialGradient>
-  <pattern id="screen" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"
-    patternTransform="rotate(45)">
-    <rect width="${pitch}" height="${pitch}" fill="url(#cell)"/>
-  </pattern>
-  <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="100%" cy="0" r="85%">
-    <stop offset="0" stop-color="#fff" stop-opacity="0.7"/>
-    <stop offset="0.35" stop-color="#fff" stop-opacity="0.42"/>
-    <stop offset="0.75" stop-color="#fff" stop-opacity="0.1"/>
-    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="100%" cy="0" r="95%">
-    <stop offset="0" stop-color="#fff" stop-opacity="0.34"/>
-    <stop offset="0.4" stop-color="#fff" stop-opacity="0.12"/>
-    <stop offset="1" stop-color="#fff" stop-opacity="0.05"/>
-  </radialGradient>
-  <!-- A cool violet grey where the ramp passes 0.8: a 2.2px dot in the dark, about 7px in the light. -->
-  <filter id="threshold" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feColorMatrix values="0 0 0 0 0.6  0 0 0 0 0.59  0 0 0 0 0.7  24 0 0 0 -19.2"/>
-  </filter>
-  <!-- The dots brighten towards the light as they grow. -->
-  <mask id="brighten" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-    <rect width="100%" height="100%" fill="url(#glow)"/>
-  </mask>
-</defs>
-<g mask="url(#brighten)">
-  <g filter="url(#threshold)">
-    <rect width="100%" height="100%" fill="url(#screen)"/>
-    <rect width="100%" height="100%" fill="url(#light)"/>
-  </g>
-</g>`,
-  );
-}
-
-/*
-  The paper of an old comic page, 256px square: wide soft patches of pulp, a few long fibres and a fine
-  tooth, all a little lighter than the ground. stitchTiles makes the noise wrap at the tile's edges.
-*/
-function paper(): string {
-  const tint = '0 0 0 0 0.93  0 0 0 0 0.88  0 0 0 0 0.79';
-  return svg(
-    'width="256" height="256"',
-    `<filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="4" stitchTiles="stitch"/>
-  <feColorMatrix values="${tint}  0.08 0 0 0 -0.03" result="pulp"/>
-  <feTurbulence type="turbulence" baseFrequency="0.035 0.012" numOctaves="2" seed="9" stitchTiles="stitch"/>
-  <feColorMatrix values="${tint}  -1.2 0 0 0 0.07" result="fibres"/>
-  <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="2" stitchTiles="stitch"/>
-  <feColorMatrix values="${tint}  0.24 0 0 0 -0.11" result="tooth"/>
-  <feMerge>
-    <feMergeNode in="pulp"/>
-    <feMergeNode in="fibres"/>
-    <feMergeNode in="tooth"/>
-  </feMerge>
-</filter>
-<rect width="256" height="256" filter="url(#paper)"/>`,
-  );
 }
 
 /* A rooftop's asphalt, 200px square: light grains of aggregate, darker pits and a soft wear. */
@@ -302,8 +228,6 @@ function nebula(): string {
 }
 
 const FILES: Record<string, string> = {
-  'halftone.svg': halftone(),
-  'paper.svg': paper(),
   'asphalt.svg': asphalt(),
   'skyline.svg': skyline(),
   'stars-far.svg': stars({

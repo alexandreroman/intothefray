@@ -24,9 +24,6 @@
   const THEME_LABELS: Record<Theme, string> = {
     official: 'Official',
     minimal: 'Minimal',
-    felt: 'Green felt',
-    halftone: 'Comic halftone',
-    newsprint: 'Dark newsprint',
     rooftop: 'Night rooftop',
     space: 'Deep space',
   };
