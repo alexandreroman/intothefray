@@ -27,9 +27,10 @@ type: project
 - Venom Goblin lays out three main scheme stages, Lower, Midtown and Upper
   Manhattan, each on its main scheme face; Skies Over New York starts on
   the scenario's set-aside pile on its main scheme side, and players flip
-  it to its environment side by hand, as its 1A Setup says. The glider
-  counter is the generic token.
-- Manual: sand and chime counters, the glider counter, Mysterio's
+  it to its environment side by hand, as its 1A Setup says. The active
+  counter stands for the glider counter: it starts under Midtown
+  Manhattan and players move it between the main schemes by hand.
+- Manual: sand and chime counters, Mysterio's
   Shifting Apparitions (one per player, searched for: they stay in the
   encounter deck), Venom's facedown boost cards on identities, Mysterio's
   encounter cards in player decks (see

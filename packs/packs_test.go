@@ -1262,7 +1262,8 @@ func TestEmbeddedSinisterMotives(t *testing.T) {
 		},
 		{
 			// One stage per main scheme; Skies Over New York waits aside,
-			// as its own setup says.
+			// as its own setup says. The active counter stands for the
+			// glider counter, which starts on Midtown Manhattan.
 			scenario: "venom_goblin",
 			stages: []pack.Pile{
 				{Key: "villain", Label: "Villain", Cards: []string{"27113", "27114", "27115"}},
@@ -1278,6 +1279,7 @@ func TestEmbeddedSinisterMotives(t *testing.T) {
 			},
 			setAside: []string{"27116"},
 			sets:     []string{"symbiotic_strength"},
+			active:   "midtown",
 		},
 	}
 

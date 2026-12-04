@@ -4,6 +4,7 @@
   "sets": [
     "symbiotic_strength"
   ],
+  "active": "midtown",
   "piles": [
     {
       "key": "villain",
