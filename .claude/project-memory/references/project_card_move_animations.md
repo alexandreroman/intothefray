@@ -56,7 +56,10 @@ type: project
   where it was let go,
   and each of its cards, a carried chain included, slides from its ghost
   to the spot the server lays the chain out at (`move` or `enter` marked
-  `dropped`). Another player's drop starts from their ghost. When a
+  `dropped`). Another player's drop starts from their ghost, a deck's
+  or the encounter deck's unknown top card included: the others see
+  that ghost under the pile's id, and it stands for the first card
+  leaving that pile in the view (`originOf` in `motion.svelte.ts`). When a
   tucked card leaves a stack, the cards after it slide to their new
   spots for every viewer. Every card tucked into a stack (own or another
   player's drop, played under from a hand or a pile, a carried chain as
