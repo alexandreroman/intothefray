@@ -189,6 +189,11 @@ export interface PileView {
    * or its owner's ("disc:p0", "encd"); absent when they are never discarded.
    */
   discard?: string;
+  /**
+   * The back of the top card of a pile that hides its cards, shown to everyone: an encounter card
+   * on top of a player's deck shows its encounter back. Absent for a public or an empty pile.
+   */
+  topBack?: Back;
 }
 
 /** One deck slot of a player: a seat at the table once the game starts. */
@@ -392,7 +397,8 @@ export interface Action {
   /**
    * For draw, a side deck, without it the credited seat's deck; for play, the deck whose top card
    * is played; for reveal, the viewer's deck or side deck, without it the encounter deck; for
-   * toDeck, the deck the card goes into, one of its owner's, without it the card's home deck.
+   * toDeck, the deck the card goes into, one of its owner's or, for an encounter card, a player's
+   * deck (Mysterio), without it the card's home deck.
    */
   pile?: string;
   area?: Area; // whose hand (handOrder), or who is dealt a card (deal)

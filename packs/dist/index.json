@@ -880,9 +880,12 @@
       "name": "Sandman",
       "pack": "sm",
       "image": "https://img.intothefray.xyz/cards/en/27061.ea80ea133427.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "down_to_earth"
+      ],
+      "sets": [
+        "city_in_chaos"
       ],
       "localized": {
         "fr": {
@@ -895,9 +898,12 @@
       "name": "Venom",
       "pack": "sm",
       "image": "https://img.intothefray.xyz/cards/en/27073.0e717d3755d2.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "down_to_earth"
+      ],
+      "sets": [
+        "symbiotic_strength"
       ]
     },
     {
@@ -905,9 +911,12 @@
       "name": "Mysterio",
       "pack": "sm",
       "image": "https://img.intothefray.xyz/cards/en/27084.7f66f1753184.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "whispers_of_paranoia"
+      ],
+      "sets": [
+        "personal_nightmare"
       ]
     },
     {
@@ -915,8 +924,11 @@
       "name": "The Sinister Six",
       "pack": "sm",
       "image": "https://img.intothefray.xyz/cards/en/27094.0b27d78d3ffd.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [],
+      "sets": [
+        "guerrilla_tactics"
+      ],
       "localized": {
         "fr": {
           "name": "Les Sinistres Six"
@@ -928,9 +940,12 @@
       "name": "Venom Goblin",
       "pack": "sm",
       "image": "https://img.intothefray.xyz/cards/en/27113.5e4a9be0388a.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "goblin_gear"
+      ],
+      "sets": [
+        "symbiotic_strength"
       ],
       "localized": {
         "fr": {

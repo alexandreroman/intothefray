@@ -641,12 +641,14 @@ func (t *Table) tuckUnder(c, target *Card) {
 	t.layOutStack(main)
 }
 
+// applyToHand puts the card last in the hand handFor picks.
 func applyToHand(t *Table, a Action) error {
 	c, err := t.card(a.Card)
 	if err != nil {
 		return err
 	}
-	if c.Owner == NoOwner {
+	area, ok := handFor(t, c)
+	if !ok {
 		return invalid("encounter card %q cannot go to a hand", c.ID)
 	}
 	if err := t.checkLeave(c); err != nil {
@@ -654,8 +656,32 @@ func applyToHand(t *Table, a Action) error {
 	}
 
 	t.leave(c)
-	t.addToHand(PlayerArea(c.Owner), c)
+	t.addToHand(area, c)
 	return nil
+}
+
+// handFor returns the area of the hand a toHand puts c into: its owner's
+// for a player's card. An encounter card goes to a hand from a player's
+// cards only, as Mysterio's scenario adds it to them: the hand that holds it
+// (see handOf), or the hand of the player whose deck or discard pile holds it,
+// a card revealed on that deck included. ok is false for any other encounter
+// card.
+func handFor(t *Table, c *Card) (area Area, ok bool) {
+	if c.Owner != NoOwner {
+		return PlayerArea(c.Owner), true
+	}
+	if area := handOf(t, c.ID); area != "" {
+		return area, true
+	}
+	pileID := c.Pile
+	if c.Zone == ZoneTable {
+		pileID = c.OnPile
+	}
+	pile, found := t.Piles[pileID]
+	if !found || (pile.Kind != KindDeck && pile.Kind != KindDiscard) {
+		return "", false
+	}
+	return PlayerArea(pile.Owner), true
 }
 
 // addToHand puts c, which has just left its place, last in the hand of area.
@@ -676,16 +702,18 @@ func toDeckID(c *Card, a Action) string {
 
 // checkTakes verifies that deck takes c: a deck takes the cards of its owner
 // only, and a side deck only the cards of its own set (see Card.SideDeck). A
-// player's deck takes that player's cards, those of their side decks too;
-// the encounter decks and the scenario decks, owned by nobody, take the
-// cards owned by nobody. No other pile is a deck.
+// player's deck takes that player's cards, those of their side decks too,
+// and encounter cards (see takesEncounterCard); the encounter decks and the
+// scenario decks, owned by nobody, take the cards owned by nobody. No other
+// pile is a deck. A stage card never leaves its stage (see
+// checkStaysOnTable), so it goes into no deck either.
 func checkTakes(deck *Pile, c *Card) error {
 	switch deck.Kind {
 	case KindDeck, KindSideDeck, KindEncounter, KindScenarioDeck:
 	default:
 		return invalid("pile %q is not a deck", deck.ID)
 	}
-	if deck.Owner != c.Owner {
+	if deck.Owner != c.Owner && !takesEncounterCard(deck, c) {
 		return invalid("deck %q does not take card %q, which has another owner", deck.ID, c.ID)
 	}
 	if deck.Kind == KindSideDeck && c.SideDeck != deck.ID {
@@ -694,9 +722,18 @@ func checkTakes(deck *Pile, c *Card) error {
 	return nil
 }
 
+// takesEncounterCard reports whether deck, of another owner than c, takes it
+// all the same: a player's deck takes an encounter card, a card owned by
+// nobody, as Mysterio's scenario adds them to a player's deck, face down. A
+// side deck holds the cards of its own set only.
+func takesEncounterCard(deck *Pile, c *Card) bool {
+	return deck.Kind == KindDeck && c.Owner == NoOwner
+}
+
 // applyToDeck puts the card into the deck a names (see toDeckID), which
 // becomes its home: discarded later, it goes where that deck's cards go (see
-// discardPileID).
+// discardPileID). An encounter card put into a player's deck keeps its home
+// on the encounter side: discarded, it goes where encounter cards go.
 func applyToDeck(t *Table, a Action) error {
 	c, err := t.card(a.Card)
 	if err != nil {
@@ -740,7 +777,9 @@ func applyToDeck(t *Table, a Action) error {
 	}
 	c.Zone = ZonePile
 	c.Pile = deck.ID
-	c.Home = deck.ID
+	if deck.Owner == c.Owner {
+		c.Home = deck.ID
+	}
 	return nil
 }
 
@@ -797,10 +836,13 @@ func applyToPile(t *Table, a Action) error {
 	if err != nil {
 		return err
 	}
-	if !isPlainTargetPile(a.Target) {
+	pile, ok := t.Piles[a.Target]
+	// A player's discard pile takes an encounter card by hand, face up, as
+	// Mysterio's scenario adds them; a player's card goes there by a Discard.
+	encounterToDiscard := ok && pile.Kind == KindDiscard && c.Owner == NoOwner
+	if !isPlainTargetPile(a.Target) && !encounterToDiscard {
 		return invalid("pile %q cannot receive cards", a.Target)
 	}
-	pile, ok := t.Piles[a.Target]
 	if !ok {
 		return invalid("unknown pile %q", a.Target)
 	}
@@ -830,14 +872,29 @@ func landsFaceDown(pile *Pile) bool {
 	return pile.Kind == KindDeck || pile.Kind == KindSideDeck && !pile.TopFaceUp
 }
 
+// playedFaceDown reports whether c, played out of its hand or its pile,
+// lands face down: out of a pile that hides its cards (see landsFaceDown),
+// or out of a hand for an encounter card, which a player deals to themselves
+// face down as encounter cards are dealt.
+func (t *Table) playedFaceDown(c *Card) bool {
+	switch c.Zone {
+	case ZonePile:
+		return landsFaceDown(t.Piles[c.Pile])
+	case ZoneHand:
+		return c.Owner == NoOwner
+	default:
+		return false
+	}
+}
+
 // applyPlay puts a card from a hand or a pile on the table: at a point, or,
 // with a target, at the end of that table card's stack as attach does. It
-// lands face up, but when dropped out of a pile that hides its cards (see
-// landsFaceDown): an explicit Play (a.FaceUp) lands it face up there too. A
-// card revealed on a deck is played as that deck's top card, as it lies: it is
-// on the table already, and keeps its face, tokens and stack, as a moved or
-// attached card does. A version of its owner's identity takes the identity
-// over, and stays face up.
+// lands face up, but when dropped out of a pile that hides its cards or, an
+// encounter card, out of a hand (see playedFaceDown): an explicit Play
+// (a.FaceUp) lands it face up there too. A card revealed on a deck is played
+// as that deck's top card, as it lies: it is on the table already, and keeps
+// its face, tokens and stack, as a moved or attached card does. A version of
+// its owner's identity takes the identity over, and stays face up.
 func applyPlay(t *Table, a Action) error {
 	c, err := t.card(a.Card)
 	if err != nil {
@@ -874,7 +931,7 @@ func applyPlay(t *Table, a Action) error {
 		return err
 	}
 
-	faceDown := !a.FaceUp && c.Zone == ZonePile && landsFaceDown(t.Piles[c.Pile])
+	faceDown := !a.FaceUp && t.playedFaceDown(c)
 	t.leave(c)
 	if c.IdentityVersion {
 		t.takeOverIdentity(c)

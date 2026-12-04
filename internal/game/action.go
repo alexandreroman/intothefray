@@ -535,20 +535,25 @@ func usableTableCard(t *Table, who actor, id string) (*Card, error) {
 	return c, nil
 }
 
+// resolveToHand checks that who may take the card into the hand handFor
+// picks: one of their own.
 func resolveToHand(t *Table, who actor, a Action) (Action, error) {
 	c, err := usableCard(t, who, a.Card)
 	if err != nil {
 		return a, err
 	}
-	if c.Owner == NoOwner {
+	area, ok := handFor(t, c)
+	if !ok {
 		return a, forbidden("encounter card %q cannot go to a hand", c.ID)
 	}
-	if !who.owns(c.Owner) {
+	if !who.ownsArea(area) {
 		return a, forbidden("card %q belongs to another player", c.ID)
 	}
 	return a, nil
 }
 
+// resolveToPile checks that who may send the card to the target pile. Only
+// its owner adds a card to a player's discard pile (see applyToPile).
 func resolveToPile(t *Table, who actor, a Action) (Action, error) {
 	if _, err := usableCard(t, who, a.Card); err != nil {
 		return a, err
@@ -557,7 +562,7 @@ func resolveToPile(t *Table, who actor, a Action) (Action, error) {
 	if err != nil {
 		return a, err
 	}
-	return a, checkPile(target, who, false)
+	return a, checkPile(target, who, target.Kind == KindDiscard)
 }
 
 // resolveToDeck checks that who may use the deck the card goes to (see

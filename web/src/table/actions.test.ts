@@ -440,6 +440,22 @@ describe('actionsFor', () => {
       expect(actionOf(draw)).toEqual({ kind: 'draw', n: 1, pile: 'deck:p0' });
     });
 
+    it("goes to the hand from the viewer's deck when it is an encounter card", () => {
+      // Mysterio: an encounter card revealed on the viewer's deck goes to their hand.
+      const view = revealedView();
+      view.table!.cards.push(
+        card('trick', { code: '01100', owner: -1, back: 'encounter', onPile: 'deck:p0' }),
+      );
+
+      const move = menuOf(itemsFor({ kind: 'card', id: 'trick' }, view), 'moveTo');
+      expect(actionOf(item(move, 'hand'))).toEqual({ kind: 'toHand', card: 'trick' });
+      // One revealed on the encounter deck goes to no hand.
+      const ids = menuOf(itemsFor({ kind: 'card', id: 'enc-rev' }, view), 'moveTo').map(
+        (it) => it.id,
+      );
+      expect(ids).not.toContain('hand');
+    });
+
     it("has no Draw on another player's deck, nor on the encounter deck", () => {
       for (const id of ['sams-rev', 'enc-rev']) {
         expect(groups(itemsFor({ kind: 'card', id }, revealedView())), id).toEqual([
@@ -801,6 +817,11 @@ describe('actionsFor', () => {
       ['deckBottom', 'Bottom of deck'],
       ['deckShuffle', 'Shuffle into encounter deck'],
       ['sep', '-'],
+      ['deckTop:deck:p0', 'Top of your deck'],
+      ['deckBottom:deck:p0', 'Bottom of your deck'],
+      ['deckShuffle:deck:p0', 'Shuffle into your deck'],
+      ['disc:p0', 'Your discard pile'],
+      ['sep', '-'],
       ['victory', 'Victory display'],
       ['aside', 'Set aside'],
     ]);
@@ -809,6 +830,52 @@ describe('actionsFor', () => {
       card: 'enemy',
       target: 'saside',
     });
+  });
+
+  it("an encounter card goes into the viewer's deck or onto their discard pile", () => {
+    const move = menuOf(itemsFor({ kind: 'card', id: 'enemy' }), 'moveTo');
+
+    expect(actionOf(item(move, 'deckTop:deck:p0'))).toEqual({
+      kind: 'toDeck',
+      card: 'enemy',
+      where: 'top',
+      pile: 'deck:p0',
+    });
+    expect(actionOf(item(move, 'deckBottom:deck:p0'))).toEqual({
+      kind: 'toDeck',
+      card: 'enemy',
+      where: 'bottom',
+      pile: 'deck:p0',
+    });
+    expect(actionOf(item(move, 'deckShuffle:deck:p0'))).toEqual({
+      kind: 'toDeck',
+      card: 'enemy',
+      where: 'shuffle',
+      pile: 'deck:p0',
+    });
+    expect(actionOf(item(move, 'disc:p0'))).toEqual({
+      kind: 'toPile',
+      card: 'enemy',
+      target: 'disc:p0',
+    });
+    // Sam's deck and discard pile are his alone.
+    const ids = move.map((it) => it.id);
+    expect(ids).not.toContain('deckTop:deck:p1');
+    expect(ids).not.toContain('disc:p1');
+  });
+
+  it("a player card never goes to another player's deck or discard pile", () => {
+    const ids = menuOf(itemsFor({ kind: 'card', id: 'mine' }), 'moveTo').map((it) => it.id);
+
+    expect(ids).toEqual([
+      'hand',
+      'deckTop',
+      'deckBottom',
+      'deckShuffle',
+      'sep',
+      'victory',
+      'aside',
+    ]);
   });
 
   it('own deck items', () => {
@@ -1058,16 +1125,16 @@ describe('actionsFor', () => {
     expect(item(items, 'search').default).toBe(true);
   });
 
-  it('the top card of an own discard pile goes to no hand when it is an encounter card', () => {
+  it('the top card of an own discard pile goes to the hand when it is an encounter card', () => {
+    // Mysterio: an encounter card in a player's discard pile goes to that player's hand.
     const view = makeView({
       cards: [card('enemy', { code: '01100', zone: 'pile', owner: -1, back: 'encounter' })],
       piles: [pile('disc:p0', { kind: 'discard', owner: 0, count: 1, cards: ['enemy'] })],
     });
 
-    expect(item(itemsFor({ kind: 'pile', id: 'disc:p0' }, view), 'takeTop')).toMatchObject({
-      disabled: true,
-      reason: 'Encounter cards go to no hand',
-    });
+    const takeTop = item(itemsFor({ kind: 'pile', id: 'disc:p0' }, view), 'takeTop');
+    expect(takeTop.disabled).toBeUndefined();
+    expect(actionOf(takeTop)).toEqual({ kind: 'toHand', card: 'enemy' });
   });
 
   it("the top card of an own discard pile goes to no hand when it is another player's", () => {
@@ -1250,6 +1317,30 @@ describe('a player with two decks', () => {
       card: 'second',
       target: 'aside:p1',
     });
+  });
+
+  it("names each of the viewer's decks after its hero for an encounter card", () => {
+    const view = twoDeckView([
+      pile('deck:p0', { owner: 0, count: 30 }),
+      pile('disc:p0', { kind: 'discard', owner: 0, count: 0, cards: [] }),
+      pile('deck:p1', { owner: 1, count: 30 }),
+      pile('disc:p1', { kind: 'discard', owner: 1, count: 0, cards: [] }),
+      pile('deck:p2', { owner: 2, count: 30 }),
+      pile('disc:p2', { kind: 'discard', owner: 2, count: 0, cards: [] }),
+    ]);
+    view.table!.cards.push(card('enemy', { code: '01100', owner: -1, back: 'encounter' }));
+
+    const move = menuOf(itemsFor({ kind: 'card', id: 'enemy' }, view, TWO_DECKS), 'moveTo');
+    expect(move.map((it) => it.label)).toEqual([
+      'Top of your Iron Man deck',
+      'Bottom of your Iron Man deck',
+      'Shuffle into your Iron Man deck',
+      'Your Iron Man discard pile',
+      'Top of your Spider-Man deck',
+      'Bottom of your Spider-Man deck',
+      'Shuffle into your Spider-Man deck',
+      'Your Spider-Man discard pile',
+    ]);
   });
 
   it("takes the top card of the second seat's discard pile to the hand", () => {
@@ -1587,6 +1678,36 @@ describe('a selected group', () => {
     ]);
     // Sam's card goes to no deck of the viewer's, nor to their hand.
     expect(moveIds(groupItems('c1', ['c1', 't1']))).toEqual(['victory', 'aside']);
+  });
+
+  it("a group of encounter cards goes on or under the viewer's deck, or onto their discard pile", () => {
+    const view = groupView();
+    view.table!.cards.push(card('e2', { code: '01100', owner: -1, back: 'encounter', z: 10 }));
+    const result = actionsFor({ kind: 'card', id: 'e1' }, view, 'en', new Set(['e1', 'e2']));
+    if (!Array.isArray(result)) {
+      throw new Error(`expected items, got the text "${result.text}"`);
+    }
+    const move = menuOf(result, 'moveTo');
+
+    // Only a single card shuffles into a deck.
+    expect(move.map((it) => it.id)).toEqual([
+      'deckTop',
+      'deckBottom',
+      'sep',
+      'deckTop:deck:p0',
+      'deckBottom:deck:p0',
+      'disc:p0',
+      'sep',
+      'victory',
+      'aside',
+    ]);
+    expect(actionOf(item(move, 'disc:p0'))).toEqual({
+      kind: 'group',
+      actions: [
+        { kind: 'toPile', card: 'e1', target: 'disc:p0' },
+        { kind: 'toPile', card: 'e2', target: 'disc:p0' },
+      ],
+    });
   });
 
   it('a card outside the group, or a group of one unit, gets its own items', () => {

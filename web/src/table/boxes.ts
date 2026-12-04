@@ -163,11 +163,12 @@ const PLAYER_PILES: readonly PileKind[] = ['deck', 'discard', 'sideDeck', 'sideD
 /**
  * The actions of a card in a pile box, in menu order: Draw from an own deck
  * (Take to hand from an own discard pile, side ones too: its cards are not
- * drawn, though both go to the hand), Play to the first free slot of the
- * credited deck's row (creditedSeat), face up even out of a deck that hides
- * its cards, Discard, Put at the bottom of the deck, and Shuffle into deck for
- * the out-of-play and discard piles. Another player's decks or set-aside
- * cards cannot be touched.
+ * drawn, though both go to the hand), Play to
+ * the first free slot of the credited deck's row (creditedSeat), face up even
+ * out of a deck that hides its cards, Discard, Put at the bottom of the deck
+ * (the deck it lies in for an encounter card in a player's deck), and Shuffle
+ * into deck for the out-of-play and discard piles. Another player's decks or
+ * set-aside cards cannot be touched.
  */
 export function tileActions(card: CardView, pile: PileView, context: TileContext): TileAction[] {
   const seats = ownSeats(context.view);
@@ -181,6 +182,7 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
   }
 
   const actions: TileAction[] = [];
+  // An encounter card in a player's deck or discard pile (Mysterio) goes to that player's hand too.
   if (own && PLAYER_PILES.includes(pile.kind)) {
     actions.push({
       id: 'draw',
@@ -215,7 +217,7 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
     actions.push({
       id: 'bottom',
       label: 'Put at the bottom of the deck',
-      run: () => ({ kind: 'toDeck', card: card.id, where: 'bottom' }),
+      run: () => bottomOf(card, pile),
     });
   }
   if ((outOfPlay || discardPile) && canGoHome && hasHome) {
@@ -226,6 +228,18 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
     });
   }
   return actions;
+}
+
+/**
+ * The card put at the bottom of the deck it lies in. An encounter card in a player's deck
+ * (Mysterio) names that deck: without it, the server sends the card to its home, the encounter
+ * deck, not to the deck it is in.
+ */
+function bottomOf(card: CardView, pile: PileView): Action {
+  if (isDeck(pile) && pile.owner !== card.owner) {
+    return { kind: 'toDeck', card: card.id, where: 'bottom', pile: pile.id };
+  }
+  return { kind: 'toDeck', card: card.id, where: 'bottom' };
 }
 
 function playAction(

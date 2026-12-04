@@ -5319,5 +5319,355 @@
       "obligation": "27056",
       "nemesis": "spider_man_morales_nemesis"
     }
+  ],
+  "scenarios": [
+    {
+      "id": "sandman",
+      "name": "Sandman",
+      "pack": "sm",
+      "villainSet": "sandman",
+      "sets": [
+        "city_in_chaos"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "27061",
+            "27062",
+            "27063"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "27064"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "27064",
+              "face": 0
+            },
+            "villain": {
+              "card": "27062",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27065",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "27064",
+              "face": 0
+            },
+            "villain": {
+              "card": "27061",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27065",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "down_to_earth"
+      ]
+    },
+    {
+      "id": "venom",
+      "name": "Venom",
+      "pack": "sm",
+      "villainSet": "venom",
+      "sets": [
+        "symbiotic_strength"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "27073",
+            "27074",
+            "27075"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "27076"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "27076",
+              "face": 0
+            },
+            "villain": {
+              "card": "27074",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27077",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "27076",
+              "face": 0
+            },
+            "villain": {
+              "card": "27073",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27077",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "down_to_earth"
+      ]
+    },
+    {
+      "id": "mysterio",
+      "name": "Mysterio",
+      "pack": "sm",
+      "villainSet": "mysterio",
+      "sets": [
+        "personal_nightmare"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "27084",
+            "27085",
+            "27086"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "27087",
+            "27088"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "27087",
+              "face": 0
+            },
+            "villain": {
+              "card": "27085",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "27087",
+              "face": 0
+            },
+            "villain": {
+              "card": "27084",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "whispers_of_paranoia"
+      ]
+    },
+    {
+      "id": "sinister_six",
+      "name": "The Sinister Six",
+      "pack": "sm",
+      "villainSet": "sinister_six",
+      "sets": [
+        "guerrilla_tactics"
+      ],
+      "piles": [
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "27100",
+            "27101"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "27100",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27102",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "27100",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "27102",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "decks": [
+        {
+          "key": "villains",
+          "label": "Set-aside villains",
+          "cards": [
+            "27094",
+            "27095",
+            "27096",
+            "27097",
+            "27098",
+            "27099"
+          ],
+          "discard": "none"
+        }
+      ],
+      "active": "scheme"
+    },
+    {
+      "id": "venom_goblin",
+      "name": "Venom Goblin",
+      "pack": "sm",
+      "villainSet": "venom_goblin",
+      "sets": [
+        "symbiotic_strength"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "27113",
+            "27114",
+            "27115"
+          ]
+        },
+        {
+          "key": "lower",
+          "label": "Lower Manhattan",
+          "cards": [
+            "27117"
+          ]
+        },
+        {
+          "key": "midtown",
+          "label": "Midtown Manhattan",
+          "cards": [
+            "27118"
+          ]
+        },
+        {
+          "key": "upper",
+          "label": "Upper Manhattan",
+          "cards": [
+            "27119"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "lower": {
+              "card": "27117",
+              "face": 0
+            },
+            "midtown": {
+              "card": "27118",
+              "face": 0
+            },
+            "upper": {
+              "card": "27119",
+              "face": 0
+            },
+            "villain": {
+              "card": "27114",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "lower": {
+              "card": "27117",
+              "face": 0
+            },
+            "midtown": {
+              "card": "27118",
+              "face": 0
+            },
+            "upper": {
+              "card": "27119",
+              "face": 0
+            },
+            "villain": {
+              "card": "27113",
+              "face": 0
+            }
+          }
+        }
+      },
+      "setAside": [
+        "27116"
+      ],
+      "recommended": [
+        "goblin_gear"
+      ],
+      "active": "midtown"
+    }
   ]
 }

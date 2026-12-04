@@ -972,6 +972,16 @@ describe('freeSlot', () => {
     expect(freeSlot(played, table, 0, sizeOf)).toEqual({ x: 720, y: 360 });
   });
 
+  it('fits an encounter card of the hand as it lands, face down: portrait', () => {
+    // A hole of a portrait card between 460–572 and 780: a landscape card played face up skips it.
+    const hole = [card('b', { x: 780, y: 360 }), card('a', { x: 460, y: 360 }), identity];
+    const scheme = card('s', { code: '01108', zone: 'hand' });
+    expect(freeSlot(scheme, { cards: hole, piles: row }, 0, sizeOf).x).toBeGreaterThan(780);
+    // Mysterio: an encounter side scheme of the hand is dealt face down, a portrait back.
+    const dealt = { ...scheme, owner: -1, back: 'encounter' as const };
+    expect(freeSlot(dealt, { cards: hole, piles: row }, 0, sizeOf)).toEqual({ x: 620, y: 360 });
+  });
+
   it('freeSlot avoids the active counter', () => {
     // The 70 wide counter at 720–790 lies where 720, past Doctor Strange at 560–672, would be.
     const active = { x: 720, y: 360 };

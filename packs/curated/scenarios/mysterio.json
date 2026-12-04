@@ -1,0 +1,52 @@
+{
+  "id": "mysterio",
+  "villainSet": "mysterio",
+  "sets": [
+    "personal_nightmare"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "27084",
+        "27085",
+        "27086"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "27087",
+        "27088"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "27084",
+          "face": 0
+        },
+        "scheme": {
+          "card": "27087",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "27085",
+          "face": 0
+        },
+        "scheme": {
+          "card": "27087",
+          "face": 0
+        }
+      }
+    }
+  }
+}

@@ -58,6 +58,13 @@ type PileView struct {
 	TopFaceUp bool      `json:"topFaceUp,omitempty"`
 	Back      pack.Back `json:"back,omitempty"`    // see Pile.Back
 	Discard   string    `json:"discard,omitempty"` // see Pile.Discard
+	// TopBack is the back of the top card of a player's deck or a scenario
+	// deck, shown to everyone: card backs are not hidden information. An
+	// encounter card on top of a player's deck shows its encounter back, a
+	// villain on top of a scenario deck its villain back. Empty for any other
+	// pile, an empty deck, and a deck with a card revealed on it, which hides
+	// the back under it.
+	TopBack pack.Back `json:"topBack,omitempty"`
 }
 
 // PlayerView is what everybody may know about a player.
@@ -310,7 +317,9 @@ func (t *Table) viewFor(seats []int, home int) *TableView {
 		for _, id := range pile.shownCards() {
 			listed[id] = true
 		}
-		tv.Piles = append(tv.Piles, pile.viewOf())
+		pv := pile.viewOf()
+		pv.TopBack = t.topBack(pile)
+		tv.Piles = append(tv.Piles, pv)
 	}
 	for _, seat := range seats {
 		area := PlayerArea(seat)
@@ -388,6 +397,22 @@ func (p *Pile) shownCards() []string {
 // shows reports whether everybody may see card id in p (see shownCards).
 func (p *Pile) shows(id string) bool {
 	return slices.Contains(p.shownCards(), id)
+}
+
+// topBack returns the back of the top card of pile, a player's deck or a
+// scenario deck with nothing revealed on it, or empty (see PileView.TopBack).
+func (t *Table) topBack(pile *Pile) pack.Back {
+	if pile.Kind != KindDeck && pile.Kind != KindScenarioDeck {
+		return ""
+	}
+	if len(pile.Cards) == 0 || len(t.revealedOn(pile.ID)) > 0 {
+		return ""
+	}
+	top, ok := t.Cards[topCards(pile, 1)[0]]
+	if !ok {
+		return ""
+	}
+	return top.Back
 }
 
 func (p *Pile) viewOf() PileView {

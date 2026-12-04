@@ -10,6 +10,7 @@ import {
   type TableView,
 } from '../lib/types';
 import { ceilTo, GRID } from './grid';
+import { isEncounterCard } from './actions';
 import { asideId, PILE_SCENARIO_ASIDE, PILE_VICTORY } from './seats';
 
 /** The farthest a card can lie on the table, both ways, in table units: the server's bound. */
@@ -808,8 +809,10 @@ export function freeSlot(
   seat: number,
   sizeOf: (card: CardView) => Size,
 ): { x: number; y: number } {
-  // Played from the hand or explicitly from a pile, a card lands face up (applyPlay, internal/game/apply.go).
-  const width = cardBox(sizeOf(played), { faceDown: false }).w;
+  // Played from the hand or explicitly from a pile, a card lands face up (applyPlay, internal/game/apply.go),
+  // but an encounter card out of a hand (playedFaceDown), dealt face down as encounter cards are.
+  const faceDown = played.zone === 'hand' && isEncounterCard(played);
+  const width = cardBox(sizeOf(played), { faceDown }).w;
   const deck = table.piles.find((pile) => pile.kind === 'deck' && pile.owner === seat);
   return slotInRow(width, { x: deck?.x ?? 0, y: deck?.y ?? 0 }, table, sizeOf);
 }

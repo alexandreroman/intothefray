@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -53,8 +54,12 @@ func checkIntegrity(t *testing.T, table *Table) {
 		switch c.Zone {
 		case ZoneTable:
 		case ZoneHand:
-			// Only the owner's hand may hold a card.
+			// Only the owner's hand may hold a card, any one hand an
+			// encounter card.
 			want = []string{"hand:" + string(PlayerArea(c.Owner))}
+			if c.Owner == NoOwner && len(places) == 1 && strings.HasPrefix(places[0], "hand:") {
+				want = places
+			}
 		case ZonePile:
 			want = []string{"pile:" + c.Pile}
 		case ZoneStage:

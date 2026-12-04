@@ -8,6 +8,7 @@
 import {
   MARKERS,
   markerPoint,
+  type Area,
   type CardView,
   type LogView,
   type MarkerName,
@@ -18,7 +19,7 @@ import {
   type View,
   type Zone,
 } from '../lib/types';
-import { decksOf, discardPileOf, homeDeckOf, sideLabel } from './actions';
+import { decksOf, discardPileOf, homeDeckOf, isEncounterCard, sideLabel } from './actions';
 import { markerItemId } from './dockItems';
 import { stackOf } from './drag';
 import { isHidden } from './face';
@@ -611,7 +612,8 @@ function turnOf(id: string, before: TableView, after: TableView): Turn | undefin
  * A table card that shows another side: flipped face down or face up, turned
  * to another face, or come face up out of a pile that does not show its
  * cards (a deck the viewer was looking through). A card that lay face down on
- * the table shows its face once in the viewer's hand: it turns over there too.
+ * the table shows its face once in the viewer's hand: it turns over there too,
+ * as a card of the hand played face down turns on the table.
  */
 function isTurnedOver(was: CardView, card: CardView, before: TableView): boolean {
   if (card.zone === 'hand') {
@@ -622,6 +624,11 @@ function isTurnedOver(was: CardView, card: CardView, before: TableView): boolean
   }
   if (was.zone === 'table') {
     return was.face !== card.face || !!was.faceDown !== !!card.faceDown;
+  }
+  // An encounter card played out of the viewer's hand lands face down (Mysterio). A player card put
+  // back face down by an undo just moves there.
+  if (was.zone === 'hand') {
+    return isEncounterCard(was) && !isHidden(was) && isHidden(card);
   }
   const wasPublic = before.piles.some((pile) => pile.cards?.includes(was.id));
   return was.zone === 'pile' && !wasPublic && !isHidden(card);
@@ -660,15 +667,19 @@ function drawsOf(before: TableView, after: TableView, shrunk: PileView[], own: n
   const previous = new Map(before.cards.map((card) => [card.id, card]));
   const current = new Map(after.cards.map((card) => [card.id, card]));
   const draws: Draw[] = [];
-  for (const id of Object.values(after.hands ?? {}).flatMap((hand) => hand ?? [])) {
-    const card = current.get(id);
-    const was = previous.get(id);
-    if (!card || (was && was.zone !== 'pile')) {
-      continue;
-    }
-    const origin = was ? listedOrigin(was, before) : hiddenOrigin(card, ours);
-    if (origin) {
-      draws.push({ kind: 'draw', id, ...origin });
+  // Object.entries widens the keys to strings: they are the hands' areas.
+  const hands = Object.entries(after.hands ?? {}) as [Area, string[] | undefined][];
+  for (const [area, hand] of hands) {
+    for (const id of hand ?? []) {
+      const card = current.get(id);
+      const was = previous.get(id);
+      if (!card || (was && was.zone !== 'pile')) {
+        continue;
+      }
+      const origin = was ? listedOrigin(was, before) : hiddenOrigin(card, ours, seatOf(area));
+      if (origin) {
+        draws.push({ kind: 'draw', id, ...origin });
+      }
     }
   }
   return draws;
@@ -693,16 +704,21 @@ function listedOrigin(was: CardView, before: TableView): Pick<Draw, 'fromPile' |
 /**
  * The pile a card never listed came from: a hidden pile that shrank, its
  * owner's deck first, then its owner's other piles, then a pile nobody owns
- * (the encounter deck).
+ * (the encounter deck). An encounter card (Mysterio) drawn into the hand of
+ * `seat` came out of that seat's deck; one that came out of no shared pile
+ * came out of a player's deck.
  */
 function hiddenOrigin(
   card: CardView,
   shrunk: PileView[],
+  seat?: number,
 ): Pick<Draw, 'fromPile' | 'faceUp'> | null {
+  const owner = card.owner === -1 && seat !== undefined ? seat : card.owner;
   const pile =
-    shrunk.find((p) => p.kind === 'deck' && p.owner === card.owner) ??
-    shrunk.find((p) => p.owner === card.owner) ??
-    shrunk.find((p) => p.owner === -1);
+    shrunk.find((p) => p.kind === 'deck' && p.owner === owner) ??
+    shrunk.find((p) => p.owner === owner) ??
+    shrunk.find((p) => p.owner === -1) ??
+    (card.owner === -1 ? shrunk.find((p) => p.kind === 'deck') : undefined);
   return pile ? { fromPile: pile.id, faceUp: false } : null;
 }
 
@@ -976,7 +992,7 @@ type Origin = { pile: string } | { hand: number };
 /**
  * A hidden pile that lost cards, as hiddenOrigin picks it, each pile giving at
  * most what it lost; else the hand of the card's owner when that hand lost
- * cards.
+ * cards, or for an encounter card (Mysterio), a hand that lost cards.
  */
 function originOf(card: CardView, shrunk: PileView[], tally: Tally): Origin | null {
   const giving = shrunk.filter((pile) => (tally.losses.get(pile.id) ?? 0) > 0);
@@ -985,7 +1001,18 @@ function originOf(card: CardView, shrunk: PileView[], tally: Tally): Origin | nu
     takeOne(tally.losses, pile);
     return { pile };
   }
-  return takeOne(tally.falls, card.owner) ? { hand: card.owner } : null;
+  const seat = card.owner === -1 ? fallenHand(tally) : card.owner;
+  return seat !== undefined && takeOne(tally.falls, seat) ? { hand: seat } : null;
+}
+
+/** A seat whose hand the viewer does not see lost cards not yet accounted for. */
+function fallenHand(tally: Tally): number | undefined {
+  for (const [seat, left] of tally.falls) {
+    if (left > 0) {
+      return seat;
+    }
+  }
+  return undefined;
 }
 
 /**

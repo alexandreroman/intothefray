@@ -60,6 +60,8 @@
     takesHandDrop,
     tucks,
     unshifted,
+    HIDDEN_CARD,
+    HIDDEN_ENCOUNTER_CARD,
     type DragSource,
     type DropRect,
     type DropSpot,
@@ -73,7 +75,8 @@
   import { HOLD_MS } from './gestures';
   import { FINE_GRID, type SnapGrid } from './grid';
   import { interaction, type DropOn, type Held, type Pressable } from './interaction.svelte';
-  import { cardBox, HAND_CARD, isLandscape, MARKER_BOXES, type Box } from './layout';
+  import { isEncounterCard } from './actions';
+  import { cardBox, HAND_CARD, isDiscardPile, isLandscape, MARKER_BOXES, type Box } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
   import { ALL_TABLE, drawnDelta, type TableMap } from './rows';
   import { surfaceRect, tableCard, tablePile, toScreen, toTable } from './screen';
@@ -196,9 +199,6 @@
 
   // The server relays no more cards in one drag: it mirrors maxDragCards in internal/server/presence.go.
   const MAX_DRAG_CARDS = 50;
-  // What the other players are told of a card hidden from them: its real id would let them follow
-  // it once it is played.
-  const HIDDEN_CARD = 'hidden-0';
 
   // The arrows in front of the labels.
   const PILE_GLYPHS: Record<PileDrop, string> = { top: '↑', discard: '✕', pile: '→', return: '↑' };
@@ -644,11 +644,12 @@
       return cardBox('std', {});
     }
     // A table card keeps its side, lying as the table draws it: a card revealed on a deck leaves
-    // the deck's slot. A card from the hand or a pile comes into play face up.
+    // the deck's slot. A card from the hand or a pile comes into play face up, but an encounter
+    // card out of the hand.
     if (from.kind === 'card') {
       return cardBox(sizeOf(card), { faceDown: card.faceDown });
     }
-    return cardBox(sizeOf(card), {});
+    return cardBox(sizeOf(card), { faceDown: from.kind === 'hand' && isEncounterCard(card) });
   }
 
   /**
@@ -1071,7 +1072,7 @@
     const corner = landingCorner(from, action, at);
     landed = {
       action: sent,
-      ghosts: reorder ? [] : ghostsAt(from, corner, pressed.lifted),
+      ghosts: reorder ? [] : ghostsAt(from, corner, pressed.lifted, landsFaceUpOnPile(action)),
       token:
         from.kind === 'marker' ? { name: from.name, x: corner.x / zoom, y: corner.y / zoom } : null,
       view,
@@ -1136,8 +1137,11 @@
       case 'encounter':
       case 'deck':
         return [from.pile];
-      case 'hand':
-        return [HIDDEN_CARD];
+      case 'hand': {
+        // An encounter card's back is public: the others see that back, still not its id.
+        const card = cardsById.get(from.card);
+        return [card && isEncounterCard(card) ? HIDDEN_ENCOUNTER_CARD : HIDDEN_CARD];
+      }
     }
   }
 
@@ -1170,7 +1174,12 @@
    * of the screen, in table units of the zoomed layer; `lifted` are the table
    * cards that move with a table card.
    */
-  function ghostsAt(from: DragSource, corner: Point, lifted: readonly string[]): TableCard[] {
+  function ghostsAt(
+    from: DragSource,
+    corner: Point,
+    lifted: readonly string[],
+    onFaceUpPile = false,
+  ): TableCard[] {
     const x = corner.x / zoom;
     const y = corner.y / zoom;
     if (from.kind === 'marker') {
@@ -1186,6 +1195,11 @@
     const card = cardsById.get(from.card);
     if (!card) {
       return [];
+    }
+    if (from.kind === 'hand' && isEncounterCard(card) && !onFaceUpPile) {
+      // It lands face down on the table or a card: dragged there, it shows the back it will show
+      // there. A discard pile shows it face up.
+      return [{ ...asPlayed(card, x, y), faceDown: true }];
     }
     if (from.kind !== 'card') {
       return [asPlayed(card, x, y)];
@@ -1221,9 +1235,23 @@
     return top === undefined ? undefined : cardsById.get(top);
   }
 
+  /** Whether the drag is over a discard pile, which shows a card dropped there face up. */
+  const overDiscardPile = $derived.by(() => {
+    const on = interaction.dropOn;
+    const pile = on?.kind === 'pile' ? tablePiles.find((p) => p.id === on.id) : undefined;
+    return pile !== undefined && isDiscardPile(pile.kind);
+  });
+
+  /** Whether the action puts the dropped card face up on a pile: a discard or out-of-play pile. */
+  function landsFaceUpOnPile(action: Action): boolean {
+    return action.kind === 'toPile' || action.kind === 'discard';
+  }
+
   /** The cards drawn under the pointer. */
   const ghosts = $derived(
-    pointer && source && held ? ghostsAt(source, cornerOf(source, pointer), held.lifted) : [],
+    pointer && source && held
+      ? ghostsAt(source, cornerOf(source, pointer), held.lifted, overDiscardPile)
+      : [],
   );
 
   /** The marker under the pointer, its corner in table units of the layer. */

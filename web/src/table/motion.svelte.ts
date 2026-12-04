@@ -767,6 +767,15 @@ function hushedPiles(anim: Anim): string[] {
   }
 }
 
+/**
+ * The pile, as a card the viewer did not see arrives on it: as it is after, when the back of its top
+ * card changed, the arrived card's own (an encounter card put on a player's deck, Mysterio); else as
+ * it was.
+ */
+function arrivedOn(was: PileView | undefined, now: PileView | undefined): PileView | undefined {
+  return now?.topBack !== undefined && now.topBack !== was?.topBack ? now : was;
+}
+
 /** The back a copy shows for a card the viewer did not see: the one its pile shows. */
 function backOf(pile: PileView | undefined): Pick<UnseenHandFlight, 'back' | 'caption'> {
   return { back: pile ? pileBack(pile) : 'player', caption: pile ? pileCaption(pile) : undefined };
@@ -1308,6 +1317,7 @@ class TableMotion {
       const cardsBefore = new Map((tables.before?.cards ?? []).map((card) => [card.id, card]));
       const cardsAfter = new Map((tables.after?.cards ?? []).map((card) => [card.id, card]));
       const pileViews = new Map((tables.before?.piles ?? []).map((pile) => [pile.id, pile]));
+      const pileViewsAfter = new Map((tables.after?.piles ?? []).map((pile) => [pile.id, pile]));
       const flights: Flight[] = [];
       const shuffled: string[] = [];
       // What plays on each pile: its count shows again once all of it has ended.
@@ -1475,7 +1485,7 @@ class TableMotion {
                 kind: 'arrive',
                 key: ++this.#nextKey,
                 card,
-                ...backOf(pileViews.get(anim.pile)),
+                ...backOf(arrivedOn(pileViews.get(anim.pile), pileViewsAfter.get(anim.pile))),
                 pile: anim.pile,
                 from,
                 delay: 0,

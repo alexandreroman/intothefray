@@ -882,4 +882,19 @@ describe("other players' presence", () => {
       ghost!.querySelector('[alt="Player card back"], [aria-label="Player card back"]'),
     ).not.toBeNull();
   });
+
+  it("draws an encounter card of another player's hand by its encounter back", async () => {
+    const { receive } = await renderTable();
+
+    // Mysterio: an encounter card drawn into Sam's hand, its back public.
+    receive({ color: 1, name: 'Sam', drag: { cards: ['hidden-encounter'], x: 0, y: 600 } });
+    await nextFrame();
+
+    const ghost = document.querySelector<HTMLElement>(
+      '.presence .card[data-id="hidden-encounter"]',
+    );
+    expect(
+      ghost!.querySelector('[alt="Encounter card back"], [aria-label="Encounter card back"]'),
+    ).not.toBeNull();
+  });
 });

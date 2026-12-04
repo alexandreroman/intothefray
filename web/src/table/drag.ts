@@ -20,7 +20,11 @@ import {
   decksFor,
   discardPileOf,
   homeDeckOf,
+  discardsFor,
+  handSeatOf,
   staysOnTable,
+  yourDeckName,
+  yourDiscardLabel,
 } from './actions';
 import type { Pressable } from './interaction.svelte';
 import { FINE_GRID, floorTo, snapTo, type SnapGrid } from './grid';
@@ -37,6 +41,18 @@ export const DRAG_THRESHOLD = 4;
  */
 export const ENCOUNTER_TOP_ID = 'encounter-top';
 export const DECK_TOP_ID = 'deck-top';
+
+/**
+ * The stand-in the other players are told of for a card hidden from them (a hand card, a card of a
+ * pile they cannot see): its real id would let them follow it once it is played.
+ */
+export const HIDDEN_CARD = 'hidden-0';
+
+/**
+ * The stand-in the other players are told of for an encounter card of the viewer's hand
+ * (Mysterio): they see its encounter back, which is public, never its id.
+ */
+export const HIDDEN_ENCOUNTER_CARD = 'hidden-encounter';
 
 /** The id the ghost of a pile's unknown top card goes by, when that card is dragged. */
 export function unknownTopId(pile: Pick<PileView, 'kind'>): string {
@@ -135,9 +151,10 @@ function distance(rect: Rect, point: Point): number {
  * What a drop at the point lands on: the hand, if it is a target, then the
  * nearest pile up to 20 px away, the topmost card under the point, or else
  * the table itself. Null outside the table. An exact pile (a deck that is not
- * the dragged card's home, or the own deck of a dragged top card) counts only
- * right under the point, and only when no card lies there: a card revealed on
- * that deck takes the tuck.
+ * the dragged card's home, the own deck of a dragged top card, or one of the
+ * viewer's discard piles for an encounter card) counts only right under the
+ * point, and only when no card lies there: a card revealed on that deck takes
+ * the tuck.
  */
 export function dropTarget(point: Point, targets: DropRect[]): DropRect | null {
   const hand = targets.find(
@@ -449,8 +466,9 @@ export function sourceOf(element: Pressable, view: View, taken?: string): DragSo
 /**
  * The hand that takes the dragged card, or null when no hand does: a table
  * card of one of the viewer's own decks goes to that deck's hand, as Move to
- * ▾ Hand has it, unless it stays on the table, and the top card of one of
- * their decks is drawn into that deck's hand.
+ * ▾ Hand has it (handSeatOf: an encounter card revealed on one of their
+ * decks too), unless it stays on the table, and the top card of one of their
+ * decks is drawn into that deck's hand.
  */
 export function handAreaOf(drag: DragSource, view: View): Area | null {
   const table = view.table;
@@ -462,7 +480,7 @@ export function handAreaOf(drag: DragSource, view: View): Area | null {
     if (!card || staysOnTable(card, table)) {
       return null;
     }
-    owner = card.owner;
+    owner = handSeatOf(card, table.piles);
   }
   if (owner === undefined || !ownSeats(view).includes(owner)) {
     return null;
@@ -501,26 +519,25 @@ export interface PileTarget {
   drop: PileDrop;
   label: string;
   /**
-   * Set on a deck that is not the dragged card's home, and on the own deck of a dragged top card: a
-   * drop goes onto it only right over it, and a card lying there wins over it (dropTarget). Other
-   * piles take a drop up to 20 px away.
+   * Set on a deck that is not the dragged card's home, on the own deck of a dragged top card, and
+   * on the viewer's discard piles for an encounter card: a drop goes onto it only right over it,
+   * and a card lying there wins over it (dropTarget). Other piles take a drop up to 20 px away.
    */
   exact?: boolean;
 }
 
 /**
- * The piles a dragged card can go to: the top of every deck that takes it
- * (decksFor: those of its owner, a side deck only for a card of its own, its
- * home deck first; the viewer's own cards and cards of nobody's only), any
- * deck but its home an exact target (see PileTarget), and its discard pile,
- * when it has one; none when it stays on the table. Move to ▾ offers its home
- * deck only. The top card of a deck goes to the pile that deck discards to
- * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's
- * to the encounter discard pile, a side or scenario deck's to the pile it
- * names. A deck's top card also takes its own deck, an exact target, where a
- * drop returns it and sends nothing. A deck whose cards are discarded to its
- * bottom (Sense) is no discard target of its own cards: a drop onto it puts
- * the card on top, or returns its top card.
+ * The piles a dragged card can go to: the top of every deck that takes it (decksFor: those of its
+ * owner, a side deck only for a card of its own, its home deck first; the viewer's own cards and
+ * cards of nobody's only), any deck but its home an exact target (see PileTarget), and its discard
+ * pile, when it has one; none when it stays on the table. An encounter card also goes into the
+ * viewer's own decks and onto their discard piles (Mysterio), each an exact target. Move to ▾
+ * offers the same piles. The top card of a deck goes to the pile that deck discards to
+ * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's to the encounter
+ * discard pile, a side or scenario deck's to the pile it names. A deck's top card also takes its
+ * own deck, an exact target, where a drop returns it and sends nothing. A deck whose cards are
+ * discarded to its bottom (Sense) is no discard target of its own cards: a drop onto it puts the
+ * card on top, or returns its top card.
  */
 export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const table = view.table;
@@ -556,7 +573,9 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const targets: PileTarget[] = [];
   const home = homeDeckOf(card);
   for (const deck of decksFor(card, seats, table.piles)) {
-    const target: PileTarget = { pile: deck.id, drop: 'top', label: `Top of ${deckName(deck)}` };
+    // An encounter card goes into a player's deck that is not its owner's.
+    const name = deck.owner === card.owner ? deckName(deck) : yourDeckName(view, deck.owner);
+    const target: PileTarget = { pile: deck.id, drop: 'top', label: `Top of ${name}` };
     if (deck.id !== home) {
       // Side decks lie next to the identity, scenario decks among the villain's cards: a card
       // dropped near one is placed on the table, not put into it.
@@ -568,6 +587,16 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const discard = discardPileOf(card, table.piles);
   if (discard !== null && !targets.some((target) => target.pile === discard)) {
     targets.push({ pile: discard, drop: 'discard', label: 'Discard' });
+  }
+  // A player's discard pile lies next to their deck and cards: as a deck that is not the card's
+  // home, it takes an encounter card only right over it.
+  for (const pile of discardsFor(card, seats, table.piles)) {
+    targets.push({
+      pile: pile.id,
+      drop: 'pile',
+      label: yourDiscardLabel(view, pile.owner),
+      exact: true,
+    });
   }
   return targets.filter(exists);
 }
