@@ -71,9 +71,12 @@ type: reference
   `card-art-fne.zip` of `quincarter/marvel-champions-content` (tag
   `card-art-fne-6697cf521a7c`; WebP 632×900 despite `.png`). Card data is
   read from the scans, never copied from that AGPL fan repository.
-- mc4db answers every French image path it holds with HTTP 200 and one
-  placeholder picture (`image/png`, 46,376 bytes, `Cache-Control: no-store`)
-  stating that mc4db serves no French images. French scans come from the
+- mc4db serves French scans (WebP about 615 px wide, a semi-transparent
+  logo watermarked in the card's centre) through the single-card API only:
+  `/api/public/card/{code}?locale=fr` gives `/bundles/cards/FR/…`, while
+  the card list keeps English paths even with `locale=fr`. It has none for
+  Elektra and Iron Fist (404) or Shadowland, and covers no face that the
+  OCTGN FR packs lack (checked 2026-12-04). French scans come from the
   OCTGN FR packs (see [[project_image_cdn]]).
 - Cerebro is not a card-list source: it holds no official card that both
   marvelcdb and mc4db lack.
