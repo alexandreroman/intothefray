@@ -440,6 +440,22 @@ describe('actionsFor', () => {
       expect(actionOf(draw)).toEqual({ kind: 'draw', n: 1, pile: 'deck:p0' });
     });
 
+    it("goes to the hand from the viewer's deck when it is an encounter card", () => {
+      // Mysterio: an encounter card revealed on the viewer's deck goes to their hand.
+      const view = revealedView();
+      view.table!.cards.push(
+        card('trick', { code: '01100', owner: -1, back: 'encounter', onPile: 'deck:p0' }),
+      );
+
+      const move = menuOf(itemsFor({ kind: 'card', id: 'trick' }, view), 'moveTo');
+      expect(actionOf(item(move, 'hand'))).toEqual({ kind: 'toHand', card: 'trick' });
+      // One revealed on the encounter deck goes to no hand.
+      const ids = menuOf(itemsFor({ kind: 'card', id: 'enc-rev' }, view), 'moveTo').map(
+        (it) => it.id,
+      );
+      expect(ids).not.toContain('hand');
+    });
+
     it("has no Draw on another player's deck, nor on the encounter deck", () => {
       for (const id of ['sams-rev', 'enc-rev']) {
         expect(groups(itemsFor({ kind: 'card', id }, revealedView())), id).toEqual([
@@ -1109,16 +1125,16 @@ describe('actionsFor', () => {
     expect(item(items, 'search').default).toBe(true);
   });
 
-  it('the top card of an own discard pile goes to no hand when it is an encounter card', () => {
+  it('the top card of an own discard pile goes to the hand when it is an encounter card', () => {
+    // Mysterio: an encounter card in a player's discard pile goes to that player's hand.
     const view = makeView({
       cards: [card('enemy', { code: '01100', zone: 'pile', owner: -1, back: 'encounter' })],
       piles: [pile('disc:p0', { kind: 'discard', owner: 0, count: 1, cards: ['enemy'] })],
     });
 
-    expect(item(itemsFor({ kind: 'pile', id: 'disc:p0' }, view), 'takeTop')).toMatchObject({
-      disabled: true,
-      reason: 'Encounter cards go to no hand',
-    });
+    const takeTop = item(itemsFor({ kind: 'pile', id: 'disc:p0' }, view), 'takeTop');
+    expect(takeTop.disabled).toBeUndefined();
+    expect(actionOf(takeTop)).toEqual({ kind: 'toHand', card: 'enemy' });
   });
 
   it("the top card of an own discard pile goes to no hand when it is another player's", () => {

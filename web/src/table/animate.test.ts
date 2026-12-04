@@ -1817,6 +1817,88 @@ describe('diffViews', () => {
       expect(diffViews(prev, next)).toEqual([{ kind: 'enter', id: 'played', fromPile: 'deck:p0' }]);
     });
 
+    describe("an encounter card in a player's cards (Mysterio)", () => {
+      const encd = (cards: string[]) =>
+        seatPile('encd', { kind: 'encounterDiscard', owner: -1, count: cards.length, cards });
+      const trick = (extra: Partial<CardView> = {}) =>
+        card('t', { owner: -1, back: 'encounter', ...extra });
+      const faceDown = (x: number) => trick({ code: undefined, faceDown: true, x });
+
+      it("drawn into the viewer's hand, it comes out of their deck", () => {
+        const prev = view({ piles: [deck(10), encounter(20)], hands: { p0: [] } });
+        const next = view({
+          cards: [trick({ zone: 'hand' })],
+          piles: [deck(9), encounter(20)],
+          hands: { p0: ['t'] },
+        });
+
+        expect(diffViews(prev, next)).toEqual([
+          { kind: 'draw', id: 't', fromPile: 'deck:p0', faceUp: false },
+        ]);
+      });
+
+      it("played face down off a player's deck, it enters from it, or settles for the viewer's drop", () => {
+        const prev = view({ piles: [deck(10), encounter(20)] });
+        const next = view({ cards: [faceDown(300)], piles: [deck(9), encounter(20)] });
+        const ownDrop: OwnDrop = {
+          element: { kind: 'pile', id: 'deck:p0' },
+          card: null,
+          lifted: [],
+        };
+
+        expect(diffViews(prev, next)).toEqual([{ kind: 'enter', id: 't', fromPile: 'deck:p0' }]);
+        expect(diffViews(prev, next, ownDrop)).toEqual([
+          { kind: 'settle', id: 't', fromPile: 'deck:p0' },
+        ]);
+      });
+
+      it("discarded off a player's deck, it flies to their discard pile, turning face up", () => {
+        const prev = view({ piles: [deck(10), encounter(20), discard([])] });
+        const next = view({
+          cards: [onPile('t', { owner: -1, back: 'encounter' })],
+          piles: [deck(9), encounter(20), discard(['t'])],
+        });
+
+        expect(diffViews(prev, next)).toEqual([
+          { kind: 'fly', id: 't', toPile: 'disc:p0', fromPile: 'deck:p0', turns: 'up' },
+        ]);
+      });
+
+      it("played face down out of another player's hand, it shows no face and takes that hand's card", () => {
+        const prev = seenBySam(view({ piles: [deck(10), encounter(20)], handCounts: [5, 0] }));
+        const next = seenBySam(
+          view({ cards: [faceDown(300)], piles: [deck(10), encounter(20)], handCounts: [4, 0] }),
+        );
+
+        expect(diffViews(prev, next)).toEqual([]);
+      });
+
+      it("discarded out of another player's hand, it rises into the encounter discard pile", () => {
+        const prev = seenBySam(view({ piles: [deck(10), encd([])], handCounts: [5, 0] }));
+        const next = seenBySam(
+          view({
+            cards: [onPile('t', { owner: -1, back: 'encounter' })],
+            piles: [deck(10), encd(['t'])],
+            handCounts: [4, 0],
+          }),
+        );
+
+        expect(diffViews(prev, next)).toEqual([{ kind: 'arrive', pile: 'encd', card: 't' }]);
+      });
+
+      it("dropped face down out of the viewer's hand, it settles there without turning again", () => {
+        const prev = view({
+          cards: [trick({ code: '01001', zone: 'hand' })],
+          hands: { p0: ['t'] },
+        });
+        const next = view({ cards: [faceDown(300)], hands: { p0: [] } });
+        const ownDrop: OwnDrop = { element: { kind: 'hand', id: 't' }, card: 't', lifted: [] };
+
+        // Its ghost showed its back from the drag on (DragLayer).
+        expect(diffViews(prev, next, ownDrop)).toEqual([{ kind: 'settle', id: 't' }]);
+      });
+    });
+
     it('a revealed encounter card still turns over', () => {
       const prev = view({ piles: [deck(10), encounter(20)] });
       const next = view({

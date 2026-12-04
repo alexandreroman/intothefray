@@ -163,7 +163,7 @@ const PLAYER_PILES: readonly PileKind[] = ['deck', 'discard', 'sideDeck', 'sideD
 /**
  * The actions of a card in a pile box, in menu order: Draw from an own deck
  * (Take to hand from an own discard pile, side ones too: its cards are not
- * drawn, though both go to the hand; never for an encounter card), Play to
+ * drawn, though both go to the hand), Play to
  * the first free slot of the credited deck's row (creditedSeat), face up even
  * out of a deck that hides its cards, Discard, Put at the bottom of the deck
  * (the deck it lies in for an encounter card in a player's deck), and Shuffle
@@ -182,9 +182,8 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
   }
 
   const actions: TileAction[] = [];
-  // An encounter card in a player's deck or discard pile (Mysterio) is taken to no hand from a box:
-  // the server refuses toHand for it. Only a draw of the deck's top card brings it to the hand.
-  if (own && PLAYER_PILES.includes(pile.kind) && card.owner !== -1) {
+  // An encounter card in a player's deck or discard pile (Mysterio) goes to that player's hand too.
+  if (own && PLAYER_PILES.includes(pile.kind)) {
     actions.push({
       id: 'draw',
       label: discardPile ? 'Take to hand' : 'Draw',

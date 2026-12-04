@@ -1621,6 +1621,14 @@ describe("encounter cards in a player's deck and discard pile", () => {
     // It belongs to no hand but its own: no hand takes it from the table.
     expect(handAreaOf(patrol, view)).toBeNull();
   });
+
+  it("takes an encounter card revealed on the viewer's deck to that deck's hand", () => {
+    const revealed = makeView({
+      cards: [...cards, card('trick', { owner: -1, back: 'encounter', onPile: 'deck:p0' })],
+      piles,
+    });
+    expect(handAreaOf({ kind: 'card', card: 'trick', x: 0, y: 0 }, revealed)).toBe('p0');
+  });
 });
 
 describe('the drop the rows show in dock mode', () => {

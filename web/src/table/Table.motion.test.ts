@@ -2124,6 +2124,30 @@ describe('Table animations', () => {
       expect(showsBack(fly)).toBe(true);
     });
 
+    it("an encounter card put on another player's deck out of their hand rises on its encounter back", async () => {
+      // Mysterio: the deck's top back, as the view after the move gives it.
+      const alexDeck = (count: number, topBack?: 'encounter'): PileView => ({
+        ...PILES[0]!,
+        id: 'deck:p0',
+        owner: 0,
+        x: 480,
+        count,
+        topBack,
+      });
+      const { next, container } = await renderTable(
+        makeView([], { piles: [...PILES, alexDeck(30)] }),
+      );
+
+      await next(
+        makeView([], { piles: [...PILES, alexDeck(31, 'encounter')], handCounts: [4, 5] }),
+      );
+      await waitFor(() => expect(container.querySelector('.fly')).not.toBeNull());
+      const fly = container.querySelector('.fly');
+      expect(
+        fly?.querySelector('[aria-label="Encounter card back"], [alt="Encounter card back"]'),
+      ).not.toBeNull();
+    });
+
     describe("the viewer's own drop of their deck's top on its discard pile", () => {
       const samDiscard = (cards: string[]) => discard(cards, 'disc:p1', 1, 840);
       const art = '.surface .pile[data-id="disc:p1"] .art';

@@ -269,15 +269,17 @@ describe('the inspector', () => {
       expect(sheet()).toBeNull();
     });
 
-    it('leaves Take top card to hand out when the top card is an encounter card', async () => {
+    it('offers Take top card to hand for an encounter card too', async () => {
+      // Mysterio: an encounter card in a player's discard pile goes to that player's hand.
       mockScreen({ ...DESKTOP, touch: true });
       const enemy = card('enemy', { code: '01003', owner: -1, back: 'encounter', zone: 'pile' });
-      await renderTable(discardView(enemy));
+      const { session } = await renderTable(discardView(enemy));
       await tap(placed('disc:p0'));
 
-      // Refused, so hidden: the inspector shows no reason, unlike the mouse menu.
-      expect(entryLabels()).toEqual(['Search', 'Shuffle into deck']);
-      expect(within(sheet()!).queryByRole('button', { name: 'Take top card to hand' })).toBeNull();
+      await fireEvent.click(
+        within(sheet()!).getByRole('button', { name: 'Take top card to hand' }),
+      );
+      expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'toHand', card: 'enemy' }, 0);
     });
   });
 

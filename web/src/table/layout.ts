@@ -10,6 +10,7 @@ import {
   type TableView,
 } from '../lib/types';
 import { ceilTo, GRID } from './grid';
+import { isEncounterCard } from './actions';
 import { asideId, PILE_SCENARIO_ASIDE, PILE_VICTORY } from './seats';
 
 /** The farthest a card can lie on the table, both ways, in table units: the server's bound. */
@@ -70,15 +71,6 @@ const FAN_OVERLAP = 40;
 // room as much larger (fanPositions), and its corners as little past the width, in proportion.
 const FAN_SIDE_ROOM = 112;
 const FAN_TILT_ROOM = 0.35;
-
-/**
- * Whether a card played out of a hand without asking for its face lands face down, as
- * playedFaceDown has it on the server: an encounter card (Mysterio), which a player deals to
- * themselves face down, as encounter cards are dealt.
- */
-export function playsFaceDownFromHand(card: CardView): boolean {
-  return card.owner === -1;
-}
 
 /** The box a card takes on the table. */
 export function cardBox(size: Size, opts: { faceDown?: boolean; onPile?: boolean }): Box {
@@ -818,8 +810,8 @@ export function freeSlot(
   sizeOf: (card: CardView) => Size,
 ): { x: number; y: number } {
   // Played from the hand or explicitly from a pile, a card lands face up (applyPlay, internal/game/apply.go),
-  // but an encounter card out of a hand.
-  const faceDown = played.zone === 'hand' && playsFaceDownFromHand(played);
+  // but an encounter card out of a hand (playedFaceDown), dealt face down as encounter cards are.
+  const faceDown = played.zone === 'hand' && isEncounterCard(played);
   const width = cardBox(sizeOf(played), { faceDown }).w;
   const deck = table.piles.find((pile) => pile.kind === 'deck' && pile.owner === seat);
   return slotInRow(width, { x: deck?.x ?? 0, y: deck?.y ?? 0 }, table, sizeOf);

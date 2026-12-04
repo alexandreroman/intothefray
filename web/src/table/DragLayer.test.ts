@@ -2255,6 +2255,25 @@ describe('a drop waiting for the server', () => {
     expect(backOf(ghosts()[0])).not.toBeNull();
   });
 
+  it("shows an encounter card of the hand by its face over the viewer's discard pile", async () => {
+    // It lands face up there (toPile), unlike on the table.
+    const cards = CARDS.map((c) =>
+      c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
+    );
+    const { session } = await renderTable(makeView({ cards }));
+    await press(handCard('h2'), 500, 780);
+    await moveTo(830, 410);
+    const backOf = (ghost: HTMLElement | undefined) =>
+      ghost?.querySelector('[alt="Encounter card back"], [aria-label="Encounter card back"]');
+    expect(backOf(ghosts()[0])).toBeNull();
+
+    await release(830, 410);
+    expect(session.act).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'toPile', card: 'h2', target: 'disc:p0' },
+      expect.anything(),
+    );
+  });
+
   it('keeps the new order of a reordered hand', async () => {
     const { rerender } = await renderTable();
     await press(handCard('h1'), 350, 780);
