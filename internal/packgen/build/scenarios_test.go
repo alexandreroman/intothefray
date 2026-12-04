@@ -137,6 +137,9 @@ func TestScenarioReportsUnknownStartAndSetAsideCards(t *testing.T) {
 		InPlay: []pack.FaceRef{{Card: "77777", Face: 0}},
 	}
 	def.SetAside = []string{"66666"}
+	expert := def.Start[pack.Expert]
+	expert.SetAside = []string{"55555"}
+	def.Start[pack.Expert] = expert
 
 	_, _, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
 
@@ -145,7 +148,7 @@ func TestScenarioReportsUnknownStartAndSetAsideCards(t *testing.T) {
 		reasons = append(reasons, problem.Reason)
 	}
 	joined := strings.Join(reasons, "\n")
-	for _, code := range []string{"88888", "77777", "66666"} {
+	for _, code := range []string{"88888", "77777", "66666", "55555"} {
 		if !strings.Contains(joined, code) {
 			t.Errorf("no problem mentions %s: %q", code, joined)
 		}
@@ -264,6 +267,18 @@ func TestScenarioCopiesDecksSelfContainedAndActive(t *testing.T) {
 	}
 	if !findRef(t, refs, "rhino").SelfContained {
 		t.Error("got ref not self-contained, want it")
+	}
+}
+
+func TestScenarioCopiesNoObligations(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.NoObligations = true
+
+	scenarios, _, _ := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if got := scenarios["core"][0]; !got.NoObligations || got.SelfContained {
+		t.Errorf("got scenario %+v, want noObligations copied, not self-contained", got)
 	}
 }
 
@@ -490,18 +505,25 @@ func TestScenarioRefListsTheSetsOfSetAsideCards(t *testing.T) {
 		name     string
 		sets     []string
 		setAside []string
-		want     []string
+		// expertSetAside lists the cards set aside at Expert only.
+		expertSetAside []string
+		want           []string
 	}{
 		// The Break-In! is of Rhino's own villain set.
-		{"villain set card", nil, []string{"01097"}, nil},
-		{"set aside whole", nil, []string{"01097", "01109", "01110"}, []string{"bomb_scare"}},
-		{"also required", []string{"bomb_scare"}, []string{"01109"}, []string{"bomb_scare"}},
+		{"villain set card", nil, []string{"01097"}, nil, nil},
+		{"set aside whole", nil, []string{"01097", "01109", "01110"}, nil, []string{"bomb_scare"}},
+		{"also required", []string{"bomb_scare"}, []string{"01109"}, nil, []string{"bomb_scare"}},
+		{"set aside at one difficulty", nil, nil, []string{"01109", "01110"}, []string{"bomb_scare"}},
+		{"set aside at every difficulty and one", nil, []string{"01109"}, []string{"01110"}, []string{"bomb_scare"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			def := rhinoDef()
 			def.Sets = tt.sets
 			def.SetAside = tt.setAside
+			expert := def.Start[pack.Expert]
+			expert.SetAside = tt.expertSetAside
+			def.Start[pack.Expert] = expert
 
 			scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
 

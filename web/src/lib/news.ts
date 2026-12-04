@@ -11,6 +11,7 @@ import madTitansShadow from '../assets/news/2026-11-11-mad-titans-shadow.webp';
 import elektraIronFist from '../assets/news/2026-12-02-elektra-iron-fist.webp';
 import shadowland from '../assets/news/2026-12-04-shadowland.webp';
 import sinisterMotives from '../assets/news/2026-12-04-sinister-motives.webp';
+import onceAndFutureKang from '../assets/news/2026-12-04-the-once-and-future-kang.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -29,6 +30,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-04-the-once-and-future-kang',
+    title: 'The Once and Future Kang scenario',
+    text:
+      'Kang the Conqueror comes for your timeline: beat him, then each of you faces your own Kang: Immortus, ' +
+      'Iron Lad, Rama-Tut or Scarlet Centurion, before he returns for a final stand.',
+    image: { src: onceAndFutureKang, alt: 'The Kang (The Conqueror) villain card on the table' },
+  },
   {
     id: '2026-12-04-sinister-motives',
     title: 'The Sinister Motives scenarios',

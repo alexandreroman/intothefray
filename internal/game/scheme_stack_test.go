@@ -131,7 +131,9 @@ func TestCentredCardTakesTheBoxItIsDrawnWith(t *testing.T) {
 	}{
 		{"portrait card", func(_, _ *Card) {}, Point{422, 278}},
 		{"card without shapes, a portrait one", func(_, c9 *Card) { c9.Shapes = nil }, Point{422, 278}},
-		{"landscape card", func(_, c9 *Card) { c9.Shapes = []FaceShape{schemeShape} }, Point{400, 300}},
+		// A landscape card, 157 x 112, fits within the scheme: centred, it would
+		// lie hidden beneath it, so it takes the usual offset.
+		{"landscape card", func(_, c9 *Card) { c9.Shapes = []FaceShape{schemeShape} }, Point{410, 320}},
 		{"face-down landscape card, a portrait back", func(_, c9 *Card) {
 			c9.Shapes = []FaceShape{schemeShape}
 			c9.FaceDown = true
@@ -140,8 +142,9 @@ func TestCentredCardTakesTheBoxItIsDrawnWith(t *testing.T) {
 		{"double-size portrait card", func(_, c9 *Card) {
 			c9.Shapes = []FaceShape{{Size: pack.SizeDoubleStd}}
 		}, Point{400, 244}},
-		// The scheme, revealed on a deck, is drawn turned a quarter, 112 x 157.
-		{"scheme revealed on a deck", func(s1, _ *Card) { s1.OnPile = PileEncounter }, Point{400, 300}},
+		// The scheme, revealed on a deck, is drawn turned a quarter, 112 x 157:
+		// the portrait card fits within it and takes the usual offset.
+		{"scheme revealed on a deck", func(s1, _ *Card) { s1.OnPile = PileEncounter }, Point{410, 320}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -152,6 +155,49 @@ func TestCentredCardTakesTheBoxItIsDrawnWith(t *testing.T) {
 
 			checkAt(t, table, "c9", tt.want.X, tt.want.Y)
 			checkAt(t, table, "c10", tt.want.X+attachOffsetX, tt.want.Y+attachOffsetY)
+		})
+	}
+}
+
+func TestFirstCardFittingInTheSchemeTakesTheOffset(t *testing.T) {
+	// Centred, a card whose box fits within the scheme's would lie hidden
+	// beneath it: it lies attachOffsetX to the right of and attachOffsetY below
+	// the scheme instead. A card reaching past the scheme's box on a single
+	// axis still lies centred on it.
+	doubleLandScheme := FaceShape{Size: pack.SizeDoubleLand, Scheme: true}
+	doublePortraitShape := FaceShape{Size: pack.SizeDoubleStd}
+	tests := []struct {
+		name   string
+		scheme FaceShape // of s1
+		onPile bool      // s1 revealed on a deck, drawn turned a quarter
+		shape  FaceShape // of c9
+		want   Point     // where c9 lies
+	}{
+		// Kang's Dominion tucked under Kang's Wrath: both 157 x 112.
+		{"landscape card under a landscape scheme", schemeShape, false, landscapeShape, Point{410, 320}},
+		{"portrait card under a double-size scheme", doubleLandScheme, false, portraitShape, Point{410, 320}},
+		{"landscape card under a double-size scheme", doubleLandScheme, false, landscapeShape, Point{410, 320}},
+		{"portrait card on a scheme revealed on a deck", schemeShape, true, portraitShape, Point{410, 320}},
+		// 157 x 224 under 224 x 157: (224-157)/2 = 33 to the right,
+		// (157-224)/2 = -33 below.
+		{"past the scheme's height only", doubleLandScheme, false, doublePortraitShape, Point{433, 267}},
+		// 157 x 112 under 112 x 157: (112-157)/2 = -22 to the right,
+		// (157-112)/2 = 22 below.
+		{"past the scheme's width only", schemeShape, true, landscapeShape, Point{378, 322}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			table := newSchemeTable(400, 300, tt.scheme)
+			if tt.onPile {
+				table.Cards["s1"].OnPile = PileEncounter
+			}
+			table.Cards["c9"].Shapes = []FaceShape{tt.shape}
+
+			attachAll(t, table, "s1", "c9", "c10")
+
+			checkAt(t, table, "c9", tt.want.X, tt.want.Y)
+			checkAt(t, table, "c10", tt.want.X+attachOffsetX, tt.want.Y+attachOffsetY)
+			checkIntegrity(t, table)
 		})
 	}
 }
@@ -212,14 +258,14 @@ func TestFlipPlacesTheStackAgain(t *testing.T) {
 			[]Point{{422, 278}, {432, 298}},
 		},
 		{
-			"first tucked card turns to a landscape face",
+			"first tucked card turns to a landscape face that fits in the scheme",
 			func(_, c9 *Card) {
 				c9.Faces = 2
 				c9.Face = 1
 				c9.Shapes = []FaceShape{schemeShape, portraitShape}
 			},
 			Action{Kind: ActFlip, Card: "c9", Face: 0, FaceDown: new(false)},
-			[]Point{{400, 300}, {410, 320}},
+			[]Point{{410, 320}, {420, 340}},
 		},
 	}
 	for _, tt := range tests {

@@ -3,6 +3,7 @@ package build
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -159,6 +160,7 @@ func buildScenarios(
 					SetAside:      def.SetAside,
 					Decks:         def.Decks,
 					SelfContained: def.SelfContained,
+					NoObligations: def.NoObligations,
 					Active:        def.Active,
 					Recommended:   ref.Recommended,
 					MainSchemes:   def.MainSchemes,
@@ -185,11 +187,17 @@ func buildScenarios(
 
 // scenarioSets returns the encounter sets that come with the scenario besides
 // its villain set, each once: the sets its rules require, then the sets of the
-// cards it sets aside (see pack.ScenarioRef.Sets). A set-aside card of the
-// villain set, as Taskmaster's captives are, adds nothing.
+// cards it sets aside at every difficulty, then of those it sets aside at one
+// difficulty only, such as Expert Kang's, difficulties sorted by code (see
+// pack.ScenarioRef.Sets). A set-aside card of the villain set, as Taskmaster's
+// captives are, adds nothing.
 func scenarioSets(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []string {
 	sets := slices.Clone(def.Sets)
-	for _, code := range def.SetAside {
+	setAside := slices.Clone(def.SetAside)
+	for _, difficulty := range slices.Sorted(maps.Keys(def.Start)) {
+		setAside = append(setAside, def.Start[difficulty].SetAside...)
+	}
+	for _, code := range setAside {
 		set := cardsByCode[code].Set
 		if set != "" && set != def.VillainSet && !slices.Contains(sets, set) {
 			sets = append(sets, set)
@@ -312,6 +320,7 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 		for _, ref := range start.InPlay {
 			named = append(named, ref.Card)
 		}
+		named = append(named, start.SetAside...)
 	}
 	named = append(named, def.SetAside...)
 	for _, deck := range def.Decks {

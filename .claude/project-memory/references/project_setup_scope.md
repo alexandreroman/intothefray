@@ -6,29 +6,30 @@ type: project
 
 # Automated setup scope
 
-"Set up the table" places the villains and the main scheme on their stage
-1A face, builds and shuffles the encounter deck (with each hero's
-obligation) and the scenario's own decks, sets aside nemesis sets, puts
-each identity in play (alter-ego face), with the fixed cards its
-identity's Setup puts in play (Spectrum's energy forms, see
-[[project_hero_side_decks]]), and shuffles each player deck. The scenario
-cards placed in play are the environments the scenario puts into play as
-it starts (Criminal Enterprise, Ultron Drones, Public Support), the side
-schemes and minions its printed setup puts in play (the Wrecking Crew's
-four signature side schemes, The Red House, Hela's Gnipahellir and
-Garm), and the attachments or allies it attaches to a stage, laid out by
-that stage for the players to attach (Ronan's Universal Weapon, Tower
-Defense's Focused Defense, Hela's captive Odin). Setup places no threat
-and no token on any card. Starting threat is outside the app's scope:
-the app never reads a face's `startingThreat`, and packgen keeps the
-source value as is, with no curated correction. Players do the rest by hand: they resolve the
-1A Setup text, advance the scheme to 1B, place the starting threat of
-every scheme in play, place counters, draw their opening hand and
-mulligan. The one card setup puts in a hand is a deck's Starting card
-(see [[project_starting_cards]]). A card a Setup text has players search
-for or reveal from a deck (Klaw's Defense Network, Mutagen Formula's
-Goblin Thralls, Tower Defense's Black Order Besiegers) stays in the
-encounter deck.
+"Set up the table" places the villains and the main scheme on their
+stage 1A face, builds and shuffles the encounter deck (with each hero's
+obligation, unless the scenario sets `noObligations`, as Kang does) and
+the scenario's own decks, sets aside nemesis sets, puts each identity in
+play (alter-ego face), with the fixed cards its identity's Setup puts in
+play (Spectrum's energy forms, see [[project_hero_side_decks]]), and
+shuffles each player deck. The scenario cards placed in play are the
+environments the scenario puts into play as it starts (Criminal
+Enterprise, Ultron Drones, Public Support), the side schemes and minions
+its printed setup puts in play (the Wrecking Crew's four signature side
+schemes, The Red House, Hela's Gnipahellir and Garm), and the
+attachments or allies it attaches to a stage, laid out by that stage for
+the players to attach (Ronan's Universal Weapon, Tower Defense's Focused
+Defense, Hela's captive Odin). Setup places no threat and no token on
+any card. Starting threat is outside the app's scope: the app never
+reads a face's `startingThreat`, and packgen keeps the source value as
+is, with no curated correction. Players do the rest by hand: they
+resolve the 1A Setup text, advance the scheme to 1B, place the starting
+threat of every scheme in play, place counters, draw their opening hand
+and mulligan. The one card setup puts in a hand is a deck's Starting
+card (see [[project_starting_cards]]). A card a Setup text has players
+search for or reveal from a deck (Klaw's Defense Network, Mutagen
+Formula's Goblin Thralls, Tower Defense's Black Order Besiegers) stays
+in the encounter deck.
 
 The faces' `handSize` and `startingThreat` stay in the packs as
 informational data: nothing reads them, since setup draws no hand and

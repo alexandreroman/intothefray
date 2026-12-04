@@ -29,7 +29,7 @@
 - [Card data sources](references/reference_card_sources.md) — marvelcdb primary, mc4db fallback, hand-written records; curated image URLs; sources.json
 - [Automated setup scope](references/project_setup_scope.md) — scheme on 1A, environments and printed side schemes placed, no threat
 - [Replayable board state](references/project_replayable_state.md) — seed at start, full action history, snapshots every 10 actions
-- [Moving card stacks](references/project_stack_moves.md) — chain down-right, first card on a scheme centred; a deck top dropped on a card joins it
+- [Moving card stacks](references/project_stack_moves.md) — chain down-right, first card centred on a scheme unless hidden there; deck tops join
 - [Optional Casper support](references/project_casper_optional.md) — wiring in .casper.json, casper.sh; export .env.casper before make
 - [Caddy as the local web server](references/project_caddy_entry_point.md) — Caddy serves web/dist from disk, single local entry point
 - [mise pins the frontend toolchain](references/project_mise_versions.md) — root mise.toml pins node/pnpm; package.json engines is a floor
@@ -60,6 +60,7 @@
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
 - [Shadowland scenarios](references/project_shadowland_scenarios.md) — hand-written records; Dark Protégé pick manual; trap deck; English only
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
+- [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per difficulty; Stage 3 deck; no obligations
 - [Encounter cards in a player's cards](references/project_encounter_cards_in_player_cards.md) — deck, hand, discard hold encounter cards
 - [Scenario out-of-play areas](references/project_scenario_areas.md) — curated `areas` (The Collection): public pile, star chip before victory
 - [Campaign player card backs](references/project_campaign_card_backs.md) — faction campaign + player card type gets the player back
