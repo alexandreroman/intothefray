@@ -56,10 +56,7 @@
   const GAP = 4;
 
   /** The table card's box, in table units, which the layer zooms to the face's width. */
-  const box = $derived.by(() => {
-    const portrait = cardBox('std', {});
-    return landscape ? { w: portrait.h, h: portrait.w } : portrait;
-  });
+  const box = $derived(cardBox(landscape ? 'land' : 'std', {}));
 
   let layerWidth = $state(0);
   const zoom = $derived(layerWidth > 0 ? layerWidth / box.w : 1);
