@@ -929,7 +929,7 @@ describe('CardSheet', () => {
       expect(rule('.face.land')).toContain('--card-ratio: 7 / 5;');
       // (r·c + s) / (c + r·s): the width over the height of the card's bounds, tilted.
       const tilted = rule(
-        '.face.tilts,\n  .slide.tilts,\n  .spacer.tilts,\n  .visual.stacked.tilts',
+        '.face.tilts,\n  .carousel.tilts,\n  .slide.tilts,\n  .spacer.tilts,\n  .visual.stacked.tilts',
       );
       expect(tilted).toContain('(var(--card-ratio) * var(--tilt-cos) + var(--tilt-sin)) /');
       expect(tilted).toContain('(var(--tilt-cos) + var(--card-ratio) * var(--tilt-sin))');
@@ -987,6 +987,16 @@ describe('CardSheet', () => {
         expect(slideOf('hidden').querySelector('.face')?.classList).not.toContain('tilts');
         const spacers = [...document.querySelectorAll('.inspector:not(.measure) .spacer')];
         expect(spacers.map((spacer) => spacer.classList.contains('tilts'))).toEqual([true, false]);
+      });
+
+      it("sizes the carousel's fade by the shown card's tilted bounds, as it switches", async () => {
+        const { rerender } = renderSheet({ stack: TILTING, cardId: 'rhino', tilts: true });
+
+        expect(carousel()!.classList).toContain('tilts');
+
+        await rerender({ cardId: 'hidden', header: FACE_DOWN_HEADER, tilts: false });
+
+        expect(carousel()!.classList).not.toContain('tilts');
       });
 
       it('tilts the card the sheet switches to without drawing it again', async () => {
@@ -1542,6 +1552,40 @@ describe('CardSheet', () => {
       ]);
     });
 
+    it("sizes the carousel's fade by the shown card's orientation, as it switches", async () => {
+      const scheme: StackCard = { ...STACK[0]!, landscape: true };
+      const { rerender } = renderSheet({
+        stack: [scheme, STACK[1]!],
+        cardId: 'rhino',
+        landscape: true,
+      });
+
+      expect(carousel()!.classList).toContain('land');
+
+      await rerender({
+        cardId: 'armor',
+        header: ARMOR_HEADER,
+        images: ['armor.png'],
+        landscape: false,
+      });
+
+      expect(carousel()!.classList).not.toContain('land');
+    });
+
+    it('marks the cards before and after the shown one, as the sheet switches', async () => {
+      const { rerender } = renderSheet({ stack: STACK, cardId: 'rhino' });
+      const sides = () =>
+        slides().map((slide) =>
+          ['before', 'after'].filter((side) => slide.classList.contains(side)),
+        );
+
+      expect(sides()).toEqual([[], ['after'], ['after']]);
+
+      await rerender({ cardId: 'armor', header: ARMOR_HEADER, images: ['armor.png'] });
+
+      expect(sides()).toEqual([['before'], [], ['after']]);
+    });
+
     describe("the page's height through a switch", () => {
       afterEach(() => {
         vi.restoreAllMocks();
@@ -1646,9 +1690,71 @@ describe('CardSheet', () => {
       expect(scroller).toContain('scroll-snap-type: x mandatory;');
       expect(rule('.slide')).toContain('scroll-snap-align: center;');
       expect(rule('.slide')).toContain('width: var(--slide-w);');
+      expect(rule('.carousel')).toContain('--dim-scale: 0.9;');
+      expect(rule('.carousel')).not.toContain('padding-inline');
       const dim = rule('.slide.dim');
-      expect(dim).toContain('scale: 0.9;');
+      expect(dim).toContain('scale: var(--dim-scale);');
       expect(dim).toContain('opacity: 0.55;');
+    });
+
+    it("pulls each neighbour's face in, so that its card peeks one gap past the shown one", () => {
+      // The share of its place's width the upright card takes: all of it, r / (r·c + s) if it tilts.
+      expect(rule('.slide')).toContain('--card-share: 1;');
+      expect(rule('.slide.tilts')).toContain(
+        '--card-share: calc(var(--card-ratio) / (var(--card-ratio) * var(--tilt-cos) + var(--tilt-sin)));',
+      );
+      // Its face rather than its place: the scroll, the snapping and the swipe stay on the places.
+      expect(rule('.slide.before > .face')).toContain(
+        'translate: calc(50% * (1 / var(--dim-scale) - var(--card-share)));',
+      );
+      expect(rule('.slide.after > .face')).toContain(
+        'translate: calc(-50% * (1 / var(--dim-scale) - var(--card-share)));',
+      );
+      expect(rule('.slide')).not.toContain('translate');
+      expect(rule('.slide.dim')).not.toContain('translate');
+      // The shown card over its neighbours, a tucked corner of one under it.
+      expect(rule('.slide:not(.dim)')).toContain('z-index: 1;');
+      expect(rule('.slide')).toContain('position: relative;');
+    });
+
+    it("fades the neighbours' slices out toward the carousel's edges, the shown card and the gap opaque", () => {
+      const scroller = rule('.carousel');
+      // From an edge to the neighbour's card, one gap past the shown card's place.
+      expect(scroller).toContain('--fade: calc((100% - var(--slide-w)) / 2 - var(--gap));');
+      expect(scroller).toContain(
+        [
+          'mask-image: linear-gradient(',
+          '      to right,',
+          '      transparent,',
+          '      #000 var(--fade),',
+          '      #000 calc(100% - var(--fade)),',
+          '      transparent',
+          '    );',
+        ].join('\n'),
+      );
+      // --slide-w on the carousel is the shown card's, by its ratio, orientation and tilt.
+      expect(rule('.carousel,\n  .slide,\n  .spacer')).toContain(
+        '--slide-w: min(var(--slide-max), calc(var(--slide-h) * var(--face-ratio)));',
+      );
+      expect(rule('.carousel.land,\n  .slide.land,\n  .spacer.land')).toContain(
+        '--card-ratio: 7 / 5;',
+      );
+      expect(
+        rule(
+          '.face.tilts,\n  .carousel.tilts,\n  .slide.tilts,\n  .spacer.tilts,\n  .visual.stacked.tilts',
+        ),
+      ).toContain('(var(--card-ratio) * var(--tilt-cos) + var(--tilt-sin)) /');
+    });
+
+    it('glides the neighbours as the shown card changes, only without reduced motion', () => {
+      expect(rule('.slide', 4)).toContain('scale 0.2s,');
+      expect(rule('.slide', 4)).toContain('opacity 0.2s;');
+      expect(rule('.slide > .face', 4)).toContain('transition: translate 0.2s;');
+      expect(rule('.slide > .face')).not.toContain('transition');
+      // Inside the block: its lines are indented by four spaces at least, up to its closing brace.
+      expect(sheetSource).toMatch(
+        /@media \(prefers-reduced-motion: no-preference\) \{(?:\n {4}.*|\n)*?\n {4}\.slide > \.face \{\n {6}transition: translate/,
+      );
     });
 
     it('keeps the centred card at the size of a card alone, upright and on its side', () => {

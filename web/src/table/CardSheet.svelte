@@ -67,7 +67,11 @@
   A card of a stack shows the whole stack in place of its face: a carousel
   that snaps each card to the middle, the main card first, the shown one
   centred at the size of a card alone, its neighbours peeking at the sides,
-  smaller and dimmed (as HandSheet.svelte's), with a dot per card under it.
+  smaller and dimmed (as HandSheet.svelte's), fading out toward the
+  carousel's edges, with a dot per card under it.
+  The neighbours are drawn pulled in, their places in the carousel unmoved,
+  so that their cards peek past the shown one's edge by the room beside it
+  less the gap between them, whatever blank a smaller or tilting card leaves.
   The card a swipe brings past the midpoint to the middle, as the finger
   moves, or a tapped neighbour, at once, is asked of the caller (onpick): the
   same sheet then shows it, the carousel gliding on to it,
@@ -218,6 +222,8 @@
   let glidingTo: string | null = null;
   /** The carousel has been scrolled to the shown card once: later moves to another one glide. */
   let centredOnce = false;
+  /** Where the shown card is in the stack: the cards before it peek on its left, those after it on its right. */
+  const shownIndex = $derived(stack.findIndex((card) => card.id === cardId));
   /** The ease of the sheet to the new side's size; it holds that size until the turn ends. */
   let resize: Animation | undefined;
   /** The content's height before the new side's column came in, which the ease starts from, in px. */
@@ -772,6 +778,8 @@
 {#snippet stackCarousel()}
   <div
     class="carousel"
+    class:land={faceSide.landscape}
+    class:tilts={faceSide.tilts}
     role="group"
     aria-label="Attached cards"
     bind:this={carouselElement}
@@ -779,7 +787,7 @@
     onpointerdown={onCarouselPointerDown}
   >
     {@render spacer(stack[0]!)}
-    {#each stack as card (card.id)}
+    {#each stack as card, index (card.id)}
       {@const shown = card.id === faceSide.cardId}
       {@const landscape = shown ? faceSide.landscape : card.landscape}
       {@const cardTilts = shown ? faceSide.tilts : card.tilts === true}
@@ -790,6 +798,8 @@
         class:land={landscape}
         class:tilts={cardTilts}
         class:dim={card.id !== cardId}
+        class:before={index < shownIndex}
+        class:after={shownIndex !== -1 && index > shownIndex}
         data-id={card.id}
         aria-current={card.id === cardId ? 'true' : undefined}
         role={shown ? undefined : 'button'}
@@ -1046,6 +1056,14 @@
     The stack's carousel, in place of the face: sideways only, each card snapping to the middle.
     Padded above and below for the cards' shadows. --slide-h and --slide-max size the cards: the
     shown one is as large as a card alone would be, with room left for its neighbours to peek.
+    --dim-scale: the scale a neighbour is drawn at, the shown card being drawn at 1.
+    The neighbours' slices fade out toward the carousel's edges: --fade is the room from an edge
+    to a neighbour's card, one --gap past the shown card's place, which stays opaque with the gap.
+    The mask is the carousel's, fixed as it scrolls: a card fades by where it is, whichever card is
+    shown, and still takes taps where it fades. The carousel takes the shown card's ratio (its
+    .land and .tilts) for --slide-w, the shown card's width: its --slide-max is a share of the
+    carousel's width in the gradient and of its content box in a card's width, the same width for a
+    carousel without inline padding.
   */
   /*
     The ratio of the main card's portrait box, tilted when it can tilt, which the layout sizes the
@@ -1059,6 +1077,8 @@
 
   .carousel {
     --gap: 12px;
+    --dim-scale: 0.9;
+    --fade: calc((100% - var(--slide-w)) / 2 - var(--gap));
     position: relative;
     display: flex;
     align-items: center;
@@ -1068,13 +1088,21 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    );
   }
 
   .carousel::-webkit-scrollbar {
     display: none;
   }
 
-  /* --slide-w: a card's width, set on each card (and spacer) for its own ratio. */
+  /* --slide-w: a card's width, set on each card (and spacer) for its own ratio, the shown one's on the carousel. */
+  .carousel,
   .slide,
   .spacer {
     --card-ratio: 5 / 7;
@@ -1082,6 +1110,7 @@
     --slide-w: min(var(--slide-max), calc(var(--slide-h) * var(--face-ratio)));
   }
 
+  .carousel.land,
   .slide.land,
   .spacer.land {
     --card-ratio: 7 / 5;
@@ -1093,6 +1122,7 @@
     r its ratio, c and s the tilt's cosine and sine, (r·c + s) / (c + r·s).
   */
   .face.tilts,
+  .carousel.tilts,
   .slide.tilts,
   .spacer.tilts,
   .visual.stacked.tilts {
@@ -1109,8 +1139,12 @@
     width: calc((100% - var(--slide-w)) / 2 - var(--gap));
   }
 
-  /* A tapped neighbour takes no press look: it lights up as it glides to the middle. */
+  /*
+    A tapped neighbour takes no press look: it lights up as it glides to the middle. --card-share:
+    how much of its place's width the card takes upright: all of it, unless it can tilt (.tilts).
+  */
   .slide {
+    --card-share: 1;
     position: relative;
     flex: none;
     width: var(--slide-w);
@@ -1118,9 +1152,36 @@
     scroll-snap-align: center;
   }
 
+  /* The shown card paints over its neighbours: a tilted corner of one tucked under it, and taps there. */
+  .slide:not(.dim) {
+    z-index: 1;
+  }
+
   .slide.dim {
-    scale: 0.9;
+    scale: var(--dim-scale);
     opacity: 0.55;
+  }
+
+  /* As .face.tilts > .tilt draws it: r / (r·c + s), with r its ratio, c and s the tilt's cosine and sine. */
+  .slide.tilts {
+    --card-share: calc(var(--card-ratio) / (var(--card-ratio) * var(--tilt-cos) + var(--tilt-sin)));
+  }
+
+  /*
+    A neighbour's face is pulled towards the shown card by the blank between its place's inner edge
+    and its upright card's, as shrunk by --dim-scale: that card's edge then lies one --gap past the
+    shown one's place, whether it is exhausted or not, so that it never moves as it tilts. Its face
+    rather than its place moves, so that the carousel's scroll, its snapping and the swipe's
+    midpoint (distancesFromMiddle) stay on the places, which do not move. The face is as wide as its
+    place; the pull, drawn at --dim-scale, is divided by it. Cards further from the shown one are
+    pulled as much, so that they keep their spacing.
+  */
+  .slide.before > .face {
+    translate: calc(50% * (1 / var(--dim-scale) - var(--card-share)));
+  }
+
+  .slide.after > .face {
+    translate: calc(-50% * (1 / var(--dim-scale) - var(--card-share)));
   }
 
   /* The shown card fills its place in the carousel, whatever size a face alone would take. */
@@ -1187,6 +1248,10 @@
       transition:
         scale 0.2s,
         opacity 0.2s;
+    }
+
+    .slide > .face {
+      transition: translate 0.2s;
     }
 
     .dots i {
