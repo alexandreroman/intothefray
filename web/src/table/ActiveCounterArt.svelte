@@ -7,12 +7,11 @@
   so that it stands out on the table. It fills its box (MarkerToken.svelte).
 -->
 <script lang="ts">
+  import DrawnRoundel from './DrawnRoundel.svelte';
   import { firstPlayerUrl } from './theme';
 
   // Several tokens can show at once (the table's and a ghost): each names its own defs.
   const uid = $props.id();
-  const topPathId = `${uid}-top`;
-  const bottomPathId = `${uid}-bot`;
   const dotsId = `${uid}-dots`;
   const fadeId = `${uid}-fade`;
   const borderId = `${uid}-border`;
@@ -89,29 +88,25 @@
   </svg>
 {:else}
   <!-- The drawn token: an ink roundel with a purple rim and a crosshair. -->
-  <svg viewBox="0 0 64 64" role="img" aria-label="Active counter">
-    <defs>
-      <path id={topPathId} d="M12 32a20 20 0 0 1 40 0" />
-      <path id={bottomPathId} d="M9.5 32a22.5 22.5 0 0 0 45 0" />
+  <DrawnRoundel
+    label="Active counter"
+    top="ACTIVE"
+    bottom="VILLAIN"
+    rim="url(#{rimId})"
+    rimWidth={3.5}
+  >
+    {#snippet defs()}
       <linearGradient id={rimId} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#d2adff" />
         <stop offset="1" stop-color="#5b1fc4" />
       </linearGradient>
-    </defs>
-    <circle cx="32" cy="32" r="30" fill="#0d111b" stroke="url(#{rimId})" stroke-width="3.5" />
+    {/snippet}
     <g fill="none" stroke="#c08cff" stroke-width="2.2" stroke-linecap="round">
       <circle cx="32" cy="32" r="8" />
       <path d="M32 19.5v8M32 36.5v8M19.5 32h8M36.5 32h8" />
     </g>
     <circle cx="32" cy="32" r="1.9" fill="#c08cff" />
-    <text class="drawn-text"
-      ><textPath href="#{topPathId}" startOffset="50%" text-anchor="middle">ACTIVE</textPath></text
-    >
-    <text class="drawn-text"
-      ><textPath href="#{bottomPathId}" startOffset="50%" text-anchor="middle">VILLAIN</textPath
-      ></text
-    >
-  </svg>
+  </DrawnRoundel>
 {/if}
 
 <style>
@@ -139,14 +134,5 @@
     stroke-width: 4px;
     stroke-linejoin: round;
     paint-order: stroke;
-  }
-
-  .drawn-text {
-    font-family: var(--font);
-    font-stretch: 75%;
-    font-weight: 800;
-    font-size: 7.5px;
-    letter-spacing: 1.4px;
-    fill: var(--text);
   }
 </style>
