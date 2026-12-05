@@ -28,8 +28,7 @@ import (
 )
 
 const (
-	gameIDAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
-	gameIDLength   = 10
+	gameIDLength = 10
 	// maxCreateAttempts bounds the retries when a generated game id is taken.
 	maxCreateAttempts = 5
 	tokenBytes        = 32
@@ -315,7 +314,7 @@ func validGameID(id string) bool {
 		return false
 	}
 	for _, r := range id {
-		if !strings.ContainsRune(gameIDAlphabet, r) {
+		if !strings.ContainsRune(game.IDAlphabet, r) {
 			return false
 		}
 	}
@@ -330,7 +329,7 @@ func newGameID() string {
 	for i, b := range id {
 		// The alphabet has 31 letters; the modulo bias over 256 values is
 		// irrelevant for an unguessable-enough public id.
-		id[i] = gameIDAlphabet[int(b)%len(gameIDAlphabet)]
+		id[i] = game.IDAlphabet[int(b)%len(game.IDAlphabet)]
 	}
 	return string(id)
 }

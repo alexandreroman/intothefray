@@ -9,7 +9,10 @@ import (
 // survived a shuffle or a trip through a hand or a deck (see
 // renamedOnTheWay), would let a player recognise a face-down card.
 const (
-	idAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+	// IDAlphabet holds the characters of card ids and of game ids: lowercase
+	// letters and digits, without i, l, o, 0 and 1, which are easily mistaken
+	// for one another.
+	IDAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
 	idLength   = 8
 )
 
@@ -28,7 +31,7 @@ func randomCardID(rng *rand.Rand) string {
 	id := make([]byte, 0, idLength+1)
 	id = append(id, 'c')
 	for range idLength {
-		id = append(id, idAlphabet[rng.IntN(len(idAlphabet))])
+		id = append(id, IDAlphabet[rng.IntN(len(IDAlphabet))])
 	}
 	return string(id)
 }
