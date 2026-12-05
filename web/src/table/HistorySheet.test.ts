@@ -4,21 +4,7 @@ import sheetSource from './HistorySheet.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
 import type { LogView } from '../lib/types';
 import { cssRule } from './fixtures.testing';
-
-/** An RFC 3339 time that reads hh:mm in the local time zone. */
-function at(hours: number, minutes: number): string {
-  return new Date(2026, 9, 18, hours, minutes).toISOString();
-}
-
-function line(extra: Partial<LogView>): LogView {
-  return { who: 'Alex', color: 0, text: '', at: at(14, 5), ...extra };
-}
-
-const LOG: LogView[] = [
-  line({ text: 'started the game (Rhino, Bomb Scare)', at: at(14, 1) }),
-  line({ who: 'Sam', color: 1, text: 'drew 1 card', at: at(14, 2), undone: true }),
-  line({ who: 'Sam', color: 1, text: 'undid “drew 1 card”', at: at(14, 3) }),
-];
+import { historyLines, line, LOG } from './history.testing';
 
 function renderSheet(props: Partial<{ log: LogView[]; canUndo: boolean; dock: boolean }> = {}) {
   const { dock = false, ...rest } = props;
@@ -34,10 +20,6 @@ function renderSheet(props: Partial<{ log: LogView[]; canUndo: boolean; dock: bo
 /** The declarations of a rule of the sheet's stylesheet. */
 function rule(selector: string): string {
   return cssRule(sheetSource, selector);
-}
-
-function historyLines(): HTMLElement[] {
-  return within(screen.getByRole('list', { name: 'History' })).getAllByRole('listitem');
 }
 
 describe('HistorySheet', () => {
