@@ -354,7 +354,11 @@ func (g *Game) openView(who actor, a Action, now time.Time) error {
 	}
 	g.Table.Views[who.homeArea()] = view
 	g.appendLog(who.seat, words(text), nil, now)
-	recorded := Action{Kind: a.Kind, Pile: a.Pile, N: a.N}
+	// Only a look reads its count: a search records none.
+	recorded := Action{Kind: a.Kind, Pile: a.Pile}
+	if a.Kind == ActLook {
+		recorded.N = a.N
+	}
 	g.History.record(Event{Seat: who.seat, Action: recorded, Log: len(g.Log) - 1, At: now}, g.Table)
 	return nil
 }

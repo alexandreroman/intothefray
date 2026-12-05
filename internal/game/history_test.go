@@ -479,6 +479,20 @@ func TestLookAndSearchOpenViews(t *testing.T) {
 	}
 }
 
+// TestSearchRecordsNoCount checks that a search, which reads no count, does
+// not record the one a client sends, while a look records its own.
+func TestSearchRecordsNoCount(t *testing.T) {
+	f := newDoFixture(t)
+	f.mustDo(t, "h", Action{Kind: ActSearch, Pile: "deck:p0", N: 5}, at(1))
+	if got := f.lastEvent(t).Action.N; got != 0 {
+		t.Errorf("search recorded N = %d, want 0", got)
+	}
+	f.mustDo(t, "h", Action{Kind: ActLook, Pile: "deck:p0", N: 3}, at(2))
+	if got := f.lastEvent(t).Action.N; got != 3 {
+		t.Errorf("look recorded N = %d, want 3", got)
+	}
+}
+
 func TestCloseView(t *testing.T) {
 	f := newDoFixture(t)
 	f.mustDo(t, "h", Action{Kind: ActSearch, Pile: "deck:p0"}, at(1))

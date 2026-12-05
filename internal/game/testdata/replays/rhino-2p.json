@@ -792,8 +792,7 @@
       "seat": 0,
       "action": {
         "kind": "search",
-        "pile": "enc",
-        "n": 3
+        "pile": "enc"
       },
       "log": 22,
       "at": "2026-10-18T12:04:00Z"
