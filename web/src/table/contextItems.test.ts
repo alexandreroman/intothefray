@@ -9,7 +9,15 @@ import {
 } from './contextItems';
 import { knownCard } from '../lib/catalog';
 import type { CardView, PackFace, View, YouView } from '../lib/types';
-import { card, infoFrom, pile, playingView, VILLAIN_STAGE, spectatorYou } from './fixtures.testing';
+import {
+  card,
+  infoFrom,
+  pile,
+  playingView,
+  seated,
+  VILLAIN_STAGE,
+  spectatorYou,
+} from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/catalog')>()),
@@ -568,6 +576,31 @@ describe('cardHeader and pileHeader', () => {
       label: 'Your Invocation deck, 4 cards',
     });
     expect(headerOfPile('sided:p0:0').name).toBe('Invocation discard');
+  });
+
+  it("names the hero of a viewer's pile when they play several decks, as the box title does", () => {
+    const view = makeView();
+    view.you.areas = ['p0', 'p1'];
+    view.players = [
+      seated(
+        'Alex',
+        0,
+        [
+          { area: 'p0', heroName: 'Iron Man' },
+          { area: 'p1', heroName: 'Spider-Man' },
+        ],
+        true,
+      ),
+    ];
+    const headerOfPile = (id: string) =>
+      pileHeader(
+        view.table!.piles.find((p) => p.id === id)!,
+        view,
+      );
+
+    expect(headerOfPile('deck:p0').label).toBe('Your Iron Man deck, 34 cards');
+    expect(headerOfPile('disc:p1').label).toBe('Your Spider-Man discard, 3 cards');
+    expect(headerOfPile('side:p0:0').label).toBe('Your Iron Man Invocation deck, 4 cards');
   });
 
   it('counts a card revealed on a deck in its header, as its top card', () => {
