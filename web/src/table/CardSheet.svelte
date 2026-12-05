@@ -67,7 +67,8 @@
   A card of a stack shows the whole stack in place of its face: a carousel
   that snaps each card to the middle, the main card first, the shown one
   centred at the size of a card alone, its neighbours peeking at the sides,
-  smaller and dimmed (as HandSheet.svelte's), with a dot per card under it.
+  smaller and dimmed (as HandSheet.svelte's), fading out toward the
+  carousel's edges, with a dot per card under it.
   The neighbours are drawn pulled in, their places in the carousel unmoved,
   so that their cards peek past the shown one's edge by the room beside it
   less the gap between them, whatever blank a smaller or tilting card leaves.
@@ -777,6 +778,8 @@
 {#snippet stackCarousel()}
   <div
     class="carousel"
+    class:land={faceSide.landscape}
+    class:tilts={faceSide.tilts}
     role="group"
     aria-label="Attached cards"
     bind:this={carouselElement}
@@ -1054,6 +1057,13 @@
     Padded above and below for the cards' shadows. --slide-h and --slide-max size the cards: the
     shown one is as large as a card alone would be, with room left for its neighbours to peek.
     --dim-scale: the scale a neighbour is drawn at, the shown card being drawn at 1.
+    The neighbours' slices fade out toward the carousel's edges: --fade is the room from an edge
+    to a neighbour's card, one --gap past the shown card's place, which stays opaque with the gap.
+    The mask is the carousel's, fixed as it scrolls: a card fades by where it is, whichever card is
+    shown, and still takes taps where it fades. The carousel takes the shown card's ratio (its
+    .land and .tilts) for --slide-w, the shown card's width: its --slide-max is a share of the
+    carousel's width in the gradient and of its content box in a card's width, the same width for a
+    carousel without inline padding.
   */
   /*
     The ratio of the main card's portrait box, tilted when it can tilt, which the layout sizes the
@@ -1068,6 +1078,7 @@
   .carousel {
     --gap: 12px;
     --dim-scale: 0.9;
+    --fade: calc((100% - var(--slide-w)) / 2 - var(--gap));
     position: relative;
     display: flex;
     align-items: center;
@@ -1077,13 +1088,21 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade),
+      #000 calc(100% - var(--fade)),
+      transparent
+    );
   }
 
   .carousel::-webkit-scrollbar {
     display: none;
   }
 
-  /* --slide-w: a card's width, set on each card (and spacer) for its own ratio. */
+  /* --slide-w: a card's width, set on each card (and spacer) for its own ratio, the shown one's on the carousel. */
+  .carousel,
   .slide,
   .spacer {
     --card-ratio: 5 / 7;
@@ -1091,6 +1110,7 @@
     --slide-w: min(var(--slide-max), calc(var(--slide-h) * var(--face-ratio)));
   }
 
+  .carousel.land,
   .slide.land,
   .spacer.land {
     --card-ratio: 7 / 5;
@@ -1102,6 +1122,7 @@
     r its ratio, c and s the tilt's cosine and sine, (r·c + s) / (c + r·s).
   */
   .face.tilts,
+  .carousel.tilts,
   .slide.tilts,
   .spacer.tilts,
   .visual.stacked.tilts {

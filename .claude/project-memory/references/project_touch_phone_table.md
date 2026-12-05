@@ -27,7 +27,10 @@ type: project
     about 32 px beside a column, about 20 px on a phone upright; the
     shown card keeps its size and paints over an exhausted neighbour's
     tucked corner. The places themselves never move: scrolling,
-    snapping and the swipe's midpoint follow them.
+    snapping and the swipe's midpoint follow them. The carousel fades
+    out toward its edges (a mask): opaque across the shown card and the
+    gap, transparent at the edge, so a slice fades from its inner edge
+    outwards and a card crossing the edge fades by where it is.
     The switch changes the column at once (no fade, no slide). Where
     the column lies beside the card (a tablet's portrait card, every card
     on a tablet on its side, a phone on its side) it takes what the shown
