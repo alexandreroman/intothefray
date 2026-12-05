@@ -34,7 +34,8 @@ type villainSet struct {
 // from the lowest-code villain card of the sets it absorbs; naming villain
 // sets alone does not make its scenario playable. The image card of a curated
 // set wins over both images. A definition's recommended modular sets, when it
-// lists any, replace the ones Cerebro recommends; each must be a modular set.
+// has any, even an empty list, replace the ones Cerebro recommends; each must
+// be a modular set.
 // setDefs is keyed by set code, cards and sets by pack code. The scenario of a set belongs to the pack of that set. The
 // references are ordered by the code of the first villain card of the set, or, for a set without one, of the card it
 // takes its image from (see villainSet.sortKey).
@@ -98,8 +99,9 @@ func buildScenarios(
 			ref.SelfContained = def.SelfContained
 			ref.MainSchemes = def.MainSchemes
 			ref.Sets = scenarioSets(def, cardsByCode)
-			// Cerebro does not know every scenario. The clone keeps the
-			// deletion below from writing into the definition.
+			// Cerebro does not know every scenario, nor recommend sets for
+			// each. The clone keeps the deletion below from writing into the
+			// definition.
 			if def.Recommended != nil {
 				ref.Recommended = slices.Clone(def.Recommended)
 			}

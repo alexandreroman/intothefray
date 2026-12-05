@@ -1,7 +1,8 @@
 // Command packgen regenerates the card-pack files from marvelcdb, completed
-// with the official mc4db cards it lacks, and Cerebro, with the French names of
-// mc4db, fr.marvelcdb and cgbuilder. The card images come from the image
-// manifest of the image CDN.
+// with the official mc4db cards it lacks and the hand-written records of
+// packs/curated, and Cerebro, with the curated scenario, set, card and name
+// data and the French names of mc4db, fr.marvelcdb and cgbuilder. The card
+// images come from the image manifest of the image CDN.
 //
 // With -sources-only, it writes instead the image sources of every face, which
 // the intothefray-img pipeline turns into that manifest.

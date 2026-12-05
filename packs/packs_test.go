@@ -1261,7 +1261,7 @@ func TestEmbeddedShadowland(t *testing.T) {
 		deck      string
 		deckCards []string
 		discard   string
-		// setAside lists the cards whose every copy waits on the encounter
+		// setAside lists the cards whose every copy waits on the scenario's
 		// set-aside pile.
 		setAside []string
 		// sets are the sets the scenario requires. Every copy of their cards

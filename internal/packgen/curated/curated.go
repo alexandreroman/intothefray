@@ -81,16 +81,18 @@ type ScenarioDef struct {
 	// shared, public pile per area, next to the victory display; players move
 	// cards in and out of it by hand.
 	Areas []pack.ScenarioArea `json:"areas,omitempty"`
-	// Recommended lists the modular sets the scenario recommends, replacing
-	// Cerebro's list, for scenarios Cerebro does not know.
+	// Recommended lists the modular sets the scenario recommends. When
+	// present, even empty, it replaces Cerebro's list, for scenarios Cerebro
+	// does not know (Shadowland) or recommends nothing for (The Hood).
 	Recommended []string `json:"recommended,omitempty"`
 }
 
 // SetDef completes a generated set with hand-written setup data.
 type SetDef struct {
 	// InPlay lists, per difficulty, the cards of the set that start in play
-	// instead of in the encounter deck (the "Setup." keyword, or a main scheme
-	// set's own setup environment).
+	// instead of in the encounter deck (the "Setup." keyword, or the cards a
+	// main scheme set's 1A Setup puts in play: Daily Bugle, Out Front, Master
+	// Key).
 	InPlay map[pack.Difficulty][]pack.FaceRef `json:"inPlay,omitempty"`
 	// Setup lists the cards a hero set's identity Setup puts in play, which
 	// start in their player's row right of the identity instead of in the
@@ -104,8 +106,8 @@ type SetDef struct {
 	// SetAside lists the cards the set puts aside, out of play, at setup. A
 	// hero set puts them on its player's set-aside pile; they may belong to
 	// another set. An encounter set (modular, standard, expert or main scheme)
-	// puts its own cards on the encounter set-aside pile, out of the encounter
-	// deck, as Dreadpool does for Crisis of Infinite Deadpools.
+	// puts its own cards on the scenario's set-aside pile, out of the
+	// encounter deck, as Dreadpool does for Crisis of Infinite Deadpools.
 	SetAside []string `json:"setAside,omitempty"`
 	// MainScheme makes the set a main scheme set, which the sources list as a
 	// villain set although it has no villain card.
