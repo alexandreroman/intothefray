@@ -751,11 +751,11 @@
   const wrapWidth = $derived.by(() =>
     visibleWidth > 0 ? (visibleWidth - 2 * SCROLL_PADDING) / zoom : Number.POSITIVE_INFINITY,
   );
-  // How each owner line is laid out, by frame id (Surface.svelte): a frame takes as much room in its
-  // row when its line is wider, and its row as much more room above it when its chips wrap onto
-  // several lines, at the wrap width; the units after the frame then start past the frame alone
-  // (dockLayout.ts). Every frame shows an avatar but a scenario deck's, which shows its name
-  // (frameAvatar).
+  // How each owner line is laid out, by frame id (Surface.svelte): its width pushes the next frame
+  // or pile past it (and a frame among the cards takes it), its row keeps as much more room above
+  // it when its chips wrap onto several lines, at the wrap width; the row's cards start past its
+  // frames alone (dockLayout.ts). Every frame shows an avatar but a scenario deck's, which shows its
+  // name (frameAvatar).
   const dockLines = $derived.by(() => {
     const frames = ownerFrames(piledInPlay);
     const chips = chipsByFrame(frames, piles);

@@ -15,13 +15,14 @@
 // row above it: its units flow after that row's own. Shared positions never change: only where
 // they are drawn does, and a drop on a row is an insertion among its units (insertAt), placed on
 // the table so that it sorts there, in the band of the row it is shown in.
-// A frame takes, in its row, the wider of its drawn width and its owner line's (lineWidths): the line
-// above it starts at its left edge, and what follows it starts past both, on a half column, so that
-// no owner line runs over the next frame or a card. A row whose frames' owner lines stand higher
-// than one line of chips (lineRises: chips wrapped on several lines) keeps that much more room above
-// its lines. Such a wrapped line stands in that room, over no card, so the units after its frame
-// start past the frame alone: only the frames and piles after it start past the line, whose owner
-// lines would run into its lowest line of chips.
+// A frame's owner line (lineWidths) starts at its left edge, above it, in the room a row keeps above
+// its lines, so that it covers no card: the row's units start past its frames and piles alone. Only
+// a frame starts past the line of a frame before it, on a half column, so that no owner line runs
+// into the next: a frame or a pile after a line wider than its frame, and a frame flowing among
+// the units of the first line, past its frames' lines. A frame among the units takes the wider of
+// its drawn width and its line's: its slot covers its line, and no rise is kept for it. A row whose
+// frames' owner lines stand higher than one line of chips (lineRises: chips wrapped on several
+// lines) keeps that much more room above its lines.
 // During a drag the rows show the drop before it is let go: laid out with the dragged
 // card where the drop would put it, as if it lay there already, the units after it pushed along
 // and the slot it left closed up.
@@ -94,7 +95,7 @@ export interface DockLayoutInput {
   /**
    * How much higher than one line of chips each frame's owner line stands, by frame id, in drawn
    * units; a frame without one has a line of one. A row keeps the largest rise of the frames it
-   * starts with above its lines. A line that rises pushes no unit past its width.
+   * starts with above its lines.
    */
   lineRises?: ReadonlyMap<string, number>;
 }
@@ -476,44 +477,26 @@ function columnAtOrPast(grid: Grid, x: number): number {
   return Math.ceil((x - grid.origin) / grid.step - EPSILON);
 }
 
-/** The drawn widths and rises of the frames' owner lines, by frame id (DockLayoutInput). */
-interface OwnerLines {
-  widths: ReadonlyMap<string, number>;
-  rises: ReadonlyMap<string, number>;
-}
-
-/**
- * The drawn width a row's leading frame's owner line takes from the row's units: its own, unless it
- * wraps its chips (a rise), whose lines stand in the room the row keeps above its lines for its
- * leading frames, over no card. A frame among the units has no such room: its line takes its width.
- */
-function flowLineWidth(id: string, lines: OwnerLines): number {
-  if ((lines.rises.get(id) ?? 0) > 0) {
-    return 0;
-  }
-  return lines.widths.get(id) ?? 0;
-}
-
-/** Where a row's frames and piles are drawn, what the units start past and how far the lines reach. */
+/** Where a row's frames and piles are drawn, how far they reach and how far their owner lines do. */
 interface FixedLayout {
   places: FixedPlace[];
-  /** What the units start past: the frames and piles, and the owner lines that do not wrap. */
+  /** How far right the frames and piles reach, which the units start past; null without them. */
   end: number | null;
-  /** How far right their owner lines reach, whether they wrap or not. */
+  /** How far right their owner lines reach; null without frames and piles. */
   reach: number | null;
 }
 
 /**
  * Lays a row's frames and piles out, group by group from the left: each at its scaled place, moved
  * as far right as the groups before it were. A group whose owner line is wider than itself pushes
- * the next one to the first half column past the line and a gap, and takes the line's width from
- * the units unless the line wraps (flowLineWidth).
+ * the next one to the first half column past the line and a gap, whose own line would run into it.
+ * The line pushes no unit: it stands above the row's lines, over no card.
  */
 function layOutFixed(
   { fixedGroups }: Split,
   grid: Grid,
   scale: number,
-  lines: OwnerLines,
+  lineWidths: ReadonlyMap<string, number>,
 ): FixedLayout {
   const groups = fixedGroups.map(({ root, members }) => {
     const boxes = members.map((item) => visualBox(item));
@@ -538,9 +521,8 @@ function layOutFixed(
     places.push({ left: group.left, dx });
     const drawnLeft = scaledLeft + dx;
     const boxWidth = (group.right - group.left) * scale;
-    const lineWidth = lines.widths.get(group.root.id) ?? 0;
-    const flowWidth = Math.max(boxWidth, flowLineWidth(group.root.id, lines));
-    end = Math.max(end ?? Number.NEGATIVE_INFINITY, drawnLeft + flowWidth);
+    const lineWidth = lineWidths.get(group.root.id) ?? 0;
+    end = Math.max(end ?? Number.NEGATIVE_INFINITY, drawnLeft + boxWidth);
     reach = Math.max(reach ?? Number.NEGATIVE_INFINITY, drawnLeft + lineWidth);
     pushedTo =
       lineWidth > boxWidth ? drawnLeft + lineWidth + SLOT_GAP * scale : Number.NEGATIVE_INFINITY;
@@ -594,9 +576,8 @@ export function dockFitWidth(
   const scale = DOCK_SCALE;
   const splits = [...groupsByRow(items, rows, seatRows).values()].map((groups) => splitRow(groups));
   const grid = gridOf(splits, scale);
-  const noLines: OwnerLines = { widths: new Map(), rises: new Map() };
   const indents = splits.map((split) =>
-    indentOf(split, layOutFixed(split, grid, scale, noLines), grid, scale),
+    indentOf(split, layOutFixed(split, grid, scale, new Map()), grid, scale),
   );
   return Math.max(0, ...indents) + FIT_SLOTS * grid.pitch;
 }
@@ -656,10 +637,8 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
   const nameRoom = input.nameRoom ?? DOCK_NAME_ROOM;
   const lineGap = input.lineGap ?? DOCK_LINE_GAP;
   const rowGap = input.rowGap ?? DOCK_ROW_GAP;
-  const lines: OwnerLines = {
-    widths: input.lineWidths ?? new Map<string, number>(),
-    rises: input.lineRises ?? new Map<string, number>(),
-  };
+  const lineWidths = input.lineWidths ?? new Map<string, number>();
+  const lineRises = input.lineRises ?? new Map<string, number>();
   const gap = SLOT_GAP * scale;
   // The empty slot after each row: a drawn portrait card.
   const slotW = PORTRAIT_CARD.w * scale;
@@ -679,7 +658,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
 
   for (const [rowIndex, rowNumber] of input.rows.entries()) {
     const split = splits[rowIndex] as Split;
-    const fixed = layOutFixed(split, grid, scale, lines);
+    const fixed = layOutFixed(split, grid, scale, lineWidths);
     const row: Row = {
       number: rowNumber,
       tableTop: rowTop(rowNumber),
@@ -697,14 +676,18 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
 
     // The units flow on the half columns, the first line from its first one, each unit's box on
     // the half column after the last one's (its turned cards may reach left of it); one that does
-    // not fit starts the next line, on the first half column. A frame takes its owner line's width
-    // when that is wider, even when it wraps: the row keeps no room above its lines for it.
+    // not fit starts the next line, on the first half column. A frame among them takes its owner
+    // line's width when that is wider: its slot covers its line, and no rise is kept for it. On
+    // the first line, a frame starts past its row's frames' lines too, which its own would run into.
     let line = 0;
     let column = firstColumn(fixed, grid, scale);
     let lineIsEmpty = true;
     for (const unit of row.units) {
-      unit.slotW = Math.max((unit.right - unit.left) * scale, lines.widths.get(unit.root.id) ?? 0);
+      unit.slotW = Math.max((unit.right - unit.left) * scale, lineWidths.get(unit.root.id) ?? 0);
       const lead = unit.lead * scale;
+      if (line === 0 && unit.root.kind === 'frame' && fixed.reach !== null) {
+        column = Math.max(column, columnAtOrPast(grid, fixed.reach + gap));
+      }
       if (!lineIsEmpty && columnX(grid, column) - lead + unit.slotW > input.wrapWidth) {
         line += 1;
         column = 0;
@@ -749,7 +732,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
     }
     const rise = Math.max(
       0,
-      ...split.fixedGroups.map((group) => lines.rises.get(group.root.id) ?? 0),
+      ...split.fixedGroups.map((group) => lineRises.get(group.root.id) ?? 0),
     );
     let lineTop = top + nameRoom + rise;
     for (let i = 0; i < heights.length; i++) {

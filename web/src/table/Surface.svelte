@@ -492,7 +492,7 @@
     In dock mode, chips too many for one line across the table (dockOwnerLine) take --chip-rows
     lines of --chip-columns, from the top down, the last one on the avatar's line: the lines above
     rise into the room the row keeps over its frames for them (dockLayout's lineRises), over no
-    card: the row's cards start past the frame alone.
+    card, as the owner line does on one line.
   */
   .chips.wrapped {
     display: grid;

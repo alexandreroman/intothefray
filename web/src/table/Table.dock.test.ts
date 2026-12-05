@@ -1179,21 +1179,31 @@ describe('the compact, wrapped table in dock mode', () => {
     }
   });
 
-  it("starts the villain's cards past its owner line when the line is wider than its frame", async () => {
+  it("keeps the villain's cards next to its frame when its owner line is wider (The Hood)", async () => {
     mockScreen(PHONE);
-    const view = busyView();
+    const view = busyView([card('ms', { code: '01097', owner: -1, x: 460, y: 30 })]);
+    const sets = ['beasty_boys', 'brothers_grimm', 'crossfire_crew', 'mister_hyde'];
     view.table!.piles.push(
       pile('vic', { kind: 'victory', owner: -1, count: 1, cards: [] }),
       pile('saside', { kind: 'aside', owner: -1, count: 0, cards: [] }),
+      ...sets.map((set) =>
+        pile(`saside:${set}`, { kind: 'aside', owner: -1, count: 5, cards: [], label: set }),
+      ),
     );
     await renderTable(view);
 
     // At 73 %, --lu is 11 / 12 / 0.73 = 1.2557 and the ring 2.7397: the avatar ends 6 + 27.626 +
-    // 5.479 = 39.105 past the frame's left edge, the two chips 7.534 + 2 × 57.763 + 5.023 further:
-    // the line 167.19 wide, to 161.19, past the frame's 157.2. Rhino goes on the first half column
-    // past 161.19 + 24 = 185.19: 222, rather than 176.4; Alex's row keeps its indent.
+    // 5.479 = 39.105 past the frame's left edge, the six chips 7.534 + 6 × 57.763 + 5 × 5.023
+    // further: the line 418.33 wide, on one line of the 468.5 wrap width, far past the frame's
+    // 157.2. It stands above the row's line, over no card: Rhino goes on the first half column past
+    // the frame (151.2 + 24 = 175.2), 176.4, the main scheme next to it (267.6), both on the first
+    // line; Alex's row keeps its indent.
     expect(shownZoom()).toBe(0.73);
-    expectAt('v', 222, 30);
+    const line = document.querySelector<HTMLElement>('.surface .chips[data-owner="-1"]')!;
+    expect(line.querySelectorAll('.chip')).toHaveLength(6);
+    expect(line.classList).not.toContain('wrapped');
+    expectAt('v', 176.4, 30);
+    expectAt('ms', 267.6, 30);
     expectAt('id', 176.4, 306.4);
     const villain = drawnBox(document.querySelector<HTMLElement>('.ownerbox[data-owner="-1"]')!);
     expect(villain.x).toBeCloseTo(-6, 4);

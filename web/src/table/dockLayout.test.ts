@@ -554,7 +554,7 @@ describe('an owner line wider than its frame in dock mode', () => {
   it("starts the next frame on the first half column past the line's end and a gap", () => {
     const layout = dockLayout(crossbones(new Map([['encounter', 217]])));
 
-    // The encounter frame takes the line's 217, to 211; a 24 gap: 235, on the half column 267.6.
+    // The encounter line reaches 211; a 24 gap: 235, on the half column 267.6.
     expectBox(layout.itemBox('encounter'), { x: -6, y: 22, w: 157.2, h: 106.2 });
     expectBox(layout.itemBox('discard'), cardAt(78, 28));
     expectBox(layout.itemBox('weapons'), { x: 267.6, y: 22, w: 79.2, h: 106.2 });
@@ -570,13 +570,15 @@ describe('an owner line wider than its frame in dock mode', () => {
     expect(layout.width).toBeCloseTo(562.8, 6);
   });
 
-  it("starts a row's units past its last frame's line", () => {
-    // Alex's frame (−6..151.2) with a line 200 wide, to 194: the identity on the first half column
-    // past 194 + 24 = 218, 222, rather than 176.4.
-    const layout = dockLayout(playerRow(0, 1000, { lineWidths: new Map([['frame', 200]]) }));
+  it("starts a row's units past its frames alone, the line above them over no card", () => {
+    // Alex's frame (−6..151.2) with a line 400 wide, to 394: the identity on the first half column
+    // past the frame and a gap, 176.4, as without it; the empty slot after it (267.6..334.8).
+    const layout = dockLayout(playerRow(0, 1000, { lineWidths: new Map([['frame', 400]]) }));
 
-    expectBox(layout.itemBox('identity'), cardAt(222, 28));
-    expect(layout.width).toBeGreaterThanOrEqual(194);
+    expectBox(layout.itemBox('identity'), cardAt(176.4, 28));
+    expect(layout.indent(1)).toBeCloseTo(176.4, 6);
+    // The layout still reaches as far as the line.
+    expect(layout.width).toBeCloseTo(394, 6);
   });
 
   it('gives a frame flowing among the units as many half columns as its line needs', () => {
@@ -592,6 +594,44 @@ describe('an owner line wider than its frame in dock mode', () => {
 
     expectBox(layout.itemBox('crew'), { x: 267.6, y: 28, w: 120, h: 79.2 });
     expectBox(layout.itemBox('after'), cardAt(495.6, 28));
+  });
+});
+
+describe('an owner line wider than its frame over a frame among the units', () => {
+  // The villain's row: the encounter frame (−10..252, drawn −6..151.2) with a line 400 wide, to
+  // 394; the villain at 300, a scenario deck's frame at 460 (drawn 120 wide) and a card at 700.
+  const layout = () =>
+    dockLayout({
+      items: [
+        frame('encounter', -10, 20, 262, 177),
+        pile('deck', 0, 30, { anchor: 'encounter' }),
+        pile('discard', 130, 30, { anchor: 'encounter' }),
+        card('villain', 300, 30),
+        frame('crew', 460, 20, 200, 132),
+        pile('crew-deck', 470, 30, { w: 80, h: 112, anchor: 'crew' }),
+        card('after', 700, 30),
+      ],
+      rows: [0],
+      wrapWidth: 1000,
+      ...ROOMS,
+      lineWidths: new Map([['encounter', 400]]),
+    });
+
+  it('starts the cards past the frame alone, and the frame past the line', () => {
+    // The villain on the first half column past the frame and a gap, 176.4; the deck's frame not on
+    // the next one, 267.6, under the line, but on the first past 394 + 24 = 418: 450, three half
+    // columns wide; the card after it at 586.8.
+    expectBox(layout().itemBox('villain'), cardAt(176.4, 28));
+    expectBox(layout().itemBox('crew'), { x: 450, y: 28, w: 120, h: 79.2 });
+    expectBox(layout().itemBox('crew-deck'), { x: 456, y: 34, w: 48, h: 67.2 });
+    expectBox(layout().itemBox('after'), cardAt(586.8, 28));
+  });
+
+  it('maps the drops and the points of the pushed frame consistently', () => {
+    // Past the villain's middle, before the frame: (412 + 460) / 2 − 56 = 380.
+    expect(layout().insertAt({ x: 300, y: 60 }, 112)).toEqual({ x: 380, y: 30 });
+    expectPoint(layout().toDisplay({ x: 460, y: 20 }), { x: 450, y: 28 });
+    expectPoint(layout().toTable({ x: 450, y: 28 }), { x: 460, y: 20 });
   });
 });
 

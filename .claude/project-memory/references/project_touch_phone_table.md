@@ -216,21 +216,23 @@ type: project
     left-aligned, so that they line up on the left across rows; a
     scenario deck shows its name, its chips after it. That name takes
     its frame's drawn width less its chips, cut with an ellipsis and a
-    tooltip (`--name-fit`). A frame takes, in its row, the width of its
-    owner line when the line is wider (`ownerLineWidth` in Surface.svelte,
-    the `lineWidths` input of `dockLayout`): what follows starts on the
-    first half column past the line and a gap, so no owner line runs
-    over another frame, line or card.
+    tooltip (`--name-fit`). An owner line stands above its frame, in
+    the room the row keeps above its lines, over no card, and never
+    pushes the row's cards: the first card starts past the frame alone
+    (the villain card right of the encounter deck, however many chips).
+    A line wider than its frame (`dockOwnerLine` in Surface.svelte, the
+    `lineWidths` input of `dockLayout`) pushes the next frame or pile, and
+    a frame flowing among the cards of the first line, to the first half
+    column past it and a gap, so no owner line runs over another frame or
+    line; a frame flowing among the cards takes its line's width as its
+    slot, with no rise kept for it. The layout width covers every owner
+    line.
   - An avatar line whose chips are wider than the wrap width puts them
     on several lines (`dockOwnerLine` in Surface.svelte), stacked upward
     from the avatar's line; the row keeps that much extra room above its
     lines (the `lineRises` input of `dockLayout`), in the drag preview
     too. The Hood's set-aside modular sets wrap this way; a scenario
-    deck's name line never wraps. A wrapped line stands above its frame,
-    in the room the row keeps, over no card, and pushes no card: the
-    row's first card starts past the frame alone (the villain card right
-    of the encounter deck). It still pushes a frame that follows, and
-    the layout width covers it.
+    deck's name line never wraps.
   - During a drag the rows lay themselves out as if the dragged unit lay
     in its drop slot (the `preview` input of `dockLayout`): the
     cards after it glide aside (180 ms, none under reduced motion) and
@@ -241,9 +243,8 @@ type: project
     settles (see [[project_card_move_animations]]).
   - The dock zoom is fixed, never above 100 %: it fits in the width the
     widest indent of the rows' frames and piles plus three card slots
-    (`dockFitWidth`). Owner lines do not count: a row whose owner line is
-    wider than its frame starts its cards further right, and fewer slots
-    show past it.
+    (`dockFitWidth`). Owner lines do not count, nor does a frame or pile
+    a line pushes (Crossbones' Experimental Weapons).
   - A table card's counters take three disjoint regions
     (`dockCounterLayout`, web/src/table/dockCounters.ts), at a fixed
     screen size, numbers 11 px: tokens in a column of touching discs on
