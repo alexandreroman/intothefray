@@ -271,22 +271,38 @@ func printManifestCoverage(w io.Writer, manifest cdn.Manifest, faces []cdn.Sourc
 // e.g. "from mc4db (fne): 2 records: 60065, 60066". The entries are sorted by
 // pack and code.
 func printFallback(w io.Writer, entries []report.Fallback) {
-	for len(entries) > 0 {
-		first := entries[0]
-		var codes []string
-		for _, entry := range entries {
-			if entry.Pack != first.Pack {
-				break
-			}
-			codes = append(codes, entry.Code)
-		}
-		noun := "records"
-		if len(codes) == 1 {
-			noun = "record"
-		}
-		_, _ = fmt.Fprintf(w, "from mc4db (%s): %d %s: %s\n", first.Pack, len(codes), noun, strings.Join(codes, ", "))
-		entries = entries[len(codes):]
+	for _, group := range groupByPack(entries) {
+		_, _ = fmt.Fprintf(w, "from mc4db (%s): %d %s: %s\n",
+			group.pack, len(group.codes), recordNoun(len(group.codes)), strings.Join(group.codes, ", "))
 	}
+}
+
+// packGroup holds the codes of the report entries of one pack.
+type packGroup struct {
+	pack  string
+	codes []string
+}
+
+// groupByPack groups the entries, sorted by pack and code, by pack, in their
+// order.
+func groupByPack(entries []report.Fallback) []packGroup {
+	var groups []packGroup
+	for _, entry := range entries {
+		if len(groups) == 0 || groups[len(groups)-1].pack != entry.Pack {
+			groups = append(groups, packGroup{pack: entry.Pack})
+		}
+		last := &groups[len(groups)-1]
+		last.codes = append(last.codes, entry.Code)
+	}
+	return groups
+}
+
+// recordNoun returns "record" for a count of one, "records" for the others.
+func recordNoun(count int) string {
+	if count == 1 {
+		return "record"
+	}
+	return "records"
 }
 
 // printCurated prints one line per pack with the records taken from the
@@ -296,21 +312,8 @@ func printFallback(w io.Writer, entries []report.Fallback) {
 // whose records stay because a source record borrows their image. The entries
 // are sorted by pack and code.
 func printCurated(w io.Writer, entries []report.Fallback, superseded, imageOnly []string) {
-	for len(entries) > 0 {
-		first := entries[0]
-		count := 0
-		for _, entry := range entries {
-			if entry.Pack != first.Pack {
-				break
-			}
-			count++
-		}
-		noun := "records"
-		if count == 1 {
-			noun = "record"
-		}
-		_, _ = fmt.Fprintf(w, "curated: %s %d %s\n", first.Pack, count, noun)
-		entries = entries[count:]
+	for _, group := range groupByPack(entries) {
+		_, _ = fmt.Fprintf(w, "curated: %s %d %s\n", group.pack, len(group.codes), recordNoun(len(group.codes)))
 	}
 	if len(superseded) > 0 {
 		_, _ = fmt.Fprintf(w, "superseded curated records: %s\n", strings.Join(superseded, ", "))
