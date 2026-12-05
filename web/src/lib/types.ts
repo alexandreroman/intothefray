@@ -151,13 +151,16 @@ export interface CardView {
   /**
    * The pile id of the side deck or scenario deck a card of one returns to,
    * sent whatever its face: everyone sees which deck a card came from. Absent
-   * for every other card, whose home the client infers.
+   * on a face-down table card at home in a scenario deck: it came out of the
+   * encounter deck, and its home would tell what it is. Absent for every other
+   * card, whose home the client infers.
    */
   home?: string;
   /**
-   * The pile id of the side deck a card of one belongs to, sent whatever its
-   * face and wherever its home: that side deck is the only one that takes
-   * the card. Absent for every other card.
+   * The pile id of the side deck a card of one belongs to: that side deck is
+   * the only one that takes the card. A face-down table card hides it, as it
+   * hides its code, unless the card is at home in that side deck. Absent for
+   * every other card.
    */
   sideDeck?: string;
 }
@@ -186,12 +189,14 @@ export interface PileView {
   back?: Back;
   /**
    * The pile the cards of a side deck or a scenario deck are discarded to: its own discard pile,
-   * or its owner's ("disc:p0", "encd"); absent when they are never discarded.
+   * or its owner's ("disc:p0", "encd"), or the deck itself when they go to its bottom; absent when
+   * they are never discarded.
    */
   discard?: string;
   /**
-   * The back of the top card of a pile that hides its cards, shown to everyone: an encounter card
-   * on top of a player's deck shows its encounter back. Absent for a public or an empty pile.
+   * The back of the top card of a player's deck or a scenario deck, shown to everyone: an encounter
+   * card on top of a player's deck shows its encounter back. Absent for any other pile, an empty
+   * deck, and a deck with a card revealed on it.
    */
   topBack?: Back;
 }
