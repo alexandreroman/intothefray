@@ -9,11 +9,7 @@ export type Size = 'std' | 'land' | 'dstd' | 'dland';
 export type Back = 'player' | 'encounter' | 'villain';
 export type Difficulty = 'standard' | 'expert';
 
-export interface Threat {
-  value: number;
-  perPlayer: boolean;
-}
-
+/** A card face. The pack JSON also carries handSize and startingThreat, which the client never reads. */
 export interface PackFace {
   name: string;
   subname?: string;
@@ -21,8 +17,6 @@ export interface PackFace {
   stage?: string;
   size: Size;
   images: string[];
-  handSize?: number;
-  startingThreat?: Threat;
   localized?: Record<string, PackLocalized>; // by language code, e.g. "fr"
 }
 
