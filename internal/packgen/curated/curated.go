@@ -323,8 +323,9 @@ func checkSets(def ScenarioDef, encounter bool) error {
 
 // checkMainSchemes rejects the main scheme sets listed twice, those of a
 // self-contained scenario, which is played without any set picked in the lobby,
-// and those of a scenario with a stage under the key setup gives the stage of
-// the chosen main scheme.
+// those of a scenario with a stage under the key setup gives the stage of the
+// chosen main scheme, and those of a scenario with recommended sets, which the
+// build would drop: the modular sets come with the main scheme set.
 func checkMainSchemes(def ScenarioDef) error {
 	if len(def.MainSchemes) == 0 {
 		return nil
@@ -334,6 +335,9 @@ func checkMainSchemes(def ScenarioDef) error {
 	}
 	if slices.ContainsFunc(def.Piles, func(pile pack.Pile) bool { return pile.Key == pack.MainSchemeStage }) {
 		return fmt.Errorf("main scheme sets need a scenario without a stage %q", pack.MainSchemeStage)
+	}
+	if len(def.Recommended) > 0 {
+		return errors.New("recommended sets need a scenario without main scheme sets: they come with the main scheme set")
 	}
 	listed := make(map[string]bool, len(def.MainSchemes))
 	for _, code := range def.MainSchemes {
@@ -419,7 +423,8 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 }
 
 // checkSetDefs rejects the in-play cards listed under an unknown difficulty,
-// which setup would silently ignore, the unknown set kinds, the kinds given
+// which setup would silently ignore, the unknown set kinds, the main scheme
+// kind, which only MainScheme gives along with its checks, the kinds given
 // to a main scheme set, which MainScheme already decides, the side decks
 // without a label, which the table could not name, the side decks without a
 // back, whose cards would keep backs of their own that give away the face-down
@@ -428,10 +433,12 @@ func checkSetDefs(defs map[string]SetDef) error {
 	for _, code := range slices.Sorted(maps.Keys(defs)) {
 		def := defs[code]
 		if def.Kind != "" {
-			if !validSetKind(def.Kind) {
+			switch {
+			case def.Kind == pack.SetKindMainScheme:
+				return fmt.Errorf("set %q: use mainScheme for a main scheme set", code)
+			case !validSetKind(def.Kind):
 				return fmt.Errorf("set %q: unknown kind %q", code, def.Kind)
-			}
-			if def.MainScheme {
+			case def.MainScheme:
 				return fmt.Errorf("set %q: kind and mainScheme both decide the set kind", code)
 			}
 		}
@@ -479,12 +486,14 @@ func checkNames(names map[string]Names) error {
 	return nil
 }
 
-// validSetKind reports whether kind is one of the set kinds the code reads.
+// validSetKind reports whether kind is one of the set kinds a curated set may
+// give: all the kinds the code reads but the main scheme kind, which MainScheme
+// gives.
 func validSetKind(kind string) bool {
 	switch kind {
 	case pack.SetKindHero, pack.SetKindHeroSpecial, pack.SetKindVillain, pack.SetKindLeader,
 		pack.SetKindUnderling, pack.SetKindModular, pack.SetKindStandard, pack.SetKindExpert,
-		pack.SetKindMainScheme, pack.SetKindNemesis:
+		pack.SetKindNemesis:
 		return true
 	default:
 		return false

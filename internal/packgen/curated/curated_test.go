@@ -174,6 +174,11 @@ func TestLoadRejectsInvalidSets(t *testing.T) {
 		},
 		{"unknown kind", `{"bullseye":{"kind":"boss"}}`, `set "bullseye": unknown kind "boss"`},
 		{
+			"main scheme kind",
+			`{"art_museum_heist":{"kind":"main_scheme"}}`,
+			`set "art_museum_heist": use mainScheme for a main scheme set`,
+		},
+		{
 			"kind of a main scheme set",
 			`{"art_museum_heist":{"mainScheme":true,"kind":"modular"}}`,
 			`set "art_museum_heist": kind and mainScheme both decide the set kind`,
@@ -481,6 +486,11 @@ func TestLoadRejectsBadMainSchemes(t *testing.T) {
 				`"start":{"standard":{"top":{"scheme":{"card":"1","face":0}}},` +
 				`"expert":{"top":{"scheme":{"card":"2","face":0}}}}}`,
 			`main scheme sets need a scenario without a stage "scheme"`,
+		},
+		{
+			"recommended sets",
+			`{"id":"x","villainSet":"x","mainSchemes":["a"],"recommended":["b"],` + emptyStart + `}`,
+			"recommended sets need a scenario without main scheme sets",
 		},
 	}
 	for _, tt := range tests {
