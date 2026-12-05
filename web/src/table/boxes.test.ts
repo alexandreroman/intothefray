@@ -1,4 +1,4 @@
-import { boxGrid, boxRows, canShuffleIn, pileLabel, tileActions, type TileContext } from './boxes';
+import { boxGrid, boxRows, canShuffleIn, pileTitle, tileActions, type TileContext } from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
 import { card, pile, playingView, seated } from './fixtures.testing';
 import { cssRule, tokensRule } from '../styles/tokens.testing';
@@ -66,7 +66,7 @@ describe('a player with two decks', () => {
     expect(canShuffleIn(pileOf('aside:p1'), [0, 1], WITH_ENC)).toBe(true);
     // Without an encounter deck on the table there is nothing to shuffle into.
     expect(canShuffleIn(pileOf('aside:p1'), [0, 1], PILES)).toBe(false);
-    expect(pileLabel(pileOf('deck:p1'), view)).toBe('Your deck');
+    expect(pileTitle(pileOf('deck:p1'), view)).toBe('Your Spider-Man deck');
   });
 
   it('plays an own card of a shared pile to the row of its own deck', () => {
@@ -85,7 +85,7 @@ describe('a player with two decks', () => {
     expect(tileActions(pileCard('s', 2), pileOf('deck:p2'), contextOf(view))).toEqual([]);
     expect(tileActions(pileCard('s', 2), pileOf('aside:p2'), contextOf(view))).toEqual([]);
     expect(canShuffleIn(pileOf('aside:p2'), [0, 1], WITH_ENC)).toBe(false);
-    expect(pileLabel(pileOf('deck:p2'), view)).toBe("Sam's deck");
+    expect(pileTitle(pileOf('deck:p2'), view)).toBe("Sam's deck");
   });
 });
 
@@ -127,7 +127,7 @@ describe('a scenario area box', () => {
     expect(sams.map((tile) => tile.id)).toEqual(['play', 'discard']);
     const enemy = tileActions(view.table!.cards[2]!, area, contextOf(view));
     expect(enemy.map((tile) => tile.id)).toEqual(['play', 'discard', 'bottom', 'shuffle']);
-    expect(pileLabel(area, view)).toBe('The Collection');
+    expect(pileTitle(area, view)).toBe('The Collection');
   });
 });
 
@@ -151,14 +151,14 @@ describe("a modular set's set-aside box (The Hood)", () => {
 
   it("is named after its set, in the viewer's language when the index has it", () => {
     const view = viewWithSet();
-    expect(pileLabel(beastyBoys, view)).toBe('Set-aside Beasty Boys cards');
+    expect(pileTitle(beastyBoys, view)).toBe('Set-aside Beasty Boys cards');
     const french = new Map([['beasty_boys', 'Les Gros Bras']]);
-    expect(pileLabel(beastyBoys, view, french)).toBe('Set-aside Les Gros Bras cards');
+    expect(pileTitle(beastyBoys, view, french)).toBe('Set-aside Les Gros Bras cards');
     // Another set's name leaves it to the server's label; the scenario's own pile keeps its name.
-    expect(pileLabel(beastyBoys, view, new Map([['other', 'Other']]))).toBe(
+    expect(pileTitle(beastyBoys, view, new Map([['other', 'Other']]))).toBe(
       'Set-aside Beasty Boys cards',
     );
-    expect(pileLabel(pile('saside', { kind: 'aside' }), view, french)).toBe('Set-aside cards');
+    expect(pileTitle(pile('saside', { kind: 'aside' }), view, french)).toBe('Set-aside cards');
   });
 
   it('shuffles the whole set into the encounter deck, for any player', () => {
@@ -289,10 +289,10 @@ describe('side decks', () => {
 
   it('names the side decks and their discard piles after their label', () => {
     const view = viewWithSideDecks();
-    expect(pileLabel(sideOf('side:p0:0'), view)).toBe('Your Invocation deck');
-    expect(pileLabel(sideOf('side:p2:0'), view)).toBe("Sam's Invocation deck");
-    expect(pileLabel(sideOf('sided:p0:0'), view)).toBe('Your Invocation discard');
-    expect(pileLabel(sideOf('sided:p2:0'), view)).toBe("Sam's Invocation discard");
+    expect(pileTitle(sideOf('side:p0:0'), view)).toBe('Your Iron Man Invocation deck');
+    expect(pileTitle(sideOf('side:p2:0'), view)).toBe("Sam's Invocation deck");
+    expect(pileTitle(sideOf('sided:p0:0'), view)).toBe('Your Iron Man Invocation discard');
+    expect(pileTitle(sideOf('sided:p2:0'), view)).toBe("Sam's Invocation discard");
   });
 
   it('draws, plays, discards and puts under its side deck a card of an own side deck', () => {

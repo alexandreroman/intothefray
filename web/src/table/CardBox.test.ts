@@ -4,7 +4,7 @@ import Table from './Table.svelte';
 import CardBox from './CardBox.svelte';
 import boxSource from './CardBox.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
-import { compareCardNumbers, pileLabel, tileActions, type TileAction } from './boxes';
+import { compareCardNumbers, pileTitle, tileActions, type TileAction } from './boxes';
 import { DRAG_THRESHOLD } from './drag';
 import { interaction, LONG_PRESS_MS } from './interaction.svelte';
 import { knownCard, loadGameCards } from '../lib/catalog';
@@ -1386,10 +1386,10 @@ describe('compareCardNumbers', () => {
   });
 });
 
-describe('pileLabel', () => {
+describe('pileTitle', () => {
   it('names piles from the viewer side', () => {
     const view = makeView();
-    const label = (p: PileView) => pileLabel(p, view);
+    const label = (p: PileView) => pileTitle(p, view);
     expect(label(pile('deck:p0', { owner: 0 }))).toBe('Your deck');
     expect(label(pile('disc:p1', { kind: 'discard', owner: 1 }))).toBe("Sam's discard");
     expect(label(pile('aside:p0', { kind: 'aside', owner: 0 }))).toBe('Your set-aside cards');

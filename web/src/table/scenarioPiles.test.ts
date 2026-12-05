@@ -1,7 +1,7 @@
 import type { Action, CardView, PileView, View } from '../lib/types';
 import { actionsFor, discardPileOf, type ActionItem } from './actions';
 import { narratedName } from './animate';
-import { pileLabel } from './boxes';
+import { pileTitle } from './boxes';
 import { dropAction, pileTargets, sourceOf } from './drag';
 import { pileBack } from './face';
 import { chipsByFrame, footprints, ownerFrames, pileBox } from './layout';
@@ -256,9 +256,9 @@ describe('scenarioDeck', () => {
 describe('scenario pile names', () => {
   it('titles and backs', () => {
     const view = makeView();
-    expect(pileLabel(WRECKER[0] as PileView, view)).toBe('Wrecker deck');
-    expect(pileLabel(WRECKER[1] as PileView, view)).toBe('Wrecker discard');
-    expect(pileLabel(WRECKER[4] as PileView, view)).toBe('Experimental Weapons deck');
+    expect(pileTitle(WRECKER[0] as PileView, view)).toBe('Wrecker deck');
+    expect(pileTitle(WRECKER[1] as PileView, view)).toBe('Wrecker discard');
+    expect(pileTitle(WRECKER[4] as PileView, view)).toBe('Experimental Weapons deck');
     expect(pileBack(WRECKER[4] as PileView)).toBe('encounter');
   });
 
@@ -283,7 +283,7 @@ describe('scenario pile names', () => {
       count: 0,
       cards: [],
     });
-    expect(pileLabel(area, view)).toBe('The Collection');
+    expect(pileTitle(area, view)).toBe('The Collection');
     expect(narratedName(area, undefined, view)).toBe('The Collection');
   });
 });
