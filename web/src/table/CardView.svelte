@@ -312,30 +312,7 @@
     touch-action: none;
   }
 
-  /* In touch mode, a finger swiping over the card scrolls the table: only a hold drags it. */
-  :global(.app.touch) .card {
-    touch-action: pan-x pan-y;
-  }
-
-  /* On a phone (dock mode), two fingers on it pinch-zoom the page. */
-  :global(html.dock-screen) .card {
-    touch-action: manipulation;
-  }
-
-  /*
-    A hold lifts it in place (.armed) only in touch mode, where it eases up and back down, let go without a move
-    or not. Pushed aside by a drag (dock mode), it glides as the surface says (--shift-glide). A ghost
-    takes its own transition.
-  */
-  :global(.app.touch) .card:not(.ghost) {
-    transition:
-      scale 0.14s ease-out,
-      translate var(--shift-glide, 0s) ease-out;
-  }
-
-  :global(.app.touch) .card:not(.ghost) .shade {
-    transition: translate 0.14s ease-out;
-  }
+  /* Its touch-action, its grab cursor and its lift by a hold (.armed) are the table's (tokens.css). */
 
   /*
     The card's shadow (.shade, tokens.css) has the card's corners (CardFace), so it falls from the rounded card. The
@@ -360,23 +337,6 @@
 
   .card.lifted {
     visibility: hidden;
-  }
-
-  .card.grab {
-    cursor: grab;
-  }
-
-  /*
-    Armed by a hold, held up in place as its ghost will be (--lift-scale, --lift-shade), casting the lifted shadow
-    (tokens.css) as its ghost does.
-  */
-  .card.armed {
-    scale: var(--lift-scale);
-    --shade-shadow: var(--lifted-card-shadow);
-  }
-
-  .card.armed .shade {
-    translate: var(--lift-shade);
   }
 
   /*

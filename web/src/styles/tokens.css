@@ -952,6 +952,54 @@ a.btn-primary {
 }
 
 /*
+  The table's cards (CardView.svelte), piles (PileView.svelte) and markers (MarkerToken.svelte): on the surface,
+  and as ghosts in the drag layer and among the other players' (Presence.svelte). Each selector weighs what it did
+  scoped in those components, the surface's or a layer's class standing for the scope, so that their own rules
+  meet it as they did. Only a table card or pile, on the surface, is held or grabbed.
+*/
+
+/* In touch mode, a finger swiping over one scrolls the table: only a hold drags it. */
+.app.touch :is(.surface, .draglayer, .presence) :is(.card, .marker) {
+  touch-action: pan-x pan-y;
+}
+
+/* On a phone (dock mode), two fingers on one pinch-zoom the page. */
+html.dock-screen :is(.surface, .draglayer, .presence) :is(.card, .marker) {
+  touch-action: manipulation;
+}
+
+/*
+  A hold lifts a card or a pile in place (.armed) only in touch mode, where it eases up and back down, let go
+  without a move or not. Pushed aside by a drag (dock mode), it glides as the surface says (--shift-glide).
+*/
+.app.touch .surface .card {
+  transition:
+    scale 0.14s ease-out,
+    translate var(--shift-glide, 0s) ease-out;
+}
+
+.app.touch .surface .card .shade {
+  transition: translate 0.14s ease-out;
+}
+
+.surface .card.grab {
+  cursor: grab;
+}
+
+/*
+  Armed by a hold, held up in place as its ghost will be (--lift-scale, --lift-shade), casting the lifted shadow
+  as its ghost does.
+*/
+.surface .card.armed {
+  scale: var(--lift-scale);
+  --shade-shadow: var(--lifted-card-shadow);
+}
+
+.surface .card.armed .shade {
+  translate: var(--lift-shade);
+}
+
+/*
   Touch mode (TOUCH_MODE_QUERY in lib/screen.ts, which this query must match): the table page, fixed to the screen
   (Table.svelte). On a tablet the table zooms itself, so the page only pans. On a phone (dock mode, .dock-screen)
   the table never zooms itself, so the page pinch-zooms; manipulation keeps the browser's double-tap zoom off.

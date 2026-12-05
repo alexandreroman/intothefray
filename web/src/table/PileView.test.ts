@@ -6,6 +6,7 @@ import pileSource from './PileView.svelte?raw';
 import tableSource from './Table.svelte?raw';
 import type { CardView as TableCard, PackFace, PileView as TablePile } from '../lib/types';
 import { card, pile } from './fixtures.testing';
+import { tokensRule } from '../styles/tokens.testing';
 
 const ENCOUNTER_BACK = 'https://img.intothefray.xyz/assets/back-encounter.avif';
 
@@ -72,8 +73,9 @@ describe('PileView', () => {
 
   // Soft and light, the lifted shadow falls on the card below as a soft shadow, not a dark band.
   it('casts the lifted shadow while a hold lifts its card in place', () => {
-    const armed = /\n {2}\.card\.armed \{([^}]*)\}/.exec(pileSource)?.[1];
-    expect(armed).toContain('--shade-shadow: var(--lifted-card-shadow);');
+    expect(tokensRule('.surface .card.armed')).toContain(
+      '--shade-shadow: var(--lifted-card-shadow);',
+    );
   });
 
   it('draws the ring of the player who previews it inside itself, so that it follows the pile', () => {
