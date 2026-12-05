@@ -804,6 +804,9 @@ export function restingFanPositions(
 const SLOT_ROW_HEIGHT = PORTRAIT_CARD.h;
 export const SLOT_GAP = 40;
 
+/** A card slot of a row: a portrait card and the gap after it, 152 units. */
+export const CARD_SLOT = PORTRAIT_CARD.w + SLOT_GAP;
+
 /** What the free slot of a row depends on: what lies on the table. */
 type SlotTable = Pick<TableView, 'cards' | 'piles' | 'firstPlayer' | 'active'>;
 

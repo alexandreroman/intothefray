@@ -104,6 +104,7 @@
   import { handleKey } from './keys';
   import KeysSheet from './KeysSheet.svelte';
   import {
+    CARD_SLOT,
     contentWidth,
     fanOffsets,
     filledHandCard,
@@ -118,8 +119,6 @@
     chipsByFrame,
     ownerFrames,
     type OwnerFrame,
-    PORTRAIT_CARD,
-    SLOT_GAP,
     raisedHandCard,
     restingFanWidth,
     restingStrip,
@@ -845,9 +844,8 @@
   // The zoom that fits the content's width into the scroller, as they are now.
   // On a narrow screen (PHONE_QUERY) the content keeps an empty card slot at its right, which the
   // fit brings into view and the surface keeps, so that a card can be dropped past the last one.
-  const NARROW_FREE_SLOT = PORTRAIT_CARD.w + SLOT_GAP;
   const fittedWidth = $derived(
-    contentWidth(tableCards, tablePiles, sizeOf) + (phone.current ? NARROW_FREE_SLOT : 0),
+    contentWidth(tableCards, tablePiles, sizeOf) + (phone.current ? CARD_SLOT : 0),
   );
   const widthFit = $derived(
     fitZoom(fittedWidth, scrollerWidth - 2 * SCROLL_PADDING - SCROLLBAR_ROOM, zoomMin),

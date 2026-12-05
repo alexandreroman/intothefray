@@ -29,7 +29,7 @@
 
 import type { Point } from '../lib/types';
 import { ceilTo, floorTo, GRID, snapTo } from './grid';
-import { PORTRAIT_CARD, SLOT_GAP, visualBox } from './layout';
+import { CARD_SLOT, PORTRAIT_CARD, SLOT_GAP, visualBox } from './layout';
 import { ROW_LABEL_ROOM, rowHeight, rowOf, rowTop } from './rows';
 
 /** How much smaller dock mode draws the table: its cards, piles, owner frames and the room between them. */
@@ -482,7 +482,7 @@ interface Grid {
 
 function gridOf(splits: readonly Split[], scale: number): Grid {
   const lefts = splits.flatMap(({ fixed }) => fixed.map((item) => visualBox(item).left));
-  const pitch = (PORTRAIT_CARD.w + SLOT_GAP) * scale;
+  const pitch = CARD_SLOT * scale;
   return {
     origin: lefts.length > 0 ? Math.min(...lefts) * scale : 0,
     pitch,
