@@ -33,6 +33,8 @@ centre: in a corner it lies under the villain deck and does not show.
 **How to apply:** a new theme adds its keys in `lib/theme.ts`,
 `table/theme.ts` and the Options labels, and its colours and art layers
 under `[data-theme]`; keep strong detail at the screen edges, never under
-the cards' usual places. A table-fixed SVG tile re-rasters at every zoom
-step; prefer an AVIF tile on the CDN for production art. See
+the cards' usual places. Vector art ships as an SVG tile from the app
+origin (the asphalt); raster art ships as an AVIF tile on the CDN. A
+table-fixed SVG tile re-rasters at every zoom step, so keep it small and
+simple. See
 [[project_card_paint_cost]], [[project_visual_identity]].
