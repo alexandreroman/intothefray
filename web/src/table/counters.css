@@ -11,6 +11,16 @@
 */
 
 /*
+  The rings a chip takes when it is pointed at, pressed or has its pill open (CardView.svelte,
+  CardCounters.svelte): a token keeps its lighting under its ring, a tab its shadow.
+*/
+.counters {
+  --tok-ring:
+    inset 0 1px 1px #ffffff80, inset 0 -2px 3px #0000004d, 0 0 0 2px #fff, 0 2px 6px #000000a0;
+  --st-ring: 0 0 0 2px #fff, 0 2px 4px #0009;
+}
+
+/*
   Tokens sit inside the card. Damage, threat and counters pile up from the bottom right
   corner, damage in the corner, the threat above it and counters on top. The acceleration
   sits beside the threat, on the same row, to its left; without threat, it takes the threat's

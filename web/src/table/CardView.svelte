@@ -432,32 +432,20 @@
 
   /* Pointed at: the chip is ringed. */
   .tok.hot {
-    box-shadow:
-      inset 0 1px 1px #ffffff80,
-      inset 0 -2px 3px #0000004d,
-      0 0 0 2px #fff,
-      0 2px 6px #000000a0;
+    box-shadow: var(--tok-ring);
   }
 
   .st.hot {
-    box-shadow:
-      0 0 0 2px #fff,
-      0 2px 4px #0009;
+    box-shadow: var(--st-ring);
   }
 
   @media (hover: hover) {
     .tok:hover {
-      box-shadow:
-        inset 0 1px 1px #ffffff80,
-        inset 0 -2px 3px #0000004d,
-        0 0 0 2px #fff,
-        0 2px 6px #000000a0;
+      box-shadow: var(--tok-ring);
     }
 
     .st:hover {
-      box-shadow:
-        0 0 0 2px #fff,
-        0 2px 4px #0009;
+      box-shadow: var(--st-ring);
     }
   }
 
