@@ -38,11 +38,11 @@ type: project
   inspector passes `TouchOptions` (`sizeOf`) to `actionsFor`, which adds
   it; the mouse menu and the keys call `actionsFor` without them. Never
   for spectators. See [[project_stack_moves]].
-- A villain, a main scheme, a side scheme and a player side scheme never
-  offer Exhaust (menu, E key, inspector): their default is Flip when they
-  have one, else "Change card…". One already exhausted still offers
-  Ready. A card whose face is unknown (face down, not in the catalog)
-  keeps Exhaust (`canExhaust` in actions.ts).
+- A villain, a leader, a main scheme, a side scheme and a player side scheme
+  never offer Exhaust (menu, E key, inspector): their default is Flip when they
+  have one, else "Change card…". One already exhausted still offers Ready. A
+  card whose face is unknown (face down, not in the catalog) keeps Exhaust
+  (`canExhaust` in actions.ts).
 - Pile entries: own deck Draw 1 (W), Draw X (⇧W), Reveal (R) │ Top X
   (L), Search (K) │ Discard 1 (X or ⌫), Discard X (⇧X), Set aside X │
   Shuffle (U); encounter deck Reveal (R) │ Top X, Search │ Discard 1,
