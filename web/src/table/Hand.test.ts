@@ -21,6 +21,7 @@ import {
 } from './layout';
 import { motion } from './motion.svelte';
 import type { CardView as TableCard, PackFace } from '../lib/types';
+import { cssRule } from './fixtures.testing';
 
 const NAMES: Record<string, string> = {
   '01003': 'Backflip',
@@ -54,8 +55,7 @@ function handCards(): HTMLElement[] {
 
 /** The declarations of a rule of the hand's stylesheet. */
 function rule(selector: string): string {
-  const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-  return pattern.exec(handSource)?.[1] ?? '';
+  return cssRule(handSource, selector);
 }
 
 afterEach(() => {

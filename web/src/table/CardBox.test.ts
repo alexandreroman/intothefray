@@ -13,6 +13,7 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
+  cssRule,
   fakeSession,
   infoFrom,
   pile,
@@ -1111,9 +1112,7 @@ describe('CardBox', () => {
 
 /** The declarations of a rule of the box's stylesheet. */
 function boxRule(selector: string): string {
-  const escaped = selector.replace(/[.()]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(boxSource)?.[1] ?? '';
+  return cssRule(boxSource, selector);
 }
 
 describe('CardBox in dock mode', () => {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { boxGrid, boxRows, canShuffleIn, pileLabel, tileActions, type TileContext } from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
-import { card, pile, playingView, seated } from './fixtures.testing';
+import { card, cssRule, pile, playingView, seated } from './fixtures.testing';
 import boxSource from './CardBox.svelte?raw';
 import dialogSource from '../components/Dialog.svelte?raw';
 
@@ -418,9 +418,9 @@ describe('boxGrid', () => {
 
   it('mirrors the sizes of the stylesheets it computes with', () => {
     // BACKDROP_PADDING and BOX_BORDER (Dialog.svelte), GRID_PADDING_X and GRID_GAP (CardBox.svelte).
-    expect(ruleOf(dialogSource, '.backdrop')).toContain('padding: 16px;');
-    expect(ruleOf(dialogSource, '.box')).toContain('border: 1px solid');
-    const grid = ruleOf(boxSource, '.mgrid');
+    expect(cssRule(dialogSource, '.backdrop')).toContain('padding: 16px;');
+    expect(cssRule(dialogSource, '.box')).toContain('border: 1px solid');
+    const grid = cssRule(boxSource, '.mgrid');
     expect(grid).toContain('gap: 14px;');
     expect(grid).toContain('padding: 14px 16px;');
   });
@@ -470,36 +470,26 @@ describe('boxRows', () => {
 
   it('mirrors the sizes of the stylesheets it computes with', () => {
     // COLUMN_MAX_SHARE and BACKDROP_PADDING (Dialog.svelte).
-    expect(ruleOf(dialogSource, '.box.wide')).toContain(
+    expect(cssRule(dialogSource, '.box.wide')).toContain(
       'max-height: min(88vh, calc(var(--visible-height, 100vh) - 32px));',
     );
     // HEAD_FRAME and FILTER_HEIGHT (CardBox.svelte), on the page's 14px/1.4 text (tokens.css).
-    const head = ruleOf(boxSource, '.mhead');
+    const head = cssRule(boxSource, '.mhead');
     expect(head).toContain('padding: 14px 16px;');
     expect(head).toContain('border-bottom: 1px solid');
-    const filter = ruleOf(boxSource, '.mhead .filter');
+    const filter = cssRule(boxSource, '.mhead .filter');
     expect(filter).toContain('padding: 7px 12px;');
     expect(filter).toContain('border: 1px solid');
     expect(filter).toContain('font: inherit;');
-    expect(ruleOf(tokensSource, 'body', '')).toContain('font: 14px/1.4 var(--font);');
+    expect(cssRule(tokensSource, 'body', 0)).toContain('font: 14px/1.4 var(--font);');
     // FOOT_FRAME and FOOT_BUTTON_HEIGHT (CardBox.svelte), around the main button's height (tokens.css).
-    const foot = ruleOf(boxSource, '.mfoot');
+    const foot = cssRule(boxSource, '.mfoot');
     expect(foot).toContain('padding: 12px 16px;');
     expect(foot).toContain('border-top: 1px solid');
-    expect(ruleOf(boxSource, '.mfoot button:not(.btn-primary)')).toContain('height: 40px;');
-    expect(ruleOf(tokensSource, '.btn-primary.compact', '')).toContain('height: 40px;');
+    expect(cssRule(boxSource, '.mfoot button:not(.btn-primary)')).toContain('height: 40px;');
+    expect(cssRule(tokensSource, '.btn-primary.compact', 0)).toContain('height: 40px;');
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
-    expect(ruleOf(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
-    expect(ruleOf(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
+    expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
+    expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
   });
 });
-
-/**
- * The declarations of a top-level rule of a stylesheet, its selector indented by `indent`: two
- * spaces in a component's style block, none in a CSS file.
- */
-function ruleOf(source: string, selector: string, indent = '  '): string {
-  const escaped = selector.replace(/[.()]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n${indent}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(source)?.[1] ?? '';
-}

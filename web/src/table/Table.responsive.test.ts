@@ -41,7 +41,15 @@ import dragLayerSource from './DragLayer.svelte?raw';
 import tokenPillSource from './TokenPill.svelte?raw';
 import sheetSource from '../components/Sheet.svelte?raw';
 import dialogSource from '../components/Dialog.svelte?raw';
-import { card, fakeSession, pile, playingView, seated, spectatorYou } from './fixtures.testing';
+import {
+  card,
+  cssRule,
+  fakeSession,
+  pile,
+  playingView,
+  seated,
+  spectatorYou,
+} from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/catalog')>()),
@@ -375,8 +383,7 @@ describe('Table in the window', () => {
 
   it("draws the hero selector above the raised hand's veil, under that hand; the zoom control under the veil", () => {
     const zIndex = (source: string, selector: string) => {
-      const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-      return Number(/z-index: (\d+);/.exec(pattern.exec(source)?.[1] ?? '')?.[1]);
+      return Number(/z-index: (\d+);/.exec(cssRule(source, selector))?.[1]);
     };
     const veil = zIndex(handSource, '.veil');
     const raisedHand = zIndex(handSource, '.hand.open');

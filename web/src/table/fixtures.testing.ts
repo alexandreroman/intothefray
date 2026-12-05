@@ -173,3 +173,13 @@ export function tallTable(): void {
     return this.classList.contains('tablewrap') ? 2000 : 0;
   });
 }
+
+/**
+ * The declarations of a top-level rule of a stylesheet, by its exact selector, indented by `indent`
+ * spaces: two in a component's style block, none in a CSS file. '' when the source has no such rule.
+ */
+export function cssRule(source: string, selector: string, indent = 2): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`);
+  return pattern.exec(source)?.[1] ?? '';
+}

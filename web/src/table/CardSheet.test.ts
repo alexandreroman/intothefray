@@ -17,6 +17,7 @@ import type { ContextEntry, ContextHeader } from './contextItems';
 import type { SheetCounter, StackCard } from './inspector';
 import { stubImageDecode } from '../lib/decodeImage.testing';
 import { declarations, hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule } from './fixtures.testing';
 
 // Whether the viewer prefers reduced motion; the tests of the motion turn it on and off.
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -199,9 +200,7 @@ function placeBox(element: HTMLElement, left: number, width: number): void {
 
 /** The declarations of a rule of the sheet's stylesheet, at the given indent. */
 function rule(selector: string, indent = 2): string {
-  const escaped = selector.replace(/[.()[\]*+]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(sheetSource)?.[1] ?? '';
+  return cssRule(sheetSource, selector, indent);
 }
 
 /** The pages of the entries, as high as given: jsdom lays nothing out. */

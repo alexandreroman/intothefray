@@ -3,6 +3,7 @@ import HistorySheet from './HistorySheet.svelte';
 import sheetSource from './HistorySheet.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
 import type { LogView } from '../lib/types';
+import { cssRule } from './fixtures.testing';
 
 /** An RFC 3339 time that reads hh:mm in the local time zone. */
 function at(hours: number, minutes: number): string {
@@ -32,8 +33,7 @@ function renderSheet(props: Partial<{ log: LogView[]; canUndo: boolean; dock: bo
 
 /** The declarations of a rule of the sheet's stylesheet. */
 function rule(selector: string): string {
-  const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-  return pattern.exec(sheetSource)?.[1] ?? '';
+  return cssRule(sheetSource, selector);
 }
 
 function historyLines(): HTMLElement[] {

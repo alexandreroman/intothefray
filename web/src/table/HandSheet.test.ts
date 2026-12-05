@@ -6,6 +6,7 @@ import { interaction } from './interaction.svelte';
 import { motion } from './motion.svelte';
 import { DOCK_MODE_KEY } from './dockMode';
 import type { CardView as TableCard, PackFace } from '../lib/types';
+import { cssRule } from './fixtures.testing';
 
 const NAMES: Record<string, string> = {
   '01003': 'Backflip',
@@ -76,9 +77,7 @@ function layOut(scroll: number): void {
 
 /** The declarations of a rule of the sheet's stylesheet. */
 function rule(selector: string): string {
-  const escaped = selector.replace(/[.()[\]*+]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(sheetSource)?.[1] ?? '';
+  return cssRule(sheetSource, selector);
 }
 
 afterEach(() => {

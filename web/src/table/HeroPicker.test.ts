@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import HeroPicker, { type HeroEntry } from './HeroPicker.svelte';
 import pickerSource from './HeroPicker.svelte?raw';
 import { hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule } from './fixtures.testing';
 
 const SPIDER_MAN: HeroEntry = {
   seat: 0,
@@ -38,9 +39,7 @@ function checked(): (string | null)[] {
 
 /** The declarations of a rule of the picker's stylesheet. */
 function rule(selector: string): string {
-  const escaped = selector.replace(/[.[\]()]/g, (char) => `\\${char}`);
-  const pattern = new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(pickerSource)?.[1] ?? '';
+  return cssRule(pickerSource, selector);
 }
 
 /**

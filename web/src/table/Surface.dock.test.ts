@@ -4,7 +4,7 @@
 import { render, within } from '@testing-library/svelte';
 import type { PileView as TablePile } from '../lib/types';
 import { DOCK_MODE_KEY } from './dockMode';
-import { pile } from './fixtures.testing';
+import { cssRule, pile } from './fixtures.testing';
 import { ownerFrames } from './layout';
 import Surface, { dockOwnerLine, ownerLineWidth, type OwnerBox } from './Surface.svelte';
 import type { ComponentProps } from 'svelte';
@@ -158,8 +158,7 @@ describe('the chip lines and the avatars in dock mode', () => {
 
   /** The declarations of a rule of Surface.svelte's style, by its selector. */
   function declarations(selector: string): string {
-    const escaped = selector.replace(/[.]/g, '\\.');
-    return new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`).exec(surfaceSource)?.[1] ?? '';
+    return cssRule(surfaceSource, selector);
   }
 
   it("starts every chip line's chips right after its avatar, from the left, the same across rows", () => {
