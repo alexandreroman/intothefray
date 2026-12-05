@@ -227,6 +227,43 @@ func TestShuffleBackTakesTheDiscardedWeapon(t *testing.T) {
 	checkIntegrity(t, tb)
 }
 
+// TestViewHidesTheHomeOfADealtWeapon shuffles a discarded weapon back into
+// the encounter deck and deals it face down: the view does not tell that the
+// hidden card is a weapon.
+func TestViewHidesTheHomeOfADealtWeapon(t *testing.T) {
+	f := scenarioFixture(t)
+	f.mustDo(t, "h", Action{Kind: ActDiscardTop, Pile: "sdeck:x", N: 1}, at(1))
+	f.mustDo(t, "h", Action{Kind: ActShuffleBack, Pile: PileEncounterDiscard}, at(2))
+
+	// Deal until the weapon, somewhere in the shuffled deck, is dealt.
+	tb := f.g.Table
+	weapon := ""
+	for second := 3; weapon == ""; second++ {
+		if len(tb.Piles[PileEncounter].Cards) == 0 {
+			t.Fatal("the encounter deck ran out before the weapon was dealt")
+		}
+		f.mustDo(t, "h", Action{Kind: ActDeal, Area: "p1", X: 500, Y: 300}, at(second))
+		dealt := f.lastEvent(t).Action.Cards[0]
+		if tb.Cards[dealt].Home == "sdeck:x" {
+			weapon = dealt
+		}
+	}
+
+	for _, c := range f.g.ViewFor("b").Table.Cards {
+		if c.ID != weapon {
+			continue
+		}
+		if !c.FaceDown {
+			t.Fatalf("weapon %s is face up, want face down", weapon)
+		}
+		if c.Home != "" {
+			t.Errorf("home = %q, want none", c.Home)
+		}
+		return
+	}
+	t.Fatalf("weapon %s is not in the view", weapon)
+}
+
 func TestShuffleBackScenarioDeck(t *testing.T) {
 	f := scenarioFixture(t)
 	f.mustDo(t, "h", Action{Kind: ActDiscardTop, Pile: "enc:w", N: 2}, at(1))
