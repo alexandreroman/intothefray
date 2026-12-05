@@ -1809,7 +1809,11 @@ func checkLobbyCopies(t *testing.T, cat *pack.Catalog, id string, difficulty pac
 	for _, deck := range scenario.Decks {
 		setCodes = append(setCodes, deck.Sets...)
 	}
-	checkEmbeddedSetCopies(t, cat, table, setCodes)
+	codes := make([]string, 0, len(table.Cards))
+	for _, c := range table.Cards {
+		codes = append(codes, c.Code)
+	}
+	packstest.CheckSetCopies(t, cat, codes, setCodes)
 	return table
 }
 
@@ -1833,34 +1837,6 @@ func encounterPlaces(t *testing.T, cat *pack.Catalog, setCodes []string) map[str
 		}
 	}
 	return places
-}
-
-// checkEmbeddedSetCopies verifies that every card of the given sets is on the
-// table exactly as many times as its quantity. Empty set codes are skipped.
-func checkEmbeddedSetCopies(t *testing.T, cat *pack.Catalog, table *game.Table, setCodes []string) {
-	t.Helper()
-	counts := map[string]int{}
-	for _, c := range table.Cards {
-		counts[c.Code]++
-	}
-	for _, setCode := range setCodes {
-		if setCode == "" {
-			continue
-		}
-		set, ok := cat.Set(setCode)
-		if !ok {
-			t.Fatalf("no set %q", setCode)
-		}
-		for _, code := range set.Cards {
-			card, _, err := cat.Card(code)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := counts[card.Code]; got != card.Quantity {
-				t.Errorf("set %s: %d copies of %s, want %d", setCode, got, card.Code, card.Quantity)
-			}
-		}
-	}
 }
 
 // startEmbeddedGame starts a game with the given lobby configuration and one

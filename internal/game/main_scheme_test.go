@@ -345,34 +345,9 @@ func TestSetupEveryUnderlingScenario(t *testing.T) {
 					if cfg.Expert != "" {
 						sets = append(sets, cfg.Expert)
 					}
-					checkSetCopies(t, cat, table, sets)
+					packstest.CheckSetCopies(t, cat, tableCodes(table), sets)
 					checkIntegrity(t, table)
 				})
-			}
-		}
-	}
-}
-
-// checkSetCopies verifies that every card of the given sets is on the table
-// exactly as many times as its quantity.
-func checkSetCopies(t *testing.T, cat *pack.Catalog, table *Table, setCodes []string) {
-	t.Helper()
-	counts := map[string]int{}
-	for _, c := range table.Cards {
-		counts[c.Code]++
-	}
-	for _, setCode := range setCodes {
-		set, ok := cat.Set(setCode)
-		if !ok {
-			t.Fatalf("no set %q", setCode)
-		}
-		for _, code := range set.Cards {
-			card, _, err := cat.Card(code)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := counts[card.Code]; got != card.Quantity {
-				t.Errorf("set %s: %d copies of %s, want %d", setCode, got, card.Code, card.Quantity)
 			}
 		}
 	}

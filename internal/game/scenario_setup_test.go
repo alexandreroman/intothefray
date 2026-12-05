@@ -607,7 +607,7 @@ func TestScenarioDeckSetsStayOutOfClassicDeck(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	checkSetCopies(t, cat, b.table, []string{"vs_d", "sa"})
+	packstest.CheckSetCopies(t, cat, tableCodes(b.table), []string{"vs_d", "sa"})
 	for _, c := range b.table.Cards {
 		var want string
 		switch c.Code {
