@@ -25,7 +25,8 @@ type: project
   named "Set-aside <set> cards" with the set's localized name, hidden once
   empty. Its box's "Shuffle into the encounter deck" moves the whole set
   in, one action; history reads "shuffled the set-aside <set> cards into
-  the encounter deck". In dock mode the chip line wraps upward.
+  the encounter deck". In dock mode the chip line wraps upward, over
+  the villain row; The Hood still sits right of the encounter deck.
 - The scenario's curated `recommended` lists the seven sets the rules
   insert ranks easiest (its "lower difficulty" suggestion, ranks 1–7):
   Streets of Mayhem, Brothers Grimm, Ransacked Armory, State of

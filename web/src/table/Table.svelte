@@ -91,7 +91,6 @@
     type DockPreview,
   } from './dockLayout';
   import { setDockMode } from './dockMode';
-  import { DOCK_SCALE } from './dockPiles';
   import { DRAG_THRESHOLD, intersect, sourceOf, takesHandDrop } from './drag';
   import Flights from './Flights.svelte';
   import { backCaption, isHidden, pileBack } from './face';
@@ -754,17 +753,16 @@
   );
   // How each owner line is laid out, by frame id (Surface.svelte): a frame takes as much room in its
   // row when its line is wider, and its row as much more room above it when its chips wrap onto
-  // several lines. Every frame shows an avatar but a scenario deck's, which shows its name
-  // (frameAvatar). A line wraps its chips short of the wrap width by a card slot and a half
-  // column (dockLayout.ts), so that the row's first card still fits on its first line, past it.
-  const LINE_END_ROOM = 1.5 * (PORTRAIT_CARD.w + SLOT_GAP) * DOCK_SCALE;
+  // several lines, at the wrap width; the units after the frame then start past the frame alone
+  // (dockLayout.ts). Every frame shows an avatar but a scenario deck's, which shows its name
+  // (frameAvatar).
   const dockLines = $derived.by(() => {
     const frames = ownerFrames(piledInPlay);
     const chips = chipsByFrame(frames, piles);
     return new Map(
       frames.map((frame, i) => {
         const line = { avatar: frame.label === undefined, chips: chips[i]?.length ?? 0 };
-        return [frameItemId(frame), dockOwnerLine(line, zoom, wrapWidth - LINE_END_ROOM)];
+        return [frameItemId(frame), dockOwnerLine(line, zoom, wrapWidth)];
       }),
     );
   });

@@ -19,7 +19,9 @@
 // above it starts at its left edge, and what follows it starts past both, on a half column, so that
 // no owner line runs over the next frame or a card. A row whose frames' owner lines stand higher
 // than one line of chips (lineRises: chips wrapped on several lines) keeps that much more room above
-// its lines.
+// its lines. Such a wrapped line stands in that room, over no card, so the units after its frame
+// start past the frame alone: only the frames and piles after it start past the line, whose owner
+// lines would run into its lowest line of chips.
 // During a drag the rows show the drop before it is let go: laid out with the dragged
 // card where the drop would put it, as if it lay there already, the units after it pushed along
 // and the slot it left closed up.
@@ -92,7 +94,7 @@ export interface DockLayoutInput {
   /**
    * How much higher than one line of chips each frame's owner line stands, by frame id, in drawn
    * units; a frame without one has a line of one. A row keeps the largest rise of the frames it
-   * starts with above its lines.
+   * starts with above its lines. A line that rises pushes no unit past its width.
    */
   lineRises?: ReadonlyMap<string, number>;
 }
@@ -474,23 +476,44 @@ function columnAtOrPast(grid: Grid, x: number): number {
   return Math.ceil((x - grid.origin) / grid.step - EPSILON);
 }
 
-/** Where a row's frames and piles are drawn, and the drawn x they and their owner lines reach. */
+/** The drawn widths and rises of the frames' owner lines, by frame id (DockLayoutInput). */
+interface OwnerLines {
+  widths: ReadonlyMap<string, number>;
+  rises: ReadonlyMap<string, number>;
+}
+
+/**
+ * The drawn width a row's leading frame's owner line takes from the row's units: its own, unless it
+ * wraps its chips (a rise), whose lines stand in the room the row keeps above its lines for its
+ * leading frames, over no card. A frame among the units has no such room: its line takes its width.
+ */
+function flowLineWidth(id: string, lines: OwnerLines): number {
+  if ((lines.rises.get(id) ?? 0) > 0) {
+    return 0;
+  }
+  return lines.widths.get(id) ?? 0;
+}
+
+/** Where a row's frames and piles are drawn, what the units start past and how far the lines reach. */
 interface FixedLayout {
   places: FixedPlace[];
-  /** Null without frames and piles. */
+  /** What the units start past: the frames and piles, and the owner lines that do not wrap. */
   end: number | null;
+  /** How far right their owner lines reach, whether they wrap or not. */
+  reach: number | null;
 }
 
 /**
  * Lays a row's frames and piles out, group by group from the left: each at its scaled place, moved
- * as far right as the groups before it were. A group whose owner line is wider than itself takes
- * the line's width, and pushes the next one to the first half column past the line and a gap.
+ * as far right as the groups before it were. A group whose owner line is wider than itself pushes
+ * the next one to the first half column past the line and a gap, and takes the line's width from
+ * the units unless the line wraps (flowLineWidth).
  */
 function layOutFixed(
   { fixedGroups }: Split,
   grid: Grid,
   scale: number,
-  lineWidths: ReadonlyMap<string, number>,
+  lines: OwnerLines,
 ): FixedLayout {
   const groups = fixedGroups.map(({ root, members }) => {
     const boxes = members.map((item) => visualBox(item));
@@ -503,6 +526,7 @@ function layOutFixed(
   groups.sort((a, b) => a.left - b.left);
   const places: FixedPlace[] = [];
   let end: number | null = null;
+  let reach: number | null = null;
   let dx = 0;
   // Where the next group starts at the earliest, past the line before it: nowhere unless pushed.
   let pushedTo = Number.NEGATIVE_INFINITY;
@@ -514,13 +538,14 @@ function layOutFixed(
     places.push({ left: group.left, dx });
     const drawnLeft = scaledLeft + dx;
     const boxWidth = (group.right - group.left) * scale;
-    const lineWidth = lineWidths.get(group.root.id) ?? 0;
-    const takes = Math.max(boxWidth, lineWidth);
-    end = Math.max(end ?? Number.NEGATIVE_INFINITY, drawnLeft + takes);
+    const lineWidth = lines.widths.get(group.root.id) ?? 0;
+    const flowWidth = Math.max(boxWidth, flowLineWidth(group.root.id, lines));
+    end = Math.max(end ?? Number.NEGATIVE_INFINITY, drawnLeft + flowWidth);
+    reach = Math.max(reach ?? Number.NEGATIVE_INFINITY, drawnLeft + lineWidth);
     pushedTo =
-      lineWidth > boxWidth ? drawnLeft + takes + SLOT_GAP * scale : Number.NEGATIVE_INFINITY;
+      lineWidth > boxWidth ? drawnLeft + lineWidth + SLOT_GAP * scale : Number.NEGATIVE_INFINITY;
   }
-  return { places, end };
+  return { places, end, reach };
 }
 
 /** The half column a row's first line starts at: the first one past its frames and piles and a gap. */
@@ -569,8 +594,9 @@ export function dockFitWidth(
   const scale = DOCK_SCALE;
   const splits = [...groupsByRow(items, rows, seatRows).values()].map((groups) => splitRow(groups));
   const grid = gridOf(splits, scale);
+  const noLines: OwnerLines = { widths: new Map(), rises: new Map() };
   const indents = splits.map((split) =>
-    indentOf(split, layOutFixed(split, grid, scale, new Map()), grid, scale),
+    indentOf(split, layOutFixed(split, grid, scale, noLines), grid, scale),
   );
   return Math.max(0, ...indents) + FIT_SLOTS * grid.pitch;
 }
@@ -630,8 +656,10 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
   const nameRoom = input.nameRoom ?? DOCK_NAME_ROOM;
   const lineGap = input.lineGap ?? DOCK_LINE_GAP;
   const rowGap = input.rowGap ?? DOCK_ROW_GAP;
-  const lineWidths = input.lineWidths ?? new Map<string, number>();
-  const lineRises = input.lineRises ?? new Map<string, number>();
+  const lines: OwnerLines = {
+    widths: input.lineWidths ?? new Map<string, number>(),
+    rises: input.lineRises ?? new Map<string, number>(),
+  };
   const gap = SLOT_GAP * scale;
   // The empty slot after each row: a drawn portrait card.
   const slotW = PORTRAIT_CARD.w * scale;
@@ -651,7 +679,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
 
   for (const [rowIndex, rowNumber] of input.rows.entries()) {
     const split = splits[rowIndex] as Split;
-    const fixed = layOutFixed(split, grid, scale, lineWidths);
+    const fixed = layOutFixed(split, grid, scale, lines);
     const row: Row = {
       number: rowNumber,
       tableTop: rowTop(rowNumber),
@@ -670,12 +698,12 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
     // The units flow on the half columns, the first line from its first one, each unit's box on
     // the half column after the last one's (its turned cards may reach left of it); one that does
     // not fit starts the next line, on the first half column. A frame takes its owner line's width
-    // when that is wider.
+    // when that is wider, even when it wraps: the row keeps no room above its lines for it.
     let line = 0;
     let column = firstColumn(fixed, grid, scale);
     let lineIsEmpty = true;
     for (const unit of row.units) {
-      unit.slotW = Math.max((unit.right - unit.left) * scale, lineWidths.get(unit.root.id) ?? 0);
+      unit.slotW = Math.max((unit.right - unit.left) * scale, lines.widths.get(unit.root.id) ?? 0);
       const lead = unit.lead * scale;
       if (!lineIsEmpty && columnX(grid, column) - lead + unit.slotW > input.wrapWidth) {
         line += 1;
@@ -721,7 +749,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
     }
     const rise = Math.max(
       0,
-      ...split.fixedGroups.map((group) => lineRises.get(group.root.id) ?? 0),
+      ...split.fixedGroups.map((group) => lines.rises.get(group.root.id) ?? 0),
     );
     let lineTop = top + nameRoom + rise;
     for (let i = 0; i < heights.length; i++) {
@@ -737,7 +765,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
       placed.set(item.id, { item, row, unit: null });
       width = Math.max(width, (item.x + item.w) * scale + fixedDx(row, item.x));
     }
-    width = Math.max(width, fixed.end ?? 0);
+    width = Math.max(width, fixed.reach ?? 0);
     for (const unit of row.units) {
       for (const item of unit.members) {
         placed.set(item.id, { item, row, unit });
