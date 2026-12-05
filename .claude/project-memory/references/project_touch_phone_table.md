@@ -21,6 +21,13 @@ type: project
     A card of a stack shows the whole stack as a carousel on the card's
     line, the neighbours peeking at its sides, each card with its own
     tokens; a swipe or a tap on a neighbour switches the sheet to it.
+    A neighbour's card is drawn pulled in to one 12 px gap past the
+    shown card's place, whatever blank its own tilt box leaves, so the
+    slice that shows is the room beside the shown card less that gap:
+    about 32 px beside a column, about 20 px on a phone upright; the
+    shown card keeps its size and paints over an exhausted neighbour's
+    tucked corner. The places themselves never move: scrolling,
+    snapping and the swipe's midpoint follow them.
     The switch changes the column at once (no fade, no slide). Where
     the column lies beside the card (a tablet's portrait card, every card
     on a tablet on its side, a phone on its side) it takes what the shown
