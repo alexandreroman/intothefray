@@ -9,7 +9,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // fallbackInputs returns marvelcdb records that list Fear No Evil with one
@@ -101,7 +100,7 @@ func TestWithFallbackPacksAndReport(t *testing.T) {
 		t.Errorf("marvelcdb packs changed to %+v", in.MCPacks)
 	}
 
-	wantAdded := []report.Fallback{
+	wantAdded := []Fallback{
 		{Pack: "fne", Code: "60030"},
 		{Pack: "fne", Code: "60159a"},
 		{Pack: "fne", Code: "60159b"},
@@ -118,7 +117,7 @@ func TestWithFallbackPacksAndReport(t *testing.T) {
 		t.Errorf("got report %+v, want %+v", added, wantAdded)
 	}
 
-	wantUnsupported := []report.Unsupported{{
+	wantUnsupported := []Unsupported{{
 		Code: "63001", Name: "Two-Faced Card", Pack: "fne", Reason: "mc4db record holds both faces under one code",
 	}}
 	if !reflect.DeepEqual(unsupported, wantUnsupported) {
@@ -266,7 +265,7 @@ func TestBuildSupportsScenarioOverFallbackSet(t *testing.T) {
 	if len(result.Fallback) == 0 {
 		t.Error("got no fallback entry")
 	}
-	if !slices.ContainsFunc(result.Report, func(entry report.Unsupported) bool { return entry.Code == "63001" }) {
+	if !slices.ContainsFunc(result.Report, func(entry Unsupported) bool { return entry.Code == "63001" }) {
 		t.Errorf("report %+v lacks the two-faced mc4db record 63001", result.Report)
 	}
 }

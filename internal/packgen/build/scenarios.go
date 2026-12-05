@@ -10,7 +10,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/pack"
 	"github.com/alexandreroman/intothefray/internal/packgen/cerebro"
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // cerebroVillainType is in the type of a Cerebro villain set, any case:
@@ -45,7 +44,7 @@ func buildScenarios(
 	cards map[string][]pack.Card,
 	sets map[string][]pack.Set,
 	cb []cerebro.Set,
-) (scenarios map[string][]pack.Scenario, refs []pack.ScenarioRef, problems []report.Unsupported) {
+) (scenarios map[string][]pack.Scenario, refs []pack.ScenarioRef, problems []Unsupported) {
 	cardsByCode := make(map[string]pack.Card)
 	for _, packCards := range cards {
 		for _, card := range packCards {
@@ -115,7 +114,7 @@ func buildScenarios(
 			}
 			missing := missingCards(def, cardsByCode)
 			for _, code := range missing {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   villain.set.Name,
 					Pack:   villain.pack,
@@ -124,7 +123,7 @@ func buildScenarios(
 			}
 			missingSets := missingSetCodes(def, setKinds)
 			for _, code := range missingSets {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   villain.set.Name,
 					Pack:   villain.pack,
@@ -133,7 +132,7 @@ func buildScenarios(
 			}
 			badSchemes := badMainSchemes(def, setKinds)
 			for _, code := range badSchemes {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   villain.set.Name,
 					Pack:   villain.pack,
@@ -142,7 +141,7 @@ func buildScenarios(
 			}
 			badRecommended := badRecommendedSets(def, setKinds)
 			for _, code := range badRecommended {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   villain.set.Name,
 					Pack:   villain.pack,
@@ -177,7 +176,7 @@ func buildScenarios(
 	for _, def := range defs {
 		for _, code := range append([]string{def.VillainSet}, def.Covers...) {
 			if !slices.ContainsFunc(villains, func(v villainSet) bool { return v.set.Code == code }) {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   def.ID,
 					Reason: fmt.Sprintf("scenario %s names unknown villain set %s", def.ID, code),

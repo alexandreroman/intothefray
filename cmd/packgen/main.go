@@ -28,7 +28,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/fetch"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 	"github.com/alexandreroman/intothefray/internal/packgen/write"
 )
 
@@ -270,7 +269,7 @@ func printManifestCoverage(w io.Writer, manifest cdn.Manifest, faces []cdn.Sourc
 // printFallback prints one line per pack with the records taken from mc4db,
 // e.g. "from mc4db (fne): 2 records: 60065, 60066". The entries are sorted by
 // pack and code.
-func printFallback(w io.Writer, entries []report.Fallback) {
+func printFallback(w io.Writer, entries []build.Fallback) {
 	for _, group := range groupByPack(entries) {
 		_, _ = fmt.Fprintf(w, "from mc4db (%s): %d %s: %s\n",
 			group.pack, len(group.codes), recordNoun(len(group.codes)), strings.Join(group.codes, ", "))
@@ -285,7 +284,7 @@ type packGroup struct {
 
 // groupByPack groups the entries, sorted by pack and code, by pack, in their
 // order.
-func groupByPack(entries []report.Fallback) []packGroup {
+func groupByPack(entries []build.Fallback) []packGroup {
 	var groups []packGroup
 	for _, entry := range entries {
 		if len(groups) == 0 || groups[len(groups)-1].pack != entry.Pack {
@@ -311,7 +310,7 @@ func recordNoun(count int) string {
 // records the maintainer should delete, and the codes of the image-only cards,
 // whose records stay because a source record borrows their image. The entries
 // are sorted by pack and code.
-func printCurated(w io.Writer, entries []report.Fallback, superseded, imageOnly []string) {
+func printCurated(w io.Writer, entries []build.Fallback, superseded, imageOnly []string) {
 	for _, group := range groupByPack(entries) {
 		_, _ = fmt.Fprintf(w, "curated: %s %d %s\n", group.pack, len(group.codes), recordNoun(len(group.codes)))
 	}

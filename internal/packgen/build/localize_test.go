@@ -10,7 +10,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // faceOf returns one face of a built card.
@@ -204,7 +203,7 @@ func TestBuildReportsFrenchCoverage(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("coverage = %+v, want one language", got)
 	}
-	if want := (report.Coverage{Lang: "fr", Faces: faces, Names: translated}); got[0] != want {
+	if want := (Coverage{Lang: "fr", Faces: faces, Names: translated}); got[0] != want {
 		t.Errorf("coverage = %+v, want %+v", got[0], want)
 	}
 }

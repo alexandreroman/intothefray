@@ -13,7 +13,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // Language codes of the image manifest and of the localized overrides.
@@ -301,8 +300,8 @@ func localizedName(frenchName string) map[string]pack.Localized {
 // list would say nothing. A name that French keeps as is, e.g. "Rhino", is
 // not counted either, so the figure is a lower bound. The French images are
 // counted against the manifest, by the generator's report.
-func frenchCoverage(packs []pack.PackFile) report.Coverage {
-	coverage := report.Coverage{Lang: french}
+func frenchCoverage(packs []pack.PackFile) Coverage {
+	coverage := Coverage{Lang: french}
 	for _, packFile := range packs {
 		for _, card := range packFile.Cards {
 			for _, face := range card.Faces {
