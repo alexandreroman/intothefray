@@ -142,17 +142,24 @@ func AliasFace(alias string, faceCount int) (int, error) {
 	return face, nil
 }
 
-// isFaceCode reports whether code matches ^[0-9]{5}[a-z]$.
-func isFaceCode(code string) bool {
-	if len(code) != 6 {
+// IsCardCode reports whether code is a card code: exactly 5 digits, the two
+// of the pack and the three of the card in it.
+func IsCardCode(code string) bool {
+	if len(code) != 5 {
 		return false
 	}
-	for _, digit := range code[:5] {
+	for _, digit := range code {
 		if digit < '0' || digit > '9' {
 			return false
 		}
 	}
-	return code[5] >= 'a' && code[5] <= 'z'
+	return true
+}
+
+// isFaceCode reports whether code matches ^[0-9]{5}[a-z]$: a card code and the
+// letter of one of its faces.
+func isFaceCode(code string) bool {
+	return len(code) == 6 && IsCardCode(code[:5]) && code[5] >= 'a' && code[5] <= 'z'
 }
 
 // Index returns the index the catalog was loaded from.

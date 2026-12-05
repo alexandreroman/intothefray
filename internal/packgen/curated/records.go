@@ -164,7 +164,7 @@ func checkRecordImage(image string) error {
 // the file does not define, or with a face without name or of an unknown type.
 func checkRecordCard(card RecordCard, sets map[string]RecordSet) error {
 	switch {
-	case !isCardCode(card.Code):
+	case !pack.IsCardCode(card.Code):
 		return fmt.Errorf("card %q: the code is not 5 digits", card.Code)
 	case card.Type == "":
 		return fmt.Errorf("card %q has no type", card.Code)
@@ -189,19 +189,6 @@ func checkRecordCard(card RecordCard, sets map[string]RecordSet) error {
 		}
 	}
 	return nil
-}
-
-// isCardCode reports whether code is made of exactly 5 digits.
-func isCardCode(code string) bool {
-	if len(code) != 5 {
-		return false
-	}
-	for _, r := range code {
-		if r < '0' || r > '9' {
-			return false
-		}
-	}
-	return true
 }
 
 // validRecordSetType reports whether setType is one of the encounter set

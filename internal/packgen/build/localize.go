@@ -153,10 +153,10 @@ func cgbuilderNames(in Inputs, cardSources frenchSources) nameSource {
 // cardNumber returns the number of a card in its pack, the three digits after
 // the two of the pack: 184 for 50184 or 50184a.
 func cardNumber(code string) (int, bool) {
-	if len(code) < 5 {
+	if len(code) < baseCodeLength {
 		return 0, false
 	}
-	digits, err := strconv.Atoi(code[:5])
+	digits, err := strconv.Atoi(code[:baseCodeLength])
 	if err != nil || digits < 0 {
 		return 0, false
 	}
