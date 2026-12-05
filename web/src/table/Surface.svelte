@@ -30,15 +30,61 @@
     tip?: string;
     /** The owner's out-of-play piles, as chips at the right of the name line. */
     outOfPlay: OutOfPlayChip[];
+    /**
+     * In dock mode, how many chips each line of chips holds when they are too many for one line
+     * across the table (dockOwnerLine); absent when they all fit on one.
+     */
+    chipColumns?: number;
   }
 
-  // The owner line's sizes in --lu (the style below): a chip, the gap between chips, the avatar, and
-  // the room between the avatar or the name and the chips; and the line's left inset, in drawn units.
+  // The owner line's sizes in --lu (the style below): a chip, its height, the gap between chips, the
+  // avatar, and the room between the avatar or the name and the chips; and the line's left inset, in
+  // drawn units.
   const CHIP_WIDTH = 46;
+  const CHIP_HEIGHT = 22;
   const CHIP_GAP = 4;
   const AVATAR = 22;
   const CHIP_LEAD = 6;
   const LINE_INSET = 6;
+
+  /** An owner line as dock mode lays it out, in drawn units. */
+  export interface DockOwnerLine {
+    /** How far right of its frame's left edge it reaches (ownerLineWidth). */
+    width: number;
+    /** How many chips each of its lines of chips holds: all of them on one line. */
+    columns: number;
+    /** How much higher than one line of chips it stands: the lines of chips above the first. */
+    rise: number;
+  }
+
+  /**
+   * An owner line in dock mode, at a zoom, at most `maxWidth` drawn units wide when it can help it:
+   * an avatar line whose chips do not fit (the modular sets The Hood sets aside) lays them on as
+   * many lines as they need, as many on each as fit, the lines above rising over the frame. A line
+   * that shows its name keeps its chips on one line, after the name.
+   */
+  export function dockOwnerLine(
+    line: { avatar: boolean; chips: number },
+    zoom: number,
+    maxWidth: number,
+  ): DockOwnerLine {
+    const lu = Math.max(1, 11 / 12 / zoom);
+    const oneLine = { width: ownerLineWidth(line, zoom), columns: line.chips, rise: 0 };
+    if (!line.avatar || oneLine.width <= maxWidth) {
+      return oneLine;
+    }
+    const before = ownerLineWidth({ avatar: true, chips: 0 }, zoom) + CHIP_LEAD * lu;
+    const fitting = Math.floor(
+      (maxWidth - before + CHIP_GAP * lu) / ((CHIP_WIDTH + CHIP_GAP) * lu),
+    );
+    const columns = Math.max(1, fitting);
+    const rows = Math.ceil(line.chips / columns);
+    return {
+      width: ownerLineWidth({ avatar: true, chips: columns }, zoom),
+      columns,
+      rise: (rows - 1) * (CHIP_HEIGHT + CHIP_GAP) * lu,
+    };
+  }
 
   /**
    * How far right of its frame's left edge an owner line reaches in dock mode, in drawn units, at a
@@ -187,6 +233,10 @@
 >
   {#each owners as owner (`${owner.frame.owner}:${owner.frame.label ?? ''}`)}
     {@const shift = translateOf(frameItemId(owner.frame))}
+    {@const chipRows =
+      owner.chipColumns === undefined
+        ? undefined
+        : Math.ceil(owner.outOfPlay.length / owner.chipColumns)}
     <div
       class="ownerbox"
       data-owner={owner.frame.owner}
@@ -229,11 +279,14 @@
         class="chips"
         class:after-avatar={dock.current && owner.avatar !== undefined}
         class:after-name={dock.current && owner.avatar === undefined}
+        class:wrapped={dock.current && owner.chipColumns !== undefined}
         role="group"
         aria-label="{owner.name}: out-of-play piles"
         data-owner={owner.frame.owner}
         style:--owner={owner.color}
         style:--chips={owner.outOfPlay.length}
+        style:--chip-columns={owner.chipColumns}
+        style:--chip-rows={chipRows}
         style:--frame-w="{owner.frame.w}px"
         style:left="{owner.frame.x}px"
         style:top="{owner.frame.y}px"
@@ -433,6 +486,20 @@
 
   .chips.after-avatar {
     padding-left: calc(var(--avatar-room) + var(--chip-lead));
+  }
+
+  /*
+    In dock mode, chips too many for one line across the table (dockOwnerLine) take --chip-rows
+    lines of --chip-columns, from the top down, the last one on the avatar's line: the lines above
+    rise into the room the row keeps over its frames for them (dockLayout's lineRises), over no
+    card, as the owner line does on one line.
+  */
+  .chips.wrapped {
+    display: grid;
+    grid-template-columns: repeat(var(--chip-columns), max-content);
+    grid-auto-rows: calc(22 * var(--lu));
+    height: auto;
+    margin-top: calc(-30 * var(--lu) - (var(--chip-rows) - 1) * (22 * var(--lu) + var(--chip-gap)));
   }
 
   /*

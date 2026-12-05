@@ -14,7 +14,7 @@ import type {
   TableView,
   View,
 } from '../lib/types';
-import { discardPileOf, homeDeckOf, pileName, type TableElement } from './actions';
+import { discardPileOf, homeDeckOf, pileName, type SetNames, type TableElement } from './actions';
 import { freeSlot, isDiscardPile, isOutOfPlay } from './layout';
 import { creditedSeatAmong, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
 
@@ -99,9 +99,11 @@ export interface TileContext {
 
 /**
  * The name of a pile from the viewer's side, as the box titles say it: "Your
- * deck", "Sam's discard", "Your Invocation deck", "Sam's Invocation discard".
+ * deck", "Sam's discard", "Your Invocation deck", "Sam's Invocation discard",
+ * "Set-aside Beasty Boys cards" (a modular set set aside whole, named as
+ * `setNames` has it: see pileName).
  */
-export function pileLabel(pile: PileView, view: View): string {
+export function pileLabel(pile: PileView, view: View, setNames?: SetNames): string {
   switch (pile.kind) {
     case 'deck':
       return `${ownerOf(pile, view)} deck`;
@@ -111,8 +113,10 @@ export function pileLabel(pile: PileView, view: View): string {
     case 'sideDiscard':
       return `${ownerOf(pile, view)} ${pileName(pile)}`;
     case 'aside':
-      // The scenario's own set-aside cards belong to nobody.
-      return pile.owner === -1 ? pileName(pile) : `${ownerOf(pile, view)} set-aside cards`;
+      // The scenario's own set-aside cards and its modular sets set aside whole belong to nobody.
+      return pile.owner === -1
+        ? pileName(pile, setNames)
+        : `${ownerOf(pile, view)} set-aside cards`;
     default:
       // The encounter and scenario piles, the victory display and the scenario areas are shared:
       // nobody's.
@@ -130,8 +134,9 @@ function ownerOf(pile: PileView, view: View): string {
 
 /**
  * Whether the viewer may shuffle a set-aside pile into the encounter deck from
- * its box: the scenario's own, or that of one of their own seats (`seats`),
- * once it holds cards and the table (`piles`) has an encounter deck.
+ * its box: the scenario's own, a modular set's set aside whole (The Hood), or
+ * that of one of their own seats (`seats`), once it holds cards and the table
+ * (`piles`) has an encounter deck.
  */
 export function canShuffleIn(
   pile: PileView,

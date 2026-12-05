@@ -161,6 +161,7 @@ func buildScenarios(
 					Decks:         def.Decks,
 					SelfContained: def.SelfContained,
 					NoObligations: def.NoObligations,
+					ModularsAside: def.ModularsAside,
 					Active:        def.Active,
 					Recommended:   ref.Recommended,
 					MainSchemes:   def.MainSchemes,

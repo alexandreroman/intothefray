@@ -60,6 +60,7 @@
     type ActionItem,
     type CountQuestion,
     type LocalAction,
+    type SetNames,
     type TableElement,
     type TouchOptions,
   } from './actions';
@@ -86,6 +87,7 @@
     dockLayout,
     dockShifts,
     type DockLayout,
+    type DockLayoutInput,
     type DockPreview,
   } from './dockLayout';
   import { setDockMode } from './dockMode';
@@ -168,7 +170,7 @@
     type Corner,
   } from './focus';
   import SidePanel, { NOTHING_TO_UNDO, UNDO_TIP } from './SidePanel.svelte';
-  import Surface, { ownerLineWidth, type OwnerBox } from './Surface.svelte';
+  import Surface, { dockOwnerLine, type OwnerBox } from './Surface.svelte';
   import { backUrl } from './theme';
   import { touchZoom } from './touchZoom';
   import ZoomControl from './ZoomControl.svelte';
@@ -276,12 +278,16 @@
     return faceOf(card)?.size ?? 'std';
   }
 
-  // The pack index names the scenario in the top bar's crumb.
+  // The pack index names the scenario in the top bar's crumb, and the modular sets set aside whole.
   let index = $state.raw<Index | null>(null);
   loadIndex().then(
     (loaded) => (index = loaded),
-    // Without names, the top bar shows no crumb.
+    // Without names, the top bar shows no crumb, and the sets go by the server's English labels.
     () => {},
+  );
+  // The encounter sets' names in the viewer's language, as the lobby shows them.
+  const setNames: SetNames = $derived(
+    new Map(index?.sets.map((set) => [set.code, localizedName(set, lang)]) ?? []),
   );
 
   const cards = $derived(view.table?.cards ?? []);
@@ -535,7 +541,7 @@
 
   /** The frames around each owner's deck and discard pile, named after their owner. */
   const owners = $derived.by(() => {
-    const chips = chipsByFrame(drawnFrames, piles);
+    const chips = chipsByFrame(drawnFrames, piles, setNames);
     return drawnFrames.map((frame, i): OwnerBox => {
       const outOfPlay = chips[i] ?? [];
       const { name: ownerName, color } = ownerLook(view, frame.owner);
@@ -544,6 +550,10 @@
       const avatar = frameAvatar(frame);
       if (avatar !== undefined) {
         owner.avatar = avatar;
+      }
+      const line = dockView === null ? undefined : dockLines.get(frameItemId(frame));
+      if (line !== undefined && line.columns < outOfPlay.length) {
+        owner.chipColumns = line.columns;
       }
       // Only a seated deck has a hand: neither the villain nor an empty seat.
       const deck = seatDeck(view, frame.owner);
@@ -741,24 +751,34 @@
   const wrapWidth = $derived.by(() =>
     visibleWidth > 0 ? (visibleWidth - 2 * SCROLL_PADDING) / zoom : Number.POSITIVE_INFINITY,
   );
-  // How far right of its frame's left edge each owner line reaches, by frame id (Surface.svelte):
-  // a frame takes as much room in its row when its line is wider. Every frame shows an avatar but
-  // a scenario deck's, which shows its name (frameAvatar).
-  const lineWidths = $derived.by(() => {
+  // How each owner line is laid out, by frame id (Surface.svelte): its width pushes the next frame
+  // or pile past it (and a frame among the cards takes it), its row keeps as much more room above
+  // it when its chips wrap onto several lines, at the wrap width; the row's cards start past its
+  // frames alone (dockLayout.ts). Every frame shows an avatar but a scenario deck's, which shows its
+  // name (frameAvatar).
+  const dockLines = $derived.by(() => {
     const frames = ownerFrames(piledInPlay);
     const chips = chipsByFrame(frames, piles);
     return new Map(
       frames.map((frame, i) => {
         const line = { avatar: frame.label === undefined, chips: chips[i]?.length ?? 0 };
-        return [frameItemId(frame), ownerLineWidth(line, zoom)];
+        return [frameItemId(frame), dockOwnerLine(line, zoom, wrapWidth)];
       }),
     );
   });
-  const dockView: DockLayout | null = $derived(
-    dockMode
-      ? dockLayout({ items: dockTableItems, rows: dockShownRows, seatRows, wrapWidth, lineWidths })
-      : null,
-  );
+  const lineWidths = $derived(new Map([...dockLines].map(([id, line]) => [id, line.width])));
+  const lineRises = $derived(new Map([...dockLines].map(([id, line]) => [id, line.rise])));
+  // What the table is laid out from in dock mode, the drop's preview (previewView) included: both
+  // layouts must agree on everything but the dragged card, or the shifts would move what stays.
+  const dockInput: DockLayoutInput = $derived({
+    items: dockTableItems,
+    rows: dockShownRows,
+    seatRows,
+    wrapWidth,
+    lineWidths,
+    lineRises,
+  });
+  const dockView: DockLayout | null = $derived(dockMode ? dockLayout(dockInput) : null);
   /** Where every layer draws a point of the table, and reads one back: the one map of the table. */
   const tableMap: TableMap = $derived(dockView ?? tableMapOf(rowMap));
 
@@ -776,14 +796,7 @@
   const dockPreview = $derived(fedPreview?.view === view ? fedPreview.preview : null);
   const previewView: DockLayout | null = $derived(
     dockView !== null && dockPreview !== null
-      ? dockLayout({
-          items: dockTableItems,
-          rows: dockShownRows,
-          seatRows,
-          wrapWidth,
-          lineWidths,
-          preview: dockPreview,
-        })
+      ? dockLayout({ ...dockInput, preview: dockPreview })
       : null,
   );
   /** The layout the table shows, the preview's while there is one. */
@@ -3005,6 +3018,7 @@
       <CardBox
         box={shownBox}
         {view}
+        {setNames}
         {facesOf}
         {englishName}
         {sizeOf}

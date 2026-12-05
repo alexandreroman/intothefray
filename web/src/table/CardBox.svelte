@@ -45,7 +45,7 @@
     type ShownBox,
     type TileAction,
   } from './boxes';
-  import type { ActionItem } from './actions';
+  import type { ActionItem, SetNames } from './actions';
   import CardFace from './CardFace.svelte';
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';
@@ -59,6 +59,7 @@
   let {
     box,
     view,
+    setNames,
     facesOf,
     englishName,
     sizeOf,
@@ -71,6 +72,8 @@
   }: {
     box: ShownBox;
     view: View;
+    /** The encounter sets' names in the viewer's language: a modular set set aside whole goes by its set's. */
+    setNames?: SetNames;
     /** Every face of a card, from the catalog; none while it loads. */
     facesOf: (card: CardView) => PackFace[];
     /** The English name of a card's face, which the filter matches too; undefined while unknown. */
@@ -218,7 +221,7 @@
    * reads which one: "Your Spider-Man deck" rather than "Your deck".
    */
   function boxPileLabel(pile: PileView): string {
-    const label = pileLabel(pile, view);
+    const label = pileLabel(pile, view, setNames);
     const hero = ownSeats(view).includes(pile.owner) ? seatHero(view, pile.owner) : '';
     return hero ? label.replace(/^Your /, `Your ${hero} `) : label;
   }

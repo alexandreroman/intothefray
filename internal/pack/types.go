@@ -293,6 +293,10 @@ type Scenario struct {
 	// as Kang's setup removes them from the game; their nemesis sets are set
 	// aside as usual.
 	NoObligations bool `json:"noObligations,omitempty"`
+	// ModularsAside sets each modular set the host picks aside in a pile of
+	// its own instead of the encounter deck, as The Hood's setup sets seven
+	// aside for the players to shuffle in one at a time.
+	ModularsAside bool `json:"modularsAside,omitempty"`
 	// Active is the key of the stage the active counter starts under; empty
 	// when the scenario has no active counter.
 	Active string `json:"active,omitempty"`

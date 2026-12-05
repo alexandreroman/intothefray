@@ -282,6 +282,18 @@ func TestScenarioCopiesNoObligations(t *testing.T) {
 	}
 }
 
+func TestScenarioCopiesModularsAside(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.ModularsAside = true
+
+	scenarios, _, _ := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if got := scenarios["core"][0]; !got.ModularsAside || got.SelfContained {
+		t.Errorf("got scenario %+v, want modularsAside copied, not self-contained", got)
+	}
+}
+
 func TestScenarioCopiesAreas(t *testing.T) {
 	f := newScenarioFixture(t)
 	def := rhinoDef()

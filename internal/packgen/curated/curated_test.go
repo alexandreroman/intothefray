@@ -437,6 +437,31 @@ func TestLoadReadsNoObligationsAndDifficultySetAside(t *testing.T) {
 	}
 }
 
+func TestLoadReadsModularsAside(t *testing.T) {
+	dir := t.TempDir()
+	scenarios := filepath.Join(dir, "scenarios")
+	if err := os.Mkdir(scenarios, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","modularsAside":true,"piles":[` + stageV + `],` + startV + `}`
+	if err := os.WriteFile(filepath.Join(scenarios, "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def := loaded.Scenarios[0]; !def.ModularsAside || def.NoObligations || def.SelfContained {
+		t.Errorf("got scenario %+v, want modularsAside alone set", def)
+	}
+}
+
+func TestLoadRejectsModularsAsideSelfContained(t *testing.T) {
+	wantScenarioError(t, `{"id":"x","villainSet":"x","selfContained":true,"modularsAside":true,`+
+		`"piles":[`+stageV+`],`+startV+`}`, "modularsAside needs a scenario that is not selfContained")
+}
+
 func TestLoadRejectsBadMainSchemes(t *testing.T) {
 	tests := []struct{ name, content, want string }{
 		{

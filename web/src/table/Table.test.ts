@@ -383,6 +383,51 @@ describe('Table', () => {
     expect(within(box).getAllByRole('listitem')).toHaveLength(2);
   });
 
+  it("gives each of The Hood's modular sets set aside a chip, named as the lobby names it", async () => {
+    cardLang.current = 'fr';
+    vi.mocked(loadIndex).mockResolvedValue({
+      ...INDEX,
+      sets: INDEX.sets.map((set) =>
+        set.code === 'bomb_scare'
+          ? { ...set, localized: { fr: { name: 'Alerte à la bombe' } } }
+          : set,
+      ),
+    });
+    const view = withOutOfPlay(makeView());
+    view.table!.cards.push(card('b1', { code: '01001', owner: -1, zone: 'pile' }));
+    view.table!.piles.push(
+      pile('saside:bomb_scare', { kind: 'aside', count: 1, cards: ['b1'], label: 'Bomb Scare' }),
+      pile('saside:masters_of_evil', {
+        kind: 'aside',
+        count: 0,
+        cards: [],
+        label: 'Masters of Evil',
+      }),
+      pile('saside:unknown', { kind: 'aside', count: 2, cards: [], label: 'Unknown Set' }),
+    );
+    render(Table, { session: fakeSession(), view });
+    await catalogLoaded();
+
+    // After the scenario's own set-aside cards, in the view's order: the set in French, as the
+    // index has it; a set the index does not know by the server's label; an empty set, shuffled
+    // into the encounter deck already, has no chip.
+    await waitFor(() => {
+      expect(chipNames(-1)).toEqual([
+        'Victory display (2)',
+        'Set-aside cards (0): empty',
+        'Set-aside Alerte à la bombe cards (1)',
+        'Set-aside Unknown Set cards (2)',
+      ]);
+    });
+    expect(chip('saside:bomb_scare').dataset.tip).toBe('Set-aside Alerte à la bombe cards (1)');
+
+    await fireEvent.click(chip('saside:bomb_scare'));
+    const box = screen.getByRole('dialog', { name: 'Set-aside Alerte à la bombe cards, 1 card' });
+    expect(
+      within(box).getByRole('button', { name: 'Shuffle into the encounter deck' }),
+    ).toBeTruthy();
+  });
+
   it('shows no chip for an out-of-play pile the table does not have', async () => {
     render(Table, { session: fakeSession(), view: makeView() });
     await catalogLoaded();

@@ -2,6 +2,7 @@ import { TOP_BAR_HEIGHT } from '../lib/autoHide.svelte';
 import type { CardView, PileView, Point, Size } from '../lib/types';
 import {
   cardBox,
+  chipsByFrame,
   contentWidth,
   fanPositions,
   filledFanPositions,
@@ -249,6 +250,77 @@ describe('outOfPlayChips', () => {
     ]);
     // An area is the villain frame's: no player's frame shows it.
     expect(outOfPlayChips(0, withArea).map((chip) => chip.pile)).toEqual(['aside:p0']);
+  });
+
+  describe('with modular sets set aside whole (The Hood)', () => {
+    // As the view lists them: by id, so by set code.
+    const withSets = [
+      ...piles,
+      pile('saside:beasty_boys', { kind: 'aside', owner: -1, count: 9, label: 'Beasty Boys' }),
+      pile('saside:brothers_grimm', {
+        kind: 'aside',
+        owner: -1,
+        count: 0,
+        label: 'Brothers Grimm',
+      }),
+      pile('saside:crossfire_crew', {
+        kind: 'aside',
+        owner: -1,
+        count: 7,
+        label: 'Crossfire Crew',
+      }),
+    ];
+
+    it('gives each set a chip after the set-aside cards, in the order the view lists them', () => {
+      expect(outOfPlayChips(-1, withSets)).toEqual([
+        { pile: 'vic', kind: 'victory', label: 'Victory display', count: 0 },
+        { pile: 'saside', kind: 'aside', label: 'Set-aside cards', count: 5 },
+        {
+          pile: 'saside:beasty_boys',
+          kind: 'aside',
+          label: 'Set-aside Beasty Boys cards',
+          count: 9,
+        },
+        {
+          pile: 'saside:crossfire_crew',
+          kind: 'aside',
+          label: 'Set-aside Crossfire Crew cards',
+          count: 7,
+        },
+      ]);
+    });
+
+    it("leaves out a set's chip once its pile is empty: the set is in the encounter deck", () => {
+      const ids = outOfPlayChips(-1, withSets).map((chip) => chip.pile);
+      expect(ids).not.toContain('saside:brothers_grimm');
+      // The scenario's own set-aside cards keep their chip, empty or not.
+      const empty = withSets.map((p) => (p.id === 'saside' ? { ...p, count: 0 } : p));
+      expect(outOfPlayChips(-1, empty).map((chip) => chip.pile)).toContain('saside');
+    });
+
+    it('names a set in the language of the pack index, else by the label the server gives', () => {
+      const setNames = new Map([['crossfire_crew', "L'équipe de Crossfire"]]);
+      expect(outOfPlayChips(-1, withSets, setNames).map((chip) => chip.label)).toEqual([
+        'Victory display',
+        'Set-aside cards',
+        'Set-aside Beasty Boys cards',
+        "Set-aside L'équipe de Crossfire cards",
+      ]);
+    });
+
+    it('puts them on the first villain frame only', () => {
+      const frames = [
+        { owner: -1, x: -10, y: 20, w: 262, h: 177 },
+        { owner: -1, label: 'Hydra Patrol', x: 300, y: 20, w: 132, h: 177 },
+        { owner: 0, x: -10, y: 460, w: 262, h: 177 },
+      ];
+      const chips = chipsByFrame(frames, withSets).map((line) => line.map((chip) => chip.pile));
+      expect(chips).toEqual([
+        ['vic', 'saside', 'saside:beasty_boys', 'saside:crossfire_crew'],
+        [],
+        ['aside:p0'],
+      ]);
+    });
   });
 
   it("gives a player their own set-aside cards, and nobody else's", () => {

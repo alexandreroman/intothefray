@@ -1981,5 +1981,69 @@
         "24070"
       ]
     }
+  ],
+  "scenarios": [
+    {
+      "id": "the_hood",
+      "name": "The Hood",
+      "pack": "hood",
+      "villainSet": "the_hood",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "24001",
+            "24002",
+            "24003"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "24004",
+            "24005",
+            "24006"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "24004",
+              "face": 0
+            },
+            "villain": {
+              "card": "24002",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "24004",
+              "face": 0
+            },
+            "villain": {
+              "card": "24001",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "streets_of_mayhem",
+        "brothers_grimm",
+        "ransacked_armory",
+        "state_of_emergency",
+        "beasty_boys",
+        "mister_hyde",
+        "sinister_syndicate"
+      ],
+      "modularsAside": true
+    }
   ]
 }

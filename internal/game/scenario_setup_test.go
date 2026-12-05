@@ -839,3 +839,219 @@ func TestConfigRejectsDifficultySetAsideSetAsModular(t *testing.T) {
 		}
 	}
 }
+
+// hoodModulars are seven modular sets of The Hood's pack, as a lobby lists
+// them for its 1A: "Choose 7 modular encounter sets and set them aside".
+var hoodModulars = []string{
+	"beasty_boys", "brothers_grimm", "crossfire_crew", "mister_hyde",
+	"ransacked_armory", "sinister_syndicate", "state_of_emergency",
+}
+
+// hoodGame returns a started game of The Hood, from the embedded packs, for
+// one Spider-Man player, "h", with the given modular, Standard and Expert sets.
+func hoodGame(t *testing.T, difficulty pack.Difficulty, modulars []string, standard, expert string) *doFixture {
+	t.Helper()
+	cfg := LobbyConfig{
+		Scenario:   "the_hood",
+		Difficulty: difficulty,
+		Standard:   standard,
+		Expert:     expert,
+		Modulars:   slices.Clone(modulars),
+	}
+	return startedWith(t, cfg, spiderManDeck(t, packstest.Catalog(t)))
+}
+
+// encounterCodesOf returns the sorted codes of the encounter deck's cards
+// that belong to one of the given sets.
+func encounterCodesOf(t *testing.T, cat *pack.Catalog, table *Table, sets ...string) []string {
+	t.Helper()
+	inSets := map[string]bool{}
+	for _, code := range setCodes(t, cat, nil, sets...) {
+		inSets[code] = true
+	}
+	var codes []string
+	for _, code := range codesOf(table, table.Piles[PileEncounter].Cards) {
+		if inSets[code] {
+			codes = append(codes, code)
+		}
+	}
+	return codes
+}
+
+// TestHoodSetsEachModularSetAside checks The Hood's Standard setup: The Hood
+// (I) and Making Connections 1A on their stages, each of the seven modular
+// sets whole on a set-aside pile of its own, labelled with its name, and none
+// of their cards in the encounter deck, which holds the other villain-set
+// cards and those of Standard II, whose Formidable Foe starts in play.
+func TestHoodSetsEachModularSetAside(t *testing.T) {
+	f := hoodGame(t, pack.Standard, hoodModulars, "standard_ii", "")
+	table := f.g.Table
+	stages := []string{"24001", "24002", "24003", "24004", "24005", "24006"}
+
+	for key, want := range map[string]string{pileKeyVillain: "24001", pileKeyScheme: "24004"} {
+		if c := table.Cards[table.stage(key).Current]; c.Code != want || c.Face != 0 {
+			t.Errorf("stage %s shows %s face %d, want %s face 0", key, c.Code, c.Face, want)
+		}
+	}
+
+	for _, setCode := range hoodModulars {
+		set, _ := f.cat.Set(setCode)
+		pile := table.Piles[modularAsideID(setCode)]
+		if pile == nil {
+			t.Errorf("no set-aside pile for %s", setCode)
+			continue
+		}
+		if pile.Kind != KindAside || pile.Owner != NoOwner || pile.Label != set.Name ||
+			pile.X != outOfPlayX || pile.Y != rowY(villainRow) {
+			t.Errorf("pile %s = %+v, want a set-aside pile of nobody labelled %q with the scenario's",
+				pile.ID, pile, set.Name)
+		}
+		if got, want := codesOf(table, pile.Cards), setCodes(t, f.cat, nil, setCode); !slices.Equal(got, want) {
+			t.Errorf("pile %s holds %v, want every copy of the set %v", pile.ID, got, want)
+		}
+		for _, id := range pile.Cards {
+			if home := table.Cards[id].Home; home != PileEncounter {
+				t.Errorf("card %s of %s is at home in %q, want the encounter deck", id, setCode, home)
+			}
+		}
+	}
+
+	if got := encounterCodesOf(t, f.cat, table, hoodModulars...); len(got) != 0 {
+		t.Errorf("the encounter deck holds modular cards %v, want none", got)
+	}
+	villainSet := setCodes(t, f.cat, stages, "the_hood")
+	if got := encounterCodesOf(t, f.cat, table, "the_hood"); !slices.Equal(got, villainSet) {
+		t.Errorf("the encounter deck holds villain-set cards %v, want %v", got, villainSet)
+	}
+	const formidableFoe = "24049"
+	standardII := setCodes(t, f.cat, []string{formidableFoe}, "standard_ii")
+	if got := encounterCodesOf(t, f.cat, table, "standard_ii"); !slices.Equal(got, standardII) {
+		t.Errorf("the encounter deck holds Standard II cards %v, want %v", got, standardII)
+	}
+	if c := cardWithCode(t, table, formidableFoe); c.Zone != ZoneTable || c.Face != 0 {
+		t.Errorf("Formidable Foe = %+v, want it in play on its face 0", c)
+	}
+	checkIntegrity(t, table)
+}
+
+// TestHoodExpertStartsOnTheHoodII checks that The Hood's Expert setup puts
+// The Hood (II) on the villain stage, its modular sets still set aside.
+func TestHoodExpertStartsOnTheHoodII(t *testing.T) {
+	f := hoodGame(t, pack.Expert, hoodModulars, "standard", "expert")
+	table := f.g.Table
+
+	if c := table.Cards[table.stage(pileKeyVillain).Current]; c.Code != "24002" || c.Face != 0 {
+		t.Errorf("villain stage shows %s face %d, want 24002 face 0", c.Code, c.Face)
+	}
+	for _, setCode := range hoodModulars {
+		if pile := table.Piles[modularAsideID(setCode)]; pile == nil || len(pile.Cards) == 0 {
+			t.Errorf("set-aside pile of %s = %+v, want the set's cards", setCode, pile)
+		}
+	}
+	checkIntegrity(t, table)
+}
+
+// TestShuffleInModularSetAside shuffles one set-aside modular set into the
+// encounter deck, leaving the others aside, and puts a card back on its pile
+// by hand.
+func TestShuffleInModularSetAside(t *testing.T) {
+	f := hoodGame(t, pack.Standard, hoodModulars, "standard", "")
+	table := f.g.Table
+	beastyBoys := modularAsideID("beasty_boys")
+	encounterCount := len(table.Piles[PileEncounter].Cards)
+	moving := len(table.Piles[beastyBoys].Cards)
+
+	f.mustDo(t, "h", Action{Kind: ActShuffleIn, Pile: beastyBoys}, at(1))
+
+	if got := table.Piles[beastyBoys].Cards; len(got) != 0 {
+		t.Errorf("pile %s = %v, want it empty", beastyBoys, got)
+	}
+	if got := len(table.Piles[PileEncounter].Cards); got != encounterCount+moving {
+		t.Errorf("the encounter deck holds %d cards, want %d", got, encounterCount+moving)
+	}
+	beastyBoysCodes := setCodes(t, f.cat, nil, "beasty_boys")
+	if got := encounterCodesOf(t, f.cat, table, "beasty_boys"); !slices.Equal(got, beastyBoysCodes) {
+		t.Errorf("the encounter deck holds Beasty Boys cards %v, want %v", got, beastyBoysCodes)
+	}
+	if got := encounterCodesOf(t, f.cat, table, hoodModulars[1:]...); len(got) != 0 {
+		t.Errorf("the encounter deck holds the other modular cards %v, want none", got)
+	}
+	if got, want := f.lastLog().Text, "shuffled the set-aside Beasty Boys cards into the encounter deck"; got != want {
+		t.Errorf("log = %q, want %q", got, want)
+	}
+
+	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
+	revealed := table.revealedOn(PileEncounter)[0].ID
+	f.mustDo(t, "h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
+	if got := table.Piles[beastyBoys].Cards; !slices.Equal(got, []string{revealed}) {
+		t.Errorf("pile %s = %v, want [%s]", beastyBoys, got, revealed)
+	}
+	checkIntegrity(t, table)
+}
+
+// TestUndoSkipsShuffleInModularSetAside checks that the shuffle-in of a
+// set-aside modular set is a shuffle like any other: never undone, since
+// undoing it would bring back an order a player may have seen (see perform).
+func TestUndoSkipsShuffleInModularSetAside(t *testing.T) {
+	f := hoodGame(t, pack.Standard, hoodModulars, "standard", "")
+	beastyBoys := modularAsideID("beasty_boys")
+	f.mustDo(t, "h", Action{Kind: ActShuffleIn, Pile: beastyBoys}, at(1))
+	after := mustJSON(t, f.g.Table)
+
+	err := f.do("h", Action{Kind: ActUndo}, at(2))
+
+	if !errors.Is(err, ErrInvalid) {
+		t.Errorf("undo = %v, want nothing to undo", err)
+	}
+	if got := mustJSON(t, f.g.Table); got != after {
+		t.Error("the refused undo changed the table")
+	}
+	if got := f.g.Table.Piles[beastyBoys].Cards; len(got) != 0 {
+		t.Errorf("pile %s = %v, want it still empty", beastyBoys, got)
+	}
+}
+
+// TestModularsAsideKeepSetupCardsAside checks a modular set set aside whole
+// with its Setup card, the Power Stone, which does not start in play, and one
+// with cards it sets aside itself, Dreadpool's, which go to the scenario's
+// set-aside pile as in any other scenario.
+func TestModularsAsideKeepSetupCardsAside(t *testing.T) {
+	f := hoodGame(t, pack.Standard, []string{"power_stone", "dreadpool"}, "standard", "")
+	table := f.g.Table
+	set, _ := f.cat.Set("dreadpool")
+	dreadpoolAside := set.SetAside
+
+	if got, want := codesOf(table, table.Piles[modularAsideID("power_stone")].Cards),
+		setCodes(t, f.cat, nil, "power_stone"); !slices.Equal(got, want) {
+		t.Errorf("Power Stone pile holds %v, want every copy of the set %v", got, want)
+	}
+	if got, want := codesOf(table, table.Piles[modularAsideID("dreadpool")].Cards),
+		setCodes(t, f.cat, dreadpoolAside, "dreadpool"); !slices.Equal(got, want) {
+		t.Errorf("Dreadpool pile holds %v, want the set but its set-aside cards %v", got, want)
+	}
+	aside := codesOf(table, table.Piles[PileScenarioAside].Cards)
+	for _, code := range dreadpoolAside {
+		if !slices.Contains(aside, code) {
+			t.Errorf("Dreadpool's set-aside card %s is not on the scenario's set-aside pile %v", code, aside)
+		}
+	}
+	checkIntegrity(t, table)
+}
+
+// TestModularSetsJoinTheDeckWithoutModularsAside checks that a scenario
+// without modularsAside shuffles its modular sets into the encounter deck,
+// with no set-aside pile of their own.
+func TestModularSetsJoinTheDeckWithoutModularsAside(t *testing.T) {
+	f := newDoFixture(t)
+	table := f.g.Table
+
+	for id := range table.Piles {
+		if strings.HasPrefix(id, modularAsidePrefix) {
+			t.Errorf("Rhino has the modular set-aside pile %s", id)
+		}
+	}
+	bombScare := setCodes(t, f.cat, nil, "bomb_scare")
+	if got := encounterCodesOf(t, f.cat, table, "bomb_scare"); !slices.Equal(got, bombScare) {
+		t.Errorf("the encounter deck holds Bomb Scare cards %v, want %v", got, bombScare)
+	}
+}

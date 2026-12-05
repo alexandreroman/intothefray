@@ -32,6 +32,7 @@ export const PILE_SCENARIO_ASIDE = 'saside';
 const SIDE_DECK_PREFIX = 'side:';
 const SCENARIO_ENCOUNTER_PREFIX = 'enc:';
 const SCENARIO_DECK_PREFIX = 'sdeck:';
+const MODULAR_ASIDE_PREFIX = 'saside:';
 
 /** Whether the pile id is a side deck's: "side:p0:1". */
 export function isSideDeckId(pile: string): boolean {
@@ -41,6 +42,14 @@ export function isSideDeckId(pile: string): boolean {
 /** Whether the pile id is a scenario deck's: "enc:wrecker" or "sdeck:weapons". */
 export function isScenarioDeckId(pile: string): boolean {
   return pile.startsWith(SCENARIO_ENCOUNTER_PREFIX) || pile.startsWith(SCENARIO_DECK_PREFIX);
+}
+
+/**
+ * The modular set a pile of that id holds, set aside whole until it is shuffled into the
+ * encounter deck (The Hood): "beasty_boys" for "saside:beasty_boys"; null for any other pile.
+ */
+export function modularAsideSet(pile: string): string | null {
+  return pile.startsWith(MODULAR_ASIDE_PREFIX) ? pile.slice(MODULAR_ASIDE_PREFIX.length) : null;
 }
 
 /** The id of the seat's deck: "deck:p1". */

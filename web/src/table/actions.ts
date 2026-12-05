@@ -16,6 +16,7 @@ import {
   discardId,
   isScenarioDeckId,
   isSideDeckId,
+  modularAsideSet,
   ownSeats,
   PILE_ENCOUNTER,
   PILE_ENCOUNTER_DISCARD,
@@ -1079,11 +1080,18 @@ export function sideLabel(pile: PileView): string {
   return pile.label ?? 'side';
 }
 
+/** The names of the encounter sets in the viewer's language (the pack index's), by set code. */
+export type SetNames = ReadonlyMap<string, string>;
+
+const NO_SET_NAMES: SetNames = new Map();
+
 /**
  * A pile's name without its owner: "Deck", "Encounter discard", a side pile after its side deck
- * ("Invocation deck"), a scenario pile after its deck ("Wrecker discard").
+ * ("Invocation deck"), a scenario pile after its deck ("Wrecker discard"), a modular set set aside
+ * whole after its set ("Set-aside Beasty Boys cards"), named as `setNames` has it, else as the
+ * server labels it.
  */
-export function pileName(pile: PileView): string {
+export function pileName(pile: PileView, setNames: SetNames = NO_SET_NAMES): string {
   switch (pile.kind) {
     case 'deck':
       return 'Deck';
@@ -1105,8 +1113,13 @@ export function pileName(pile: PileView): string {
       return 'Victory display';
     case 'scenarioArea':
       return pile.label ?? 'Scenario area';
-    case 'aside':
-      return 'Set-aside cards';
+    case 'aside': {
+      const set = modularAsideSet(pile.id);
+      if (set === null) {
+        return 'Set-aside cards';
+      }
+      return `Set-aside ${setNames.get(set) ?? pile.label ?? set} cards`;
+    }
   }
 }
 

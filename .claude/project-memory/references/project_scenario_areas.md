@@ -16,8 +16,9 @@ type: project
   [[project_discard_destinations]]. History names the pile by its label.
 - Each area is a chip with a star icon on the villain's frame, before
   the victory display chip: areas (by label), Victory display, Set-aside
-  cards. "Move to" lists the areas in the same place, before "Victory
-  display". Chips take no drops, like every out-of-play chip.
+  cards, then the set-aside modular sets (The Hood). "Move to" lists
+  the areas in the same place, before "Victory display". Chips take
+  no drops, like every out-of-play chip.
 - The label is curated in English and shown untranslated, as scenario
   deck and pile labels are.
 

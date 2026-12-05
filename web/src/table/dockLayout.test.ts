@@ -518,20 +518,27 @@ describe('dockLayout', () => {
   });
 });
 
-describe('an owner line wider than its frame in dock mode', () => {
-  // The villain's row of a Crossbones game: the encounter frame (−10..252, drawn −6..151.2), the
-  // Experimental Weapons frame 40 past it (292..424, drawn 175.2..254.4) and the villain at 474.
-  // At a zoom of 0.558, the villain's line (its avatar, Victory and Set-aside chips) is drawn 217
-  // wide from the frame's left edge, to 211, past the frame's 157.2 and over the next frame.
-  const CROSSBONES: DockItem[] = [
-    frame('encounter', -10, 20, 262, 177),
-    pile('deck', 0, 30, { anchor: 'encounter' }),
-    pile('discard', 130, 30, { anchor: 'encounter' }),
-    frame('weapons', 292, 20, 132, 177),
-    pile('weapons-deck', 302, 30, { anchor: 'weapons' }),
-    card('villain', 474, 30),
-  ];
+// The villain's row of a Crossbones game: the encounter frame (−10..252, drawn −6..151.2), the
+// Experimental Weapons frame 40 past it (292..424, drawn 175.2..254.4) and the villain at 474.
+// At a zoom of 0.558, the villain's line (its avatar, Victory and Set-aside chips) is drawn 217
+// wide from the frame's left edge, to 211, past the frame's 157.2 and over the next frame.
+const CROSSBONES: DockItem[] = [
+  frame('encounter', -10, 20, 262, 177),
+  pile('deck', 0, 30, { anchor: 'encounter' }),
+  pile('discard', 130, 30, { anchor: 'encounter' }),
+  frame('weapons', 292, 20, 132, 177),
+  pile('weapons-deck', 302, 30, { anchor: 'weapons' }),
+  card('villain', 474, 30),
+];
 
+// A scenario deck after Alex's identity, drawn 120 wide, and a card after it.
+const CREW: DockItem[] = [
+  frame('crew', 460, 460, 200, 132),
+  pile('crew-deck', 470, 470, { w: 80, h: 112, anchor: 'crew' }),
+  card('after', 700, 470),
+];
+
+describe('an owner line wider than its frame in dock mode', () => {
   function crossbones(lineWidths?: Map<string, number>): DockLayoutInput {
     return { items: CROSSBONES, rows: [0], wrapWidth: 1000, ...ROOMS, lineWidths };
   }
@@ -547,7 +554,7 @@ describe('an owner line wider than its frame in dock mode', () => {
   it("starts the next frame on the first half column past the line's end and a gap", () => {
     const layout = dockLayout(crossbones(new Map([['encounter', 217]])));
 
-    // The encounter frame takes the line's 217, to 211; a 24 gap: 235, on the half column 267.6.
+    // The encounter line reaches 211; a 24 gap: 235, on the half column 267.6.
     expectBox(layout.itemBox('encounter'), { x: -6, y: 22, w: 157.2, h: 106.2 });
     expectBox(layout.itemBox('discard'), cardAt(78, 28));
     expectBox(layout.itemBox('weapons'), { x: 267.6, y: 22, w: 79.2, h: 106.2 });
@@ -563,29 +570,147 @@ describe('an owner line wider than its frame in dock mode', () => {
     expect(layout.width).toBeCloseTo(562.8, 6);
   });
 
-  it("starts a row's units past its last frame's line", () => {
-    // Alex's frame (−6..151.2) with a line 200 wide, to 194: the identity on the first half column
-    // past 194 + 24 = 218, 222, rather than 176.4.
-    const layout = dockLayout(playerRow(0, 1000, { lineWidths: new Map([['frame', 200]]) }));
+  it("starts a row's units past its frames alone, the line above them over no card", () => {
+    // Alex's frame (−6..151.2) with a line 400 wide, to 394: the identity on the first half column
+    // past the frame and a gap, 176.4, as without it; the empty slot after it (267.6..334.8).
+    const layout = dockLayout(playerRow(0, 1000, { lineWidths: new Map([['frame', 400]]) }));
 
-    expectBox(layout.itemBox('identity'), cardAt(222, 28));
-    expect(layout.width).toBeGreaterThanOrEqual(194);
+    expectBox(layout.itemBox('identity'), cardAt(176.4, 28));
+    expect(layout.indent(1)).toBeCloseTo(176.4, 6);
+    // The layout still reaches as far as the line.
+    expect(layout.width).toBeCloseTo(394, 6);
   });
 
   it('gives a frame flowing among the units as many half columns as its line needs', () => {
     // A scenario deck after a card: drawn 120 wide, its line 200: five half columns (4.39), so the
     // card after it starts 228 past it.
     const layout = dockLayout({
-      items: [
-        ...PLAYER_PILES,
-        frame('crew', 460, 460, 200, 132),
-        pile('crew-deck', 470, 470, { w: 80, h: 112, anchor: 'crew' }),
-        card('after', 700, 470),
-      ],
+      items: [...PLAYER_PILES, ...CREW],
       rows: [1],
       wrapWidth: 1000,
       ...ROOMS,
       lineWidths: new Map([['crew', 200]]),
+    });
+
+    expectBox(layout.itemBox('crew'), { x: 267.6, y: 28, w: 120, h: 79.2 });
+    expectBox(layout.itemBox('after'), cardAt(495.6, 28));
+  });
+});
+
+describe('an owner line wider than its frame over a frame among the units', () => {
+  // The villain's row: the encounter frame (−10..252, drawn −6..151.2) with a line 400 wide, to
+  // 394; the villain at 300, a scenario deck's frame at 460 (drawn 120 wide) and a card at 700.
+  const layout = () =>
+    dockLayout({
+      items: [
+        frame('encounter', -10, 20, 262, 177),
+        pile('deck', 0, 30, { anchor: 'encounter' }),
+        pile('discard', 130, 30, { anchor: 'encounter' }),
+        card('villain', 300, 30),
+        frame('crew', 460, 20, 200, 132),
+        pile('crew-deck', 470, 30, { w: 80, h: 112, anchor: 'crew' }),
+        card('after', 700, 30),
+      ],
+      rows: [0],
+      wrapWidth: 1000,
+      ...ROOMS,
+      lineWidths: new Map([['encounter', 400]]),
+    });
+
+  it('starts the cards past the frame alone, and the frame past the line', () => {
+    // The villain on the first half column past the frame and a gap, 176.4; the deck's frame not on
+    // the next one, 267.6, under the line, but on the first past 394 + 24 = 418: 450, three half
+    // columns wide; the card after it at 586.8.
+    expectBox(layout().itemBox('villain'), cardAt(176.4, 28));
+    expectBox(layout().itemBox('crew'), { x: 450, y: 28, w: 120, h: 79.2 });
+    expectBox(layout().itemBox('crew-deck'), { x: 456, y: 34, w: 48, h: 67.2 });
+    expectBox(layout().itemBox('after'), cardAt(586.8, 28));
+  });
+
+  it('maps the drops and the points of the pushed frame consistently', () => {
+    // Past the villain's middle, before the frame: (412 + 460) / 2 − 56 = 380.
+    expect(layout().insertAt({ x: 300, y: 60 }, 112)).toEqual({ x: 380, y: 30 });
+    expectPoint(layout().toDisplay({ x: 460, y: 20 }), { x: 450, y: 28 });
+    expectPoint(layout().toTable({ x: 450, y: 28 }), { x: 460, y: 20 });
+  });
+});
+
+describe('an owner line whose chips wrap in dock mode', () => {
+  it("lowers its row by the rise of its frame's line, the line rising into the room kept", () => {
+    // Alex's row at the top (10 of name room): the frame at y 22, the identity 28 (frame inset 6).
+    const flat = dockLayout(playerRow(0, 1000));
+    // A line one line of chips higher (26 drawn units at 100 %) keeps 26 more above the row.
+    const risen = dockLayout(playerRow(0, 1000, { lineRises: new Map([['frame', 26]]) }));
+
+    expectBox(flat.itemBox('frame'), { x: -6, y: 22, w: 157.2, h: 106.2 });
+    expectBox(risen.itemBox('frame'), { x: -6, y: 48, w: 157.2, h: 106.2 });
+    expectBox(risen.itemBox('identity'), cardAt(176.4, 54));
+    expect(risen.rowHeight(1)).toBeCloseTo((flat.rowHeight(1) ?? 0) + 26, 6);
+    // A point of the row is drawn as much lower, and read back.
+    expectPoint(risen.toDisplay({ x: 300, y: 470 }), { x: 176.4, y: 54 });
+    expectPoint(risen.toTable({ x: 176.4, y: 54 }), { x: 300, y: 470 });
+  });
+
+  it('leaves a row alone for the rise of a frame that is not among its leading frames', () => {
+    const layout = dockLayout(playerRow(0, 1000, { lineRises: new Map([['elsewhere', 26]]) }));
+
+    expectBox(layout.itemBox('frame'), { x: -6, y: 22, w: 157.2, h: 106.2 });
+  });
+
+  it("starts a row's units past its frame alone, its wrapped line standing over no card", () => {
+    // Alex's frame (−6..151.2) with chips on two lines 480 wide, to 474: the identity on the first
+    // half column past the frame and a gap, 176.4, as without them; c1 next to it, 267.6, still on
+    // the first line of a 500 wrap width, and the empty slot after it (358.8..426).
+    const layout = dockLayout(
+      playerRow(1, 500, {
+        lineWidths: new Map([['frame', 480]]),
+        lineRises: new Map([['frame', 26]]),
+      }),
+    );
+
+    expectBox(layout.itemBox('identity'), cardAt(176.4, 54));
+    expectBox(layout.itemBox('c1'), cardAt(267.6, 54));
+    expect(layout.indent(1)).toBeCloseTo(176.4, 6);
+    // The layout still reaches as far as the chips.
+    expect(layout.width).toBeCloseTo(474, 6);
+    // A drop between the frame's right edge (252) and the identity goes before it, 276 − 56 = 220;
+    // one past the identity's middle (210), before c1: (412 + 452) / 2 − 56 = 376, to 380; one past
+    // c1's middle (301.2), after it, 40 past its right edge: 604, to 610. All at the row's card y.
+    expect(layout.insertAt({ x: 160, y: 80 }, 112)).toEqual({ x: 220, y: 470 });
+    expect(layout.insertAt({ x: 250, y: 80 }, 112)).toEqual({ x: 380, y: 470 });
+    expect(layout.insertAt({ x: 330, y: 80 }, 112)).toEqual({ x: 610, y: 470 });
+    // The cards' corners are read back where they lie.
+    expectPoint(layout.toTable({ x: 176.4, y: 54 }), { x: 300, y: 470 });
+    expectPoint(layout.toTable({ x: 267.6, y: 54 }), { x: 452, y: 470 });
+  });
+
+  it('still starts the next frame past a wrapped line, whose lowest chips its line would meet', () => {
+    // The Crossbones row: the encounter frame's line 217 wide on two lines pushes the weapons frame
+    // to 267.6 as on one line; the villain goes past the weapons frame, 404.4.
+    const layout = dockLayout({
+      items: CROSSBONES,
+      rows: [0],
+      wrapWidth: 1000,
+      ...ROOMS,
+      lineWidths: new Map([['encounter', 217]]),
+      lineRises: new Map([['encounter', 26]]),
+    });
+
+    expectBox(layout.itemBox('weapons'), { x: 267.6, y: 48, w: 79.2, h: 106.2 });
+    expectBox(layout.itemBox('villain'), cardAt(404.4, 54));
+  });
+
+  it('gives a frame flowing among the units its whole line even when it wraps, with no room kept above', () => {
+    // The scenario deck after a card, its line 200 on two lines: the row keeps no room above its
+    // lines for a unit's chips, so the deck takes five half columns as on one line, and the card
+    // after it starts at 495.6.
+    const layout = dockLayout({
+      items: [...PLAYER_PILES, ...CREW],
+      rows: [1],
+      wrapWidth: 1000,
+      ...ROOMS,
+      lineWidths: new Map([['crew', 200]]),
+      lineRises: new Map([['crew', 26]]),
     });
 
     expectBox(layout.itemBox('crew'), { x: 267.6, y: 28, w: 120, h: 79.2 });

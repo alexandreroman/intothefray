@@ -875,8 +875,16 @@
       "name": "The Hood",
       "pack": "hood",
       "image": "https://img.intothefray.xyz/cards/en/24001.ba906996704b.avif",
-      "supported": false,
-      "recommended": []
+      "supported": true,
+      "recommended": [
+        "streets_of_mayhem",
+        "brothers_grimm",
+        "ransacked_armory",
+        "state_of_emergency",
+        "beasty_boys",
+        "mister_hyde",
+        "sinister_syndicate"
+      ]
     },
     {
       "id": "sandman",

@@ -21,7 +21,8 @@ func topCount(n int) string {
 // adds the deck's hero: "their Spider-Man deck", "Alex's Spider-Man deck". A
 // side pile goes by its label: "their Invocation deck", "Alex's Doctor Strange
 // Invocation discard pile". A scenario area goes by its label alone: "The
-// Collection". The client parses these names (narratedName in
+// Collection"; a modular set set aside whole by its set's name: "the set-aside
+// Beasty Boys cards". The client parses these names (narratedName in
 // web/src/table/animate.ts), and matches the verbs of the lines that name
 // them: a line starting "shuffled ", a line "put … at the bottom of " a pile
 // (a group's line ending with its card list in brackets, which the client
@@ -50,6 +51,11 @@ func (g *Game) pileName(who actor, id string) string {
 	case KindDiscard:
 		noun = "discard pile"
 	case KindAside:
+		// Past the scenario's own, a set-aside pile nobody owns holds a
+		// modular set set aside whole (see modularAsideID).
+		if pile.Owner == NoOwner {
+			return "the set-aside " + pile.Label + " cards"
+		}
 		noun = "set-aside cards"
 	case KindSideDeck:
 		noun = pile.Label + " deck"
