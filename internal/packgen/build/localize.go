@@ -244,6 +244,18 @@ func faceCodesOf(mc []marvelcdb.Card) map[string][]string {
 	return codes
 }
 
+// faceCodeSet returns the set of the face codes of faceCodes, which maps a
+// card code to the marvelcdb codes of its faces (see faceCodesOf).
+func faceCodeSet(faceCodes map[string][]string) map[string]bool {
+	set := make(map[string]bool)
+	for _, codes := range faceCodes {
+		for _, code := range codes {
+			set[code] = true
+		}
+	}
+	return set
+}
+
 // localizeIndex adds the French names of the packs, sets and scenarios of the
 // index, where they differ from English. A scenario is named after its villain
 // set, so it takes the French name of that set.
@@ -321,12 +333,7 @@ func checkCuratedNames(
 			setCodes[set.Code] = true
 		}
 	}
-	knownFaces := make(map[string]bool)
-	for _, codes := range faceCodes {
-		for _, code := range codes {
-			knownFaces[code] = true
-		}
-	}
+	knownFaces := faceCodeSet(faceCodes)
 
 	for _, lang := range slices.Sorted(maps.Keys(names)) {
 		if lang != french {

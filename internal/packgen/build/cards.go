@@ -124,12 +124,7 @@ func checkCardOverrides(
 	mc []marvelcdb.Card,
 	cb []cerebro.Card,
 ) error {
-	faceCodes := make(map[string]bool)
-	for _, codes := range faceCodesOf(mc) {
-		for _, code := range codes {
-			faceCodes[code] = true
-		}
-	}
+	faceCodes := faceCodeSet(faceCodesOf(mc))
 	cerebroIDs := cerebroIDsOf(cb)
 
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
