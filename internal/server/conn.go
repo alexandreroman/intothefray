@@ -34,8 +34,6 @@ const (
 	pingInterval = 30 * time.Second
 	pongTimeout  = readTimeout - pingInterval
 	writeTimeout = 60 * time.Second
-	// publishTimeout bounds telling the other instances about a change.
-	publishTimeout = 2 * time.Second
 )
 
 // errInvalidMessage reports a message that breaks the protocol.
@@ -611,7 +609,7 @@ func (s *Server) publish(ctx context.Context, gameID string, event any) {
 
 	// The viewer leaving must not keep the others from hearing of a change
 	// that is stored already.
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), publishTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), storeCallTimeout)
 	defer cancel()
 
 	if err := s.deps.Store.Publish(ctx, gameID, payload); err != nil {

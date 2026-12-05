@@ -28,7 +28,7 @@ const (
 	leaseRounds = 3
 	// storeCallTimeout bounds each store call that runs outside a request:
 	// the event loop and rounds, which handle every game one at a time, and
-	// a connection's lease and offline writes.
+	// a connection's lease and offline writes, and every event publish.
 	storeCallTimeout = 2 * time.Second
 )
 
