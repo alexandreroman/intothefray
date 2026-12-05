@@ -1,13 +1,14 @@
 import type { Point } from '../lib/types';
 import { dockItems, markerItemId, type DockTable } from './dockItems';
-import type { Placement } from './dockPiles';
 import {
   blockRowOf,
+  dockCardBox,
   dockFitWidth,
   dockLayout,
   dockShifts,
   type DockItem,
   type DockLayoutInput,
+  type Placement,
 } from './dockLayout';
 import { card as fixtureCard } from './fixtures.testing';
 
@@ -1053,5 +1054,23 @@ describe('dockFitWidth', () => {
   it('leaves out the rows not shown, and counts a row of piles alone from 0', () => {
     expect(dockFitWidth(PLAYER_PILES, [0])).toBeCloseTo(3 * 91.2, 6);
     expect(dockFitWidth(PLAYER_PILES.slice(0, 3), [1])).toBeCloseTo(3 * 91.2, 6);
+  });
+});
+
+describe('dockCardBox', () => {
+  it('draws a card at 0.6 of its footprint, the scale the frames and piles take', () => {
+    expect(dockCardBox({ w: 112, h: 157, rotated: false })).toEqual({
+      w: 112 * 0.6,
+      h: 157 * 0.6,
+      rotated: false,
+    });
+  });
+
+  it('keeps what else the box tells, a landscape card turned on its pile', () => {
+    expect(dockCardBox({ w: 112, h: 157, rotated: true })).toEqual({
+      w: 112 * 0.6,
+      h: 157 * 0.6,
+      rotated: true,
+    });
   });
 });

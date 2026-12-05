@@ -28,10 +28,36 @@
 // and the slot it left closed up.
 
 import type { Point } from '../lib/types';
-import { DOCK_SCALE, type Placement } from './dockPiles';
 import { ceilTo, floorTo, GRID, snapTo } from './grid';
 import { PORTRAIT_CARD, SLOT_GAP, visualBox } from './layout';
 import { ROW_LABEL_ROOM, rowHeight, rowOf, rowTop } from './rows';
+
+/** How much smaller dock mode draws the table: its cards, piles, owner frames and the room between them. */
+export const DOCK_SCALE = 0.6;
+
+/**
+ * How far apart the table's dots lie in dock mode, in table units: four times the 10-unit GRID
+ * (grid.ts), so that the dots stay apart on the smaller table. Drops do not snap to it: a drop
+ * on a row is an insertion among its cards (insertAt).
+ */
+export const DOCK_DOT_PITCH = 40;
+
+/** A box on the table, in table units. */
+export interface Placement {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * A table card's or pile's box as dock mode draws it, from its own top-left corner: its size scaled.
+ * The projection places that corner; only the drawing changes, the positions the server holds stay
+ * as they are.
+ */
+export function dockCardBox<T extends { w: number; h: number }>(box: T): T {
+  return { ...box, w: box.w * DOCK_SCALE, h: box.h * DOCK_SCALE };
+}
 
 /** The room above a row's lines for its owner names, in drawn units. */
 const DOCK_NAME_ROOM = 12;

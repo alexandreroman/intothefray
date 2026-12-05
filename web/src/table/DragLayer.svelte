@@ -69,8 +69,7 @@
     type TableRect,
   } from './drag';
   import { dockMode } from './dockMode';
-  import type { DockPreview } from './dockLayout';
-  import { dockCardBox } from './dockPiles';
+  import { dockCardBox, type DockPreview } from './dockLayout';
   import { backCaption, isHidden, pileBack } from './face';
   import { HOLD_MS } from './gestures';
   import { FINE_GRID, type SnapGrid } from './grid';

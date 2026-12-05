@@ -27,7 +27,7 @@ import {
 } from '../lib/types';
 import { playerColorToken } from '../lib/playerColor';
 import type { Anim, Tuck, Turn } from './animate';
-import { DOCK_SCALE } from './dockPiles';
+import { DOCK_SCALE } from './dockLayout';
 import { unknownTopId } from './drag';
 import { isHidden, pileBack, pileCaption } from './face';
 import { EXHAUST_DEGREES, isDiscardPile, PORTRAIT_CARD } from './layout';

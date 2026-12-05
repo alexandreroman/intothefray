@@ -20,7 +20,7 @@
   import './counters.css';
   import { dockCounterLayout, measureChipText, moreText, type Box } from './dockCounters';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, SCHEME_TYPES } from './face';
   import { interaction } from './interaction.svelte';
   import { cardBox, SLOT_GAP } from './layout';

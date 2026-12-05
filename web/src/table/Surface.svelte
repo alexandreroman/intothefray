@@ -119,7 +119,7 @@
   import { frameItemId, markerItemId } from './dockItems';
   import CardView from './CardView.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_DOT_PITCH, DOCK_SCALE } from './dockPiles';
+  import { DOCK_DOT_PITCH, DOCK_SCALE } from './dockLayout';
   import { FINE_GRID, type SnapGrid } from './grid';
   import MarkerToken from './MarkerToken.svelte';
   import { overflowTip } from '../lib/overflowTip';

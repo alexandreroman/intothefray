@@ -5,7 +5,7 @@ import CardView from './CardView.svelte';
 import cardViewSource from './CardView.svelte?raw';
 import cardFaceSource from './CardFace.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
-import { DOCK_SCALE } from './dockPiles';
+import { DOCK_SCALE } from './dockLayout';
 import type { CardView as TableCard, PackFace } from '../lib/types';
 import { cardBox, SLOT_GAP } from './layout';
 import { card, ghostCorner } from './fixtures.testing';

@@ -9,7 +9,7 @@
   import CardBack from './CardBack.svelte';
   import CardFace from './CardFace.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, pileBack, pileCaption } from './face';
   import { interaction, type PreviewChange } from './interaction.svelte';
   import { isLandscape, pileBox } from './layout';

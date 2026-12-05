@@ -9,7 +9,7 @@
   import type { MarkerName } from '../lib/types';
   import ActiveCounterArt from './ActiveCounterArt.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import FirstPlayerArt from './FirstPlayerArt.svelte';
   import { interaction } from './interaction.svelte';
   import { MARKER_BOXES } from './layout';

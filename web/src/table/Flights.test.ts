@@ -5,7 +5,7 @@ import { render } from '@testing-library/svelte';
 import Flights from './Flights.svelte';
 import flightsSource from './Flights.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
-import { DOCK_SCALE } from './dockPiles';
+import { DOCK_SCALE } from './dockLayout';
 import { motion } from './motion.svelte';
 import { card } from './fixtures.testing';
 
