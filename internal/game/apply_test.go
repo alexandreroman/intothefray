@@ -701,7 +701,9 @@ func newStageTable() *Table {
 	table.Cards["c21"] = &Card{
 		ID: "c21", Owner: NoOwner, Zone: ZoneTable, X: 290, Y: 20, Z: 6, Parent: "c20",
 	}
-	table.Cards["c22"] = &Card{ID: "c22", Owner: NoOwner, Zone: ZoneStage, Shapes: []FaceShape{portraitShape, portraitShape}}
+	table.Cards["c22"] = &Card{
+		ID: "c22", Owner: NoOwner, Zone: ZoneStage, Shapes: []FaceShape{portraitShape, portraitShape},
+	}
 	table.Stages = []*Stage{
 		{Key: "villain", Label: "Villain", Current: "c20", Cards: []string{"c20", "c22"}, Villain: true},
 	}

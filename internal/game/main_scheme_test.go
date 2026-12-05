@@ -86,7 +86,7 @@ func TestSetupMainSchemeStage(t *testing.T) {
 	cat := packstest.Catalog(t)
 	table := startedGame(t, underlingConfig("bullseye", "art_museum_heist", "cops", "the_owl")).Table
 
-	villains := table.stage(pileKeyVillain)
+	villains := mustStage(t, table, pileKeyVillain)
 	if got, want := stageCodes(table, villains), []string{"60065", "60066", "60067"}; !slices.Equal(got, want) {
 		t.Errorf("villain stage = %v, want %v", got, want)
 	}
@@ -100,7 +100,7 @@ func TestSetupMainSchemeStage(t *testing.T) {
 		}
 	}
 
-	schemes := table.stage(pileKeyScheme)
+	schemes := mustStage(t, table, pileKeyScheme)
 	if schemes.Label != "Main scheme" {
 		t.Errorf("scheme stage label = %q, want Main scheme", schemes.Label)
 	}
@@ -279,11 +279,11 @@ func TestStartUnderlingAtExpert(t *testing.T) {
 	cfg.Expert = "expert"
 	table := startedGame(t, cfg).Table
 
-	villains := table.stage(pileKeyVillain)
+	villains := mustStage(t, table, pileKeyVillain)
 	if villain := cardWithCode(t, table, "60065"); villains.Current != villain.ID || villain.Face != 0 {
 		t.Errorf("Bullseye I = %+v, want the current villain, face 0", villain)
 	}
-	schemes := table.stage(pileKeyScheme)
+	schemes := mustStage(t, table, pileKeyScheme)
 	if scheme := cardWithCode(t, table, "60121"); schemes.Current != scheme.ID || scheme.Face != 0 {
 		t.Errorf("Art Museum Heist = %+v, want the current scheme, face 0", scheme)
 	}
@@ -351,4 +351,14 @@ func TestSetupEveryUnderlingScenario(t *testing.T) {
 			}
 		}
 	}
+}
+
+// mustStage returns the stage with the given key, failing the test if there is none.
+func mustStage(t *testing.T, table *Table, key string) *Stage {
+	t.Helper()
+	stage := table.stage(key)
+	if stage == nil {
+		t.Fatalf("no stage %q", key)
+	}
+	return stage
 }
