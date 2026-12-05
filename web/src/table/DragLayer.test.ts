@@ -7,7 +7,6 @@ import { knownCard, loadGameCards, type CardInfo } from '../lib/catalog';
 import type { CardView as TableCard, PackFace, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   ghostCorner,
   infoFrom,
@@ -162,16 +161,16 @@ const HAND_TOP = 700;
 function layOut(view: () => View, zoom: number): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 0, 1000, 900);
+      return new DOMRect(0, 0, 1000, 900);
     }
     if (this.classList.contains('surface')) {
-      return domRect(SURFACE.left, SURFACE.top, 1200 * zoom, 1200 * zoom);
+      return new DOMRect(SURFACE.left, SURFACE.top, 1200 * zoom, 1200 * zoom);
     }
     const marker = (this as HTMLElement).dataset?.marker;
     const token = marker === 'active' ? view().table?.active : view().table?.firstPlayer;
     if (this.closest('.surface') && this.classList.contains('marker') && token) {
       const width = marker === 'active' ? 70 : 84;
-      return domRect(
+      return new DOMRect(
         SURFACE.left + token.x * zoom,
         SURFACE.top + token.y * zoom,
         width * zoom,
@@ -185,7 +184,7 @@ function layOut(view: () => View, zoom: number): void {
         table?.cards.find((c) => c.id === id && c.zone === 'table') ??
         table?.piles.find((p) => p.id === id);
       if (placed) {
-        return domRect(
+        return new DOMRect(
           SURFACE.left + placed.x * zoom,
           SURFACE.top + placed.y * zoom,
           112 * zoom,
@@ -198,9 +197,9 @@ function layOut(view: () => View, zoom: number): void {
       const hand = hcard.closest<HTMLElement>('.hand');
       const index = [...(hand?.querySelectorAll('.hcard') ?? [])].indexOf(hcard);
       const seat = Number(hand?.dataset.seat ?? 0);
-      return domRect(300 + seat * 600 + index * 140, HAND_TOP, 132, 185);
+      return new DOMRect(300 + seat * 600 + index * 140, HAND_TOP, 132, 185);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 
@@ -1390,7 +1389,7 @@ describe("dragging the top card of the viewer's deck", () => {
     await rerender(next);
     // The drawn card flies in from the deck: it is drawn there until it lands.
     const drawn = handCard('h4');
-    drawn.getBoundingClientRect = () => domRect(620, 340, 112, 157);
+    drawn.getBoundingClientRect = () => new DOMRect(620, 340, 112, 157);
     drawn.getAnimations = () => [{ playState: 'running' } as Animation];
 
     // Above the resting cards, though over the flying one: the hand lowers.

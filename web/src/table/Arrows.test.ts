@@ -13,7 +13,6 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Arrow, CardView as TableCard, PackFace, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   placed,
@@ -85,25 +84,25 @@ let scrolled = { x: 0, y: 0 };
 function layOut(view: () => View): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 0, 1000, 900);
+      return new DOMRect(0, 0, 1000, 900);
     }
     if (this.classList.contains('arrows')) {
-      return domRect(0, LAYER_TOP, 1000, 900);
+      return new DOMRect(0, LAYER_TOP, 1000, 900);
     }
     if (this.closest('.draglayer') && this.classList.contains('card')) {
-      return domRect(GHOST.left, GHOST.top, 100, 140);
+      return new DOMRect(GHOST.left, GHOST.top, 100, 140);
     }
     const surfaceLeft = SURFACE.left - scrolled.x;
     const surfaceTop = SURFACE.top - scrolled.y;
     if (this.classList.contains('surface')) {
-      return domRect(surfaceLeft, surfaceTop, 1200, 1200);
+      return new DOMRect(surfaceLeft, surfaceTop, 1200, 1200);
     }
     const id = (this as HTMLElement).dataset.id;
     const placed = view().table?.cards.find((c) => c.id === id && c.zone === 'table');
     if (this.closest('.surface') && placed) {
-      return domRect(surfaceLeft + placed.x, surfaceTop + placed.y, 100, 140);
+      return new DOMRect(surfaceLeft + placed.x, surfaceTop + placed.y, 100, 140);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 

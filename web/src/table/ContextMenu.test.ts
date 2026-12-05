@@ -9,7 +9,6 @@ import { mockVisualViewport } from '../lib/visibleArea.testing';
 import type { CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   pile,
@@ -72,13 +71,13 @@ async function renderTable(view = makeView()) {
     this: HTMLElement,
   ) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 50, 1000, 700);
+      return new DOMRect(0, 50, 1000, 700);
     }
     if (this.classList.contains('table-menu')) {
       // 200 wide, where it is placed.
-      return domRect(parseFloat(this.style.left) || 0, parseFloat(this.style.top) || 0, 200, 0);
+      return new DOMRect(parseFloat(this.style.left) || 0, parseFloat(this.style.top) || 0, 200, 0);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
   const session = fakeSession();
   const result = render(Table, { session, view });
@@ -238,7 +237,7 @@ describe('the context menu', () => {
     const laidOut = measure.getMockImplementation()!;
     measure.mockImplementation(function (this: HTMLElement) {
       if (this.classList.contains('tablewrap')) {
-        return domRect(0, 50, 1000, viewport.height - 50);
+        return new DOMRect(0, 50, 1000, viewport.height - 50);
       }
       return laidOut.call(this);
     });
@@ -1206,15 +1205,15 @@ describe('the arrow mode', () => {
       this: HTMLElement,
     ) {
       if (this.classList.contains('tablewrap')) {
-        return domRect(0, 50, 1000, 700);
+        return new DOMRect(0, 50, 1000, 700);
       }
       if (this.classList.contains('arrowhint')) {
-        return domRect(0, 0, 300, 34);
+        return new DOMRect(0, 0, 300, 34);
       }
       if (this.dataset.id === 'mine') {
-        return domRect(400, 400, 100, 140);
+        return new DOMRect(400, 400, 100, 140);
       }
-      return domRect(0, 0, 0, 0);
+      return new DOMRect(0, 0, 0, 0);
     });
     vi.useFakeTimers();
     await fireEvent.pointerEnter(placed('mine'));

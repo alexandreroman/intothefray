@@ -5,7 +5,6 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Arrow, CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   placed,
@@ -67,17 +66,17 @@ const SURFACE = { left: 20, top: 40 };
 function layOut(view: () => View): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 0, 1000, 900);
+      return new DOMRect(0, 0, 1000, 900);
     }
     if (this.classList.contains('surface')) {
-      return domRect(SURFACE.left, SURFACE.top, 1200, 1200);
+      return new DOMRect(SURFACE.left, SURFACE.top, 1200, 1200);
     }
     const id = (this as HTMLElement).dataset.id;
     const placed = view().table?.cards.find((c) => c.id === id && c.zone === 'table');
     if (this.closest('.surface') && placed) {
-      return domRect(SURFACE.left + placed.x, SURFACE.top + placed.y, 100, 140);
+      return new DOMRect(SURFACE.left + placed.x, SURFACE.top + placed.y, 100, 140);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 

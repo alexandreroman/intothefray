@@ -6,7 +6,6 @@ import { DESKTOP, mockScreen } from '../lib/screen.testing';
 import type { PackFace, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   pile,
@@ -60,14 +59,14 @@ const HAND_TOP = 700;
 function layOut(view: View): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 0, 1000, 900);
+      return new DOMRect(0, 0, 1000, 900);
     }
     if (this.classList.contains('surface')) {
-      return domRect(SURFACE.left, SURFACE.top, 1200, 1200);
+      return new DOMRect(SURFACE.left, SURFACE.top, 1200, 1200);
     }
     const token = view.table?.firstPlayer;
     if (this.closest('.surface') && this.classList.contains('marker') && token) {
-      return domRect(SURFACE.left + token.x, SURFACE.top + token.y, 84, 70);
+      return new DOMRect(SURFACE.left + token.x, SURFACE.top + token.y, 84, 70);
     }
     const id = (this as HTMLElement).dataset.id;
     if (this.closest('.surface') && id) {
@@ -76,16 +75,16 @@ function layOut(view: View): void {
         table?.cards.find((c) => c.id === id && c.zone === 'table') ??
         table?.piles.find((p) => p.id === id);
       if (at) {
-        return domRect(SURFACE.left + at.x, SURFACE.top + at.y, 112, 157);
+        return new DOMRect(SURFACE.left + at.x, SURFACE.top + at.y, 112, 157);
       }
     }
     const hcard = this.closest<HTMLElement>('.hcard');
     if (hcard && !hcard.classList.contains('gap')) {
       const hand = hcard.closest<HTMLElement>('.hand');
       const index = [...(hand?.querySelectorAll('.hcard') ?? [])].indexOf(hcard);
-      return domRect(300 + index * 140, HAND_TOP, 132, 185);
+      return new DOMRect(300 + index * 140, HAND_TOP, 132, 185);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 

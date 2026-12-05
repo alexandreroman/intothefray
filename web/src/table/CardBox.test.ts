@@ -13,7 +13,6 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   pile,
@@ -219,9 +218,9 @@ function layOutTiles(): void {
     const tileOf = this.closest('.tile');
     if (tileOf && this.classList.contains('img')) {
       const index = [...document.querySelectorAll('.mgrid .tile')].indexOf(tileOf);
-      return domRect(index * 150, 100, 132, 185);
+      return new DOMRect(index * 150, 100, 132, 185);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 

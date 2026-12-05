@@ -155,14 +155,6 @@ export function ghostCorner(ghost: HTMLElement): [number, number] {
   return [Number.parseFloat(x), Number.parseFloat(y)];
 }
 
-/**
- * A measured box, as getBoundingClientRect gives: a real DOMRect, whose sides are getters on its
- * prototype, which a spread of the rect loses.
- */
-export function domRect(left: number, top: number, width: number, height: number): DOMRect {
-  return new DOMRect(left, top, width, height);
-}
-
 /** A box on the screen by its sides, as the drag code measures one. */
 export function rect(left: number, top: number, width: number, height: number): Rect {
   return { left, top, right: left + width, bottom: top + height };
