@@ -954,8 +954,9 @@ a.btn-primary {
 /*
   The table's cards (CardView.svelte), piles (PileView.svelte) and markers (MarkerToken.svelte): on the surface,
   and as ghosts in the drag layer and among the other players' (Presence.svelte). Each selector weighs what it did
-  scoped in those components, the surface's or a layer's class standing for the scope, so that their own rules
-  meet it as they did. Only a table card or pile, on the surface, is held or grabbed.
+  scoped in those components, the surface's or a layer's class standing for the scope. These rules come after the
+  components' own in the bundle, so at equal weight they win: an inert pile keeps its default cursor through
+  :not(.inert). Only a table card or pile, on the surface, is held or grabbed.
 */
 
 /* In touch mode, a finger swiping over one scrolls the table: only a hold drags it. */
@@ -985,7 +986,7 @@ html.dock-screen .app :is(.surface, .draglayer, .presence) :is(.card, .marker) {
   transition: translate 0.14s ease-out;
 }
 
-.surface .card.grab {
+.surface .card.grab:not(.inert) {
   cursor: grab;
 }
 

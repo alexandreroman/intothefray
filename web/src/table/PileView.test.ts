@@ -5,7 +5,7 @@ import PileView from './PileView.svelte';
 import pileSource from './PileView.svelte?raw';
 import tableSource from './Table.svelte?raw';
 import type { CardView as TableCard, PackFace, PileView as TablePile } from '../lib/types';
-import { card, pile } from './fixtures.testing';
+import { card, cssRule, pile } from './fixtures.testing';
 import { tokensRule } from '../styles/tokens.testing';
 
 const ENCOUNTER_BACK = 'https://img.intothefray.xyz/assets/back-encounter.avif';
@@ -69,6 +69,13 @@ describe('PileView', () => {
     expect(rule('\\.count\\.hushed')).toContain('opacity: 0;');
     expect(rule('\\.count')).toContain('transition: opacity 0.12s');
     expect(pileSource).not.toMatch(/filter:/);
+  });
+
+  // Empty as drawn while a dropped card waits for the server, a pile is both inert and draggable.
+  it('keeps the default cursor while inert, even when it can be dragged from', () => {
+    expect(cssRule(pileSource, '.card.inert')).toContain('cursor: default;');
+    expect(tokensRule('.surface .card.grab:not(.inert)')).toContain('cursor: grab;');
+    expect(tokensRule('.surface .card.grab')).toBe('');
   });
 
   // Soft and light, the lifted shadow falls on the card below as a soft shadow, not a dark band.

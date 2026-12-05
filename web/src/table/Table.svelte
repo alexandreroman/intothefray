@@ -3272,7 +3272,7 @@
 
   /*
     Whatever lies under the pointer while something is dragged, the pointer holds it. Important:
-    the grab and pointer cursors of the cards and piles are set by their own components.
+    the pointer cursor of the cards and piles is set by their own components, their grab cursor by tokens.css.
   */
   .app.dragging,
   .app.dragging :global(*) {
