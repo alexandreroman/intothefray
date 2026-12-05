@@ -1199,6 +1199,44 @@ describe('the compact, wrapped table in dock mode', () => {
     expect(villain.w).toBeCloseTo(157.2, 4);
   });
 
+  it("wraps the villain's chips over its frame when The Hood's sets do not fit across", async () => {
+    mockScreen(PHONE);
+    const view = busyView();
+    const sets = [
+      'beasty_boys',
+      'brothers_grimm',
+      'crossfire_crew',
+      'mister_hyde',
+      'ransacked_armory',
+      'state_of_emergency',
+      'streets_of_mayhem',
+    ];
+    view.table!.piles.push(
+      pile('saside', { kind: 'aside', owner: -1, count: 0, cards: [] }),
+      ...sets.map((set) =>
+        pile(`saside:${set}`, { kind: 'aside', owner: -1, count: 5, cards: [], label: set }),
+      ),
+      pile('vic', { kind: 'victory', owner: -1, count: 0, cards: [] }),
+    );
+    await renderTable(view);
+
+    // At 73 % (--lu 1.2557), the rows wrap at 468.5: the villain's line keeps a card slot and a
+    // half column (136.8) clear at its end, 331.7, where four chips fit (46.639 + 4 × 62.785 −
+    // 5.023 = 292.76): the victory display, the empty set-aside cards and the seven sets on three
+    // lines, the two above rising 2 × 26 × 1.2557 = 65.297 over the frame. Rhino goes on the first
+    // half column past 286.76 + 24 = 310.76, 313.2, still on its first line, both rows 65.297 lower.
+    const line = document.querySelector<HTMLElement>('.surface .chips[data-owner="-1"]')!;
+    expect(
+      [...line.querySelectorAll<HTMLElement>('.chip')].map((chip) => chip.dataset.pile),
+    ).toEqual(['vic', 'saside', ...sets.map((set) => `saside:${set}`)]);
+    expect(line.classList).toContain('wrapped');
+    expect(line.style.getPropertyValue('--chip-columns')).toBe('4');
+    expect(line.style.getPropertyValue('--chip-rows')).toBe('3');
+    const rise = 2 * 26 * (11 / 12 / 0.73);
+    expectAt('v', 313.2, 30 + rise);
+    expectAt('id', 176.4, 306.4 + rise);
+  });
+
   it('keeps the names as text on a touch tablet', async () => {
     mockScreen(TOUCH_TABLET);
     await renderTable(busyView());
@@ -1415,6 +1453,48 @@ describe('the compact, wrapped table in dock mode', () => {
     for (const id of ['id', ...PLAYED]) {
       expect(shiftOf(id)).toBeNull();
     }
+  });
+
+  it("pushes only the cards after the slot aside when the villain's chips wrap (The Hood)", async () => {
+    mockScreen(PHONE);
+    const view = busyView();
+    const sets = [
+      'beasty_boys',
+      'brothers_grimm',
+      'crossfire_crew',
+      'mister_hyde',
+      'ransacked_armory',
+    ];
+    view.table!.piles.push(
+      pile('saside', { kind: 'aside', owner: -1, count: 0, cards: [] }),
+      ...sets.map((set) =>
+        pile(`saside:${set}`, { kind: 'aside', owner: -1, count: 5, cards: [], label: set }),
+      ),
+      pile('vic', { kind: 'victory', owner: -1, count: 0, cards: [] }),
+    );
+    await renderTable(view);
+    measureDrawn();
+    // Seven chips on two lines of four: every row 26 × 1.2557 lower, in the preview as at rest.
+    const rise = 26 * (11 / 12 / 0.73);
+    expect(
+      document
+        .querySelector<HTMLElement>('.surface .chips[data-owner="-1"]')!
+        .style.getPropertyValue('--chip-rows'),
+    ).toBe('2');
+
+    // The same drop as without the chips, as much lower: c2 and the cards after it alone move.
+    await holdMiddleAt('c7', 345, 350 + rise);
+    await nextFrame();
+
+    for (const id of ['v', 'id', 'c1']) {
+      expect(shiftOf(id)).toBeNull();
+    }
+    expect(placed('encounter', '.pile').style.translate).toBe('');
+    expectShift('c2', -364.8, 116.2);
+    for (const id of ['c3', 'c4', 'c5', 'c6']) {
+      expectShift(id, 91.2, 0);
+    }
+    expectShift('c7', 0, -116.2);
   });
 
   it("drops the shifts of a view that ends, and glides the ones the next view's first preview pushes", async () => {

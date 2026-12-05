@@ -593,6 +593,29 @@ describe('an owner line wider than its frame in dock mode', () => {
   });
 });
 
+describe('an owner line whose chips wrap in dock mode', () => {
+  it("lowers its row by the rise of its frame's line, the line rising into the room kept", () => {
+    // Alex's row at the top (10 of name room): the frame at y 22, the identity 28 (frame inset 6).
+    const flat = dockLayout(playerRow(0, 1000));
+    // A line one line of chips higher (26 drawn units at 100 %) keeps 26 more above the row.
+    const risen = dockLayout(playerRow(0, 1000, { lineRises: new Map([['frame', 26]]) }));
+
+    expectBox(flat.itemBox('frame'), { x: -6, y: 22, w: 157.2, h: 106.2 });
+    expectBox(risen.itemBox('frame'), { x: -6, y: 48, w: 157.2, h: 106.2 });
+    expectBox(risen.itemBox('identity'), cardAt(176.4, 54));
+    expect(risen.rowHeight(1)).toBeCloseTo((flat.rowHeight(1) ?? 0) + 26, 6);
+    // A point of the row is drawn as much lower, and read back.
+    expectPoint(risen.toDisplay({ x: 300, y: 470 }), { x: 176.4, y: 54 });
+    expectPoint(risen.toTable({ x: 176.4, y: 54 }), { x: 300, y: 470 });
+  });
+
+  it('leaves a row alone for the rise of a frame that is not among its leading frames', () => {
+    const layout = dockLayout(playerRow(0, 1000, { lineRises: new Map([['elsewhere', 26]]) }));
+
+    expectBox(layout.itemBox('frame'), { x: -6, y: 22, w: 157.2, h: 106.2 });
+  });
+});
+
 describe('a row of no seat in dock mode', () => {
   // A one-player game: Nick Fury dropped at (300, 760), in row 2 (660..880), which no seat has. It
   // flows in player 1's block after its own units: the identity at 176.4, c1 at 267.6, c2 at 358.8,

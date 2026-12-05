@@ -149,8 +149,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 36 {
-			t.Errorf("supported scenarios = %d, want 36", supported)
+		if supported != 37 {
+			t.Errorf("supported scenarios = %d, want 37", supported)
 		}
 	})
 }
@@ -813,6 +813,43 @@ func TestEmbeddedOnceAndFutureKang(t *testing.T) {
 	t.Run("standard/copies", func(t *testing.T) {
 		checkLobbyCopies(t, cat, "kang", pack.Standard)
 	})
+}
+
+// TestEmbeddedTheHood checks The Hood scenario: The Hood I (Standard) or II
+// (Expert) and Making Connections on their stages, nothing in play or set
+// aside, and the modular sets the host picks set aside, each in a pile of its
+// own (see internal/game for the setup itself).
+func TestEmbeddedTheHood(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	ref := scenarioRef(t, cat, "the_hood")
+	if !ref.Supported || ref.SelfContained || ref.Pack != "hood" || len(ref.Sets) != 0 || len(ref.Recommended) != 0 {
+		t.Errorf("the_hood ref = %+v, want supported, not self-contained, in pack hood, with no sets and "+
+			"nothing recommended", ref)
+	}
+
+	scenario, ok := cat.Scenario("the_hood")
+	if !ok {
+		t.Fatal("scenario the_hood not found")
+	}
+	stages := []pack.Pile{
+		{Key: "villain", Label: "Villain", Cards: []string{"24001", "24002", "24003"}},
+		{Key: "scheme", Label: "Main scheme", Cards: []string{"24004", "24005", "24006"}},
+	}
+	if !slices.EqualFunc(scenario.Piles, stages, samePile) {
+		t.Errorf("stages = %+v, want %+v", scenario.Piles, stages)
+	}
+	if !scenario.ModularsAside || scenario.SelfContained || scenario.NoObligations || len(scenario.SetAside) != 0 ||
+		len(scenario.Decks) != 0 {
+		t.Errorf("scenario = %+v, want modular sets aside, and no own set-aside cards or decks", scenario)
+	}
+	for difficulty, villain := range map[pack.Difficulty]string{pack.Standard: "24001", pack.Expert: "24002"} {
+		start := scenario.Start[difficulty]
+		wantTop := map[string]pack.FaceRef{"villain": {Card: villain}, "scheme": {Card: "24004"}}
+		if !maps.Equal(start.Top, wantTop) || len(start.InPlay) != 0 || len(start.SetAside) != 0 {
+			t.Errorf("%s start = %+v, want tops %v and nothing in play or set aside", difficulty, start, wantTop)
+		}
+	}
 }
 
 // pileCodes returns the codes of the cards with the given ids, sorted.

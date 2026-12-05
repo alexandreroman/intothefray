@@ -875,7 +875,7 @@
       "name": "The Hood",
       "pack": "hood",
       "image": "https://img.intothefray.xyz/cards/en/24001.ba906996704b.avif",
-      "supported": false,
+      "supported": true,
       "recommended": []
     },
     {

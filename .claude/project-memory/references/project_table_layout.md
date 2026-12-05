@@ -72,7 +72,10 @@ type: project
 - Out-of-play piles (scenario areas, victory display, set-aside) are not
   drawn on the table: chips on their owner's frame open them (see
   [[project_action_bars]]); the villain's chips sit on the first villain
-  frame, in that order (see [[project_scenario_areas]]).
+  frame, in that order, then one chip per modular set a `modularsAside`
+  scenario sets aside whole (The Hood), named after the set in the
+  viewer's language and hidden once its pile is empty (see
+  [[project_scenario_areas]], [[project_the_hood_scenario]]).
 - A portrait table card is 112×157 table units (landscape 157×112, double
   cards 157×224 and 224×157), small enough for much of the play to fit on
   screen at 100 %. The size lives in table units, on the server and the

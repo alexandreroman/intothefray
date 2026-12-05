@@ -536,12 +536,34 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		encounterSets = append(encounterSets, cfg.Expert)
 	}
 
-	// Cards each set leaves out of the encounter deck, by set code. The
-	// scenario setup only takes cards from the villain set, and from the main
-	// scheme set its main schemes.
+	// A scenario that sets its modular sets aside, as The Hood's does, gives
+	// each modular set the host picks, but a main scheme set, a set-aside
+	// pile of its own.
+	asideSets := map[string]bool{}
+	if scenario.ModularsAside {
+		for _, setCode := range cfg.Modulars {
+			if setCode != schemeSet {
+				asideSets[setCode] = true
+			}
+		}
+	}
+
+	// Cards each set leaves out of its pile, the encounter deck or its own
+	// set-aside pile, by set code: the cards the scenario setup takes from the
+	// villain set, the main schemes it takes from the main scheme set, and
+	// the cards each set starts in play or sets aside itself.
 	skips := map[string]map[string]bool{scenario.VillainSet: apart}
 	for _, setCode := range encounterSets[1:] {
-		placed, err := b.putSetInPlay(setCode, cfg.Difficulty)
+		set, ok := b.cat.Set(setCode)
+		if !ok {
+			return pack.Scenario{}, invalid("unknown set %q", setCode)
+		}
+		// A set aside whole keeps its Setup cards too.
+		var inPlay []pack.FaceRef
+		if !asideSets[setCode] {
+			inPlay = set.InPlay[cfg.Difficulty]
+		}
+		placed, err := b.placeSetCards(set, inPlay)
 		if err != nil {
 			return pack.Scenario{}, err
 		}
@@ -565,11 +587,33 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		skip := map[string]bool{}
 		maps.Copy(skip, skips[setCode])
 		maps.Copy(skip, taken)
-		if err := b.addSetToPile(setCode, PileEncounter, skip); err != nil {
+		pileID := PileEncounter
+		if asideSets[setCode] {
+			pileID, err = b.addModularAsidePile(setCode)
+			if err != nil {
+				return pack.Scenario{}, err
+			}
+		}
+		if err := b.addSetToPile(setCode, pileID, skip); err != nil {
 			return pack.Scenario{}, err
 		}
 	}
 	return scenario, nil
+}
+
+// addModularAsidePile lays out the set-aside pile of the modular set with code
+// setCode, labelled with the set's name, where the scenario's set-aside pile
+// lies, and returns its id (see modularAsideID). Its cards stay at home in the
+// encounter deck, which a shuffle-in of the pile takes them back to.
+func (b *tableBuilder) addModularAsidePile(setCode string) (string, error) {
+	set, ok := b.cat.Set(setCode)
+	if !ok {
+		return "", invalid("unknown set %q", setCode)
+	}
+	id := modularAsideID(setCode)
+	pile := b.table.addPile(id, KindAside, NoOwner, outOfPlayX, rowY(villainRow))
+	pile.Label = set.Name
+	return id, nil
 }
 
 // scenarioDeckCodes returns the canonical codes of the cards the scenario
@@ -735,21 +779,16 @@ func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 	return nil
 }
 
-// putSetInPlay puts the cards a set starts in play at this difficulty (the
-// "Setup." keyword) in the villain's row, after the cards already in play,
-// then every copy of the cards it sets aside (Dreadpool's, for Crisis of
-// Infinite Deadpools) on the scenario's set-aside pile. Only a set that lists
-// set-aside cards draws ids for them, so the others keep the same card ids for
-// a seed. It returns the canonical codes it placed, which stay out of the
-// encounter deck.
-func (b *tableBuilder) putSetInPlay(setCode string, difficulty pack.Difficulty) (map[string]bool, error) {
-	set, ok := b.cat.Set(setCode)
-	if !ok {
-		return nil, invalid("unknown set %q", setCode)
-	}
-
+// placeSetCards puts the given cards of set in play (its "Setup." cards at
+// this difficulty, none for a set the scenario sets aside whole) in the
+// villain's row, after the cards already in play, then every copy of the
+// cards the set sets aside (Dreadpool's, for Crisis of Infinite Deadpools) on
+// the scenario's set-aside pile. Only a set that lists set-aside cards draws
+// ids for them, so the others keep the same card ids for a seed. It returns
+// the canonical codes it placed, which stay out of the set's pile.
+func (b *tableBuilder) placeSetCards(set pack.Set, inPlay []pack.FaceRef) (map[string]bool, error) {
 	placed := map[string]bool{}
-	for _, ref := range set.InPlay[difficulty] {
+	for _, ref := range inPlay {
 		c, err := b.putInPlay(ref, PileEncounter)
 		if err != nil {
 			return nil, err
@@ -762,7 +801,7 @@ func (b *tableBuilder) putSetInPlay(setCode string, difficulty pack.Difficulty) 
 			return nil, err
 		}
 		// Every copy goes aside, as both copies of 'Pool-ized do: placed
-		// keeps all of them out of the encounter deck.
+		// keeps all of them out of the set's pile.
 		for range def.Quantity {
 			c, _, err := b.newEncounterCard(def.Code)
 			if err != nil {

@@ -1306,9 +1306,10 @@ const PILE_NOUNS: Partial<Record<PileView['kind'], string>> = {
 };
 
 /**
- * What the history calls a scenario deck, its discard pile or a scenario area (Game.pileName):
- * "Wrecker's encounter deck" for an encounter deck, "the Experimental Weapons deck" for another,
- * "The Collection" for an area; undefined for any other pile.
+ * What the history calls a scenario deck, its discard pile, a scenario area or a modular set set
+ * aside whole (Game.pileName): "Wrecker's encounter deck" for an encounter deck, "the Experimental
+ * Weapons deck" for another, "The Collection" for an area, "the set-aside Beasty Boys cards" for a
+ * set (the scenario's own set-aside pile has no label); undefined for any other pile.
  */
 function scenarioName(pile: PileView): string | undefined {
   if (!pile.label || pile.owner !== -1) {
@@ -1325,6 +1326,8 @@ function scenarioName(pile: PileView): string | undefined {
       return `the ${pile.label} discard pile`;
     case 'scenarioArea':
       return pile.label;
+    case 'aside':
+      return `the set-aside ${pile.label} cards`;
     default:
       return undefined;
   }

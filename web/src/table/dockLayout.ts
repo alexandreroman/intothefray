@@ -17,7 +17,9 @@
 // the table so that it sorts there, in the band of the row it is shown in.
 // A frame takes, in its row, the wider of its drawn width and its owner line's (lineWidths): the line
 // above it starts at its left edge, and what follows it starts past both, on a half column, so that
-// no owner line runs over the next frame or a card.
+// no owner line runs over the next frame or a card. A row whose frames' owner lines stand higher
+// than one line of chips (lineRises: chips wrapped on several lines) keeps that much more room above
+// its lines.
 // During a drag the rows show the drop before it is let go: laid out with the dragged
 // card where the drop would put it, as if it lay there already, the units after it pushed along
 // and the slot it left closed up.
@@ -87,6 +89,12 @@ export interface DockLayoutInput {
    * without one has a line no wider than itself.
    */
   lineWidths?: ReadonlyMap<string, number>;
+  /**
+   * How much higher than one line of chips each frame's owner line stands, by frame id, in drawn
+   * units; a frame without one has a line of one. A row keeps the largest rise of the frames it
+   * starts with above its lines.
+   */
+  lineRises?: ReadonlyMap<string, number>;
 }
 
 /** Where the table is drawn, in drawn units. */
@@ -623,6 +631,7 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
   const lineGap = input.lineGap ?? DOCK_LINE_GAP;
   const rowGap = input.rowGap ?? DOCK_ROW_GAP;
   const lineWidths = input.lineWidths ?? new Map<string, number>();
+  const lineRises = input.lineRises ?? new Map<string, number>();
   const gap = SLOT_GAP * scale;
   // The empty slot after each row: a drawn portrait card.
   const slotW = PORTRAIT_CARD.w * scale;
@@ -710,7 +719,11 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
       );
       width = Math.max(width, unit.slotX + unit.slotW);
     }
-    let lineTop = top + nameRoom;
+    const rise = Math.max(
+      0,
+      ...split.fixedGroups.map((group) => lineRises.get(group.root.id) ?? 0),
+    );
+    let lineTop = top + nameRoom + rise;
     for (let i = 0; i < heights.length; i++) {
       const height = heights[i] ?? 0;
       row.lines.push({ top: lineTop, height, inset: insets[i] ?? 0 });

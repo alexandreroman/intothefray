@@ -169,6 +169,17 @@ func scenarioAreaID(key string) string {
 	return scenarioAreaPrefix + key
 }
 
+// modularAsidePrefix is the prefix of the id of the pile a modular set waits
+// in, set aside whole, in a scenario that sets its modular sets aside (see
+// pack.Scenario.ModularsAside): "saside:beasty_boys".
+const modularAsidePrefix = PileScenarioAside + ":"
+
+// modularAsideID returns the id of the pile the modular set with code setCode
+// is set aside in: "saside:beasty_boys".
+func modularAsideID(setCode string) string {
+	return modularAsidePrefix + setCode
+}
+
 // playerDeckID returns the id of the deck of the seat whose area is area:
 // "deck:p0".
 func playerDeckID(area Area) string {
@@ -232,7 +243,8 @@ type Pile struct {
 	Cards []string `json:"cards"` // bottom → top
 	// Label names a side pile: "Invocation" for the Invocation deck and its
 	// discard pile; a scenario deck, its discard pile and a scenario area go
-	// by their curated label too.
+	// by their curated label too, and the pile of a modular set set aside
+	// whole by the set's name: "Beasty Boys".
 	Label string `json:"label,omitempty"`
 	// TopFaceUp shows the top card of a side deck to everyone.
 	TopFaceUp bool `json:"topFaceUp,omitempty"`

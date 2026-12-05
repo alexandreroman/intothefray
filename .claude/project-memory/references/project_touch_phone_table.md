@@ -221,6 +221,12 @@ type: project
     the `lineWidths` input of `dockLayout`): what follows starts on the
     first half column past the line and a gap, so no owner line runs
     over another frame, line or card.
+  - An avatar line whose chips are wider than the wrap width less 1.5
+    card slots puts them on several lines (`dockOwnerLine` in
+    Surface.svelte), stacked upward from the avatar's line; the row keeps
+    that much extra room above its lines (the `lineRises` input of
+    `dockLayout`), in the drag preview too. The Hood's set-aside modular
+    sets wrap this way; a scenario deck's name line never wraps.
   - During a drag the rows lay themselves out as if the dragged unit lay
     in its drop slot (the `preview` input of `dockLayout`): the
     cards after it glide aside (180 ms, none under reduced motion) and

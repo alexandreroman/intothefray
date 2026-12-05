@@ -135,6 +135,47 @@ describe('a scenario area box', () => {
   });
 });
 
+describe("a modular set's set-aside box (The Hood)", () => {
+  const beastyBoys = pile('saside:beasty_boys', {
+    kind: 'aside',
+    label: 'Beasty Boys',
+    count: 2,
+    cards: ['thug', 'boss'],
+  });
+
+  function viewWithSet(): View {
+    const view = makeView();
+    view.table!.cards = [
+      card('thug', { owner: -1, zone: 'pile', back: 'encounter' }),
+      card('boss', { owner: -1, zone: 'pile', back: 'encounter' }),
+    ];
+    view.table!.piles = [...WITH_ENC, beastyBoys];
+    return view;
+  }
+
+  it("is named after its set, in the viewer's language when the index has it", () => {
+    const view = viewWithSet();
+    expect(pileLabel(beastyBoys, view)).toBe('Set-aside Beasty Boys cards');
+    const french = new Map([['beasty_boys', 'Les Gros Bras']]);
+    expect(pileLabel(beastyBoys, view, french)).toBe('Set-aside Les Gros Bras cards');
+    // Another set's name leaves it to the server's label; the scenario's own pile keeps its name.
+    expect(pileLabel(beastyBoys, view, new Map([['other', 'Other']]))).toBe(
+      'Set-aside Beasty Boys cards',
+    );
+    expect(pileLabel(pile('saside', { kind: 'aside' }), view, french)).toBe('Set-aside cards');
+  });
+
+  it('shuffles the whole set into the encounter deck, for any player', () => {
+    const view = viewWithSet();
+    expect(canShuffleIn(beastyBoys, [0, 1], view.table!.piles)).toBe(true);
+    expect(canShuffleIn(beastyBoys, [2], view.table!.piles)).toBe(true);
+    // Once the set is in the encounter deck, its pile is empty: nothing left to shuffle in.
+    expect(canShuffleIn({ ...beastyBoys, count: 0, cards: [] }, [0, 1], WITH_ENC)).toBe(false);
+    const tiles = tileActions(view.table!.cards[0]!, beastyBoys, contextOf(view));
+    expect(tiles.map((tile) => tile.id)).toEqual(['play', 'bottom', 'shuffle']);
+  });
+});
+
 describe('a discard pile box', () => {
   const DISCARDS: PileView[] = [
     pile('disc:p1', { kind: 'discard', owner: 1 }),

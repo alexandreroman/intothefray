@@ -65,6 +65,11 @@ type ScenarioDef struct {
 	// for a scenario whose setup removes them from the game, as Kang's does.
 	// The nemesis sets are still set aside.
 	NoObligations bool `json:"noObligations,omitempty"`
+	// ModularsAside sets each modular set the host picks aside in a pile of
+	// its own instead of the encounter deck, for a scenario whose setup sets
+	// them aside to shuffle in one at a time, as The Hood's does. A
+	// self-contained scenario cannot have it.
+	ModularsAside bool `json:"modularsAside,omitempty"`
 	// Active is the key of the stage the active counter starts under.
 	Active string `json:"active,omitempty"`
 	// MainSchemes lists the main scheme sets the scenario is played with, for
@@ -239,6 +244,10 @@ func checkScenarioDef(def ScenarioDef) error {
 	}
 	if encounter && !def.SelfContained {
 		return errors.New("an encounter deck needs a selfContained scenario")
+	}
+	// A self-contained scenario is played without any modular set to set aside.
+	if def.ModularsAside && def.SelfContained {
+		return errors.New("modularsAside needs a scenario that is not selfContained")
 	}
 	// An encounter deck of the scenario replaces the classic one and its
 	// discard pile: the owner's discard pile a deck defaults to is missing.

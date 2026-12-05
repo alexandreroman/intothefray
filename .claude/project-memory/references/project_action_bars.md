@@ -121,7 +121,8 @@ type: project
 - Out-of-play piles (scenario areas, victory display, set-aside) are
   reached from chips
   (icon and count) at the right of the owner frame's name line; an
-  empty chip is dimmed and inert.
+  empty chip is dimmed and inert, except a set-aside modular set's chip
+  (The Hood), which is hidden once empty.
 - Spectators get no card menu, stage cards included: the "Change card…"
   box is for players only and always offers the choice
   (`spectatorActions` returns nothing for cards in play). Public piles

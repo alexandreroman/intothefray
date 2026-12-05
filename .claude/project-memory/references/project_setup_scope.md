@@ -8,7 +8,10 @@ type: project
 
 "Set up the table" places the villains and the main scheme on their
 stage 1A face, builds and shuffles the encounter deck (with each hero's
-obligation, unless the scenario sets `noObligations`, as Kang does) and
+obligation, unless the scenario sets `noObligations`, as Kang does; its
+modular sets join it unless the scenario sets `modularsAside`, as The
+Hood does: each modular set then waits whole, Setup-keyword cards
+included, in its own set-aside pile `saside:<set>`) and
 the scenario's own decks, sets aside nemesis sets, puts each identity in
 play (alter-ego face), with the fixed cards its identity's Setup puts in
 play (Spectrum's energy forms, see [[project_hero_side_decks]]), and

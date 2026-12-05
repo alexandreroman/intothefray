@@ -6,7 +6,7 @@ import type { PileView as TablePile } from '../lib/types';
 import { DOCK_MODE_KEY } from './dockMode';
 import { pile } from './fixtures.testing';
 import { ownerFrames } from './layout';
-import Surface, { ownerLineWidth, type OwnerBox } from './Surface.svelte';
+import Surface, { dockOwnerLine, ownerLineWidth, type OwnerBox } from './Surface.svelte';
 import type { ComponentProps } from 'svelte';
 import surfaceSource from './Surface.svelte?raw';
 
@@ -351,6 +351,116 @@ describe('ownerLineWidth', () => {
     expect(surface).toContain('--avatar: calc(22 * var(--lu));');
     expect(surface).toContain('--avatar-ring: calc(2px / var(--z, 1));');
     expect(surface).toContain('--chip-lead: calc(6 * var(--lu));');
+  });
+});
+
+describe('dockOwnerLine', () => {
+  // At 100 %: the avatar and --chip-lead take 32 + 6 = 38, then each chip 46, 4 apart. Nine chips
+  // (The Hood's victory display, set-aside cards and seven sets) take 38 + 9 × 46 + 8 × 4 = 484.
+  it('keeps the chips on one line when the line fits the wrap width', () => {
+    expect(dockOwnerLine({ avatar: true, chips: 9 }, 1, 484)).toEqual({
+      width: ownerLineWidth({ avatar: true, chips: 9 }, 1),
+      columns: 9,
+      rise: 0,
+    });
+    // Before the table is measured, it wraps nowhere.
+    expect(dockOwnerLine({ avatar: true, chips: 9 }, 1, Infinity).columns).toBe(9);
+  });
+
+  it('lays the chips on as many lines as they need, as many on each as fit', () => {
+    // At 300: (300 − 38 + 4) / 50 = 5.3, five chips a line, two lines: one line of 22 and a gap
+    // of 4 more over the frame.
+    const line = dockOwnerLine({ avatar: true, chips: 9 }, 1, 300);
+    expect(line.columns).toBe(5);
+    expect(line.width).toBeCloseTo(38 + 5 * 46 + 4 * 4, 6);
+    expect(line.rise).toBeCloseTo(26, 6);
+    // One chip a line at the least.
+    expect(dockOwnerLine({ avatar: true, chips: 3 }, 1, 50)).toMatchObject({
+      columns: 1,
+      rise: 52,
+    });
+  });
+
+  it('counter-scales the lines far out, as --lu does', () => {
+    // At 50 %, --lu is 1.8333: before the chips 65.333, a chip and its gap 91.667; at 300, two
+    // chips a line (2.64), five lines, four of them rising 26 × 1.8333 each.
+    const line = dockOwnerLine({ avatar: true, chips: 9 }, 0.5, 300);
+    expect(line.columns).toBe(2);
+    expect(line.width).toBeCloseTo(241.3333, 3);
+    expect(line.rise).toBeCloseTo(4 * 26 * (11 / 12 / 0.5), 6);
+  });
+
+  it('never wraps a line that shows its name: its chips follow the name', () => {
+    expect(dockOwnerLine({ avatar: false, chips: 9 }, 1, 300)).toMatchObject({
+      columns: 9,
+      rise: 0,
+    });
+  });
+});
+
+describe('chips wrapped on several lines in dock mode', () => {
+  const sets = Array.from({ length: 7 }, (_, i) => ({
+    kind: 'aside',
+    pile: `saside:set${i}`,
+    label: `Set-aside Set ${i} cards`,
+    count: 9,
+  })) as OwnerBox['outOfPlay'];
+  const HOOD: OwnerBox = {
+    frame: { owner: -1, x: -6, y: 50, w: 157.2, h: 106.2 },
+    name: 'Villain',
+    color: 'var(--villain)',
+    avatar: 'hood.png',
+    outOfPlay: [...VICTORY, ...sets],
+    chipColumns: 5,
+  };
+
+  function renderHood(owner: OwnerBox, dock = true) {
+    return render(Surface, {
+      props: {
+        cards: [],
+        piles: [],
+        owners: [owner],
+        topOf: () => undefined,
+        faceOf: () => null,
+        captionOf: () => undefined,
+        onbrowse: () => {},
+        width: 1000,
+        height: 1000,
+        markers: {},
+      },
+      context: new Map([[DOCK_MODE_KEY, { current: dock }]]),
+    });
+  }
+
+  it('lays them in a grid of that many columns, its lines rising over the frame', () => {
+    const { container } = renderHood(HOOD);
+
+    const line = element(container, '.chips');
+    expect(line.classList).toContain('wrapped');
+    expect(line.style.getPropertyValue('--chip-columns')).toBe('5');
+    expect(line.style.getPropertyValue('--chip-rows')).toBe('2');
+    // Every chip is there, in order, each a button that opens its pile.
+    expect(
+      [...line.querySelectorAll<HTMLElement>('.chip')].map((chip) => chip.dataset.pile),
+    ).toEqual(['victory', ...sets.map((chip) => chip.pile)]);
+    expect(within(line).getByRole('button', { name: 'Set-aside Set 0 cards (9)' })).toBeTruthy();
+    const style = /\n {2}\.chips\.wrapped \{([^}]*)\}/.exec(surfaceSource)?.[1] ?? '';
+    expect(style).toContain('grid-template-columns: repeat(var(--chip-columns), max-content);');
+    expect(style).toContain('grid-auto-rows: calc(22 * var(--lu));');
+    // The last line on the avatar's, 30 to 8 units over the frame; each line above 22 + 4 higher.
+    expect(style).toContain(
+      'margin-top: calc(-30 * var(--lu) - (var(--chip-rows) - 1) * (22 * var(--lu) + var(--chip-gap)));',
+    );
+  });
+
+  it('keeps them on one line when they fit, or out of dock mode', () => {
+    const oneLine: OwnerBox = { ...HOOD, chipColumns: undefined };
+    const fitting = renderHood(oneLine).container;
+    expect(element(fitting, '.chips').classList).not.toContain('wrapped');
+    expect(element(fitting, '.chips').style.getPropertyValue('--chip-columns')).toBe('');
+
+    const desktop = renderHood({ ...HOOD, avatar: undefined }, false).container;
+    expect(element(desktop, '.chips').classList).not.toContain('wrapped');
   });
 });
 

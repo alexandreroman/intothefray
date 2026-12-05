@@ -2248,6 +2248,37 @@ describe('diffViews', () => {
       ]);
     });
 
+    it('a modular set shuffled in from its set-aside pile flies there and the deck riffles', () => {
+      const beastyBoys = (cards: string[]) =>
+        seatPile('saside:beasty_boys', {
+          kind: 'aside',
+          owner: -1,
+          x: 0,
+          label: 'Beasty Boys',
+          count: cards.length,
+          cards,
+        });
+      const inSet = (id: string) => onPile(id, { owner: -1, back: 'encounter', home: 'enc' });
+      const prev = view({
+        cards: [inSet('b1'), inSet('b2')],
+        piles: [deck(10), encounter(20), beastyBoys(['b1', 'b2'])],
+      });
+      const next = view({
+        piles: [deck(10), encounter(22), beastyBoys([])],
+        log: [
+          OLD_LINE,
+          line('shuffled the set-aside Beasty Boys cards into the encounter deck', alex),
+        ],
+      });
+
+      // The pile's chip shows where the cards leave from (motion.svelte.ts).
+      expect(diffViews(prev, next)).toEqual([
+        { kind: 'fly', id: 'b2', fromPile: 'saside:beasty_boys', toPile: 'enc', turns: 'down' },
+        { kind: 'fly', id: 'b1', fromPile: 'saside:beasty_boys', toPile: 'enc', turns: 'down' },
+        { kind: 'shuffle', pile: 'enc' },
+      ]);
+    });
+
     it('a side card shuffled into its side deck flies there and the side deck riffles', () => {
       const invocation = (count: number) =>
         seatPile('side:p0:0', {

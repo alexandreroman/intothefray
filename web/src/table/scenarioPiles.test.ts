@@ -288,6 +288,21 @@ describe('scenario pile names', () => {
   });
 });
 
+describe("a modular set's set-aside pile (The Hood)", () => {
+  const beastyBoys = pile('saside:beasty_boys', { kind: 'aside', label: 'Beasty Boys', count: 9 });
+
+  it('is named after its set in the history, as the server names it, whoever writes', () => {
+    const view = makeView();
+    const writer = view.players[0];
+    expect(narratedName(beastyBoys, writer, view)).toBe('the set-aside Beasty Boys cards');
+    expect(narratedName(beastyBoys, undefined, view)).toBe('the set-aside Beasty Boys cards');
+    // The scenario's own set-aside pile keeps its name.
+    expect(narratedName(pile('saside', { kind: 'aside' }), writer, view)).toBe(
+      'the set-aside cards',
+    );
+  });
+});
+
 describe('drop targets of a scenario card', () => {
   it('names the scenario deck it returns to', () => {
     const view = makeView();

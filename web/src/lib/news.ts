@@ -12,6 +12,7 @@ import elektraIronFist from '../assets/news/2026-12-02-elektra-iron-fist.webp';
 import shadowland from '../assets/news/2026-12-04-shadowland.webp';
 import sinisterMotives from '../assets/news/2026-12-04-sinister-motives.webp';
 import onceAndFutureKang from '../assets/news/2026-12-04-the-once-and-future-kang.webp';
+import theHood from '../assets/news/2026-12-05-the-hood.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -30,6 +31,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-05-the-hood',
+    title: 'The Hood scenario',
+    text:
+      "The Hood rallies New York's underworld: pick seven modular sets, each waiting in its own set-aside pile, " +
+      "and shuffle a random one into the encounter deck whenever the Hood's schemes call in more help.",
+    image: { src: theHood, alt: 'The Hood villain card on the table' },
+  },
   {
     id: '2026-12-04-the-once-and-future-kang',
     title: 'The Once and Future Kang scenario',

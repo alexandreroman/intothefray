@@ -10,8 +10,8 @@ import {
   type TableView,
 } from '../lib/types';
 import { ceilTo, GRID } from './grid';
-import { isEncounterCard } from './actions';
-import { asideId, PILE_SCENARIO_ASIDE, PILE_VICTORY } from './seats';
+import { isEncounterCard, pileName, type SetNames } from './actions';
+import { asideId, modularAsideSet, PILE_SCENARIO_ASIDE, PILE_VICTORY } from './seats';
 
 /** The farthest a card can lie on the table, both ways, in table units: the server's bound. */
 export const TABLE_LIMIT = 20000;
@@ -268,7 +268,10 @@ export interface OutOfPlayChip {
   /** The pile the chip opens. */
   pile: string;
   kind: 'scenarioArea' | 'victory' | 'aside';
-  /** What the pile is: a scenario area's label ("The Collection"), "Victory display", "Set-aside cards". */
+  /**
+   * What the pile is: a scenario area's label ("The Collection"), "Victory display", "Set-aside
+   * cards", "Set-aside Beasty Boys cards" (pileName).
+   */
   label: string;
   count: number;
 }
@@ -276,11 +279,17 @@ export interface OutOfPlayChip {
 /**
  * The chips of an owner's frame, for the out-of-play piles the table has:
  * the scenario's own areas (The Collection) by their label, the victory
- * display, then the scenario's set-aside cards on the villain's frame (owner
- * -1), a player's own set-aside cards on theirs. The pile ids are the
- * server's (internal/game/state.go).
+ * display, the scenario's set-aside cards, then each modular set it sets
+ * aside whole (The Hood), named as `setNames` has it, on the villain's frame
+ * (owner -1); a player's own set-aside cards on theirs. A set's chip goes once
+ * its pile is empty: the set is in the encounter deck. The sets keep the
+ * view's order. The pile ids are the server's (internal/game/state.go).
  */
-export function outOfPlayChips(owner: number, piles: readonly PileView[]): OutOfPlayChip[] {
+export function outOfPlayChips(
+  owner: number,
+  piles: readonly PileView[],
+  setNames?: SetNames,
+): OutOfPlayChip[] {
   const setAside = { kind: 'aside', label: 'Set-aside cards' } as const;
   if (owner !== -1) {
     return chipsOf([{ ...setAside, pile: asideId(owner) }], piles);
@@ -289,7 +298,13 @@ export function outOfPlayChips(owner: number, piles: readonly PileView[]): OutOf
   const areas = piles
     .filter((pile) => pile.kind === 'scenarioArea')
     .map((pile) => ({ pile: pile.id, kind: 'scenarioArea', label: pile.label ?? '' }) as const);
-  return chipsOf([...areas, victory, { ...setAside, pile: PILE_SCENARIO_ASIDE }], piles);
+  const modularSets = piles
+    .filter((pile) => modularAsideSet(pile.id) !== null && pile.count > 0)
+    .map((pile) => ({ pile: pile.id, kind: 'aside', label: pileName(pile, setNames) }) as const);
+  return chipsOf(
+    [...areas, victory, { ...setAside, pile: PILE_SCENARIO_ASIDE }, ...modularSets],
+    piles,
+  );
 }
 
 /** The chips of the wanted piles the table has, with their counts. */
@@ -305,11 +320,13 @@ function chipsOf(
 
 /**
  * The chips of each frame, aligned with `frames`: the villain's chips go on the first frame owned by
- * the villain (several frames share owner -1 when the scenario has decks of its own).
+ * the villain (several frames share owner -1 when the scenario has decks of its own). `setNames`
+ * names the modular sets set aside whole (outOfPlayChips).
  */
 export function chipsByFrame(
   frames: readonly OwnerFrame[],
   piles: readonly PileView[],
+  setNames?: SetNames,
 ): OutOfPlayChip[][] {
   const seen = new Set<number>();
   return frames.map((frame) => {
@@ -317,7 +334,7 @@ export function chipsByFrame(
       return [];
     }
     seen.add(frame.owner);
-    return outOfPlayChips(frame.owner, piles);
+    return outOfPlayChips(frame.owner, piles, setNames);
   });
 }
 
