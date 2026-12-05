@@ -409,7 +409,7 @@ func TestResolveRecordsTheResultingState(t *testing.T) {
 		t.Errorf("exhaust = %+v, %v; want Exhausted %t", exhaust, err, !c.Exhausted)
 	}
 
-	c.Faces, c.Face = 2, 1
+	c.Shapes, c.Face = []FaceShape{portraitShape, portraitShape}, 1
 	flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: f.ownTable, Face: 1}, newTestRNG())
 	if err != nil || flip.Face != 0 || flip.FaceDown == nil || *flip.FaceDown {
 		t.Errorf("flip of face 1 of 2 = %+v, %v; want face 0, face up", flip, err)
@@ -446,7 +446,8 @@ func TestFlipSides(t *testing.T) {
 			f := newResolveFixture(t)
 			// The fixture's table card is p0's identity, which never turns face down.
 			c := f.g.Table.Cards[f.ownTable]
-			c.Owner, c.Faces, c.Face, c.FaceDown, c.Identity = tt.owner, tt.faces, 0, false, false
+			c.Owner, c.Face, c.FaceDown, c.Identity = tt.owner, 0, false, false
+			c.Shapes = slices.Repeat([]FaceShape{portraitShape}, tt.faces)
 
 			for i, want := range tt.want {
 				flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: c.ID}, newTestRNG())
@@ -488,7 +489,7 @@ func TestFlipLeavesAnIdentityFaceUp(t *testing.T) {
 		t.Fatalf("fixture table card = %+v, want p0's face-up identity", identity)
 	}
 	// No identity has a single face in the packs; the guard holds for one all the same.
-	identity.Faces, identity.Face = 1, 0
+	identity.Shapes, identity.Face = []FaceShape{portraitShape}, 0
 
 	flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: identity.ID}, newTestRNG())
 	if err != nil || flip.Face != 0 || flip.FaceDown == nil || *flip.FaceDown {

@@ -20,11 +20,9 @@ var (
 func newSchemeTable(x, y int, shapes ...FaceShape) *Table {
 	table := newTestTable()
 	putOnTable(table, "s1", x, y, 7)
-	table.Cards["s1"].Faces = len(shapes)
 	table.Cards["s1"].Shapes = shapes
 	for i, id := range []string{"c9", "c10", "c11"} {
 		putOnTable(table, id, 1000, 1000+200*i, 8+i)
-		table.Cards[id].Faces = 1
 		table.Cards[id].Shapes = []FaceShape{portraitShape}
 	}
 	table.NextZ = 20
@@ -251,7 +249,6 @@ func TestFlipPlacesTheStackAgain(t *testing.T) {
 		{
 			"main card turns to a scheme face",
 			func(s1, _ *Card) {
-				s1.Faces = 2
 				s1.Shapes = []FaceShape{portraitShape, schemeShape}
 			},
 			Action{Kind: ActFlip, Card: "s1", Face: 1, FaceDown: new(false)},
@@ -260,7 +257,6 @@ func TestFlipPlacesTheStackAgain(t *testing.T) {
 		{
 			"first tucked card turns to a landscape face that fits in the scheme",
 			func(_, c9 *Card) {
-				c9.Faces = 2
 				c9.Face = 1
 				c9.Shapes = []FaceShape{schemeShape, portraitShape}
 			},
@@ -302,7 +298,7 @@ func TestChooseStagePlacesTheStackAgain(t *testing.T) {
 			// scheme; s2, waiting in the stage zone, is a scheme.
 			table := newSchemeTable(400, 300, portraitShape, schemeShape)
 			table.Cards["s2"] = &Card{
-				ID: "s2", Owner: NoOwner, Home: PileEncounter, Zone: ZoneStage, Faces: 1,
+				ID: "s2", Owner: NoOwner, Home: PileEncounter, Zone: ZoneStage,
 				Shapes: []FaceShape{schemeShape},
 			}
 			table.Stages = []*Stage{

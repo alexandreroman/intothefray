@@ -13,22 +13,22 @@ func sampleTable() *Table {
 	return &Table{
 		Cards: map[string]*Card{
 			"c1": {
-				ID: "c1", Code: "01001a", Face: 0, Faces: 2, Back: pack.BackPlayer, Owner: 0,
+				ID: "c1", Code: "01001a", Face: 0, Back: pack.BackPlayer, Owner: 0,
 				Home: "deck:p0", Zone: ZoneTable, X: 280, Y: 0, Z: 3,
 				Exhausted: true, Tokens: map[string]int{"dmg": 2}, Status: map[string]int{"stunned": 1},
 				Mods:   map[string]int{"def": -1},
 				Shapes: []FaceShape{{Size: pack.SizeStd}, {Size: pack.SizeLand, Scheme: true}},
 			},
 			"c2": {
-				ID: "c2", Code: "01010", Faces: 1, Back: pack.BackPlayer, Owner: 0,
+				ID: "c2", Code: "01010", Back: pack.BackPlayer, Owner: 0,
 				Home: "deck:p0", Zone: ZoneHand,
 			},
 			"c3": {
-				ID: "c3", Code: "01011", Faces: 1, FaceDown: true, Back: pack.BackPlayer, Owner: 0,
+				ID: "c3", Code: "01011", FaceDown: true, Back: pack.BackPlayer, Owner: 0,
 				Home: "deck:p0", Zone: ZonePile, Pile: "deck:p0",
 			},
 			"c4": {
-				ID: "c4", Code: "01100", Faces: 1, Back: pack.BackEncounter, Owner: NoOwner,
+				ID: "c4", Code: "01100", Back: pack.BackEncounter, Owner: NoOwner,
 				Home: "enc", Zone: ZoneStage, Parent: "c1", OnPile: "enc",
 			},
 		},
@@ -80,7 +80,7 @@ func TestTableJSONKeys(t *testing.T) {
 		}
 	}
 	card := generic["cards"].(map[string]any)["c1"].(map[string]any)
-	for _, key := range []string{"x", "y", "z", "faces"} {
+	for _, key := range []string{"x", "y", "z", "shapes"} {
 		if _, ok := card[key]; !ok {
 			t.Errorf("missing card key %q", key)
 		}

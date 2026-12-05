@@ -222,9 +222,9 @@ func TestSetupStages(t *testing.T) {
 		t.Errorf("villain flags = %v %v, want the villain stage marked, not the main scheme",
 			table.Stages[0].Villain, table.Stages[1].Villain)
 	}
-	if villain.Owner != NoOwner || villain.Home != PileEncounter || villain.Faces != 1 ||
+	if villain.Owner != NoOwner || villain.Home != PileEncounter || faceCount(villain) != 1 ||
 		villain.Back != pack.BackVillain {
-		t.Errorf("Rhino I owner/home/faces/back = %d %q %d %q", villain.Owner, villain.Home, villain.Faces, villain.Back)
+		t.Errorf("Rhino I owner/home/faces/back = %d %q %d %q", villain.Owner, villain.Home, faceCount(villain), villain.Back)
 	}
 }
 

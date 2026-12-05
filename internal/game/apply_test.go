@@ -19,7 +19,8 @@ func newTestTable() *Table {
 		Cards: map[string]*Card{
 			"c1": {
 				ID: "c1", Owner: 0, Home: "deck:p0", Zone: ZoneTable, X: 100, Y: 200, Z: 5,
-				Tokens: map[string]int{"dmg": 2}, Status: map[string]int{"stunned": 1}, Exhausted: true, Face: 1, Faces: 2,
+				Tokens: map[string]int{"dmg": 2}, Status: map[string]int{"stunned": 1}, Exhausted: true, Face: 1,
+				Shapes: []FaceShape{portraitShape, portraitShape},
 			},
 			"c2": {ID: "c2", Owner: 0, Home: "deck:p0", Zone: ZoneTable, X: 110, Y: 220, Z: 4, Parent: "c1"},
 			"c3": {ID: "c3", Owner: 0, Home: "deck:p0", Zone: ZoneHand},
@@ -694,13 +695,13 @@ func TestPlayRefusesCardsOutsideHandAndPiles(t *testing.T) {
 func newStageTable() *Table {
 	table := newTestTable()
 	table.Cards["c20"] = &Card{
-		ID: "c20", Owner: NoOwner, Zone: ZoneTable, X: 280, Y: 0, Z: 7, Faces: 2,
+		ID: "c20", Owner: NoOwner, Zone: ZoneTable, X: 280, Y: 0, Z: 7, Shapes: []FaceShape{portraitShape, portraitShape},
 		Tokens: map[string]int{"dmg": 3}, Status: map[string]int{"tough": 1}, Exhausted: true,
 	}
 	table.Cards["c21"] = &Card{
 		ID: "c21", Owner: NoOwner, Zone: ZoneTable, X: 290, Y: 20, Z: 6, Parent: "c20",
 	}
-	table.Cards["c22"] = &Card{ID: "c22", Owner: NoOwner, Zone: ZoneStage, Faces: 2}
+	table.Cards["c22"] = &Card{ID: "c22", Owner: NoOwner, Zone: ZoneStage, Shapes: []FaceShape{portraitShape, portraitShape}}
 	table.Stages = []*Stage{
 		{Key: "villain", Label: "Villain", Current: "c20", Cards: []string{"c20", "c22"}, Villain: true},
 	}

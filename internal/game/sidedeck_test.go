@@ -220,8 +220,8 @@ func TestSetupSetAsideHeroCards(t *testing.T) {
 // token beside the first identity, the villain row, the height of a player's
 // row, the first Z).
 const (
-	spiderManSetupHash = "70d2a2f1619e77f493395775a4e79361347a02ae36cd074454e4444182758130"
-	threeDeckSetupHash = "84c12f14d2a40619a82fe8b7091891e339555fb2d88223390eaec100852e42ac"
+	spiderManSetupHash = "4e61f97e57a5aaf584b847a0d7f1b5e58b5b5669c2b53f609b9a4cfd08927677"
+	threeDeckSetupHash = "5b474fef14c6f7493ca3eefe196b4cb582ee6ad68e2fe9d6471c79f5a07fdbc9"
 )
 
 func TestSetupWithoutSideDecksIsUnchanged(t *testing.T) {

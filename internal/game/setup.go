@@ -282,7 +282,6 @@ func (b *tableBuilder) newCard(code string, owner int, home string) (*Card, pack
 	c := &Card{
 		ID:     newCardID(b.table, b.rng, nil),
 		Code:   def.Code,
-		Faces:  len(def.Faces),
 		Shapes: faceShapes(def.Faces),
 		Back:   def.Back,
 		Owner:  owner,

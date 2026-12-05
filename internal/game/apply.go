@@ -1047,10 +1047,10 @@ func applyReadyAll(t *Table, a Action) error {
 	return nil
 }
 
-// faceCount returns the number of faces of c; cards built without a face
-// count have a single face.
+// faceCount returns the number of faces of c, one per shape; cards built
+// without shapes have a single face.
 func faceCount(c *Card) int {
-	return max(c.Faces, 1)
+	return max(len(c.Shapes), 1)
 }
 
 // applyFlip sets the side resolve recorded (see resolveFlip).

@@ -194,7 +194,7 @@ func TestFlipBackRemovesLine(t *testing.T) {
 func (f *doFixture) dealSingleFaced(t *testing.T, token string, at time.Time) string {
 	t.Helper()
 	enc := f.g.Table.Piles[PileEncounter]
-	i := slices.IndexFunc(enc.Cards, func(id string) bool { return f.g.Table.Cards[id].Faces == 1 })
+	i := slices.IndexFunc(enc.Cards, func(id string) bool { return faceCount(f.g.Table.Cards[id]) == 1 })
 	if i < 0 {
 		t.Fatal("the encounter deck has no single-faced card")
 	}
