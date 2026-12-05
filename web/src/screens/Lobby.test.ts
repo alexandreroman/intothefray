@@ -5,6 +5,7 @@ import { cutShort } from '../lib/overflowTip.testing';
 import { loadIndex } from '../lib/catalog';
 import { MENU_EDGE } from '../lib/dropdown';
 import { GameSession } from '../lib/session.svelte';
+import { PHONE, mockScreen } from '../lib/screen.testing';
 import { FakeWebSocket } from '../lib/socket.testing';
 import type {
   DeckView,
@@ -698,6 +699,29 @@ describe('Lobby', () => {
     await tick();
 
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Deck 2 link' }));
+  });
+
+  describe('on a touch screen', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('leaves the deck link of the slot the viewer just added unfocused: the keyboard waits for a tap', async () => {
+      mockScreen(PHONE);
+      const live = renderLive();
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Add a deck' }));
+      await live.receive({
+        type: 'view',
+        version: 2,
+        view: lobbyView([{ ...alex, decks: [noDeck, noDeck] }, sam]),
+      });
+      await tick();
+
+      expect(screen.getByRole('textbox', { name: 'Deck 2 link' })).toBeTruthy();
+      expect(document.activeElement).toBe(document.body);
+    });
   });
 
   it('moves no focus when the slots change without an Add a deck', async () => {
