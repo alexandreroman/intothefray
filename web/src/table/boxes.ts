@@ -23,7 +23,7 @@ import {
   type TableElement,
 } from './actions';
 import { freeSlot, isDiscardPile, isOutOfPlay } from './layout';
-import { creditedSeatAmong, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
+import { creditedSeatAmong, heroNoun, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
 
 /** A box opened by the client alone: browsing a public pile, or choosing a stage card. */
 export type LocalBox = { kind: 'browse'; pile: string } | { kind: 'stage'; stage: string };
@@ -105,25 +105,41 @@ export interface TileContext {
 }
 
 /**
- * The name of a pile from the viewer's side, as the box titles say it: "Your
- * deck", "Sam's discard", "Your Invocation deck", "Sam's Invocation discard",
- * "Set-aside Beasty Boys cards" (a modular set set aside whole, named as
- * `setNames` has it: see pileName).
+ * The name of a pile from the viewer's side: "Your deck", "Sam's discard", "Your
+ * Invocation deck", "Sam's Invocation discard", "Set-aside Beasty Boys cards" (a
+ * modular set set aside whole, named as `setNames` has it: see pileName).
  */
 export function pileLabel(pile: PileView, view: View, setNames?: SetNames): string {
+  return describePile(pile, view, setNames, false);
+}
+
+/**
+ * The name of a pile as the box titles say it: pileLabel, but with several decks
+ * of their own, the viewer reads which one: "Your Spider-Man deck" rather than
+ * "Your deck" (heroNoun).
+ */
+export function pileTitle(pile: PileView, view: View, setNames?: SetNames): string {
+  return describePile(pile, view, setNames, true);
+}
+
+function describePile(
+  pile: PileView,
+  view: View,
+  setNames: SetNames | undefined,
+  namesHero: boolean,
+): string {
+  const owned = (noun: string) => ownedName(pile, view, noun, namesHero);
   switch (pile.kind) {
     case 'deck':
-      return `${ownerOf(pile, view)} deck`;
+      return owned('deck');
     case 'discard':
-      return `${ownerOf(pile, view)} discard`;
+      return owned('discard');
     case 'sideDeck':
     case 'sideDiscard':
-      return `${ownerOf(pile, view)} ${pileName(pile)}`;
+      return owned(pileName(pile));
     case 'aside':
       // The scenario's own set-aside cards and its modular sets set aside whole belong to nobody.
-      return pile.owner === -1
-        ? pileName(pile, setNames)
-        : `${ownerOf(pile, view)} set-aside cards`;
+      return pile.owner === -1 ? pileName(pile, setNames) : owned('set-aside cards');
     default:
       // The encounter and scenario piles, the victory display and the scenario areas are shared:
       // nobody's.
@@ -131,12 +147,15 @@ export function pileLabel(pile: PileView, view: View, setNames?: SetNames): stri
   }
 }
 
-/** "Your" for a pile of one of the viewer's own decks, else "<name>'s". */
-function ownerOf(pile: PileView, view: View): string {
+/**
+ * The noun after "Your" for a pile of one of the viewer's own decks, its hero named first when
+ * `namesHero` is set; else after "<name>'s".
+ */
+function ownedName(pile: PileView, view: View, noun: string, namesHero: boolean): string {
   if (ownSeats(view).includes(pile.owner)) {
-    return 'Your';
+    return `Your ${namesHero ? heroNoun(view, pile.owner, noun) : noun}`;
   }
-  return `${seatPlayer(view, pile.owner)?.name ?? 'Another player'}'s`;
+  return `${seatPlayer(view, pile.owner)?.name ?? 'Another player'}'s ${noun}`;
 }
 
 /**

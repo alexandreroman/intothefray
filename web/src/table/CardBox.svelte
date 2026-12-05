@@ -38,7 +38,7 @@
     canShuffleIn,
     CARD_RATIO,
     compareCardNumbers,
-    pileLabel,
+    pileTitle,
     stageFaceName,
     tileActions,
     type ShownBox,
@@ -52,7 +52,7 @@
   import { DRAG_THRESHOLD } from './drag';
   import { interaction, LANDING_MS } from './interaction.svelte';
   import { isLandscape, isOutOfPlay } from './layout';
-  import { ownerLook, ownSeats, seatHero } from './seats';
+  import { ownerLook, ownSeats } from './seats';
   import './countPill.css';
 
   let {
@@ -204,7 +204,7 @@
     if (box.kind === 'stage') {
       return { main: `${box.stage.label}:`, aside: 'choose the card to show' };
     }
-    const label = boxPileLabel(box.pile);
+    const label = pileTitle(box.pile, view, setNames);
     switch (box.mode) {
       case 'top':
         return { main: `Top ${lookedAt} of ${label}` };
@@ -214,16 +214,6 @@
         return { main: label };
     }
   });
-
-  /**
-   * The pile's name in the title. With several decks of their own, the viewer
-   * reads which one: "Your Spider-Man deck" rather than "Your deck".
-   */
-  function boxPileLabel(pile: PileView): string {
-    const label = pileLabel(pile, view, setNames);
-    const hero = ownSeats(view).includes(pile.owner) ? seatHero(view, pile.owner) : '';
-    return hero ? label.replace(/^Your /, `Your ${hero} `) : label;
-  }
 
   // The box's cards, shown in a pile's capsule after the title: a stage's cards, not their faces.
   const cardCount = $derived(box.kind === 'stage' ? box.stage.cards.length : pileCards.length);
@@ -335,7 +325,7 @@
    * name ("Your deck · #3" over "Backflip").
    */
   function tileHeader(tile: Tile, pile: PileView): ContextHeader {
-    const label = boxPileLabel(pile);
+    const label = pileTitle(pile, view, setNames);
     const eyebrow = tile.badge ? `${label} · ${tile.badge}` : label;
     return {
       eyebrow,

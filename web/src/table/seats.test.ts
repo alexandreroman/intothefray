@@ -1,6 +1,7 @@
 import {
   creditedSeat,
   creditedSeatAmong,
+  heroNoun,
   ownerLook,
   ownSeats,
   seatColor,
@@ -125,6 +126,14 @@ describe('seatHero', () => {
     expect(seatHero(view, 1)).toBe('Spider-Man');
     expect(seatHero(view, 2)).toBe('');
     expect(seatHero(view, 3)).toBe('');
+  });
+});
+
+describe('heroNoun', () => {
+  it('puts the hero before the noun for a player with several decks only', () => {
+    const view = makeView();
+    expect(heroNoun(view, 1, 'deck')).toBe('Spider-Man deck');
+    expect(heroNoun(view, 2, 'discard pile')).toBe('discard pile');
   });
 });
 

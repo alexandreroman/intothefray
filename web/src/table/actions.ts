@@ -14,6 +14,7 @@ import {
   asideId,
   deckId,
   discardId,
+  heroNoun,
   isScenarioDeckId,
   isSideDeckId,
   modularAsideSet,
@@ -22,7 +23,6 @@ import {
   PILE_ENCOUNTER_DISCARD,
   PILE_SCENARIO_ASIDE,
   PILE_VICTORY,
-  seatHero,
   seatPlayer,
 } from './seats';
 import { groupUnits } from './selection';
@@ -876,14 +876,12 @@ function deckItems(
  * decks, "your Iron Man deck".
  */
 export function yourDeckName(view: View, seat: number): string {
-  const hero = seatHero(view, seat);
-  return hero ? `your ${hero} deck` : 'your deck';
+  return `your ${heroNoun(view, seat, 'deck')}`;
 }
 
 /** How one of the viewer's own discard piles reads: "Your discard pile", "Your Iron Man discard pile". */
 export function yourDiscardLabel(view: View, seat: number): string {
-  const hero = seatHero(view, seat);
-  return hero ? `Your ${hero} discard pile` : 'Your discard pile';
+  return `Your ${heroNoun(view, seat, 'discard pile')}`;
 }
 
 /**

@@ -191,6 +191,15 @@ export function seatHero(view: View, seat: number): string {
   return found.deck.heroName ?? '';
 }
 
+/**
+ * A noun for one of the seat's piles or its hand, after the seat's hero when its player holds
+ * several decks (seatHero): "Iron Man deck", else "deck". The viewer's own reads "Your <noun>".
+ */
+export function heroNoun(view: View, seat: number, noun: string): string {
+  const hero = seatHero(view, seat);
+  return hero ? `${hero} ${noun}` : noun;
+}
+
 /** How an owner reads and shows: its name and the CSS colour of its frame and name. */
 interface OwnerLook {
   /** "Villain", the seat's full label ("Sam · Ant-Man"), or "Player 3" for an empty seat. */

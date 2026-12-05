@@ -146,12 +146,12 @@
     areaOf,
     creditedSeat,
     creditedSeatAmong,
+    heroNoun,
     ownerLook,
     ownSeats,
     seatColor,
     seatDeck,
     seatFullLabel,
-    seatHero,
     seatOf,
     seatPlayer,
     stepSeat,
@@ -439,8 +439,8 @@
 
   /** "Your hand", or, beside another one, "Your Spider-Man hand". */
   function handLabel(seat: number): string {
-    const hero = handSeats.length > 1 ? seatHero(view, seat) : '';
-    return hero ? `Your ${hero} hand` : 'Your hand';
+    const noun = handSeats.length > 1 ? heroNoun(view, seat, 'hand') : 'hand';
+    return `Your ${noun}`;
   }
 
   // The hero selector at the bottom left (HeroPicker): in "Villain + player", every seat, its entry
