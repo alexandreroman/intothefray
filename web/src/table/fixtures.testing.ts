@@ -1,6 +1,7 @@
 // Test fixtures of the table: cards, piles, a game in play, a session, the card catalog and
 // measured boxes, as most tests build them, and lookups on the drawn table.
 
+import { fireEvent } from '@testing-library/svelte';
 import type { CardInfo } from '../lib/catalog';
 import type { Rect } from '../lib/rect';
 import type {
@@ -182,4 +183,49 @@ export function cssRule(source: string, selector: string, indent = 2): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`);
   return pattern.exec(source)?.[1] ?? '';
+}
+
+/** The element drawing that card in a hand. */
+export function inHand(id: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(`.hand .hcard[data-id="${id}"]`);
+  if (!element) {
+    throw new Error(`no ${id} in the hand`);
+  }
+  return element;
+}
+
+/** The cards drawn in the drag layer: the ghosts of what is dragged. */
+export function ghostCards(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('.draglayer .card')];
+}
+
+/** The pointer an event comes from: a field left out takes the event's default. */
+export interface Pointer {
+  pointerType?: string;
+  pointerId?: number;
+}
+
+/** Presses on the element at a point, with the mouse by default. */
+export async function pressAt(
+  element: Element,
+  x: number,
+  y: number,
+  pointer: Pointer = { pointerType: 'mouse' },
+): Promise<void> {
+  await fireEvent.pointerDown(element, { clientX: x, clientY: y, ...pointer });
+}
+
+/** Moves the pointer over the window, its button still down (`buttons: 0` once it was let go unseen). */
+export async function moveTo(
+  x: number,
+  y: number,
+  pointer: Pointer = {},
+  buttons = 1,
+): Promise<void> {
+  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons, ...pointer });
+}
+
+/** Lets go of the pointer over the window. */
+export async function releaseAt(x: number, y: number, pointer: Pointer = {}): Promise<void> {
+  await fireEvent.pointerUp(window, { clientX: x, clientY: y, ...pointer });
 }

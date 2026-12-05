@@ -8,15 +8,20 @@ import type { CardView as TableCard, PackFace, View } from '../lib/types';
 import {
   card,
   fakeSession,
+  ghostCards,
   ghostCorner,
   infoFrom,
+  inHand,
+  moveTo,
   pile,
   placed,
   playingView,
+  pressAt,
+  releaseAt,
   seated,
+  spectatorYou,
   tallTable,
   VILLAIN_STAGE,
-  spectatorYou,
 } from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
@@ -203,18 +208,6 @@ function layOut(view: () => View, zoom: number): void {
   });
 }
 
-function handCard(id: string): HTMLElement {
-  const element = document.querySelector<HTMLElement>(`.hand .hcard[data-id="${id}"]`);
-  if (!element) {
-    throw new Error(`no ${id} in the hand`);
-  }
-  return element;
-}
-
-function ghosts(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('.draglayer .card')];
-}
-
 /** Draws the table at the stored zoom (itf-zoom), 1 by default. */
 async function renderTable(view: View = makeView()) {
   const zoom = Number(localStorage.getItem('itf-zoom') ?? '1');
@@ -237,20 +230,6 @@ async function renderTable(view: View = makeView()) {
       await result.rerender({ session: { ...session }, view: current });
     },
   };
-}
-
-/** Presses at a point, then moves the pointer over the window. */
-async function press(element: HTMLElement, x: number, y: number, pointerType = 'mouse') {
-  await fireEvent.pointerDown(element, { clientX: x, clientY: y, pointerType });
-}
-
-/** Moves the pointer, the button still down (`buttons: 0` once it was let go unseen). */
-async function moveTo(x: number, y: number, buttons = 1) {
-  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons });
-}
-
-async function release(x: number, y: number) {
-  await fireEvent.pointerUp(window, { clientX: x, clientY: y });
 }
 
 /** The drags sent with the session's presence, in order. */
@@ -277,16 +256,16 @@ describe('dragging a table card', () => {
   it('moves its stack once the pointer has moved 4 px, snapped to the grid', async () => {
     const { session } = await renderTable();
     // "mine" lies at 20, 340 on the screen: it is held 30 px in from its left edge, 60 down.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(53, 400);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
 
     await moveTo(254, 452);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
     // The card on the table is hidden while its ghost follows the pointer.
     expect(placed('mine').classList).toContain('lifted');
 
-    await release(254, 452);
+    await releaseAt(254, 452);
     // Its corner at 224, 392 on the screen: 204, 352 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -310,7 +289,7 @@ describe('dragging a table card', () => {
     ];
     const { session } = await renderTable(makeView({ cards: stack }));
     const ids = ['mine', 't1', 'a1', 'a2'];
-    const corners = () => ghosts().map((g) => [g.dataset.id, ...ghostCorner(g)]);
+    const corners = () => ghostCards().map((g) => [g.dataset.id, ...ghostCorner(g)]);
     const expected = [
       ['mine', 224, 392],
       ['t1', 224, 412],
@@ -318,14 +297,14 @@ describe('dragging a table card', () => {
       ['a2', 324, 512],
     ];
 
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
     expect(corners()).toEqual(expected);
     for (const id of ids) {
       expect(placed(id).classList, id).toContain('lifted');
     }
 
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'move',
@@ -351,11 +330,11 @@ describe('dragging a table card', () => {
     localStorage.setItem('itf-zoom', '2');
     const { session } = await renderTable();
     // "mine" is drawn 224 by 314 at 20, 640: held 60 px in from its left edge, 120 down.
-    await press(placed('mine'), 80, 760);
+    await pressAt(placed('mine'), 80, 760);
     await moveTo(480, 560);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
 
-    await release(480, 560);
+    await releaseAt(480, 560);
     // Its corner at 420, 440 on the screen: 400, 400 px into the surface, 200, 200 units.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -370,15 +349,15 @@ describe('dragging a table card', () => {
 
   it('drag survives a new view', async () => {
     const { session, rerender } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
 
     // Someone else acts meanwhile: the table is drawn again.
     await rerender(makeView({ cards: [...CARDS, card('new', { x: 600, y: 100 })] }));
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
 
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'move',
@@ -392,34 +371,34 @@ describe('dragging a table card', () => {
 
   it('is cancelled when the card leaves the table meanwhile, and sends nothing', async () => {
     const { session, rerender } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
 
     await rerender(makeView({ cards: CARDS.filter((c) => c.id !== 'mine') }));
-    expect(ghosts()).toEqual([]);
-    await release(254, 452);
+    expect(ghostCards()).toEqual([]);
+    await releaseAt(254, 452);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('spectator cannot drag', async () => {
     const { session } = await renderTable(makeView({ spectator: true }));
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('mine').classList).not.toContain('lifted');
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('tucks it under the card it is dropped on', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     // The drop point is not sent: the server lays the stack out.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -433,7 +412,7 @@ describe('dragging a table card', () => {
 
   it('keeps the drop hint as it is while the pointer moves over the same target', async () => {
     await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     const hint = document.querySelector<HTMLElement>('.drop-hint');
@@ -477,7 +456,7 @@ describe('dragging a table card', () => {
 
   it('outlines and names the main card of the stack, whatever card of it is pointed at', async () => {
     await renderTable(chainView());
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over "other", the main card, at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(outlined()).toEqual(['other']);
@@ -496,22 +475,22 @@ describe('dragging a table card', () => {
   it('outlines and names the main card when a tucked card is dropped back on its own stack', async () => {
     await renderTable(chainView());
     // o2 lies at 440, 380 on the screen; dropped back on "other", it goes under o1 again.
-    await press(placed('o2'), 470, 530);
+    await pressAt(placed('o2'), 470, 530);
     await moveTo(470, 420);
     expect(outlined()).toEqual(['other']);
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
   });
 
-  const corners = () => ghosts().map((g) => [g.dataset.id, ...ghostCorner(g)]);
+  const corners = () => ghostCards().map((g) => [g.dataset.id, ...ghostCorner(g)]);
 
   it('lands where it was let go over the stack, until the server answers', async () => {
     const { session } = await renderTable(chainView());
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over o2, the last card of the chain, which lies at 440, 380 on the screen.
     await moveTo(470, 520);
     expect(outlined()).toEqual(['other']);
 
-    await release(470, 520);
+    await releaseAt(470, 520);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'attach', card: 'mine', target: 'o2' },
       0,
@@ -527,10 +506,10 @@ describe('dragging a table card', () => {
       card('m1', { x: 10, y: 320, z: 9, parent: 'mine' }),
     ];
     const { session } = await renderTable(makeView({ cards: stack }));
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(470, 520);
 
-    await release(470, 520);
+    await releaseAt(470, 520);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'attach', card: 'mine', target: 'o2' },
       0,
@@ -545,16 +524,16 @@ describe('dragging a table card', () => {
 
   it('tucks nothing when dropped on the table', async () => {
     await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(interaction.landing?.tucks).toBe(false);
   });
 
   it('moves a tucked card alone, and takes its drop on its own stack', async () => {
     const { session } = await renderTable(chainView());
     // o1 lies at 430, 360 on the screen.
-    await press(placed('o1'), 470, 510);
+    await pressAt(placed('o1'), 470, 510);
     await moveTo(470, 420);
     expect(placed('o1').classList).toContain('lifted');
     expect(placed('other').classList).not.toContain('lifted');
@@ -562,7 +541,7 @@ describe('dragging a table card', () => {
     // Dropped on "other", it goes under o2, the last card staying in the chain; the main card is outlined.
     expect(outlined()).toEqual(['other']);
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'attach', card: 'o1', target: 'other' },
       0,
@@ -573,7 +552,7 @@ describe('dragging a table card', () => {
 
   it('offers no card of its own chain to a main card: dropped there, it moves', async () => {
     const { session } = await renderTable(chainView());
-    await press(placed('other'), 470, 420);
+    await pressAt(placed('other'), 470, 420);
     expect(placed('o1').classList).not.toContain('drop-target');
     // Down to o2's own spot, over the chain it carries.
     await moveTo(490, 460);
@@ -583,7 +562,7 @@ describe('dragging a table card', () => {
     }
     expect(screen.queryByText(/^Under /)).toBeNull();
 
-    await release(490, 460);
+    await releaseAt(490, 460);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'move', card: 'other', x: 420, y: 340 },
       0,
@@ -592,7 +571,7 @@ describe('dragging a table card', () => {
 
   it('shows the label of the pile it would go to, and sends that', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Next to the discard pile, at 780, 340: within its 20 px margin, nearer than the deck.
     await moveTo(775, 400);
     expect(placed('disc:p0').classList).toContain('drop-pile');
@@ -603,7 +582,7 @@ describe('dragging a table card', () => {
     expect(placed('deck:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(660, 400);
+    await releaseAt(660, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'toDeck',
@@ -617,13 +596,13 @@ describe('dragging a table card', () => {
 
   it('goes on top of the deck when dropped on its lower part', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // The deck lies from 340 to 536 on the screen.
     await moveTo(660, 500);
     expect(placed('deck:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(660, 500);
+    await releaseAt(660, 500);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'mine', where: 'top', pile: 'deck:p0' },
       0,
@@ -633,13 +612,13 @@ describe('dragging a table card', () => {
   it('puts an encounter card on top of the encounter deck', async () => {
     const minion = card('minion', { owner: -1, back: 'encounter', x: 200, y: 300 });
     const { session } = await renderTable(makeView({ cards: [...CARDS, minion] }));
-    await press(placed('minion'), 250, 400);
+    await pressAt(placed('minion'), 250, 400);
     // The encounter deck lies at 20, 40 on the screen.
     await moveTo(90, 200);
     expect(placed('enc').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(90, 200);
+    await releaseAt(90, 200);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'minion', where: 'top', pile: 'enc' },
       0,
@@ -650,13 +629,13 @@ describe('dragging a table card', () => {
     const view = weaponsView();
     view.table!.cards.push(card('minion', { owner: -1, back: 'encounter', x: 200, y: 300 }));
     const { session } = await renderTable(view);
-    await press(placed('minion'), 250, 400);
+    await pressAt(placed('minion'), 250, 400);
     // The Experimental Weapons deck lies at 940, 340 on the screen.
     await moveTo(990, 400);
     expect(placed('sdeck:x').classList).toContain('drop-pile');
     expect(screen.getByText('Top of Experimental Weapons deck')).toBeTruthy();
 
-    await release(990, 400);
+    await releaseAt(990, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'minion', where: 'top', pile: 'sdeck:x' },
       0,
@@ -667,12 +646,12 @@ describe('dragging a table card', () => {
     const view = weaponsView();
     view.table!.cards.push(card('minion', { owner: -1, back: 'encounter', x: 200, y: 300 }));
     const { session } = await renderTable(view);
-    await press(placed('minion'), 250, 400);
+    await pressAt(placed('minion'), 250, 400);
     // 8 px below the Experimental Weapons deck, which ends at 497 on the screen.
     await moveTo(990, 505);
     expect(placed('sdeck:x').classList).not.toContain('drop-pile');
 
-    await release(990, 505);
+    await releaseAt(990, 505);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ kind: 'move', card: 'minion' }),
       0,
@@ -681,12 +660,12 @@ describe('dragging a table card', () => {
 
   it('still takes a drop next to the home deck', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // 8 px right of the deck, which ends at 732 on the screen.
     await moveTo(740, 400);
     expect(placed('deck:p0').classList).toContain('drop-pile');
 
-    await release(740, 400);
+    await releaseAt(740, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'mine', where: 'top', pile: 'deck:p0' },
       0,
@@ -703,12 +682,12 @@ describe('dragging a table card', () => {
       card('revealed', { code: '01001', home: 'side:p0:0', onPile: 'side:p0:0', x: 920, y: 300 }),
     );
     const { session } = await renderTable(view);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(990, 400);
     expect(placed('side:p0:0').classList).not.toContain('drop-pile');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(990, 400);
+    await releaseAt(990, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ kind: 'attach', card: 'mine', target: 'revealed' }),
       0,
@@ -717,7 +696,7 @@ describe('dragging a table card', () => {
 
   it('goes back to the hand when dropped over it', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over the hand, between its cards and the bottom of the window.
     await moveTo(450, 740);
     const hand = document.querySelector('.hand');
@@ -727,7 +706,7 @@ describe('dragging a table card', () => {
     // No gap opens: the card is not slotted in among the others.
     expect(document.querySelector('.hand .hcard.gap')).toBeNull();
 
-    await release(450, 740);
+    await releaseAt(450, 740);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'toHand', card: 'mine' }, 0);
   });
 
@@ -736,13 +715,13 @@ describe('dragging a table card', () => {
     expect(activeSeat()).toBe('0');
 
     // An Ant-Man card over Spider-Man's hand: Ant-Man's hand takes it.
-    await press(placed('second'), 250, 400);
+    await pressAt(placed('second'), 250, 400);
     await moveTo(450, 740);
     expect(document.querySelector('.hand[data-seat="1"]')?.classList).toContain('drop');
     expect(document.querySelector('.hand[data-seat="0"]')?.classList).not.toContain('drop');
     expect(screen.getByText("Ant-Man's hand")).toBeTruthy();
 
-    await release(450, 740);
+    await releaseAt(450, 740);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'toHand', card: 'second' }, 1);
     expect(activeSeat()).toBe('1');
   });
@@ -751,12 +730,12 @@ describe('dragging a table card', () => {
     const { session } = await renderTable(twoHandsView());
 
     // A Spider-Man card over Ant-Man's inactive hand, which does not turn active under the drag.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(1100, 740);
     expect(screen.getByText("Spider-Man's hand")).toBeTruthy();
     expect(activeSeat()).toBe('0');
 
-    await release(1100, 740);
+    await releaseAt(1100, 740);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'toHand', card: 'mine' }, 0);
     expect(activeSeat()).toBe('0');
   });
@@ -799,11 +778,11 @@ describe('dragging a table card', () => {
     expect(document.querySelector('.hand')).toBeNull();
 
     // No hand shows: the drop lands in the room an empty hand has, at the bottom middle of the table.
-    await press(placed('second'), 250, 100);
+    await pressAt(placed('second'), 250, 100);
     await moveTo(500, 850);
     expect(screen.getByText("Ant-Man's hand")).toBeTruthy();
 
-    await release(500, 850);
+    await releaseAt(500, 850);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'toHand', card: 'second' }, 1);
     expect(
       within(picker)
@@ -816,27 +795,27 @@ describe('dragging a table card', () => {
   it("is not taken by the hand when it is another player's card or an encounter card", async () => {
     const theirs = card('theirs', { owner: 1, x: 200, y: 300 });
     const { session } = await renderTable(makeView({ cards: [...CARDS, theirs] }));
-    await press(placed('theirs'), 250, 400);
+    await pressAt(placed('theirs'), 250, 400);
     await moveTo(450, 740);
     expect(document.querySelector('.hand')?.classList).not.toContain('drop');
     expect(screen.queryByText('Hand')).toBeNull();
-    await release(450, 950);
+    await releaseAt(450, 950);
 
     // The villain's card lies at 320, 40 on the screen.
-    await press(placed('v'), 350, 100);
+    await pressAt(placed('v'), 350, 100);
     await moveTo(450, 740);
     expect(screen.queryByText('Hand')).toBeNull();
-    await release(450, 950);
+    await releaseAt(450, 950);
     // Dropped below the table: nothing moves.
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('sends nothing when it is put back where it was', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(90, 400);
     await moveTo(52, 403);
-    await release(52, 403);
+    await releaseAt(52, 403);
     expect(session.act).not.toHaveBeenCalled();
   });
 
@@ -847,7 +826,7 @@ describe('dragging a table card', () => {
     await fireEvent.pointerEnter(token as HTMLElement);
     await waitFor(() => expect(document.querySelector('.tokpill')).not.toBeNull());
 
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
     expect(document.querySelector('.tokpill')).toBeNull();
   });
@@ -855,28 +834,28 @@ describe('dragging a table card', () => {
   it('shows the grid more clearly while dragging', async () => {
     await renderTable();
     const app = document.querySelector('.app');
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     expect(app?.classList).not.toContain('dragging');
     await moveTo(150, 420);
     expect(app?.classList).toContain('dragging');
-    await release(150, 420);
+    await releaseAt(150, 420);
     expect(app?.classList).not.toContain('dragging');
   });
 
   it('ends a drag whose button was let go outside the window, sending nothing', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
     // Back over the window with no button down: the pointerup was missed.
-    await moveTo(254, 452, 0);
-    expect(ghosts()).toEqual([]);
-    await release(254, 452);
+    await moveTo(254, 452, {}, 0);
+    expect(ghostCards()).toEqual([]);
+    await releaseAt(254, 452);
     expect(session.act).not.toHaveBeenCalled();
 
     // The next drag works.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(session.act).toHaveBeenCalledOnce();
   });
 
@@ -885,7 +864,7 @@ describe('dragging a table card', () => {
     const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
 
     // Cancelled by the browser.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
     await fireEvent.pointerCancel(window, { clientX: 150, clientY: 420 });
     // A click from the keyboard: no pointer press comes before it.
@@ -893,9 +872,9 @@ describe('dragging a table card', () => {
     expect(screen.getByRole('button', { name: 'Back to 100%' }).textContent).toBe('110%');
 
     // Let go outside the window.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
-    await moveTo(160, 420, 0);
+    await moveTo(160, 420, {}, 0);
     await fireEvent.click(zoomIn);
     expect(screen.getByRole('button', { name: 'Back to 100%' }).textContent).toBe('120%');
   });
@@ -903,16 +882,16 @@ describe('dragging a table card', () => {
   it('opens no menu with the click or the tap that ends a drag', async () => {
     await renderTable();
     for (const pointerType of ['mouse', 'touch'] as const) {
-      await press(placed('mine'), 50, 400, pointerType);
+      await pressAt(placed('mine'), 50, 400, { pointerType });
       await moveTo(254, 452);
-      await release(254, 452);
+      await releaseAt(254, 452);
       await fireEvent.click(placed('mine'));
       expect(interaction.contextMenu).toBeNull();
     }
 
     // A plain tap opens it.
-    await press(placed('mine'), 50, 400, 'touch');
-    await release(50, 400);
+    await pressAt(placed('mine'), 50, 400, { pointerType: 'touch' });
+    await releaseAt(50, 400);
     await fireEvent.click(placed('mine'));
     expect(interaction.contextMenu?.element).toEqual({ kind: 'card', id: 'mine' });
   });
@@ -960,7 +939,7 @@ describe('the sway of the dragged card', () => {
 
   /** Drags "mine" from 50, 400 by dx px a frame, for that many frames. */
   async function dragBy(dx: number, count: number): Promise<number> {
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     let x = 50;
     for (let i = 0; i < count; i++) {
       x += dx;
@@ -973,7 +952,7 @@ describe('the sway of the dragged card', () => {
   it('leans the ghost clockwise as the pointer moves right, and back upright once it rests', async () => {
     await renderTable();
     await dragBy(8, 12);
-    expect(ghosts()).toHaveLength(1);
+    expect(ghostCards()).toHaveLength(1);
     expect(swayOf()).toBeGreaterThan(2);
 
     // The pointer rests: the ghost comes upright, and no frame is asked for any more.
@@ -993,8 +972,8 @@ describe('the sway of the dragged card', () => {
   it('comes upright after the drop, its landed ghost with it, then stops', async () => {
     await renderTable();
     const x = await dragBy(8, 12);
-    await release(x, 452);
-    expect(ghosts()[0]?.classList).toContain('landed');
+    await releaseAt(x, 452);
+    expect(ghostCards()[0]?.classList).toContain('landed');
     expect(swayOf()).toBeGreaterThan(2);
 
     for (let i = 0; i < 120 && frames.size > 0; i++) {
@@ -1007,7 +986,7 @@ describe('the sway of the dragged card', () => {
   it('starts the next drag upright, writing nothing on the layer when the last sway is at rest', async () => {
     const { rerender } = await renderTable();
     const x = await dragBy(8, 12);
-    await release(x, 452);
+    await releaseAt(x, 452);
     for (let i = 0; i < 120 && frames.size > 0; i++) {
       nextFrame();
     }
@@ -1017,7 +996,7 @@ describe('the sway of the dragged card', () => {
     const written = vi.spyOn(layer.style, 'setProperty');
 
     // The drag's first move measures the drop targets: no style written before it is laid out again.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(58, 452);
     expect(removed).not.toHaveBeenCalled();
     expect(written).not.toHaveBeenCalled();
@@ -1027,11 +1006,11 @@ describe('the sway of the dragged card', () => {
   it('sets the ghosts upright at once when a drag starts while the last ones still sway', async () => {
     const { rerender } = await renderTable();
     const x = await dragBy(8, 12);
-    await release(x, 452);
+    await releaseAt(x, 452);
     expect(swayOf()).toBeGreaterThan(2);
     await rerender(makeView());
 
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(58, 452);
     expect(swayOf()).toBeNaN();
   });
@@ -1041,9 +1020,9 @@ describe('the sway of the dragged card', () => {
     // The frames the table asks for as it is first drawn.
     nextFrame();
     await moveTo(200, 400);
-    await moveTo(300, 400, 0);
+    await moveTo(300, 400, {}, 0);
     // A press that has not moved 4 px is no drag yet.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(52, 400);
     expect(frames.size).toBe(0);
     expect(swayOf()).toBeNaN();
@@ -1053,7 +1032,7 @@ describe('the sway of the dragged card', () => {
     reducedMotion.on = true;
     await renderTable();
     await dragBy(8, 12);
-    expect(ghosts()).toHaveLength(1);
+    expect(ghostCards()).toHaveLength(1);
     expect(frames.size).toBe(0);
     expect(swayOf()).toBeNaN();
   });
@@ -1070,7 +1049,7 @@ describe('the sway of the dragged card', () => {
     await renderTable();
     // The first player token lies at 880, 380 on the screen.
     const token = document.querySelector<HTMLElement>('.surface .marker')!;
-    await press(token, 900, 400);
+    await pressAt(token, 900, 400);
     for (let x = 700; x >= 400; x -= 50) {
       await moveTo(x, 600);
       nextFrame();
@@ -1084,7 +1063,7 @@ describe('the sway of the dragged card', () => {
     await renderTable();
     const layer = () => document.querySelector<HTMLElement>('.draglayer')!;
     // Over the hand, the hand card's ghost rises off it.
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(520, 760);
     expect(document.querySelector('.draglayer .hghost')).not.toBeNull();
     expect(layer().classList).toContain('rising');
@@ -1098,7 +1077,7 @@ describe('the sway of the dragged card', () => {
 
     // Over the table, its table ghost shows held up at once.
     await moveTo(300, 450);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['h2']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['h2']);
     expect(layer().classList).not.toContain('rising');
   });
 
@@ -1136,7 +1115,7 @@ describe('dragging a side scheme revealed on its deck', () => {
   async function pickUp(code = SIDE_SCHEME) {
     const revealed = card('ss', { code, owner: -1, back: 'encounter', onPile: 'enc', x: 0, y: 0 });
     const table = await renderTable(makeView({ cards: [...CARDS, revealed] }));
-    await press(placed('ss', '.card'), 48, 157);
+    await pressAt(placed('ss', '.card'), 48, 157);
     return table;
   }
 
@@ -1154,7 +1133,7 @@ describe('dragging a side scheme revealed on its deck', () => {
   it('lies landscape under the pointer, the same spot of its art held', async () => {
     await pickUp();
     await moveTo(348, 457);
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.dataset.id).toBe('ss');
     expect(boxOf(ghost)).toEqual([308, 429, 157, 112]);
     expect(ghost?.classList).toContain('land');
@@ -1165,7 +1144,7 @@ describe('dragging a side scheme revealed on its deck', () => {
     await pickUp();
     await moveTo(348, 457);
     await waitFor(() => expect(animate).toHaveBeenCalledOnce());
-    expect(animate.mock.contexts[0]).toBe(ghosts()[0]);
+    expect(animate.mock.contexts[0]).toBe(ghostCards()[0]);
     const [keyframes, options] = animate.mock.calls[0] as unknown as [
       Keyframe[],
       KeyframeAnimationOptions,
@@ -1186,7 +1165,7 @@ describe('dragging a side scheme revealed on its deck', () => {
     await pickUp();
     await moveTo(348, 457);
     await tick();
-    expect(boxOf(ghosts()[0]).slice(2)).toEqual([157, 112]);
+    expect(boxOf(ghostCards()[0]).slice(2)).toEqual([157, 112]);
     expect(animate).not.toHaveBeenCalled();
   });
 
@@ -1196,13 +1175,13 @@ describe('dragging a side scheme revealed on its deck', () => {
     // Its corner at 308, 429 on the screen: 288, 389 on the table, not snapped.
     expect(dragsSent(session)).toEqual([{ cards: ['ss'], x: 288, y: 389 }]);
 
-    await release(348, 457);
+    await releaseAt(348, 457);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'move', card: 'ss', x: 290, y: 390 },
       0,
     );
     // Set down landscape on its grid spot, 310, 430 on the screen, until the server answers.
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.classList).toContain('landed');
     expect(boxOf(ghost)).toEqual([310, 430, 157, 112]);
   });
@@ -1210,24 +1189,24 @@ describe('dragging a side scheme revealed on its deck', () => {
   it('goes back on top of its deck when dropped there, its ghost landscape', async () => {
     const { session } = await pickUp();
     await moveTo(90, 200);
-    await release(90, 200);
+    await releaseAt(90, 200);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'ss', where: 'top', pile: 'enc' },
       0,
     );
     // The motion flies it onto the deck from there, turning a quarter (Table.motion.test.ts).
-    expect(boxOf(ghosts()[0])).toEqual([50, 172, 157, 112]);
+    expect(boxOf(ghostCards()[0])).toEqual([50, 172, 157, 112]);
   });
 
   it('keeps a portrait card revealed on its deck in its box, held where it was', async () => {
     const { session } = await pickUp('01001');
     await moveTo(348, 457);
     // Held 28 px in from its left edge, 117 down: its corner at 320, 340 on the screen.
-    expect(boxOf(ghosts()[0])).toEqual([320, 340, 112, 157]);
+    expect(boxOf(ghostCards()[0])).toEqual([320, 340, 112, 157]);
     await tick();
     expect(animate).not.toHaveBeenCalled();
 
-    await release(348, 457);
+    await releaseAt(348, 457);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'move', card: 'ss', x: 300, y: 300 },
       0,
@@ -1239,11 +1218,11 @@ describe('dragging from a pile', () => {
   it('plays the top card of a discard pile under the card it is dropped on', async () => {
     const { session } = await renderTable(makeView({ discarded: ['d1'] }));
     // The discard pile lies at 780, 340 on the screen.
-    await press(placed('disc:p0'), 830, 410);
+    await pressAt(placed('disc:p0'), 830, 410);
     await moveTo(470, 420);
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     // The drop point is not sent: the server lays the stack out.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1257,18 +1236,18 @@ describe('dragging from a pile', () => {
 
   it('keeps the card it took when another card is put on the pile meanwhile', async () => {
     const { session, rerender } = await renderTable(makeView({ discarded: ['d1'] }));
-    await press(placed('disc:p0'), 830, 410);
+    await pressAt(placed('disc:p0'), 830, 410);
     await moveTo(300, 450);
 
     // Another player discards the Rhino onto it.
     await rerender(makeView({ discarded: ['d1', 'd2'] }));
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['d1']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['d1']);
     // The pile shows its new top card, without the one being dragged.
     const pileView = placed('disc:p0');
     expect(pileView.querySelector('img')?.getAttribute('alt')).toBe('Rhino');
     expect(pileView.querySelector('.count')?.textContent).toBe('1');
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Held by its middle: its corner at 244, 371.5 on the screen, 224, 331.5 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1283,24 +1262,24 @@ describe('dragging from a pile', () => {
 
   it('is cancelled when the card it took leaves the pile meanwhile', async () => {
     const { session, rerender } = await renderTable(makeView({ discarded: ['d1'] }));
-    await press(placed('disc:p0'), 830, 410);
+    await pressAt(placed('disc:p0'), 830, 410);
     await moveTo(300, 450);
 
     await rerender(makeView({ discarded: [] }));
-    expect(ghosts()).toEqual([]);
-    await release(300, 450);
+    expect(ghostCards()).toEqual([]);
+    await releaseAt(300, 450);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('deals the encounter card under the card it is dropped on', async () => {
     const { session } = await renderTable();
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     // Over "other", at 420, 340 on the screen, in Alex's row.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     // The drop point is not sent: the server lays the stack out.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1312,7 +1291,7 @@ describe('dragging from a pile', () => {
     );
     // Held by its middle, it lies where it was let go, its corner at 414, 341.5 on the screen: the
     // next view slides it to the end of the chain.
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghostCorner(ghost!)).toEqual([414, 341.5]);
     expect(interaction.landing).toMatchObject({ tucks: true });
   });
@@ -1320,41 +1299,41 @@ describe('dragging from a pile', () => {
   it('deals to the player whose row it lands in, or to the viewer in the villain row', async () => {
     const { session } = await renderTable(makeView({ withSam: true }));
     // Sam's deck lies at 520 on the table: his row starts at 490, 530 on the screen.
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(300, 640);
-    await release(300, 640);
+    await releaseAt(300, 640);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'deal', area: 'p1', x: 220, y: 520 }, 0);
 
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(600, 200);
-    await release(600, 200);
+    await releaseAt(600, 200);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'deal', area: 'p0', x: 520, y: 80 }, 0);
   });
 
   it('sends nothing when the top card of the encounter deck is dropped back on it', async () => {
     const { session } = await renderTable();
     // The encounter deck lies at 20, 40 on the screen.
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(80, 120);
     expect(placed('enc').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
     expect(placed('enc').querySelector('.count')?.textContent).toBe('19');
 
-    await release(80, 120);
+    await releaseAt(80, 120);
     expect(session.act).not.toHaveBeenCalled();
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('enc').querySelector('.count')?.textContent).toBe('20');
   });
 
   it('deals the top card of the encounter deck face down where it lands', async () => {
     const { session } = await renderTable();
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(300, 450);
     // A face-down encounter card, centred on the pointer.
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.querySelector('[alt="Encounter card back"]')).not.toBeNull();
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Its corner at 244, 371.5 on the screen: 224, 331.5 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1371,11 +1350,11 @@ describe('dragging from a pile', () => {
 describe("dragging the top card of the viewer's deck", () => {
   it('lowers the hand once the pointer leaves it, the drawn card still flying in', async () => {
     const { session, rerender } = await renderTable();
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     await moveTo(450, 740);
     const hand = document.querySelector('.hand')!;
     expect(hand.classList).toContain('open');
-    await release(450, 740);
+    await releaseAt(450, 740);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'draw', n: 1 }, 0);
     // Dropped on the hand, the pointer still over it: the hand stays up.
     expect(hand.classList).toContain('open');
@@ -1388,25 +1367,25 @@ describe("dragging the top card of the viewer's deck", () => {
     };
     await rerender(next);
     // The drawn card flies in from the deck: it is drawn there until it lands.
-    const drawn = handCard('h4');
+    const drawn = inHand('h4');
     drawn.getBoundingClientRect = () => new DOMRect(620, 340, 112, 157);
     drawn.getAnimations = () => [{ playState: 'running' } as Animation];
 
     // Above the resting cards, though over the flying one: the hand lowers.
-    await moveTo(650, 450, 0);
+    await moveTo(650, 450, {}, 0);
     expect(hand.classList).not.toContain('open');
   });
 
   it('plays it face up where it lands, showing only its back until then', async () => {
     const { session } = await renderTable();
     // The deck lies at 620, 340 on the screen.
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     await moveTo(300, 450);
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.querySelector('[alt="Player card back"]')).not.toBeNull();
     expect(placed('deck:p0').querySelector('.count')?.textContent).toBe('29');
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Held by its middle: its corner at 244, 371.5 on the screen, 224, 331.5 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1421,13 +1400,13 @@ describe("dragging the top card of the viewer's deck", () => {
 
   it('plays it under the card it is dropped on, where it was let go until the server answers', async () => {
     const { session } = await renderTable();
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     // The drop point is not sent: the server lays the stack out, and plays the card face down.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1437,36 +1416,36 @@ describe("dragging the top card of the viewer's deck", () => {
       },
       0,
     );
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghostCorner(ghost!)).toEqual([414, 341.5]);
     expect(interaction.landing).toMatchObject({ tucks: true });
   });
 
   it('sends nothing when dropped back on its deck', async () => {
     const { session } = await renderTable();
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     await moveTo(700, 430);
     expect(placed('deck:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(700, 430);
+    await releaseAt(700, 430);
     expect(session.act).not.toHaveBeenCalled();
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('deck:p0').querySelector('.count')?.textContent).toBe('30');
   });
 
   it('draws it when dropped on the hand, and discards it on the discard pile', async () => {
     const { session } = await renderTable();
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     await moveTo(450, 740);
     expect(screen.getByText('Hand')).toBeTruthy();
-    await release(450, 740);
+    await releaseAt(450, 740);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'draw', n: 1 }, 0);
 
-    await press(placed('deck:p0'), 690, 410);
+    await pressAt(placed('deck:p0'), 690, 410);
     await moveTo(850, 400);
     expect(screen.getByText('Discard')).toBeTruthy();
-    await release(850, 400);
+    await releaseAt(850, 400);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'discardTop', pile: 'deck:p0', n: 1 }, 0);
   });
 
@@ -1487,14 +1466,14 @@ describe("dragging the top card of the viewer's deck", () => {
     );
     const { session } = await renderTable(view);
     // The side deck lies at 940, 340 on the screen.
-    await press(placed('side:p0:0'), 1010, 410);
+    await pressAt(placed('side:p0:0'), 1010, 410);
     await moveTo(300, 450);
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.querySelector('[alt="Rhino"]')).not.toBeNull();
     // Taken off the deck: the next card is unknown.
     expect(placed('side:p0:0').querySelector('[alt="Player card back"]')).not.toBeNull();
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'play', pile: 'side:p0:0', x: 220, y: 330 },
       0,
@@ -1517,13 +1496,13 @@ describe("dragging the top card of the viewer's deck", () => {
       }),
     );
     const { session } = await renderTable(view);
-    await press(placed('side:p0:0'), 1010, 410);
+    await pressAt(placed('side:p0:0'), 1010, 410);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'play',
@@ -1548,24 +1527,24 @@ describe("dragging the top card of the viewer's deck", () => {
       }),
     );
     await renderTable(view);
-    await press(placed('side:p0:0'), 1010, 410);
+    await pressAt(placed('side:p0:0'), 1010, 410);
     await moveTo(300, 450);
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     const back = ghost?.querySelector('[aria-label="Gift card back"]');
     expect(back?.querySelector('img')?.getAttribute('src')).toBe(
       'https://img.intothefray.xyz/assets/back-encounter.avif',
     );
     expect(back?.querySelector('.caption')?.textContent).toBe('GIFT');
-    await release(300, 450);
+    await releaseAt(300, 450);
   });
 
   it("cannot be dragged from another player's deck", async () => {
     const view = makeView({ withSam: true });
     const { session } = await renderTable(view);
-    await press(placed('deck:p1'), 690, 710);
+    await pressAt(placed('deck:p1'), 690, 710);
     await moveTo(300, 450);
-    expect(ghosts()).toEqual([]);
-    await release(300, 450);
+    expect(ghostCards()).toEqual([]);
+    await releaseAt(300, 450);
     expect(session.act).not.toHaveBeenCalled();
   });
 });
@@ -1573,12 +1552,12 @@ describe("dragging the top card of the viewer's deck", () => {
 describe('dragging a scenario deck', () => {
   it('plays its top card where it lands, showing only its back until then', async () => {
     const { session } = await renderTable(weaponsView());
-    await press(placed('sdeck:x'), 1010, 410);
+    await pressAt(placed('sdeck:x'), 1010, 410);
     await moveTo(300, 450);
-    const [ghost] = ghosts();
+    const [ghost] = ghostCards();
     expect(ghost?.querySelector('[alt="Encounter card back"]')).not.toBeNull();
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'play', pile: 'sdeck:x', x: 220, y: 330 },
       0,
@@ -1587,13 +1566,13 @@ describe('dragging a scenario deck', () => {
 
   it('plays its top card tucked under the card it is dropped on', async () => {
     const { session } = await renderTable(weaponsView());
-    await press(placed('sdeck:x'), 1010, 410);
+    await pressAt(placed('sdeck:x'), 1010, 410);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'play',
@@ -1606,21 +1585,21 @@ describe('dragging a scenario deck', () => {
 
   it('sends nothing when dropped back on its deck', async () => {
     const { session } = await renderTable(weaponsView());
-    await press(placed('sdeck:x'), 1010, 410);
+    await pressAt(placed('sdeck:x'), 1010, 410);
     await moveTo(1000, 420);
     expect(placed('sdeck:x').classList).toContain('drop-pile');
-    await release(1000, 420);
+    await releaseAt(1000, 420);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('is not taken by the hand: dropped over it, it is played on the table there', async () => {
     const { session } = await renderTable(weaponsView());
-    await press(placed('sdeck:x'), 1010, 410);
+    await pressAt(placed('sdeck:x'), 1010, 410);
     await moveTo(450, 740);
     expect(document.querySelector('.hand')?.classList).not.toContain('drop');
     expect(screen.queryByText('Hand')).toBeNull();
 
-    await release(450, 740);
+    await releaseAt(450, 740);
     // Held by its middle: its corner at 394, 661.5 on the screen, 374, 621.5 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'play', pile: 'sdeck:x', x: 370, y: 620 },
@@ -1632,13 +1611,13 @@ describe('dragging a scenario deck', () => {
 describe('dragging a hand card', () => {
   it('plays it where it lands on the table', async () => {
     const { session } = await renderTable();
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(300, 450);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['h2']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['h2']);
     // Out of the fan meanwhile.
     expect(document.querySelector('.hand .hcard[data-id="h2"]')).toBeNull();
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Held 60 px in from its left edge and 80 down, out of 132 by 185: at table size (112 by 157)
     // its corner lands at 249.1, 382.1 on the screen, 229.1, 342.1 on the table.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
@@ -1655,7 +1634,7 @@ describe('dragging a hand card', () => {
   it('keeps the card under the pointer where it was held over the hand, moved by translate', async () => {
     await renderTable();
     // h2 lies at 440, 700, 132 by 185: held 60 px in from its left edge and 80 down.
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(520, 760);
     const ghost = document.querySelector<HTMLElement>('.draglayer .hghost');
     // A pointer move only moves it on the compositor: its box stays where layout put it.
@@ -1681,13 +1660,13 @@ describe('dragging a hand card', () => {
 
   it('plays it under the card it is dropped on', async () => {
     const { session } = await renderTable();
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     // Over "other", at 420, 340 on the screen.
     await moveTo(470, 420);
     expect(placed('other').classList).toContain('drop-target');
     expect(screen.getByText('Under Spider-Man')).toBeTruthy();
 
-    await release(470, 420);
+    await releaseAt(470, 420);
     // The drop point is not sent: the server lays the stack out.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -1701,7 +1680,7 @@ describe('dragging a hand card', () => {
 
   it('reorders the hand, the other cards making room, and the hand stays open', async () => {
     const { session } = await renderTable();
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     // Over the hand, right of both other cards: with h1 out of the fan, h2 and h3 are drawn at 300
     // and 440, their middles at 366 and 506.
     await moveTo(700, 760);
@@ -1710,7 +1689,7 @@ describe('dragging a hand card', () => {
     expect(slots[2]?.classList).toContain('gap');
     expect(document.querySelector('.hand')?.classList).toContain('open');
 
-    await release(700, 760);
+    await releaseAt(700, 760);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'handOrder',
@@ -1727,7 +1706,7 @@ describe('dragging a hand card', () => {
     view.players[0]!.decks[0]!.handCount = 1;
     view.table = { ...view.table!, hands: { p0: ['h1'] } };
     const { session } = await renderTable(view);
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     // Over the room of a hand without its card: the middle of the hand's room, 140 px either side,
     // up to 140 px above the table's bottom edge (900).
     await moveTo(60, 820);
@@ -1736,28 +1715,28 @@ describe('dragging a hand card', () => {
     expect(document.querySelector('.hand')?.classList).not.toContain('open');
     expect(document.querySelector('.draglayer .hghost')).toBeNull();
 
-    await release(60, 820);
+    await releaseAt(60, 820);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it("opens no slot for the only card of one of two hands, the other's cards still reordering", async () => {
     const { session } = await renderTable(twoHandsView());
     // Ant-Man's only card, h4, over its hand's room, once the pointer has made that hand the active one.
-    await moveTo(950, 780, 0);
+    await moveTo(950, 780, {}, 0);
     expect(activeSeat()).toBe('1');
-    await press(handCard('h4'), 950, 780);
+    await pressAt(inHand('h4'), 950, 780);
     await moveTo(60, 820);
     expect(document.querySelector('.hand .hcard.gap')).toBeNull();
     expect(interaction.handGap).toBeNull();
-    await release(60, 820);
+    await releaseAt(60, 820);
     expect(session.act).not.toHaveBeenCalled();
 
-    await moveTo(350, 780, 0);
+    await moveTo(350, 780, {}, 0);
     expect(activeSeat()).toBe('0');
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     await moveTo(700, 760);
     expect(document.querySelector('.hand[data-seat="0"] .hcard.gap')).not.toBeNull();
-    await release(700, 760);
+    await releaseAt(700, 760);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'handOrder', area: 'p0', cards: ['h2', 'h3', 'h1'] },
       0,
@@ -1766,16 +1745,16 @@ describe('dragging a hand card', () => {
 
   it('can be dropped on a pile', async () => {
     const { session } = await renderTable();
-    await press(handCard('h3'), 650, 780);
+    await pressAt(inHand('h3'), 650, 780);
     await moveTo(800, 400);
     expect(screen.getByText('Discard')).toBeTruthy();
-    await release(800, 400);
+    await releaseAt(800, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'discard', card: 'h3' }, 0);
   });
 
   it("slots back into its own hand only, whatever the other hand's cards", async () => {
     const { session } = await renderTable(twoHandsView());
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     // Right of Spider-Man's other cards (300 and 440, h1 being out of the fan): it slots in last.
     await moveTo(700, 760);
     expect(interaction.handGap).toBe(2);
@@ -1785,18 +1764,18 @@ describe('dragging a hand card', () => {
     // Over Ant-Man's card, out of Spider-Man's hand: no slot, and no reorder there.
     await moveTo(980, 760);
     expect(interaction.handGap).toBeNull();
-    await release(980, 760);
+    await releaseAt(980, 760);
     expect(session.act).not.toHaveBeenCalledWith(expect.objectContaining({ kind: 'handOrder' }), 0);
   });
 
   it('goes on top of its deck when dropped on it', async () => {
     const { session } = await renderTable();
-    await press(handCard('h3'), 650, 780);
+    await pressAt(inHand('h3'), 650, 780);
     await moveTo(660, 500);
     expect(placed('deck:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(660, 500);
+    await releaseAt(660, 500);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toDeck', card: 'h3', where: 'top', pile: 'deck:p0' },
       0,
@@ -1839,7 +1818,7 @@ describe('the hand on touch', () => {
 
   /** Raises the hand with a tap on one of its resting cards. */
   async function raise() {
-    await tap(handCard('h2'), 500, 780);
+    await tap(inHand('h2'), 500, 780);
     expect(isOpen()).toBe(true);
   }
 
@@ -1847,7 +1826,7 @@ describe('the hand on touch', () => {
     await renderTable();
     expect(isOpen()).toBe(false);
 
-    await tap(handCard('h2'), 500, 780);
+    await tap(inHand('h2'), 500, 780);
     expect(isOpen()).toBe(true);
     expect(document.querySelector('.veil')?.classList).toContain('open');
     // The first tap only raises the hand: no card is selected yet.
@@ -1862,18 +1841,18 @@ describe('the hand on touch', () => {
     await renderTable();
     await raise();
 
-    await tap(handCard('h2'), 500, 780);
-    expect(handCard('h2').classList).toContain('locked');
+    await tap(inHand('h2'), 500, 780);
+    expect(inHand('h2').classList).toContain('locked');
     expect(interaction.hovered).toEqual({ kind: 'hand', id: 'h2' });
     // The raised hand shows the card large enough: no side preview.
     expect(interaction.previewed).toBeNull();
 
-    await tap(handCard('h3'), 650, 780);
-    expect(handCard('h3').classList).toContain('locked');
-    expect(handCard('h2').classList).not.toContain('locked');
+    await tap(inHand('h3'), 650, 780);
+    expect(inHand('h3').classList).toContain('locked');
+    expect(inHand('h2').classList).not.toContain('locked');
 
-    await tap(handCard('h3'), 650, 780);
-    expect(handCard('h3').classList).not.toContain('locked');
+    await tap(inHand('h3'), 650, 780);
+    expect(inHand('h3').classList).not.toContain('locked');
     expect(interaction.locked).toBe(false);
     expect(isOpen()).toBe(true);
   });
@@ -1881,11 +1860,11 @@ describe('the hand on touch', () => {
   it('a tap on the table lowers it and does what it does there', async () => {
     await renderTable();
     await raise();
-    await tap(handCard('h2'), 500, 780);
+    await tap(inHand('h2'), 500, 780);
 
     await tap(placed('mine'), 50, 400);
     expect(isOpen()).toBe(false);
-    expect(handCard('h2').classList).not.toContain('locked');
+    expect(inHand('h2').classList).not.toContain('locked');
     // The card's menu opens as well.
     expect(interaction.contextMenu?.element).toEqual({ kind: 'card', id: 'mine' });
   });
@@ -1902,9 +1881,9 @@ describe('the hand on touch', () => {
     const { session } = await renderTable();
     await raise();
 
-    await touchDown(handCard('h2'), 500, 760);
+    await touchDown(inHand('h2'), 500, 760);
     await touchMove(501, 766);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(isOpen()).toBe(true);
     // 40 px below the press.
     await touchMove(503, 800);
@@ -1912,7 +1891,7 @@ describe('the hand on touch', () => {
 
     await touchUp(503, 800);
     // The click the lift makes on the card is no tap that would raise the hand again.
-    await fireEvent.click(handCard('h2'));
+    await fireEvent.click(inHand('h2'));
     expect(isOpen()).toBe(false);
     expect(session.act).not.toHaveBeenCalled();
   });
@@ -1921,10 +1900,10 @@ describe('the hand on touch', () => {
     const { session } = await renderTable();
     await raise();
 
-    await touchDown(handCard('h2'), 500, 780);
+    await touchDown(inHand('h2'), 500, 780);
     await touchMove(500, 770);
     await touchMove(300, 450);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['h2']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['h2']);
 
     await touchUp(300, 450);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
@@ -1938,7 +1917,7 @@ describe('the hand on touch', () => {
     const { session } = await renderTable();
     await raise();
 
-    await touchDown(handCard('h1'), 350, 780);
+    await touchDown(inHand('h1'), 350, 780);
     await touchMove(700, 760);
     await touchUp(700, 760);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
@@ -1951,13 +1930,13 @@ describe('the hand on touch', () => {
   it('a drag of another card lets go of the selected one as it starts, and the reorder goes on', async () => {
     const { session } = await renderTable();
     await raise();
-    await tap(handCard('h2'), 500, 780);
-    expect(handCard('h2').classList).toContain('locked');
+    await tap(inHand('h2'), 500, 780);
+    expect(inHand('h2').classList).toContain('locked');
 
-    await touchDown(handCard('h1'), 350, 780);
+    await touchDown(inHand('h1'), 350, 780);
     await touchMove(700, 760);
     expect(interaction.dragging?.card).toBe('h1');
-    expect(handCard('h2').classList).not.toContain('locked');
+    expect(inHand('h2').classList).not.toContain('locked');
     expect(interaction.locked).toBe(false);
 
     await touchUp(700, 760);
@@ -1971,13 +1950,13 @@ describe('the hand on touch', () => {
   it('a drag of another card to the table lets go of the selected one as it starts', async () => {
     const { session } = await renderTable();
     await raise();
-    await tap(handCard('h2'), 500, 780);
+    await tap(inHand('h2'), 500, 780);
 
-    await touchDown(handCard('h3'), 650, 780);
+    await touchDown(inHand('h3'), 650, 780);
     await touchMove(650, 770);
     await touchMove(300, 450);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['h3']);
-    expect(handCard('h2').classList).not.toContain('locked');
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['h3']);
+    expect(inHand('h2').classList).not.toContain('locked');
     expect(interaction.locked).toBe(false);
 
     await touchUp(300, 450);
@@ -1990,10 +1969,10 @@ describe('the hand on touch', () => {
   it('a drag of the selected card lets go of it too: it lands in its new place unselected', async () => {
     const { session } = await renderTable();
     await raise();
-    await tap(handCard('h2'), 500, 780);
-    expect(handCard('h2').classList).toContain('locked');
+    await tap(inHand('h2'), 500, 780);
+    expect(inHand('h2').classList).toContain('locked');
 
-    await touchDown(handCard('h2'), 500, 780);
+    await touchDown(inHand('h2'), 500, 780);
     await touchMove(700, 760);
     expect(interaction.dragging?.card).toBe('h2');
     // Out of the fan while dragged: a gap holds its new place.
@@ -2004,7 +1983,7 @@ describe('the hand on touch', () => {
       { kind: 'handOrder', area: 'p0', cards: ['h1', 'h3', 'h2'] },
       0,
     );
-    expect(handCard('h2').classList).not.toContain('locked');
+    expect(inHand('h2').classList).not.toContain('locked');
     expect(isOpen()).toBe(true);
   });
 
@@ -2020,7 +1999,7 @@ describe('the hand on touch', () => {
     view.table = { ...view.table!, hands: { p0: ['h1', 'h2', 'h3'], p1: ['h4'], p2: [] } };
     await renderTable(view);
     await raise();
-    await tap(handCard('h2'), 500, 780);
+    await tap(inHand('h2'), 500, 780);
 
     await fireEvent.keyDown(window, { key: 'q' });
     expect(document.querySelector('.hand .hcard[data-id="h4"]')).not.toBeNull();
@@ -2042,7 +2021,7 @@ describe('the hand on touch', () => {
 describe('telling the other players about the drag', () => {
   it('tells where it is over the table, and null once when it leaves it', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
     // Its corner at 224, 392 on the screen: 204, 352 on the table, not snapped.
     expect(dragsSent(session)).toEqual([{ cards: ['mine'], x: 204, y: 352 }]);
@@ -2050,21 +2029,21 @@ describe('telling the other players about the drag', () => {
     // Below the table.
     await moveTo(500, 950);
     await moveTo(510, 960);
-    await release(510, 960);
+    await releaseAt(510, 960);
     expect(dragsSent(session)).toEqual([{ cards: ['mine'], x: 204, y: 352 }, null]);
   });
 
   it('ends with null when it is dropped', async () => {
     const { session } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(dragsSent(session).at(-1)).toBeNull();
   });
 
   it('tells nothing of a hand card over the hand, and hides its id over the table', async () => {
     const { session } = await renderTable();
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     await moveTo(700, 760);
     expect(dragsSent(session)).toEqual([]);
 
@@ -2078,7 +2057,7 @@ describe('telling the other players about the drag', () => {
     view.players[0]!.decks[0]!.handCount = 1;
     view.table = { ...view.table!, hands: { p0: ['h1'] } };
     const { session } = await renderTable(view);
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     // Over the room of the hand without its card, within the table (see "opens no slot for the only
     // card of a hand").
     await moveTo(60, 820);
@@ -2094,28 +2073,28 @@ describe('telling the other players about the drag', () => {
       c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
     );
     const { session } = await renderTable(makeView({ cards }));
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(300, 450);
     expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['hidden-encounter'] })]);
   });
 
   it('keeps the real id of a card from a public pile', async () => {
     const { session } = await renderTable(makeView({ discarded: ['d1'] }));
-    await press(placed('disc:p0'), 830, 410);
+    await pressAt(placed('disc:p0'), 830, 410);
     await moveTo(300, 450);
     expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['d1'] })]);
   });
 
   it("carries the encounter deck's pile id for its unknown top card", async () => {
     const { session } = await renderTable();
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(300, 150);
     expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['enc'] })]);
   });
 
   it("carries a scenario deck's pile id for its unknown top card", async () => {
     const { session } = await renderTable(weaponsView());
-    await press(placed('sdeck:x'), 1010, 410);
+    await pressAt(placed('sdeck:x'), 1010, 410);
     await moveTo(300, 450);
     expect(dragsSent(session)).toEqual([expect.objectContaining({ cards: ['sdeck:x'] })]);
   });
@@ -2126,7 +2105,7 @@ describe('telling the other players about the drag', () => {
       card(`t${i}`, { parent: i === 0 ? 'mine' : `t${i - 1}`, z: 0 }),
     );
     const { session } = await renderTable(makeView({ cards: [...CARDS, ...tucked] }));
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
 
     const [drag] = dragsSent(session) as { cards: string[] }[];
@@ -2136,9 +2115,9 @@ describe('telling the other players about the drag', () => {
 
   it('sends nothing for a spectator', async () => {
     const { session } = await renderTable(makeView({ spectator: true }));
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(dragsSent(session)).toEqual([]);
   });
 });
@@ -2146,9 +2125,9 @@ describe('telling the other players about the drag', () => {
 describe('a drop waiting for the server', () => {
   /** Drags "mine" so that its corner lands at 204, 352 on the table, and lets go. */
   async function dropMine() {
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
   }
 
   /** The table once the server took the move of "mine" to 200, 350. */
@@ -2168,15 +2147,15 @@ describe('a drop waiting for the server', () => {
     const { rerender } = await renderTable();
     await dropMine();
     // Where the move puts it: 200, 350 on the table, 220, 390 on the screen.
-    const [ghost] = ghosts();
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    const [ghost] = ghostCards();
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
     expect(ghostCorner(ghost!)).toEqual([220, 390]);
     // Set down: no longer held up under the pointer.
     expect(ghost?.classList).toContain('landed');
     expect(placed('mine').classList).toContain('lifted');
 
     await rerender(moved());
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('mine').classList).not.toContain('lifted');
     expect(placed('mine').style.left).toBe('200px');
   });
@@ -2186,7 +2165,7 @@ describe('a drop waiting for the server', () => {
     session.act.mockReturnValue(null);
     await dropMine();
     expect(session.act).toHaveBeenCalledOnce();
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('mine').classList).not.toContain('lifted');
   });
 
@@ -2195,10 +2174,10 @@ describe('a drop waiting for the server', () => {
     await dropMine();
     // The refusal of another action changes nothing.
     await refuse(7);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
 
     await refuse(1);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('mine').classList).not.toContain('lifted');
   });
 
@@ -2207,20 +2186,20 @@ describe('a drop waiting for the server', () => {
     vi.useFakeTimers();
     await dropMine();
     await vi.advanceTimersByTimeAsync(1999);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['mine']);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['mine']);
     await vi.advanceTimersByTimeAsync(1);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('mine').classList).not.toContain('lifted');
   });
 
   it('keeps a played hand card out of the hand, where it was played', async () => {
     const { rerender } = await renderTable();
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(300, 450);
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Played at 230, 340 on the table: 250, 380 on the screen.
-    const [ghost] = ghosts();
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['h2']);
+    const [ghost] = ghostCards();
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['h2']);
     expect(ghostCorner(ghost!)).toEqual([250, 380]);
     expect(handOrder()).toEqual(['h1', 'h3']);
 
@@ -2229,7 +2208,7 @@ describe('a drop waiting for the server', () => {
     });
     played.table!.hands = { p0: ['h1', 'h3'] };
     await rerender(played);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('h2').style.left).toBe('230px');
   });
 
@@ -2239,19 +2218,19 @@ describe('a drop waiting for the server', () => {
       c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
     );
     const { session } = await renderTable(makeView({ cards }));
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(300, 450);
     const backOf = (ghost: HTMLElement | undefined) =>
       ghost?.querySelector('[alt="Encounter card back"], [aria-label="Encounter card back"]');
-    expect(backOf(ghosts()[0])).not.toBeNull();
+    expect(backOf(ghostCards()[0])).not.toBeNull();
 
-    await release(300, 450);
+    await releaseAt(300, 450);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'play', card: 'h2', x: 230, y: 340 },
       expect.anything(),
     );
     // It lies face down where it landed, until the server answers.
-    expect(backOf(ghosts()[0])).not.toBeNull();
+    expect(backOf(ghostCards()[0])).not.toBeNull();
   });
 
   it("shows an encounter card of the hand by its face over the viewer's discard pile", async () => {
@@ -2260,13 +2239,13 @@ describe('a drop waiting for the server', () => {
       c.id === 'h2' ? { ...c, owner: -1, back: 'encounter' as const } : c,
     );
     const { session } = await renderTable(makeView({ cards }));
-    await press(handCard('h2'), 500, 780);
+    await pressAt(inHand('h2'), 500, 780);
     await moveTo(830, 410);
     const backOf = (ghost: HTMLElement | undefined) =>
       ghost?.querySelector('[alt="Encounter card back"], [aria-label="Encounter card back"]');
-    expect(backOf(ghosts()[0])).toBeNull();
+    expect(backOf(ghostCards()[0])).toBeNull();
 
-    await release(830, 410);
+    await releaseAt(830, 410);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'toPile', card: 'h2', target: 'disc:p0' },
       expect.anything(),
@@ -2275,11 +2254,11 @@ describe('a drop waiting for the server', () => {
 
   it('keeps the new order of a reordered hand', async () => {
     const { rerender } = await renderTable();
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     await moveTo(700, 760);
-    await release(700, 760);
+    await releaseAt(700, 760);
     expect(handOrder()).toEqual(['h2', 'h3', 'h1']);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
 
     const reordered = makeView();
     reordered.table!.hands = { p0: ['h2', 'h3', 'h1'] };
@@ -2289,36 +2268,36 @@ describe('a drop waiting for the server', () => {
 
   it('puts a reordered hand back in its order when the server refuses it', async () => {
     const { refuse } = await renderTable();
-    await press(handCard('h1'), 350, 780);
+    await pressAt(inHand('h1'), 350, 780);
     await moveTo(700, 760);
-    await release(700, 760);
+    await releaseAt(700, 760);
     await refuse(1);
     expect(handOrder()).toEqual(['h1', 'h2', 'h3']);
   });
 
   it('keeps the card taken from a pile out of it', async () => {
     const { rerender } = await renderTable(makeView({ discarded: ['d1'] }));
-    await press(placed('disc:p0'), 830, 410);
+    await pressAt(placed('disc:p0'), 830, 410);
     await moveTo(300, 450);
-    await release(300, 450);
-    expect(ghosts().map((g) => g.dataset.id)).toEqual(['d1']);
+    await releaseAt(300, 450);
+    expect(ghostCards().map((g) => g.dataset.id)).toEqual(['d1']);
     expect(placed('disc:p0').classList).toContain('empty');
 
     const view = makeView();
     view.table!.cards.push(card('d1', { x: 220, y: 330 }));
     await rerender(view);
-    expect(ghosts()).toEqual([]);
+    expect(ghostCards()).toEqual([]);
     expect(placed('d1').style.left).toBe('220px');
   });
 
   it('deals the encounter card face down where it lands, the deck one card lower', async () => {
     await renderTable();
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(300, 450);
-    await release(300, 450);
+    await releaseAt(300, 450);
     // Dealt at 220, 330 on the table: 240, 370 on the screen.
-    expect(ghosts()).toHaveLength(1);
-    const [ghost] = ghosts();
+    expect(ghostCards()).toHaveLength(1);
+    const [ghost] = ghostCards();
     expect(ghost?.querySelector('[alt="Encounter card back"]')).not.toBeNull();
     expect(ghostCorner(ghost!)).toEqual([240, 370]);
     expect(placed('enc').querySelector('.count')?.textContent).toBe('19');
@@ -2337,12 +2316,12 @@ describe('dragging the first player token', () => {
   it("moves it to another player's row, snapped to the grid", async () => {
     const { session, rerender } = await renderTable(makeView({ withSam: true }));
     // The token lies at 880, 380 on the screen: it is held 20 px in from its corner.
-    await press(token()!, 900, 400);
+    await pressAt(token()!, 900, 400);
     await moveTo(204, 603);
     expect(token()).toBeNull();
     expect(tokenGhost()).not.toBeNull();
 
-    await release(204, 603);
+    await releaseAt(204, 603);
     // Its corner at 184, 583 on the screen: 164, 543 on the table, in Sam's row (from 490).
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'marker', name: 'firstPlayer', x: 160, y: 540 },
@@ -2359,9 +2338,9 @@ describe('dragging the first player token', () => {
 
   it('tells the other players where it is, and null once dropped', async () => {
     const { session } = await renderTable(makeView({ withSam: true }));
-    await press(token()!, 900, 400);
+    await pressAt(token()!, 900, 400);
     await moveTo(204, 603);
-    await release(204, 603);
+    await releaseAt(204, 603);
 
     const drags = session.sendPresence.mock.calls
       .map(([fields]) => fields as { drag?: unknown })
@@ -2373,9 +2352,9 @@ describe('dragging the first player token', () => {
 
   it('sends nothing when put back where it was', async () => {
     const { session } = await renderTable(makeView({ withSam: true }));
-    await press(token()!, 900, 400);
+    await pressAt(token()!, 900, 400);
     await moveTo(910, 400);
-    await release(901, 401);
+    await releaseAt(901, 401);
 
     expect(session.act).not.toHaveBeenCalled();
     expect(token()).not.toBeNull();
@@ -2383,9 +2362,9 @@ describe('dragging the first player token', () => {
 
   it('a spectator cannot drag it', async () => {
     const { session } = await renderTable(makeView({ withSam: true, spectator: true }));
-    await press(token()!, 900, 400);
+    await pressAt(token()!, 900, 400);
     await moveTo(204, 603);
-    await release(204, 603);
+    await releaseAt(204, 603);
 
     expect(session.act).not.toHaveBeenCalled();
     expect(tokenGhost()).toBeNull();
@@ -2432,9 +2411,9 @@ describe('the card under a still pointer after the viewer acts', () => {
     };
     vi.mocked(knownCard).mockImplementation(twoFaced);
     const { session, rerender } = await renderTable();
-    await press(placed('enc'), 70, 100);
+    await pressAt(placed('enc'), 70, 100);
     await moveTo(300, 450);
-    await release(300, 450);
+    await releaseAt(300, 450);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'deal', area: 'p0', x: 220, y: 330 }, 0);
 
     // The server deals it face down where it was dropped, under the pointer, which has not moved.
@@ -2457,9 +2436,9 @@ describe('the card under a still pointer after the viewer acts', () => {
   it('hovers the discard pile a card was dropped on, so that the keys act on it', async () => {
     hitTestFrom();
     const { session, rerender } = await renderTable();
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(830, 400);
-    await release(830, 400);
+    await releaseAt(830, 400);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'discard', card: 'mine' }, 0);
 
     // The server puts it on the discard pile, under the pointer, which has not moved.
@@ -2500,9 +2479,9 @@ describe('the card under a still pointer after the viewer acts', () => {
     };
     const { session, rerender } = await renderTable(invocation(false));
     // The side discard pile lies at 940, 640 on the screen.
-    await press(placed('inv'), 270, 400);
+    await pressAt(placed('inv'), 270, 400);
     await moveTo(1000, 700);
-    await release(1000, 700);
+    await releaseAt(1000, 700);
     expect(session.act).toHaveBeenLastCalledWith({ kind: 'discard', card: 'inv' }, 0);
 
     await rerender(invocation(true));
@@ -2514,7 +2493,7 @@ describe('the card under a still pointer after the viewer acts', () => {
   it("hovers what another player's action puts under the pointer, and drops what it takes away", async () => {
     hitTestFrom();
     const { rerender } = await renderTable();
-    await moveTo(300, 450, 0);
+    await moveTo(300, 450, {}, 0);
 
     const dealt = card('dealt', {
       back: 'encounter',
@@ -2535,7 +2514,7 @@ describe('the card under a still pointer after the viewer acts', () => {
   it('keeps the hover while the context menu is open, whatever the view moves', async () => {
     hitTestFrom();
     const { rerender } = await renderTable();
-    await moveTo(300, 450, 0);
+    await moveTo(300, 450, {}, 0);
     interaction.openContextMenu({ kind: 'card', id: 'mine' }, { x: 300, y: 450 });
 
     await rerender(makeView({ cards: CARDS.map((c) => (c.id === 'mine' ? { ...c, x: 700 } : c)) }));
@@ -2554,9 +2533,9 @@ describe('dragging the active counter', () => {
   it("drag active counter sends {kind:'marker', name:'active', x, y}", async () => {
     const { session } = await renderTable(makeView({ withSam: true, active: ACTIVE }));
     // The counter lies at 420, 140 on the screen: it is held 20 px in from its corner.
-    await press(counter()!, 440, 160);
+    await pressAt(counter()!, 440, 160);
     await moveTo(204, 603);
-    await release(204, 603);
+    await releaseAt(204, 603);
 
     // Its corner at 184, 583 on the screen: 164, 543 on the table, snapped.
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
@@ -2567,9 +2546,9 @@ describe('dragging the active counter', () => {
 
   it('tells the other players which marker it is', async () => {
     const { session } = await renderTable(makeView({ withSam: true, active: ACTIVE }));
-    await press(counter()!, 440, 160);
+    await pressAt(counter()!, 440, 160);
     await moveTo(204, 603);
-    await release(204, 603);
+    await releaseAt(204, 603);
 
     const drags = session.sendPresence.mock.calls
       .map(([fields]) => fields as { drag?: unknown })
@@ -2591,9 +2570,9 @@ describe('dragging the active counter', () => {
 
   it('a spectator cannot drag it', async () => {
     const { session } = await renderTable(makeView({ spectator: true, active: ACTIVE }));
-    await press(counter()!, 440, 160);
+    await pressAt(counter()!, 440, 160);
     await moveTo(204, 703);
-    await release(204, 703);
+    await releaseAt(204, 703);
     expect(session.act).not.toHaveBeenCalled();
   });
 });

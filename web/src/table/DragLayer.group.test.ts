@@ -1,7 +1,7 @@
 // Dragging several cards selected with the rubber band. The
 // fixtures mirror DragLayer.test.ts: the screen at zoom 1, the surface 20 px
 // in from the left and 40 px down from the top, the hand at the bottom.
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { render, screen } from '@testing-library/svelte';
 import Table from './Table.svelte';
 import { interaction } from './interaction.svelte';
 import { knownCard, loadGameCards } from '../lib/catalog';
@@ -11,9 +11,12 @@ import {
   fakeSession,
   ghostCorner,
   infoFrom,
+  moveTo,
   pile,
   placed,
   playingView,
+  pressAt,
+  releaseAt,
   seated,
   tallTable,
   VILLAIN_STAGE,
@@ -119,18 +122,6 @@ async function renderTable(view: View, group: string[]) {
   };
 }
 
-async function press(element: HTMLElement, x: number, y: number) {
-  await fireEvent.pointerDown(element, { clientX: x, clientY: y, pointerType: 'mouse' });
-}
-
-async function moveTo(x: number, y: number) {
-  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons: 1 });
-}
-
-async function release(x: number, y: number) {
-  await fireEvent.pointerUp(window, { clientX: x, clientY: y });
-}
-
 beforeEach(() => {
   vi.mocked(loadGameCards).mockResolvedValue();
   vi.mocked(knownCard).mockImplementation(infoOf);
@@ -148,7 +139,7 @@ describe('dragging a group of cards', () => {
     const cards = [...CARDS, card('a1', { x: 40, y: 380, z: 0, parent: 'mine' })];
     await renderTable(makeView(cards), ['mine', 'a1', 'other']);
     // "mine" lies at 20, 340 on the screen: it is held 30 px in from its left edge, 60 down.
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
 
     expect(ghosts()).toEqual([
@@ -164,9 +155,9 @@ describe('dragging a group of cards', () => {
 
   it('sends one group action, moving every card by the same offset', async () => {
     const { session } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
 
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
@@ -189,13 +180,13 @@ describe('dragging a group of cards', () => {
 
   it('moves the group where it is dropped over another card, tucking nothing', async () => {
     const { session } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Over the villain's card, at 320, 40 on the screen: the corner of "mine" right on it.
     await moveTo(350, 100);
     expect(placed('v').classList).not.toContain('drop-target');
     expect(screen.queryByText(/^Under/)).toBeNull();
 
-    await release(350, 100);
+    await releaseAt(350, 100);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'group',
@@ -210,13 +201,13 @@ describe('dragging a group of cards', () => {
 
   it('discards every card on the discard pile', async () => {
     const { session } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // Next to the discard pile, at 780, 340 on the screen.
     await moveTo(775, 400);
     expect(placed('disc:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Discard')).toBeTruthy();
 
-    await release(775, 400);
+    await releaseAt(775, 400);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'group',
@@ -231,13 +222,13 @@ describe('dragging a group of cards', () => {
 
   it('puts every card on top of the deck, dropped anywhere on it', async () => {
     const { session } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     // On the lower part of the deck, which lies from 340 to 536 on the screen.
     await moveTo(660, 500);
     expect(placed('deck:p0').classList).toContain('drop-pile');
     expect(screen.getByText('Top of deck')).toBeTruthy();
 
-    await release(660, 500);
+    await releaseAt(660, 500);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'group',
@@ -252,12 +243,12 @@ describe('dragging a group of cards', () => {
 
   it("takes the group into the hand when every card is the viewer's", async () => {
     const { session } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(450, 740);
     expect(document.querySelector('.hand')?.classList).toContain('drop');
     expect(screen.getByText('Hand')).toBeTruthy();
 
-    await release(450, 740);
+    await releaseAt(450, 740);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       {
         kind: 'group',
@@ -273,35 +264,35 @@ describe('dragging a group of cards', () => {
   it("offers no hand when a card of the group is another player's", async () => {
     const theirs = card('theirs', { owner: 1, x: 200, y: 300, z: 3 });
     const { session } = await renderTable(makeView([...CARDS, theirs]), ['mine', 'theirs']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(450, 740);
     expect(document.querySelector('.hand')?.classList).not.toContain('drop');
     expect(screen.queryByText('Hand')).toBeNull();
 
     // Dropped below the table: nothing moves.
-    await release(450, 950);
+    await releaseAt(450, 950);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('offers neither the hand nor a pile when the group holds an identity card', async () => {
     const cards = CARDS.map((c) => (c.id === 'other' ? { ...c, identity: true } : c));
     const { session } = await renderTable(makeView(cards), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(450, 740);
     expect(document.querySelector('.hand')?.classList).not.toContain('drop');
     await moveTo(775, 400);
     expect(placed('disc:p0').classList).not.toContain('drop-pile');
 
     // Dropped below the table: nothing moves.
-    await release(450, 950);
+    await releaseAt(450, 950);
     expect(session.act).not.toHaveBeenCalled();
   });
 
   it('puts every card back when the server refuses the group', async () => {
     const { refuse } = await renderTable(makeView(), ['mine', 'other']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(ghosts().map(([id]) => id)).toEqual(['mine', 'other']);
     expect(placed('other').classList).toContain('lifted');
 
@@ -315,7 +306,7 @@ describe('dragging a group of cards', () => {
     const cards = [...CARDS, card('a1', { x: 40, y: 380, z: 0, parent: 'mine' })];
     const { session } = await renderTable(makeView(cards), ['mine', 'other']);
     // "other" lies at 420, 340 on the screen: held 30 px in from its left edge, 60 down.
-    await press(placed('other'), 450, 400);
+    await pressAt(placed('other'), 450, 400);
     await moveTo(454, 452);
 
     const drags = session.sendPresence.mock.calls
@@ -329,7 +320,7 @@ describe('dragging a group of cards', () => {
   it('clears the selection when a card outside it is pressed, then drags that card alone', async () => {
     await renderTable(makeView(), ['mine', 'other']);
     // The villain's card lies at 320, 40 on the screen.
-    await press(placed('v'), 350, 100);
+    await pressAt(placed('v'), 350, 100);
     expect(interaction.group.size).toBe(0);
 
     await moveTo(360, 150);
@@ -340,9 +331,9 @@ describe('dragging a group of cards', () => {
   it('drags a single stack alone when the selection holds only it', async () => {
     const cards = [...CARDS, card('a1', { x: 40, y: 380, z: 0, parent: 'mine' })];
     const { session } = await renderTable(makeView(cards), ['mine', 'a1']);
-    await press(placed('mine'), 50, 400);
+    await pressAt(placed('mine'), 50, 400);
     await moveTo(254, 452);
-    await release(254, 452);
+    await releaseAt(254, 452);
     expect(session.act).toHaveBeenCalledExactlyOnceWith(
       { kind: 'move', card: 'mine', x: 200, y: 350 },
       0,
