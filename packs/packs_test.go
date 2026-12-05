@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
 
 	"github.com/alexandreroman/intothefray/internal/game"
 	"github.com/alexandreroman/intothefray/internal/pack"
@@ -2429,4 +2430,63 @@ func TestEmbeddedStartingCards(t *testing.T) {
 	if want := []string{"60038", "61034", "61036", "61037"}; !slices.Equal(got, want) {
 		t.Errorf("Starting cards = %v, want %v", got, want)
 	}
+}
+
+// TestEmbeddedFrenchNamesMatchEnglish guards against a French name copied onto the wrong card, as when Public Support
+// (60163a) took the name of Kingpin: the faces that share a French name share their English name too, spelling aside.
+func TestEmbeddedFrenchNamesMatchEnglish(t *testing.T) {
+	// French names that rightly name faces with different English names.
+	shared := map[string]bool{
+		// One translation for Lay Down the Law and Enforce the Law.
+		"Faire Respecter la Loi": true,
+		// One translation for Whatever It Takes and By Any Means.
+		"Quoi qu'il en Coûte": true,
+		// One translation for S.H.I.E.L.D. Trooper and S.H.I.E.L.D. Soldier.
+		"Soldat du S.H.I.E.L.D.": true,
+		// One translation for Viper and The Viper.
+		"La Vipère": true,
+		// The 2A side printed once for The Atrium, The Cafeteria, The Basketball Court and The Courtyard
+		// (32126a-32129a), which marvelcdb names after their B side.
+		"Le Manoir est Envahi": true,
+		// The 2A side printed once for Taking Off, Bulking Up and Focusing In (40140a-40142a), which marvelcdb names
+		// after their B side.
+		"Sinistres Expérimentations": true,
+	}
+
+	type namedFace struct {
+		english string
+		where   string
+	}
+	firstByFrench := make(map[string]namedFace)
+	for _, file := range loadPackFiles(t) {
+		for _, card := range file.Cards {
+			for i, face := range card.Faces {
+				french := face.Localized["fr"].Name
+				if french == "" || shared[french] {
+					continue
+				}
+				where := fmt.Sprintf("card %s face %d", card.Code, i)
+				first, seen := firstByFrench[french]
+				if !seen {
+					firstByFrench[french] = namedFace{english: face.Name, where: where}
+					continue
+				}
+				if looseName(first.english) != looseName(face.Name) {
+					t.Errorf("French name %q names %s (%s) and %s (%s)", french, first.where, first.english, where, face.Name)
+				}
+			}
+		}
+	}
+}
+
+// looseName keeps the lower-case letters and digits of name, so that spellings that differ only by case, spacing,
+// hyphens, apostrophes or punctuation compare equal: "Yellowjacket" and "Yellow Jacket".
+func looseName(name string) string {
+	var folded strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			folded.WriteRune(r)
+		}
+	}
+	return folded.String()
 }
