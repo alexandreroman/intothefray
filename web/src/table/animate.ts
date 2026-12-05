@@ -25,6 +25,7 @@ import { stackOf } from './drag';
 import { isHidden } from './face';
 import type { Landing } from './interaction.svelte';
 import {
+  heroNoun,
   isScenarioDeckId,
   isSideDeckId,
   ownSeats,
@@ -32,7 +33,6 @@ import {
   PILE_ENCOUNTER_DISCARD,
   PILE_SCENARIO_ASIDE,
   PILE_VICTORY,
-  seatHero,
   seatOf,
   seatPlayer,
 } from './seats';
@@ -1361,11 +1361,7 @@ export function narratedName(pile: PileView, writer: PlayerView | undefined, vie
   if (scenario) {
     return scenario;
   }
-  let noun = pileNoun(pile);
-  const hero = seatHero(view, pile.owner);
-  if (hero) {
-    noun = `${hero} ${noun}`;
-  }
+  const noun = heroNoun(view, pile.owner, pileNoun(pile));
   const owner = seatPlayer(view, pile.owner);
   if (writer !== undefined && owner === writer) {
     return `their ${noun}`;
