@@ -817,15 +817,22 @@ func TestEmbeddedOnceAndFutureKang(t *testing.T) {
 
 // TestEmbeddedTheHood checks The Hood scenario: The Hood I (Standard) or II
 // (Expert) and Making Connections on their stages, nothing in play or set
-// aside, and the modular sets the host picks set aside, each in a pile of its
-// own (see internal/game for the setup itself).
+// aside, the seven easiest modular sets of the rules insert's difficulty
+// ranking recommended, and the modular sets the host picks set aside, each in
+// a pile of its own (see internal/game for the setup itself).
 func TestEmbeddedTheHood(t *testing.T) {
 	cat := packstest.Catalog(t)
+	// The rules insert's ranks 1 to 7, for a lower-difficulty game.
+	recommended := []string{
+		"streets_of_mayhem", "brothers_grimm", "ransacked_armory", "state_of_emergency",
+		"beasty_boys", "mister_hyde", "sinister_syndicate",
+	}
 
 	ref := scenarioRef(t, cat, "the_hood")
-	if !ref.Supported || ref.SelfContained || ref.Pack != "hood" || len(ref.Sets) != 0 || len(ref.Recommended) != 0 {
+	if !ref.Supported || ref.SelfContained || ref.Pack != "hood" || len(ref.Sets) != 0 ||
+		!slices.Equal(ref.Recommended, recommended) {
 		t.Errorf("the_hood ref = %+v, want supported, not self-contained, in pack hood, with no sets and "+
-			"nothing recommended", ref)
+			"%v recommended", ref, recommended)
 	}
 
 	scenario, ok := cat.Scenario("the_hood")
@@ -850,6 +857,27 @@ func TestEmbeddedTheHood(t *testing.T) {
 			t.Errorf("%s start = %+v, want tops %v and nothing in play or set aside", difficulty, start, wantTop)
 		}
 	}
+
+	// The lobby's default configuration picks the recommended sets, each set
+	// aside whole on its own pile, none in the encounter deck.
+	table := startEmbeddedGame(t, cat, game.DefaultConfig(cat, "the_hood"), "01001a").Table
+	for _, setCode := range recommended {
+		pile := table.Piles["saside:"+setCode]
+		if pile == nil {
+			t.Errorf("no set-aside pile for %s", setCode)
+			continue
+		}
+		set, _ := cat.Set(setCode)
+		if pile.Kind != game.KindAside || pile.Label != set.Name || len(pile.Cards) == 0 {
+			t.Errorf("pile %s = %+v, want a set-aside pile of the set's cards labelled %q", pile.ID, pile, set.Name)
+		}
+		for _, code := range set.Cards {
+			if slices.Contains(placesOf(table, code), game.PileEncounter) {
+				t.Errorf("card %s of %s is in the encounter deck", code, setCode)
+			}
+		}
+	}
+	checkLobbyCopies(t, cat, "the_hood", pack.Standard)
 }
 
 // pileCodes returns the codes of the cards with the given ids, sorted.

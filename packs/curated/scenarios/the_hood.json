@@ -47,5 +47,14 @@
         }
       }
     }
-  }
+  },
+  "recommended": [
+    "streets_of_mayhem",
+    "brothers_grimm",
+    "ransacked_armory",
+    "state_of_emergency",
+    "beasty_boys",
+    "mister_hyde",
+    "sinister_syndicate"
+  ]
 }
