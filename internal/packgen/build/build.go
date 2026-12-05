@@ -398,7 +398,7 @@ func checkMainScheme(set pack.Set, mainScheme bool, mainSchemeCards map[string]b
 // setup reads them from. A hero set puts them on its player's set-aside pile:
 // they may belong to another set, as Iceman's Frostbite cards do, but must
 // exist in the catalog. An encounter set that setup adds to the encounter deck
-// (modular, standard, expert or main scheme) puts them on the encounter
+// (modular, standard, expert or main scheme) puts them on the scenario's
 // set-aside pile instead, as Dreadpool does for Crisis of Infinite Deadpools:
 // they must belong to the set, whose other cards join the encounter deck.
 func checkSetAside(set pack.Set, setAside []string, cardCodes map[string]bool) error {
