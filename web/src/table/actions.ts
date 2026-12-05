@@ -465,13 +465,16 @@ function drawRevealedItem(card: CardView): ActionItem {
   };
 }
 
-/** Whether a card of this type never exhausts in the game: the villain and the schemes. */
+/**
+ * Whether a card of this type never exhausts in the game: the villain, a leader (a villain the
+ * players face, as pack.Card.IsVillain has it) and the schemes.
+ */
 function neverExhausts(type: string): boolean {
-  return type === 'villain' || SCHEME_TYPES.includes(type);
+  return type === 'villain' || type === 'leader' || SCHEME_TYPES.includes(type);
 }
 
 /**
- * Whether the card offers Exhaust (or Ready): a villain or a scheme does not, unless it is
+ * Whether the card offers Exhaust (or Ready): a villain, a leader or a scheme does not, unless it is
  * somehow exhausted already, so that it can always be readied. A card whose face the viewer
  * does not know (face down, or not in the catalog yet) keeps it.
  */

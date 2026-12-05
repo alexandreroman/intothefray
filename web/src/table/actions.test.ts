@@ -41,6 +41,8 @@ const FACES: Record<string, Partial<PackFace>[]> = {
   '01113': [{ name: 'Black Cat', type: 'ally' }],
   '01117': [{ name: 'Web-Shooter', type: 'upgrade' }],
   '01118': [{ name: 'Spider-Man', type: 'hero' }],
+  // A leader, a villain the players face, as Civil War's Iron Man is.
+  '99002': [{ name: 'Iron Man', type: 'leader' }],
   // A villain whose stages are the faces of one card.
   '99001': [
     { name: 'Spiral', type: 'villain', stage: 'I' },
@@ -683,6 +685,17 @@ describe('actionsFor', () => {
 
       expect(groups(items)[0]).toEqual(['flip']);
       expect(item(items, 'flip').default).toBe(true);
+    });
+
+    it('a leader gets none, as a villain, but Ready once exhausted', () => {
+      const leader = itemsFor({ kind: 'card', id: 'e' }, encounterCard('99002'));
+      expect(leader.map((it) => it.id)).not.toContain('exhaust');
+
+      const exhausted = itemsFor(
+        { kind: 'card', id: 'e' },
+        encounterCard('99002', { exhausted: true }),
+      );
+      expect(item(exhausted, 'exhaust')).toMatchObject({ label: 'Ready', default: true });
     });
 
     it('an exhausted villain or scheme still offers Ready, its default', () => {
