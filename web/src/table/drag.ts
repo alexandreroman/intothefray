@@ -3,7 +3,7 @@
 // the pointer, measures the screen and calls them.
 
 import { byId } from '../lib/byId';
-import type { Rect } from '../lib/rect';
+import { contains, type Rect } from '../lib/rect';
 import {
   markerPoint,
   type Action,
@@ -124,21 +124,6 @@ export type DragSource =
   | { kind: 'deck'; pile: string }
   /** A marker (the first player token, the active counter), from where it lies. */
   | { kind: 'marker'; name: MarkerName; x: number; y: number };
-
-export function intersect(a: Rect, b: Rect): Rect {
-  return {
-    left: Math.max(a.left, b.left),
-    top: Math.max(a.top, b.top),
-    right: Math.min(a.right, b.right),
-    bottom: Math.min(a.bottom, b.bottom),
-  };
-}
-
-export function contains(rect: Rect, point: Point): boolean {
-  return (
-    point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom
-  );
-}
 
 /** How far the point is from the box: 0 inside it. */
 function distance(rect: Rect, point: Point): number {
@@ -683,6 +668,11 @@ export function handBand(cards: Rect[], table: Rect, windowBottom: number): Rect
  */
 export function isDownward(from: Point, to: Point): boolean {
   return to.y - from.y > Math.abs(to.x - from.x);
+}
+
+/** Whether a press went up, within 45° of straight up: the way back of a downward one. */
+export function isUpward(from: Point, to: Point): boolean {
+  return isDownward(to, from);
 }
 
 /** Where a card dragged at x slots in among the other hand cards, given their middles. */

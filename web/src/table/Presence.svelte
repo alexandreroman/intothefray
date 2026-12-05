@@ -20,6 +20,7 @@
   import { untrack } from 'svelte';
   import { byId } from '../lib/byId';
   import { playerColorVar } from '../lib/playerColor';
+  import { contains } from '../lib/rect';
   import { PRESENCE_INTERVAL_MS } from '../lib/session.svelte';
   import type {
     Back,
@@ -35,7 +36,7 @@
   } from '../lib/types';
   import { MARKERS, markerPoint } from '../lib/types';
   import CardView from './CardView.svelte';
-  import { contains, HIDDEN_ENCOUNTER_CARD } from './drag';
+  import { HIDDEN_ENCOUNTER_CARD } from './drag';
   import MarkerToken from './MarkerToken.svelte';
   import { backCaption, pileBack } from './face';
   import { interaction, LANDING_MS } from './interaction.svelte';
