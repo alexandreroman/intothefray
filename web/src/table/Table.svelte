@@ -2888,7 +2888,7 @@
     <Dock
       hand={dockCards}
       seat={selected ?? undefined}
-      avatar={dockDeck?.heroImage ? [dockDeck.heroImage] : null}
+      avatar={dockDeck?.heroImage}
       heroName={dockDeck?.heroName ?? ''}
       color={dockColor}
       canUndo={view.canUndo ?? false}
