@@ -11,7 +11,7 @@ type: project
 - Each server view reuses the previous object for every table card and pile
   whose data is unchanged (`reuseUnchanged` in `lib/reuse.ts`).
 - The table keeps a card's or pile's drawn copy while its source object and
-  drawn height stay the same (`shownItems` in `table/rows.ts`), so a view
+  drawn corner stay the same (`shownItems` in `table/rows.ts`), so a view
   that moves one card redraws one `CardView`.
 - `byId` (`lib/byId.ts`) caches a Map by id per array, keyed by the array's
   identity; lookups in the render path go through it, never through a

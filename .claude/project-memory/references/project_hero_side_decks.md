@@ -33,13 +33,11 @@ owner included, so three face-down forms would look alike: they start face
 up and players turn them over by hand. A Setup that lets the player choose
 stays manual: Storm picks her starting Weather card by hand.
 
-**Why:** the rules give a dedicated discard only to the Invocation deck;
-Sense cards return under their deck (Matt Murdock), Weather supports are
-swapped with a support of the player's choice and are permanent, Gift
-and Labor cards never enter a deck, a discard pile or a hand. One back
-for the whole deck keeps its face-down top card hidden: a card with a back
-of its own would show which card lies on top. Face and placement come from
-the FFG rules inserts and marvelcdb card text.
+**Why:** the discard rules follow the rules inserts (see
+[[project_discard_destinations]]). One back for the whole deck keeps its
+face-down top card hidden: a card with a back of its own would show which
+card lies on top. Face and placement come from the FFG rules inserts and
+marvelcdb card text.
 
 **How to apply:** add a new hero's extra deck or set-aside cards as
 curated data in `sets.json`, never as per-hero code, and verify each

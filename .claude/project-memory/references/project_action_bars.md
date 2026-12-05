@@ -52,10 +52,10 @@ type: project
   the viewer may use it. Take top
   card to hand is the own discard pile's default, as Draw 1 is the own
   deck's; it sends `toHand` for the top card, which goes to its owner's
-  hand, and is refused (greyed with its reason, left out of the
-  inspector) for an encounter card or another player's card, as the
-  engine refuses them. In a pile's box a tile offers "Take to hand" on a
-  discard pile, "Draw" on a deck. Shuffle is always
+  hand (an encounter card to the pile owner's hand), and is refused
+  (greyed with its reason, left out of the inspector) for another
+  player's card, as the engine refuses it. In a pile's box a tile offers
+  "Take to hand" on a discard pile, "Draw" on a deck. Shuffle is always
   its own last group (`GROUP_SHUFFLE`). Dragging the top of
   an own deck (or the encounter deck) onto its discard pile discards it,
   as Discard 1 does. A deck's top card dropped right over its own deck

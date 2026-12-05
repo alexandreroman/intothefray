@@ -25,10 +25,10 @@ type: project
   2); a zoom step costs about the same as the flat ink.
 
 **Why:** chosen with the user from four mockups on a real table (comic
-halftone, dark newsprint, night rooftop, deep space): rooftop and space
-were kept. A sky at infinity does not pan with the cards, and stars under
-a pixel would flicker when zoomed out. The violet nebula is centred
-because in a corner it lay under the villain deck and did not show.
+halftone, dark newsprint, night rooftop, deep space): the rooftop
+and space themes. A sky at infinity does not pan with the cards, and stars
+under a pixel would flicker when zoomed out. The violet nebula sits in the
+centre: in a corner it lies under the villain deck and does not show.
 
 **How to apply:** a new theme adds its keys in `lib/theme.ts`,
 `table/theme.ts` and the Options labels, and its colours and art layers

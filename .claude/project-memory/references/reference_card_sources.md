@@ -57,7 +57,6 @@ type: reference
   `93daffc7`, `incoming/assets/card-art/bundles/cards/<code>.png`, WebP
   628×900 despite the extension). They are the only source of 63028 and
   sharper than mc4db's. Spanish scans sit next to them (`card-art-locales/es`).
-  Once OCTGN packs 063 and 064 exist, their scans take precedence.
 - Hand-written records (`packs/curated/records/<pack>.json`) describe
   official cards neither marvelcdb nor mc4db holds: the pack, its sets and
   each card's type, quantity, stage and faces, with an image URL template.
@@ -76,7 +75,7 @@ type: reference
   `/api/public/card/{code}?locale=fr` gives `/bundles/cards/FR/…`, while
   the card list keeps English paths even with `locale=fr`. It has none for
   Elektra and Iron Fist (404) or Shadowland, and covers no face that the
-  OCTGN FR packs lack (checked 2026-12-04). French scans come from the
+  OCTGN FR packs lack. French scans come from the
   OCTGN FR packs (see [[project_image_cdn]]).
 - Cerebro is not a card-list source: it holds no official card that both
   marvelcdb and mc4db lack.

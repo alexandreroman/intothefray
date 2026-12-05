@@ -65,9 +65,9 @@ type: project
 **Why:** measured on iPadOS 27: with `black`, the status bar covers the
 page while the top safe area reads 0, which no CSS can avoid;
 `black-translucent` reports it as the top safe area (32 pt on an iPad
-in landscape). The blur reaching past that inset cut the top of the bar's
-logo and buttons until the bar kept the 24 px clear (checked with the
-user on the device). The fullscreen display mode is the user's choice
+in landscape). The blur reaches 24 px past that inset and cuts whatever
+lies under it, so the bar keeps those 24 px clear (checked with the user
+on the device). The fullscreen display mode is the user's choice
 for Android, where it gives the whole screen; the iPad keeps its status
 bar in it, so its rules follow the installed app, not one display mode.
 A live display-mode query would treat a browser tab in fullscreen as the

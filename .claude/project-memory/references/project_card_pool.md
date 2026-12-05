@@ -23,8 +23,8 @@ type: project
   `packs/packs.go`); every caller, server and tests alike, shares the
   read-only catalog, which nobody modifies.
 
-**Why:** bandwidth. The 63 pack files and the index weigh about 220 KB on
-the wire once compressed (3 MB raw); a game's pool weighs 2 to 5 KB
+**Why:** bandwidth. The pack files and the index weigh about 220 KB on the
+wire once compressed (3 MB raw); a game's pool weighs 2 to 5 KB
 compressed for 1 to 4 players.
 
 **How to apply:** a feature that needs card data on the client reads it

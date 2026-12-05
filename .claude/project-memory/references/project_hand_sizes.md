@@ -56,9 +56,10 @@ type: project
   many as fit in its 1200 px: six on a large screen and on a tablet on its
   side (1180 × 820), four on a tablet upright (820 px wide). The box is as
   wide as its columns, so the grid lines up with its header (`tileWidth`
-  of `CardBox.svelte`, `boxGrid` in `web/src/table/boxes.ts`). A landscape card lies across its 5:7 tile.
-  The box takes that card before a crowded fan shrinks it
-  (`filledHandCard`), so its size never follows the hand's count.
+  of `CardBox.svelte`, `boxGrid` in `web/src/table/boxes.ts`). A landscape
+  card lies across its 5:7 tile. The box takes that card before a crowded
+  fan shrinks it (`filledHandCard`), so its size never follows the hand's
+  count.
 - A card box opens three rows of tiles high when three full rows, its
   one-line header and its footer fit in the dialog's column
   (`min(88vh, 100vh - 32px)`), two rows otherwise, the rest scrolling

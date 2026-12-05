@@ -14,7 +14,9 @@ the name stored in the browser (`itf-name`); when none is stored, a random
 A player name holds at most 16 characters (code points): the server cuts
 it to `maxNameRunes` in `internal/game/lobby.go`, the source of truth, and
 the web app mirrors it with `MAX_NAME_LENGTH` in `web/src/lib/names.ts`
-(input `maxlength`, name cut when stored and when read back).
+(the Options input keeps it to 16 code points as the player types, not
+with `maxlength`, which counts UTF-16 units; the name is cut when stored
+and when read back).
 
 A player name holds no emoji. Both sides strip the same runes before the
 length cut: Unicode categories So, Cf and Me, variation selectors and skin

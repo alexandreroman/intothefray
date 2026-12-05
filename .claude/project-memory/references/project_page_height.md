@@ -25,8 +25,9 @@ type: project
   into one, hundreds of pixels below its row, and the page grows by the
   difference.
 
-**Why:** an iPad player could scroll past the end of the lobby into an
-empty band; measured on the device, the band came from such a label.
+**Why:** without a positioned row, an iPad player scrolls past the end of
+the lobby into an empty band (measured on the device: such a label makes
+it).
 
 **How to apply:** size full-screen layers with `dvh` or a fixed layer with
 `inset: 0`, never `vh` or `lvh` alone; when adding columns, or something
