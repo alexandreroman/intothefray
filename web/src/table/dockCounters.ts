@@ -79,7 +79,7 @@ interface PlacedModifier {
 }
 
 /** The "+N" ending a group that does not fit its region: N items left out. */
-export interface More {
+interface More {
   hidden: number;
   box: Box;
 }

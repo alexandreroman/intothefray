@@ -47,8 +47,13 @@
   const CHIP_LEAD = 6;
   const LINE_INSET = 6;
 
+  /** The owner line's unit at a zoom, in drawn units: --lu (the style below), which counter-scales it far out. */
+  function lineUnit(zoom: number): number {
+    return Math.max(1, 11 / 12 / zoom);
+  }
+
   /** An owner line as dock mode lays it out, in drawn units. */
-  export interface DockOwnerLine {
+  interface DockOwnerLine {
     /** How far right of its frame's left edge it reaches (ownerLineWidth). */
     width: number;
     /** How many chips each of its lines of chips holds: all of them on one line. */
@@ -68,7 +73,7 @@
     zoom: number,
     maxWidth: number,
   ): DockOwnerLine {
-    const lu = Math.max(1, 11 / 12 / zoom);
+    const lu = lineUnit(zoom);
     const oneLine = { width: ownerLineWidth(line, zoom), columns: line.chips, rise: 0 };
     if (!line.avatar || oneLine.width <= maxWidth) {
       return oneLine;
@@ -93,7 +98,7 @@
    * counter-scales the line far out, the avatar's ring is 2 screen px.
    */
   export function ownerLineWidth(line: { avatar: boolean; chips: number }, zoom: number): number {
-    const lu = Math.max(1, 11 / 12 / zoom);
+    const lu = lineUnit(zoom);
     const ring = 2 / zoom;
     const lead = line.avatar ? LINE_INSET + AVATAR * lu + 2 * ring : LINE_INSET;
     if (line.chips === 0) {
@@ -231,7 +236,7 @@
   style:background-position={dotPosition}
   style:--shift-glide={glide && !prefersReducedMotion.current ? SHIFT_GLIDE : undefined}
 >
-  {#each owners as owner (`${owner.frame.owner}:${owner.frame.label ?? ''}`)}
+  {#each owners as owner (frameItemId(owner.frame))}
     {@const shift = translateOf(frameItemId(owner.frame))}
     {@const chipRows =
       owner.chipColumns === undefined
