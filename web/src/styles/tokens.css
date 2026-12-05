@@ -963,8 +963,11 @@ a.btn-primary {
   touch-action: pan-x pan-y;
 }
 
-/* On a phone (dock mode), two fingers on one pinch-zoom the page. */
-html.dock-screen :is(.surface, .draglayer, .presence) :is(.card, .marker) {
+/*
+  On a phone (dock mode), two fingers on one pinch-zoom the page. Dock mode comes with touch mode: .app weighs this
+  rule over the one above.
+*/
+html.dock-screen .app :is(.surface, .draglayer, .presence) :is(.card, .marker) {
   touch-action: manipulation;
 }
 
