@@ -20,7 +20,6 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/alexandreroman/intothefray/internal/config"
 	"github.com/alexandreroman/intothefray/internal/decks"
 	"github.com/alexandreroman/intothefray/internal/game"
 	"github.com/alexandreroman/intothefray/internal/pack"
@@ -49,12 +48,14 @@ const (
 
 // Deps are the collaborators of a Server.
 type Deps struct {
-	Config  config.Config
-	Store   *store.Store
-	Catalog *pack.Catalog
-	Decks   *decks.Importer
-	Now     func() time.Time
-	Logger  *slog.Logger
+	// AllowedOrigins are the origins, other than the server's own, that may
+	// call the API and open the WebSocket.
+	AllowedOrigins []string
+	Store          *store.Store
+	Catalog        *pack.Catalog
+	Decks          *decks.Importer
+	Now            func() time.Time
+	Logger         *slog.Logger
 }
 
 // Server serves the HTTP API and the game WebSocket endpoint.
@@ -90,7 +91,7 @@ func New(d Deps) *Server {
 		onlineInterval:    onlineInterval,
 		createBodyTimeout: createBodyTimeout,
 	}
-	for _, origin := range d.Config.AllowedOrigins {
+	for _, origin := range d.AllowedOrigins {
 		s.originPatterns = append(s.originPatterns, patternEscaper.Replace(origin))
 	}
 	return s
@@ -138,7 +139,7 @@ func handleVersion(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
-		allowed := slices.Contains(s.deps.Config.AllowedOrigins, origin)
+		allowed := slices.Contains(s.deps.AllowedOrigins, origin)
 		sameOrigin := isSameOrigin(origin, r.Host)
 
 		// Every reply varies on Origin, whether CORS headers are added or not:

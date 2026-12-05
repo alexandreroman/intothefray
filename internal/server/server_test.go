@@ -66,23 +66,23 @@ func newServer(t *testing.T) (*Server, *miniredis.Miniredis) {
 // servers may share to act as instances of one deployment.
 func newServerOn(t *testing.T, mr *miniredis.Miniredis) *Server {
 	t.Helper()
-	return newServerWithConfig(t, mr, config.Config{AllowedOrigins: []string{allowedOrigin}, GameTTL: time.Hour})
+	return newServerWithOrigins(t, mr, []string{allowedOrigin})
 }
 
-// newServerWithConfig builds a Server like newServerOn, with cfg.
-func newServerWithConfig(t *testing.T, mr *miniredis.Miniredis, cfg config.Config) *Server {
+// newServerWithOrigins builds a Server like newServerOn, which allows origins.
+func newServerWithOrigins(t *testing.T, mr *miniredis.Miniredis, origins []string) *Server {
 	t.Helper()
 
 	cat := packstest.Catalog(t)
 	rdb := storetest.Client(t, mr)
 
 	return New(Deps{
-		Config:  cfg,
-		Store:   store.New(rdb, cfg.GameTTL),
-		Catalog: cat,
-		Decks:   &decks.Importer{BaseURL: "http://127.0.0.1:0"},
-		Now:     time.Now,
-		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
+		AllowedOrigins: origins,
+		Store:          store.New(rdb, time.Hour),
+		Catalog:        cat,
+		Decks:          &decks.Importer{BaseURL: "http://127.0.0.1:0"},
+		Now:            time.Now,
+		Logger:         slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 }
 
@@ -291,8 +291,7 @@ func TestOriginChecks(t *testing.T) {
 func newSameOriginServer(t *testing.T) *httptest.Server {
 	t.Helper()
 
-	cfg := config.Config{GameTTL: time.Hour}
-	ts := httptest.NewServer(newServerWithConfig(t, miniredis.RunT(t), cfg).Handler())
+	ts := httptest.NewServer(newServerWithOrigins(t, miniredis.RunT(t), nil).Handler())
 	t.Cleanup(ts.Close)
 	return ts
 }
@@ -345,7 +344,7 @@ func TestCORSAndWebSocketAgree(t *testing.T) {
 	if err != nil {
 		t.Fatalf("config.Load: %v", err)
 	}
-	ts := httptest.NewServer(newServerWithConfig(t, miniredis.RunT(t), cfg).Handler())
+	ts := httptest.NewServer(newServerWithOrigins(t, miniredis.RunT(t), cfg.AllowedOrigins).Handler())
 	t.Cleanup(ts.Close)
 
 	tests := []struct {
