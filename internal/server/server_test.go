@@ -113,6 +113,20 @@ func send(t *testing.T, req *http.Request) reply {
 	return reply{status: resp.StatusCode, header: resp.Header, body: body}
 }
 
+// get sends a GET request for target with the given request headers.
+func get(t *testing.T, target string, header map[string]string) reply {
+	t.Helper()
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, target, http.NoBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range header {
+		req.Header.Set(name, value)
+	}
+	return send(t, req)
+}
+
 func postGame(t *testing.T, ts *httptest.Server, origin, body string) reply {
 	t.Helper()
 
@@ -482,11 +496,7 @@ func TestUnknownGameWSChecksOrigin(t *testing.T) {
 func TestHealthz(t *testing.T) {
 	ts, _ := newTestServer(t)
 
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/healthz", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp := send(t, req)
+	resp := get(t, ts.URL+"/healthz", nil)
 
 	if resp.status != http.StatusOK || string(resp.body) != "ok" {
 		t.Errorf("got %d %q, want 200 \"ok\"", resp.status, resp.body)
@@ -496,12 +506,7 @@ func TestHealthz(t *testing.T) {
 func TestVersion(t *testing.T) {
 	ts, _ := newTestServer(t)
 
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/api/version", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	req.Header.Set("Origin", allowedOrigin)
-	resp := send(t, req)
+	resp := get(t, ts.URL+"/api/version", map[string]string{"Origin": allowedOrigin})
 
 	if resp.status != http.StatusOK {
 		t.Fatalf("status = %d, want %d", resp.status, http.StatusOK)

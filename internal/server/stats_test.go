@@ -37,13 +37,7 @@ func newStatsServer(t *testing.T) (ts *httptest.Server, mr *miniredis.Miniredis,
 
 func getStats(t *testing.T, ts *httptest.Server) reply {
 	t.Helper()
-
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/api/stats", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	req.Header.Set("Origin", allowedOrigin)
-	return send(t, req)
+	return get(t, ts.URL+"/api/stats", map[string]string{"Origin": allowedOrigin})
 }
 
 // statsIn decodes a successful stats reply.
