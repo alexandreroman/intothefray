@@ -451,16 +451,11 @@ func TestSetDeckAcknowledged(t *testing.T) {
 
 func TestStartThenAct(t *testing.T) {
 	ts, _ := newTestServer(t)
-	cat := packstest.Catalog(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
 
-	host.setDeck(map[string]any{"url": deckLink})
-	host.lobby("configure", map[string]any{"config": game.DefaultConfig(cat, "rhino")})
-	host.expect("view")
-	host.lobby("start", nil)
-	started := host.expect("view")
+	started := startSolo(t, host)
 	host.send(map[string]any{"type": "action", "id": 1, "action": map[string]any{"kind": "draw", "n": 1}})
 	drawn := host.expect("view")
 
