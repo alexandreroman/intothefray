@@ -141,16 +141,13 @@ interface FakeSession {
   lobby: ReturnType<typeof vi.fn>;
 }
 
-function lobbyView(players: PlayerView[]): View {
-  return {
-    id: 'g1',
-    phase: 'lobby',
-    you: asHost,
-    players,
-    spectators: 0,
-    config: noScenario,
-    log: [],
-  };
+/** A lobby view of game g1, as the host sees it unless told otherwise, with no scenario by default. */
+function lobbyView(
+  players: PlayerView[],
+  you: YouView = asHost,
+  config: LobbyConfig = noScenario,
+): View {
+  return { id: 'g1', phase: 'lobby', you, players, spectators: 0, config, log: [] };
 }
 
 /** Renders the lobby on a live session, the way Game does, and returns a way to push views. */
@@ -194,15 +191,7 @@ function renderLobby(fields: {
   config?: LobbyConfig;
   deckError?: UnsupportedCard[];
 }) {
-  const view: View = {
-    id: 'g1',
-    phase: 'lobby',
-    you: fields.you ?? asHost,
-    players: fields.players ?? [alex, sam],
-    spectators: 0,
-    config: fields.config ?? noScenario,
-    log: [],
-  };
+  const view = lobbyView(fields.players ?? [alex, sam], fields.you, fields.config);
   const session: FakeSession = {
     view,
     deckError: fields.deckError ?? null,
