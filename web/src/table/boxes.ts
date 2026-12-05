@@ -14,7 +14,14 @@ import type {
   TableView,
   View,
 } from '../lib/types';
-import { discardPileOf, homeDeckOf, pileName, type SetNames, type TableElement } from './actions';
+import {
+  discardPileOf,
+  homeDeckFor,
+  isDeck,
+  pileName,
+  type SetNames,
+  type TableElement,
+} from './actions';
 import { freeSlot, isDiscardPile, isOutOfPlay } from './layout';
 import { creditedSeatAmong, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
 
@@ -152,16 +159,6 @@ export function canShuffleIn(
   );
 }
 
-/** Whether the pile is a deck the boxes search with a choice to shuffle on closing. */
-export function isDeck(pile: PileView): boolean {
-  return (
-    pile.kind === 'deck' ||
-    pile.kind === 'encounter' ||
-    pile.kind === 'sideDeck' ||
-    pile.kind === 'scenarioDeck'
-  );
-}
-
 /** A player's decks and discard piles, whose cards their owner draws from a box. */
 const PLAYER_PILES: readonly PileKind[] = ['deck', 'discard', 'sideDeck', 'sideDiscard'];
 
@@ -216,16 +213,15 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
   // A deck's card goes under its own deck; an out-of-play card under its home
   // deck, and an out-of-play or discarded card can be shuffled into it. Only
   // its owner (or anyone, for the encounter deck) may touch that home deck.
-  const canGoHome = card.owner === -1 || seats.includes(card.owner);
-  const hasHome = piles.some((p) => p.id === homeDeckOf(card));
-  if (isDeck(pile) || (outOfPlay && canGoHome && hasHome)) {
+  const canGoHome = homeDeckFor(card, seats, piles) !== undefined;
+  if (isDeck(pile) || (outOfPlay && canGoHome)) {
     actions.push({
       id: 'bottom',
       label: 'Put at the bottom of the deck',
       run: () => bottomOf(card, pile),
     });
   }
-  if ((outOfPlay || discardPile) && canGoHome && hasHome) {
+  if ((outOfPlay || discardPile) && canGoHome) {
     actions.push({
       id: 'shuffle',
       label: 'Shuffle into deck',

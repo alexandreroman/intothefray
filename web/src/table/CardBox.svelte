@@ -38,14 +38,13 @@
     canShuffleIn,
     CARD_RATIO,
     compareCardNumbers,
-    isDeck,
     pileLabel,
     stageFaceName,
     tileActions,
     type ShownBox,
     type TileAction,
   } from './boxes';
-  import type { ActionItem, SetNames } from './actions';
+  import { isDeck, type ActionItem, type SetNames } from './actions';
   import CardFace from './CardFace.svelte';
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';

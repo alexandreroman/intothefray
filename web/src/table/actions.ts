@@ -983,7 +983,7 @@ function mayPutInDeck(card: CardView, seats: readonly number[]): boolean {
  * The home deck (homeDeckOf) the viewer may return the card to (mayPutInDeck).
  * Undefined when the card is another player's, or the table lacks that deck.
  */
-function homeDeckFor(
+export function homeDeckFor(
   card: CardView,
   seats: readonly number[],
   piles: readonly PileView[],
@@ -998,13 +998,18 @@ function homeDeckFor(
 /** The kinds of pile a card can be put into: on top, at the bottom or shuffled in. */
 const DECK_KINDS: readonly PileKind[] = ['deck', 'sideDeck', 'encounter', 'scenarioDeck'];
 
+/** Whether the pile is a deck (DECK_KINDS): the boxes search it with a choice to shuffle on closing. */
+export function isDeck(pile: PileView): boolean {
+  return DECK_KINDS.includes(pile.kind);
+}
+
 /**
  * Whether the deck takes the card, as checkTakes has it on the server: a deck of the card's owner,
  * a side deck only a card of its own (`sideDeck`), and a player's deck (not a side deck) an
  * encounter card too (isEncounterCard).
  */
 function deckTakes(deck: PileView, card: CardView): boolean {
-  if (!DECK_KINDS.includes(deck.kind)) {
+  if (!isDeck(deck)) {
     return false;
   }
   if (deck.owner !== card.owner) {
@@ -1204,12 +1209,13 @@ export function handActions(
 function pileActions(pile: PileView, context: Context): ActionItem[] | { text: string } {
   // Shared piles have no owner (-1).
   const own = pile.owner === -1 || context.seats.includes(pile.owner);
+  // A deck and a side deck are private to their owner.
+  if (!own && (pile.kind === 'deck' || pile.kind === 'sideDeck')) {
+    const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
+    return { text: `Belongs to ${name}: only they can use it.` };
+  }
   switch (pile.kind) {
     case 'deck':
-      if (!own) {
-        const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
-        return { text: `Belongs to ${name}: only they can use it.` };
-      }
       return [
         drawOneItem(),
         drawCountItem(pile, context.table),
@@ -1222,11 +1228,6 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
         shuffleItem(pile),
       ];
     case 'sideDeck': {
-      // Private to its owner, like a deck.
-      if (!own) {
-        const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
-        return { text: `Belongs to ${name}: only they can use it.` };
-      }
       const pileName = `your ${sideLabel(pile)} deck`;
       const items = [drawOneItem(pile), drawCountItem(pile, context.table)];
       // A side deck showing its top card has nothing to reveal.
