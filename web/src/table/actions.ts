@@ -718,7 +718,7 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
  * The Move to submenu of a card or a group. The viewer's cards go to the hand of their own deck
  * (the server picks it), an encounter card only off the viewer's deck it is revealed on
  * (handSeatOf). A deck shows when every unit may return to its home deck (homeDeckFor), named
- * "decks" when those differ. Encounter cards also go into the viewer's own decks and onto their
+ * as homeDeckNames has it. Encounter cards also go into the viewer's own decks and onto their
  * discard piles (playerPileItems). Only a single card shuffles into a deck: the server refuses to
  * shuffle a group (resolveGroup).
  */
@@ -744,10 +744,9 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     .filter((home) => home !== undefined);
   const [first] = homes;
   if (first && homes.length === units.length) {
-    const name = homes.every((home) => home.id === first.id) ? deckName(first) : 'decks';
-    const encounter = units.every((unit) => unit.owner === -1) && !first.label;
-    const shuffleName = encounter ? 'encounter deck' : name;
-    menu.push(...deckItems(units, { name, shuffleName, bottomKey: KEYS.bottom }));
+    menu.push(
+      ...deckItems(units, { ...homeDeckNames(units, homes, first), bottomKey: KEYS.bottom }),
+    );
   }
 
   // The scenario's own areas come first and take any card, as the victory display does:
@@ -783,6 +782,24 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     (section) => section.length > 0,
   );
   return sections.flatMap((section, index) => (index === 0 ? section : [SEPARATOR, ...section]));
+}
+
+/**
+ * How the Move to entries name the units' home decks: the deck they share, "decks" when those
+ * differ, and "its deck" for a single card whose home the viewer cannot know (hidesHome): the
+ * entries send no pile, and the server puts it into its real home.
+ */
+function homeDeckNames(
+  units: readonly CardView[],
+  homes: readonly PileView[],
+  first: PileView,
+): Pick<DeckEntries, 'name' | 'shuffleName'> {
+  if (units.some(hidesHome)) {
+    return { name: units.length === 1 ? 'its deck' : 'decks' };
+  }
+  const name = homes.every((home) => home.id === first.id) ? deckName(first) : 'decks';
+  const encounter = units.every((unit) => unit.owner === -1) && !first.label;
+  return { name, shuffleName: encounter ? 'encounter deck' : name };
 }
 
 /**
@@ -933,6 +950,16 @@ export function homeDeckOf(card: CardView): string {
     return card.home;
   }
   return card.owner === -1 ? PILE_ENCOUNTER : deckId(card.owner);
+}
+
+/**
+ * Whether the viewer cannot know the deck the card goes back to: a face-down card of nobody's
+ * whose view leaves out its home, as the server does for a scenario deck's card (an Experimental
+ * Weapon dealt face down), lest it tell that card from an encounter card. homeDeckOf takes it for
+ * the encounter deck.
+ */
+function hidesHome(card: CardView): boolean {
+  return card.faceDown === true && card.owner === -1 && card.home === undefined;
 }
 
 /**
