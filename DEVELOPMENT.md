@@ -69,13 +69,15 @@ make app-down     # stop and remove the containerised stack
 | `VITE_API_URL`    | API origin, web build only | same origin                |
 | `APP_INSTANCE`    | Instance name in tab title | empty                      |
 | `SITE_URL`        | Site URL, web build only   | `https://intothefray.xyz`  |
+| `VITE_COMMIT`     | App commit, web build only | the checkout's commit      |
 
 `ALLOWED_ORIGINS` is a comma-separated list of `scheme://host[:port]`
 origins; same-origin requests always pass. `SITE_URL` is the absolute
 URL of the web app, base path included, with no trailing slash; the build
-writes it into the share previews, `robots.txt` and `sitemap.xml`. Set
-variables in `.env`, or in `.env.local` for the development targets
-only.
+writes it into the share previews, `robots.txt` and `sitemap.xml`.
+`REDIS_PORT` only publishes the local Redis: set `REDIS_URL` to the same
+port. Set variables in `.env`, or in `.env.local` for the development
+targets only.
 
 ## Card packs
 
