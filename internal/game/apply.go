@@ -869,14 +869,11 @@ func applyToPile(t *Table, a Action) error {
 }
 
 // isPlainTargetPile reports whether id is a pile cards can be sent to by hand:
-// the victory display, a scenario area or a set-aside pile. A modular set's
-// own set-aside pile is one too, as the scenario's and the players' are, so a
-// card can be put back on its set's pile, although the web app offers no such
-// target yet. No deck or discard pile is one, so a side deck card never lands
+// the victory display, a scenario area or a set-aside pile, the scenario's or
+// a player's. No deck or discard pile is one, so a side deck card never lands
 // in a regular deck or discard pile this way.
 func isPlainTargetPile(id string) bool {
 	return id == PileVictory || id == PileScenarioAside ||
-		strings.HasPrefix(id, modularAsidePrefix) ||
 		strings.HasPrefix(id, scenarioAreaPrefix) || strings.HasPrefix(id, asidePrefix)
 }
 

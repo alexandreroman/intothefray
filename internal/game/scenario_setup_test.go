@@ -944,8 +944,8 @@ func TestHoodExpertStartsOnTheHoodII(t *testing.T) {
 }
 
 // TestShuffleInModularSetAside shuffles one set-aside modular set into the
-// encounter deck, leaving the others aside, and puts a card back on its pile
-// by hand.
+// encounter deck, leaving the others aside. A card is not put back on its
+// set's pile by hand: that pile is no target.
 func TestShuffleInModularSetAside(t *testing.T) {
 	f := hoodGame(t, pack.Standard, hoodModulars, "standard", "")
 	table := f.g.Table
@@ -974,9 +974,12 @@ func TestShuffleInModularSetAside(t *testing.T) {
 
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
 	revealed := table.revealedOn(PileEncounter)[0].ID
-	f.mustDo(t, "h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
-	if got := table.Piles[beastyBoys].Cards; !slices.Equal(got, []string{revealed}) {
-		t.Errorf("pile %s = %v, want [%s]", beastyBoys, got, revealed)
+	err := f.do("h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
+	if !errors.Is(err, ErrInvalid) {
+		t.Errorf("card put on %s: err = %v, want ErrInvalid", beastyBoys, err)
+	}
+	if got := table.Piles[beastyBoys].Cards; len(got) != 0 {
+		t.Errorf("pile %s = %v, want empty", beastyBoys, got)
 	}
 	checkIntegrity(t, table)
 }
