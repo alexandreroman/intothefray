@@ -369,12 +369,6 @@
     text-transform: uppercase;
   }
 
-  .lobby :global(.hint) {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 10px;
-  }
-
   .lobby :global(input[type='text']) {
     height: 44px;
     padding: 0 14px;
