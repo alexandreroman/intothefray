@@ -84,9 +84,6 @@ export interface DockLayoutInput {
   seatRows?: readonly number[];
   /** The width a row wraps at, in drawn units. */
   wrapWidth: number;
-  rowGap?: number;
-  lineGap?: number;
-  nameRoom?: number;
   /**
    * The drawn width of each frame's owner line, by frame id, from the frame's left edge; a frame
    * without one has a line no wider than itself.
@@ -634,9 +631,6 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
     throw new Error('dockLayout needs at least one row to show');
   }
   const scale = DOCK_SCALE;
-  const nameRoom = input.nameRoom ?? DOCK_NAME_ROOM;
-  const lineGap = input.lineGap ?? DOCK_LINE_GAP;
-  const rowGap = input.rowGap ?? DOCK_ROW_GAP;
   const lineWidths = input.lineWidths ?? new Map<string, number>();
   const lineRises = input.lineRises ?? new Map<string, number>();
   const gap = SLOT_GAP * scale;
@@ -734,13 +728,13 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
       0,
       ...split.fixedGroups.map((group) => lineRises.get(group.root.id) ?? 0),
     );
-    let lineTop = top + nameRoom + rise;
+    let lineTop = top + DOCK_NAME_ROOM + rise;
     for (let i = 0; i < heights.length; i++) {
       const height = heights[i] ?? 0;
       row.lines.push({ top: lineTop, height, inset: insets[i] ?? 0 });
-      lineTop += height + lineGap;
+      lineTop += height + DOCK_LINE_GAP;
     }
-    row.height = lineTop + rowGap - top;
+    row.height = lineTop + DOCK_ROW_GAP - top;
     rows.set(rowNumber, row);
     top += row.height;
 
