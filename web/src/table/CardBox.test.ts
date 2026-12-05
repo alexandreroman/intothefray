@@ -13,7 +13,6 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
-  cssRule,
   fakeSession,
   infoFrom,
   pile,
@@ -21,6 +20,7 @@ import {
   playingView,
   spectatorYou,
 } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 
 // The card language, as each test chooses: the table reads it once, as it opens.
 const cardLang = vi.hoisted(() => ({ current: 'en' as Lang }));

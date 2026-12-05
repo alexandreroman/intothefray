@@ -4,7 +4,8 @@
 import { render, within } from '@testing-library/svelte';
 import type { PileView as TablePile } from '../lib/types';
 import { DOCK_MODE_KEY } from './dockMode';
-import { cssRule, pile } from './fixtures.testing';
+import { pile } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 import { ownerFrames } from './layout';
 import Surface, { dockOwnerLine, ownerLineWidth, type OwnerBox } from './Surface.svelte';
 import type { ComponentProps } from 'svelte';
@@ -157,7 +158,7 @@ describe('the chip lines and the avatars in dock mode', () => {
   }
 
   /** The declarations of a rule of Surface.svelte's style, by its selector. */
-  function declarations(selector: string): string {
+  function rule(selector: string): string {
     return cssRule(surfaceSource, selector);
   }
 
@@ -173,11 +174,11 @@ describe('the chip lines and the avatars in dock mode', () => {
     }
     // The avatar ends --avatar-room right of the frame's left edge (the frame's border, the
     // avatar's margin, the avatar and its ring): the chips start --chip-lead past it, as they come.
-    expect(declarations('.surface')).toContain(
+    expect(rule('.surface')).toContain(
       '--avatar-room: calc(6px + var(--avatar) + 2 * var(--avatar-ring));',
     );
-    expect(declarations('.surface')).toContain('--chip-lead: calc(6 * var(--lu));');
-    expect(declarations('.chips.after-avatar')).toContain(
+    expect(rule('.surface')).toContain('--chip-lead: calc(6 * var(--lu));');
+    expect(rule('.chips.after-avatar')).toContain(
       'padding-left: calc(var(--avatar-room) + var(--chip-lead));',
     );
     expect(surfaceSource).toMatch(
@@ -209,11 +210,11 @@ describe('the chip lines and the avatars in dock mode', () => {
     expect(room.textContent).toBe('Hydra Patrol');
     expect(room.getAttribute('aria-hidden')).toBe('true');
     expect(room.nextElementSibling?.classList).toContain('chip');
-    expect(declarations('.name-room')).toContain('visibility: hidden;');
-    expect(declarations('.name-room')).toContain(
+    expect(rule('.name-room')).toContain('visibility: hidden;');
+    expect(rule('.name-room')).toContain(
       'margin: 0 calc(var(--chip-lead) - var(--chip-gap)) 0 6px;',
     );
-    expect(declarations('.owner')).toContain('left: 4px;');
+    expect(rule('.owner')).toContain('left: 4px;');
   });
 
   it("cuts a scenario deck's name longer than its drawn frame with an ellipsis, before its chips", () => {
@@ -244,11 +245,11 @@ describe('the chip lines and the avatars in dock mode', () => {
     const name = element(container, '.owner');
     expect(name.classList).toContain('fitted');
     expect(name.textContent).toBe('Experimental Weapons');
-    expect(declarations('.owner.fitted')).toContain('max-width: var(--name-fit);');
-    expect(declarations('.owner')).toContain('overflow: hidden;');
-    expect(declarations('.owner')).toContain('text-overflow: ellipsis;');
-    expect(declarations('.owner')).toContain('white-space: nowrap;');
-    expect(declarations('.name-room')).toContain('max-width: var(--name-fit);');
+    expect(rule('.owner.fitted')).toContain('max-width: var(--name-fit);');
+    expect(rule('.owner')).toContain('overflow: hidden;');
+    expect(rule('.owner')).toContain('text-overflow: ellipsis;');
+    expect(rule('.owner')).toContain('white-space: nowrap;');
+    expect(rule('.name-room')).toContain('max-width: var(--name-fit);');
   });
 
   it("gives the tooltip the full name of a cut scenario deck's name", () => {
@@ -285,13 +286,13 @@ describe('the chip lines and the avatars in dock mode', () => {
   });
 
   it("draws the avatar the chips' height, on their line, in a 2 screen px ring", () => {
-    const chipHeight = /height: (calc\(22 \* var\(--lu\)\));/.exec(declarations('.chips'))?.[1];
+    const chipHeight = /height: (calc\(22 \* var\(--lu\)\));/.exec(rule('.chips'))?.[1];
     expect(chipHeight).toBe('calc(22 * var(--lu))');
-    expect(declarations('.surface')).toContain(`--avatar: ${chipHeight};`);
-    expect(declarations('.surface')).toContain('--avatar-ring: calc(2px / var(--z, 1));');
+    expect(rule('.surface')).toContain(`--avatar: ${chipHeight};`);
+    expect(rule('.surface')).toContain('--avatar-ring: calc(2px / var(--z, 1));');
     // The chips lie from 30 to 8 units above the frame, as the avatar does.
-    expect(declarations('.chips')).toContain('margin-top: calc(-30 * var(--lu));');
-    expect(declarations('.avatar')).toContain('bottom: calc(100% + 2px + 8 * var(--lu));');
+    expect(rule('.chips')).toContain('margin-top: calc(-30 * var(--lu));');
+    expect(rule('.avatar')).toContain('bottom: calc(100% + 2px + 8 * var(--lu));');
   });
 
   it('draws a plain disc of the owner colour for an owner with no hero', () => {
@@ -314,7 +315,7 @@ describe('the chip lines and the avatars in dock mode', () => {
       expect(line.classList).not.toContain('after-name');
       expect(line.querySelector('.name-room')).toBeNull();
     }
-    expect(declarations('.chips')).toContain('justify-content: flex-end;');
+    expect(rule('.chips')).toContain('justify-content: flex-end;');
     expect(container.querySelector('.owner.fitted')).toBeNull();
     expect(lines.map((line) => line.style.getPropertyValue('--frame-w'))).toEqual([
       '157.2px',

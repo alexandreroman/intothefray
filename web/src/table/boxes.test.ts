@@ -1,13 +1,9 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { boxGrid, boxRows, canShuffleIn, pileLabel, tileActions, type TileContext } from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
-import { card, cssRule, pile, playingView, seated } from './fixtures.testing';
+import { card, pile, playingView, seated } from './fixtures.testing';
+import { cssRule, tokensRule } from '../styles/tokens.testing';
 import boxSource from './CardBox.svelte?raw';
 import dialogSource from '../components/Dialog.svelte?raw';
-
-// Read from disk: vitest imports a stylesheet as an empty module, ?raw too.
-const tokensSource = readFileSync(path.join(import.meta.dirname, '../styles/tokens.css'), 'utf8');
 
 /** A card of that seat's, in one of the piles. */
 function pileCard(id: string, owner: number): CardView {
@@ -481,13 +477,13 @@ describe('boxRows', () => {
     expect(filter).toContain('padding: 7px 12px;');
     expect(filter).toContain('border: 1px solid');
     expect(filter).toContain('font: inherit;');
-    expect(cssRule(tokensSource, 'body', 0)).toContain('font: 14px/1.4 var(--font);');
+    expect(tokensRule('body')).toContain('font: 14px/1.4 var(--font);');
     // FOOT_FRAME and FOOT_BUTTON_HEIGHT (CardBox.svelte), around the main button's height (tokens.css).
     const foot = cssRule(boxSource, '.mfoot');
     expect(foot).toContain('padding: 12px 16px;');
     expect(foot).toContain('border-top: 1px solid');
     expect(cssRule(boxSource, '.mfoot button:not(.btn-primary)')).toContain('height: 40px;');
-    expect(cssRule(tokensSource, '.btn-primary.compact', 0)).toContain('height: 40px;');
+    expect(tokensRule('.btn-primary.compact')).toContain('height: 40px;');
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
     expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
     expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');

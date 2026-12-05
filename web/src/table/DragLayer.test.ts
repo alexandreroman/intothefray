@@ -847,7 +847,7 @@ describe('dragging a table card', () => {
     await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
     // Back over the window with no button down: the pointerup was missed.
-    await moveTo(254, 452, {}, 0);
+    await moveTo(254, 452, { buttons: 0 });
     expect(ghostCards()).toEqual([]);
     await releaseAt(254, 452);
     expect(session.act).not.toHaveBeenCalled();
@@ -874,7 +874,7 @@ describe('dragging a table card', () => {
     // Let go outside the window.
     await pressAt(placed('mine'), 50, 400);
     await moveTo(150, 420);
-    await moveTo(160, 420, {}, 0);
+    await moveTo(160, 420, { buttons: 0 });
     await fireEvent.click(zoomIn);
     expect(screen.getByRole('button', { name: 'Back to 100%' }).textContent).toBe('120%');
   });
@@ -1020,7 +1020,7 @@ describe('the sway of the dragged card', () => {
     // The frames the table asks for as it is first drawn.
     nextFrame();
     await moveTo(200, 400);
-    await moveTo(300, 400, {}, 0);
+    await moveTo(300, 400, { buttons: 0 });
     // A press that has not moved 4 px is no drag yet.
     await pressAt(placed('mine'), 50, 400);
     await moveTo(52, 400);
@@ -1372,7 +1372,7 @@ describe("dragging the top card of the viewer's deck", () => {
     drawn.getAnimations = () => [{ playState: 'running' } as Animation];
 
     // Above the resting cards, though over the flying one: the hand lowers.
-    await moveTo(650, 450, {}, 0);
+    await moveTo(650, 450, { buttons: 0 });
     expect(hand.classList).not.toContain('open');
   });
 
@@ -1722,7 +1722,7 @@ describe('dragging a hand card', () => {
   it("opens no slot for the only card of one of two hands, the other's cards still reordering", async () => {
     const { session } = await renderTable(twoHandsView());
     // Ant-Man's only card, h4, over its hand's room, once the pointer has made that hand the active one.
-    await moveTo(950, 780, {}, 0);
+    await moveTo(950, 780, { buttons: 0 });
     expect(activeSeat()).toBe('1');
     await pressAt(inHand('h4'), 950, 780);
     await moveTo(60, 820);
@@ -1731,7 +1731,7 @@ describe('dragging a hand card', () => {
     await releaseAt(60, 820);
     expect(session.act).not.toHaveBeenCalled();
 
-    await moveTo(350, 780, {}, 0);
+    await moveTo(350, 780, { buttons: 0 });
     expect(activeSeat()).toBe('0');
     await pressAt(inHand('h1'), 350, 780);
     await moveTo(700, 760);
@@ -2493,7 +2493,7 @@ describe('the card under a still pointer after the viewer acts', () => {
   it("hovers what another player's action puts under the pointer, and drops what it takes away", async () => {
     hitTestFrom();
     const { rerender } = await renderTable();
-    await moveTo(300, 450, {}, 0);
+    await moveTo(300, 450, { buttons: 0 });
 
     const dealt = card('dealt', {
       back: 'encounter',
@@ -2514,7 +2514,7 @@ describe('the card under a still pointer after the viewer acts', () => {
   it('keeps the hover while the context menu is open, whatever the view moves', async () => {
     hitTestFrom();
     const { rerender } = await renderTable();
-    await moveTo(300, 450, {}, 0);
+    await moveTo(300, 450, { buttons: 0 });
     interaction.openContextMenu({ kind: 'card', id: 'mine' }, { x: 300, y: 450 });
 
     await rerender(makeView({ cards: CARDS.map((c) => (c.id === 'mine' ? { ...c, x: 700 } : c)) }));

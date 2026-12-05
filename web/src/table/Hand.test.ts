@@ -4,7 +4,7 @@ import path from 'node:path';
 import { tick } from 'svelte';
 import Hand from './Hand.svelte';
 import handSource from './Hand.svelte?raw';
-import { hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule, hasNoTapHighlight } from '../styles/tokens.testing';
 import { interaction } from './interaction.svelte';
 import {
   fanExtent,
@@ -21,7 +21,6 @@ import {
 } from './layout';
 import { motion } from './motion.svelte';
 import type { CardView as TableCard, PackFace } from '../lib/types';
-import { cssRule } from './fixtures.testing';
 
 const NAMES: Record<string, string> = {
   '01003': 'Backflip',

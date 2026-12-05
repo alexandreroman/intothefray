@@ -1,5 +1,6 @@
 // Test fixtures of the table: cards, piles, a game in play, a session, the card catalog and
-// measured boxes, as most tests build them, and lookups on the drawn table.
+// measured boxes, as most tests build them, lookups on the drawn table, and the pointer helpers
+// that press, move and let go on it.
 
 import { fireEvent } from '@testing-library/svelte';
 import type { CardInfo } from '../lib/catalog';
@@ -175,16 +176,6 @@ export function tallTable(): void {
   });
 }
 
-/**
- * The declarations of a top-level rule of a stylesheet, by its exact selector, indented by `indent`
- * spaces: two in a component's style block, none in a CSS file. '' when the source has no such rule.
- */
-export function cssRule(source: string, selector: string, indent = 2): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(source)?.[1] ?? '';
-}
-
 /** The element drawing that card in a hand. */
 export function inHand(id: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(`.hand .hcard[data-id="${id}"]`);
@@ -210,19 +201,26 @@ export async function pressAt(
   element: Element,
   x: number,
   y: number,
-  pointer: Pointer = { pointerType: 'mouse' },
+  pointer: Pointer = {},
 ): Promise<void> {
-  await fireEvent.pointerDown(element, { clientX: x, clientY: y, ...pointer });
+  await fireEvent.pointerDown(element, {
+    clientX: x,
+    clientY: y,
+    pointerType: 'mouse',
+    ...pointer,
+  });
 }
 
-/** Moves the pointer over the window, its button still down (`buttons: 0` once it was let go unseen). */
+/**
+ * Moves the pointer over the window, its button still down unless `buttons` says otherwise
+ * (`buttons: 0` once it was let go unseen).
+ */
 export async function moveTo(
   x: number,
   y: number,
-  pointer: Pointer = {},
-  buttons = 1,
+  pointer: Pointer & { buttons?: number } = {},
 ): Promise<void> {
-  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons, ...pointer });
+  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons: 1, ...pointer });
 }
 
 /** Lets go of the pointer over the window. */

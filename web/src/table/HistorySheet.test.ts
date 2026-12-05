@@ -3,7 +3,7 @@ import HistorySheet from './HistorySheet.svelte';
 import sheetSource from './HistorySheet.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
 import type { LogView } from '../lib/types';
-import { cssRule } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 import { historyLines, line, LOG } from './history.testing';
 
 function renderSheet(props: Partial<{ log: LogView[]; canUndo: boolean; dock: boolean }> = {}) {

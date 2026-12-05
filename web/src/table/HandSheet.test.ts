@@ -6,7 +6,7 @@ import { interaction } from './interaction.svelte';
 import { motion } from './motion.svelte';
 import { DOCK_MODE_KEY } from './dockMode';
 import type { CardView as TableCard, PackFace } from '../lib/types';
-import { cssRule } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 
 const NAMES: Record<string, string> = {
   '01003': 'Backflip',

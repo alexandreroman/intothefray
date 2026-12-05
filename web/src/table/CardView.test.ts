@@ -4,8 +4,8 @@ import cardSource from './CardView.svelte?raw';
 import { interaction } from './interaction.svelte';
 import type { CardView as TableCard, PackFace } from '../lib/types';
 import { cardBox } from './layout';
-import { card, cssRule } from './fixtures.testing';
-import { tokensCss, tokensRule } from '../styles/tokens.testing';
+import { card } from './fixtures.testing';
+import { cssRule, tokensCss, tokensRule } from '../styles/tokens.testing';
 
 const HERO_BACK = 'https://img.intothefray.xyz/assets/back-player.avif';
 

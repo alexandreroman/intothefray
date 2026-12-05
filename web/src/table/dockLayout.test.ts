@@ -946,7 +946,7 @@ describe('a drag previewed on the rows', () => {
   });
 
   it('closes the slot a table card leaves, and draws it where it goes', () => {
-    // c1 dragged, its middle at 520: past c3's middle (483.6), before c4's (576.8). Between c3
+    // c1 dragged, its middle at 520: past c3's middle (483.6), before c4's (574.8). Between c3
     // (756..868) and c4 (908): (868 + 908) / 2 − 56 = 832, to 830, at c3's y.
     const insertAt = dockLayout(wide()).insertAt({ x: 520, y: 60 }, 112, new Set(['c1']));
     expect(insertAt).toEqual({ x: 830, y: 470 });

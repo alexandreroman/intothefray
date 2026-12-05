@@ -16,8 +16,7 @@ import { MOVE_EASING, TILT_MS } from './motion.svelte';
 import type { ContextEntry, ContextHeader } from './contextItems';
 import type { SheetCounter, StackCard } from './inspector';
 import { stubImageDecode } from '../lib/decodeImage.testing';
-import { declarations, hasNoTapHighlight } from '../styles/tokens.testing';
-import { cssRule } from './fixtures.testing';
+import { cssRule, declarations, hasNoTapHighlight } from '../styles/tokens.testing';
 
 // Whether the viewer prefers reduced motion; the tests of the motion turn it on and off.
 const motion = vi.hoisted(() => ({ reduced: false }));

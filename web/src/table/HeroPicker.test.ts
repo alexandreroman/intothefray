@@ -1,8 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import HeroPicker, { type HeroEntry } from './HeroPicker.svelte';
 import pickerSource from './HeroPicker.svelte?raw';
-import { hasNoTapHighlight } from '../styles/tokens.testing';
-import { cssRule } from './fixtures.testing';
+import { cssRule, hasNoTapHighlight } from '../styles/tokens.testing';
 
 const SPIDER_MAN: HeroEntry = {
   seat: 0,
