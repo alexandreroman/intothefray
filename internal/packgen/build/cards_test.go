@@ -402,7 +402,12 @@ func TestStartingKeyword(t *testing.T) {
 		{"keyword first", "Starting. <i>(You may add this card to your hand.)</i>\nYour hero gets +1 DEF.", "", true},
 		{"after tags and spaces", " <p><b>Starting.</b> (<i>You may add this card.</i>)", "", true},
 		{"text without real text", "", "Starting. (<i>You may add this card.</i>)", true},
-		{"starting hand mid-text", "<b>Setup</b>: Search your deck for this card and add it to your starting hand.", "", false},
+		{
+			"starting hand mid-text",
+			"<b>Setup</b>: Search your deck for this card and add it to your starting hand.",
+			"",
+			false,
+		},
 		{"starting threat mid-text", "<b>When Revealed</b>: Place starting threat on this scheme.", "", false},
 		{"word without the period", "Starting threat: 3.", "", false},
 		{"no text", "", "", false},

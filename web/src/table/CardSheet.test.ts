@@ -1751,7 +1751,10 @@ describe('CardSheet', () => {
       expect(rule('.slide > .face')).not.toContain('transition');
       // Inside the block: its lines are indented by four spaces at least, up to its closing brace.
       expect(sheetSource).toMatch(
-        /@media \(prefers-reduced-motion: no-preference\) \{(?:\n {4}.*|\n)*?\n {4}\.slide > \.face \{\n {6}transition: translate/,
+        new RegExp(
+          String.raw`@media \(prefers-reduced-motion: no-preference\) \{(?:\n {4}.*|\n)*?` +
+            String.raw`\n {4}\.slide > \.face \{\n {6}transition: translate`,
+        ),
       );
     });
 

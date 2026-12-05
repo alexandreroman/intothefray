@@ -2,8 +2,9 @@
 // table, so its copy flies from its pile to the dock's hand button (the card's mini card, or the
 // avatar of the rail; the avatar alone for another of the viewer's decks), and the avatar pulses as
 // it lands. With the hand sheet open on that hand, it flies into its carousel slot, over the sheet;
-// open on another deck's hand, to that deck's entry in its hero selector. A table card taken back into the hand flies to the dock the same way, face
-// up. Out of dock mode, and under reduced motion, nothing changes.
+// open on another deck's hand, to that deck's entry in its hero selector. A table card taken back
+// into the hand flies to the dock the same way, face up. Out of dock mode, and under reduced
+// motion, nothing changes.
 import { render } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import Flights from './Flights.svelte';
