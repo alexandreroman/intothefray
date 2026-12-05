@@ -111,7 +111,8 @@ export interface ActionItem {
  * them. Several actions share a key, each on its own kind of element: W draws a
  * revealed card or from a deck, X discards a card, a hand card or a deck's
  * top card, H takes a card or an own discard pile's top card to the hand, and
- * with Shift, Draw X and Discard X.
+ * with Shift, Draw X and Discard X. Undo and Next deck act wherever the
+ * pointer is, and have no menu entry.
  */
 export const KEYS = {
   exhaust: 'E',
@@ -127,6 +128,8 @@ export const KEYS = {
   search: 'K',
   shuffle: 'U',
   play: 'P',
+  undo: 'Z',
+  nextDeck: 'Q',
 } as const;
 
 // Groups of a card in play, in menu order: Exhaust (none on a villain or a

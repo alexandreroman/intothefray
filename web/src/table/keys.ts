@@ -127,7 +127,7 @@ function playerKey(event: KeyboardEvent, table: KeyTable): boolean {
   }
   // Case-insensitive: Caps Lock does not change what a key does, only Shift does.
   const key = event.key.toLowerCase();
-  if (key === 'z' && !event.shiftKey) {
+  if (key === KEYS.undo.toLowerCase() && !event.shiftKey) {
     if (event.repeat || !table.view.canUndo) {
       return false;
     }
@@ -136,7 +136,7 @@ function playerKey(event: KeyboardEvent, table: KeyTable): boolean {
   }
 
   // Q selects the next deck of a player with several, wherever the pointer is.
-  if (key === 'q' && !event.shiftKey) {
+  if (key === KEYS.nextDeck.toLowerCase() && !event.shiftKey) {
     if (event.repeat || ownSeats(table.view).length < 2) {
       return false;
     }
