@@ -393,7 +393,7 @@ func TestDeckLinkError(t *testing.T) {
 }
 
 func TestSetDeckHeroTaken(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
@@ -426,7 +426,7 @@ func TestSetDeckHeroTaken(t *testing.T) {
 }
 
 func TestSetDeckAcknowledged(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
@@ -450,7 +450,7 @@ func TestSetDeckAcknowledged(t *testing.T) {
 }
 
 func TestStartThenAct(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	cat := packstest.Catalog(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
@@ -715,7 +715,7 @@ func TestLobbyAddDeck(t *testing.T) {
 }
 
 func TestLobbyRemoveDeck(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
@@ -738,7 +738,7 @@ func TestLobbyRemoveDeck(t *testing.T) {
 }
 
 func TestSetDeckSlot(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
@@ -760,7 +760,7 @@ func TestSetDeckSlot(t *testing.T) {
 }
 
 func TestActionSeatAbsent(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
 	host.hello(created.Token, "Alex")
@@ -775,7 +775,7 @@ func TestActionSeatAbsent(t *testing.T) {
 }
 
 func TestActionSeatForeign(t *testing.T) {
-	ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+	ts, _ := newTestServer(t)
 	cat := packstest.Catalog(t)
 	created := createGame(t, ts, "Alex")
 	host := connect(t, ts, created.ID)
@@ -811,7 +811,7 @@ func TestGameSocketNegotiatesCompression(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			ts, _ := newTestServerWith(t, func(s *Server) { s.deps.Decks = stubMarvelcdb(t, blackPantherDeck) })
+			ts, _ := newTestServer(t)
 			created := createGame(t, ts, "Alex")
 			opts := &websocket.DialOptions{
 				HTTPHeader:      http.Header{"Origin": {allowedOrigin}},

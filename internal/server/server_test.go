@@ -19,7 +19,6 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/alexandreroman/intothefray/internal/config"
-	"github.com/alexandreroman/intothefray/internal/decks"
 	"github.com/alexandreroman/intothefray/internal/store"
 	"github.com/alexandreroman/intothefray/internal/store/storetest"
 	"github.com/alexandreroman/intothefray/internal/version"
@@ -54,7 +53,8 @@ func newTestServerWith(t *testing.T, configure func(*Server)) (*httptest.Server,
 }
 
 // newServer builds a Server backed by a fresh miniredis and the real card
-// catalog. Its deck importer points nowhere: tests that load decks replace it.
+// catalog. Its deck importer serves the Black Panther deck as decklist 1 (see
+// stubMarvelcdb): tests that need another deck replace it.
 func newServer(t *testing.T) (*Server, *miniredis.Miniredis) {
 	t.Helper()
 
@@ -80,7 +80,7 @@ func newServerWithOrigins(t *testing.T, mr *miniredis.Miniredis, origins []strin
 		AllowedOrigins: origins,
 		Store:          store.New(rdb, time.Hour),
 		Catalog:        cat,
-		Decks:          &decks.Importer{BaseURL: "http://127.0.0.1:0"},
+		Decks:          stubMarvelcdb(t, blackPantherDeck),
 		Now:            time.Now,
 		Logger:         slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})

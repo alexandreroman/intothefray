@@ -29,7 +29,6 @@ func newStatsServer(t *testing.T) (ts *httptest.Server, mr *miniredis.Miniredis,
 	start := time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)
 	var elapsed atomic.Int64
 	ts, mr = newTestServerWith(t, func(s *Server) {
-		s.deps.Decks = stubMarvelcdb(t, blackPantherDeck)
 		s.deps.Now = func() time.Time { return start.Add(time.Duration(elapsed.Load())) }
 	})
 	advance = func(d time.Duration) { elapsed.Add(int64(d)) }

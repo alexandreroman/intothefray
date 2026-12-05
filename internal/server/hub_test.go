@@ -45,7 +45,6 @@ func startInstance(t *testing.T, mr *miniredis.Miniredis, configure func(*Server
 	t.Helper()
 
 	srv := newServerOn(t, mr)
-	srv.deps.Decks = stubMarvelcdb(t, blackPantherDeck)
 	if configure != nil {
 		configure(srv)
 	}
