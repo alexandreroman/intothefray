@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import CardBack from './CardBack.svelte';
 
 const ASSETS = 'https://img.intothefray.xyz/assets/';
@@ -48,5 +48,17 @@ describe('CardBack', () => {
     const back = screen.getByRole('img', { name: 'Labor card back' });
     expect(back.querySelector('.back.player')).not.toBeNull();
     expect(back.querySelector('.caption')?.textContent).toBe('LABOR');
+  });
+
+  it('shows the image of a new back after the last one failed to load', async () => {
+    const { rerender } = render(CardBack, { back: 'player' });
+    await fireEvent.error(screen.getByRole('img', { name: 'Player card back' }));
+    expect(screen.getByRole('img', { name: 'Player card back' }).tagName.toLowerCase()).toBe('div');
+
+    // A pile reuses its back as its top card changes: the new back tries its own image.
+    await rerender({ back: 'encounter' });
+    expect(screen.getByRole('img', { name: 'Encounter card back' }).getAttribute('src')).toBe(
+      ASSETS + 'back-encounter.avif',
+    );
   });
 });
