@@ -31,6 +31,7 @@
   import CardArt from '../components/CardArt.svelte';
   import { pointerBlur } from '../lib/releaseFocus';
   import './countPill.css';
+  import { stepSeat } from './seats';
 
   let {
     entries,
@@ -56,12 +57,11 @@
   const currentIndex = $derived(entries.findIndex((entry) => entry.seat === current));
   const currentColor = $derived(entries[currentIndex]?.color);
 
-  /** Picks the entry `step` entries after the current one, round the entries. */
+  /** Picks the entry `by` entries after the current one, round the entries. */
   function step(by: number): void {
-    const count = entries.length;
-    const next = entries[(currentIndex + by + count) % count];
-    if (next) {
-      onpick(next.seat);
+    const seats = entries.map((entry) => entry.seat);
+    if (seats.length > 0) {
+      onpick(stepSeat(seats, current, by));
     }
   }
 

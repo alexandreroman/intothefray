@@ -112,6 +112,15 @@ export function creditedSeatAmong(
   return selected ?? undefined;
 }
 
+/**
+ * The seat `step` choices after `current`, round the choices, as the hero selector steps: a seat
+ * that is not one of them counts as one just before the first; `current` itself without a choice.
+ */
+export function stepSeat(choices: readonly number[], current: number, step: number): number {
+  const index = choices.indexOf(current);
+  return choices[(index + step + choices.length) % choices.length] ?? current;
+}
+
 /** The seat owning the card (on the table or in a hand) or the pile, if it is still there. */
 function ownerOf(target: TableElement, view: View): number | undefined {
   const table = view.table;

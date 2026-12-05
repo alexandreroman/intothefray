@@ -7,6 +7,7 @@ import {
   seatFullLabel,
   seatHero,
   seatOf,
+  stepSeat,
 } from './seats';
 import type { View } from '../lib/types';
 import { card, pile, playingView, seated, spectatorYou } from './fixtures.testing';
@@ -98,6 +99,23 @@ describe('creditedSeatAmong', () => {
     expect(creditedSeatAmong([{ kind: 'card', id: 'enemy' }, ...touched], view, 0)).toBe(1);
     expect(creditedSeatAmong([{ kind: 'card', id: 'sam' }], view, 0)).toBe(0);
     expect(creditedSeatAmong([], view, 1)).toBe(1);
+  });
+});
+
+describe('stepSeat', () => {
+  it('steps round the choices', () => {
+    expect(stepSeat([0, 2, 3], 2, 1)).toBe(3);
+    expect(stepSeat([0, 2, 3], 3, 1)).toBe(0);
+    expect(stepSeat([0, 2, 3], 0, -1)).toBe(3);
+  });
+
+  it('counts a seat that is not a choice as one just before the first', () => {
+    expect(stepSeat([0, 2, 3], 1, 1)).toBe(0);
+    expect(stepSeat([0, 2, 3], 1, -1)).toBe(2);
+  });
+
+  it('stays put without a choice', () => {
+    expect(stepSeat([], 1, 1)).toBe(1);
   });
 });
 

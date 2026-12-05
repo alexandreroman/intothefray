@@ -154,6 +154,7 @@
     seatHero,
     seatOf,
     seatPlayer,
+    stepSeat,
   } from './seats';
   import { tableCard, tablePile } from './screen';
   import { cardsInBand, dragUnits, isFree } from './selection';
@@ -480,16 +481,10 @@
   /** Picks the previous or next hero (Shift + ← / →): in the hero selector, else among own decks. */
   function stepHero(step: -1 | 1): void {
     if (focused && shownSeat !== null) {
-      stepAmong(seats, shownSeat, step);
+      selectSeat(stepSeat(seats, shownSeat, step));
     } else if (selected !== null) {
-      stepAmong(own, selected, step);
+      selectSeat(stepSeat(own, selected, step));
     }
-  }
-
-  /** Selects the seat `step` choices after the current one, round the choices. */
-  function stepAmong(choices: readonly number[], current: number, step: number): void {
-    const index = choices.indexOf(current);
-    selectSeat(choices[(index + step + choices.length) % choices.length] ?? current);
   }
 
   // Out-of-play piles are not drawn: the chips on their owner's frame open them.
@@ -2479,7 +2474,7 @@
       showKeys: showKeySheet,
       selectNextDeck: () => {
         if (selected !== null) {
-          stepAmong(own, selected, 1);
+          selectSeat(stepSeat(own, selected, 1));
         }
       },
       canStepHero,
