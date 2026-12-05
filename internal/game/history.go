@@ -94,7 +94,7 @@ func (g *Game) perform(who actor, a Action, cat *pack.Catalog, rng *rand.Rand, n
 	if err != nil {
 		return err
 	}
-	before := g.Table.Clone()
+	before := g.Table.clone()
 	// apply is all-or-nothing, so an error leaves the table untouched.
 	if err := apply(g.Table, resolved); err != nil {
 		return err

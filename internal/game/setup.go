@@ -55,8 +55,9 @@ import (
 // its cards and the owner label of the first player's row, the active counter
 // in that band. A player's row is tight: under its portrait cards, 33 units
 // hold an exhausted card, turned 15° and so about 12 units lower, and the
-// owner frame, 10 units past the piles, on the 10-unit grid. The client's
-// focus view uses the same bands (web/src/table/rows.ts).
+// owner frame, 10 units past the piles, on the 10-unit grid. The client
+// draws its rows from the same bands, in both of its views
+// (web/src/table/rows.ts).
 const (
 	villainRowHeight = 440
 	rowHeight        = 220

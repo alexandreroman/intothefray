@@ -61,7 +61,7 @@ func TestAsideTopRejectsBadInput(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 			if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 				t.Errorf("err = %v, want ErrInvalid", err)
 			}

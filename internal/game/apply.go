@@ -186,7 +186,7 @@ func applyKind(t *Table, a Action) error {
 // copy of t, swapped in once all of them succeed, so that a failing one
 // leaves t untouched.
 func applyGroup(t *Table, a Action) error {
-	next := t.Clone()
+	next := t.clone()
 	for _, sub := range a.Actions {
 		if err := apply(next, sub); err != nil {
 			return err
@@ -1398,7 +1398,7 @@ func (t *Table) coveredFor(a Action, hand Area) (*Table, []string, error) {
 		}
 	}
 
-	covered := t.Clone()
+	covered := t.clone()
 	deck := covered.Piles[deckID]
 	for _, c := range covering {
 		covered.putOnPile(deck, covered.Cards[c.ID])

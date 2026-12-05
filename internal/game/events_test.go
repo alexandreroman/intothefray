@@ -107,7 +107,7 @@ func TestReplayEvent(t *testing.T) {
 	})
 	t.Run("skips undone and view-only events", func(t *testing.T) {
 		table := newTestTable()
-		before := table.Clone()
+		before := table.clone()
 		for _, e := range []Event{
 			{Action: Action{Kind: ActExhaust, Card: "c1"}, Undone: true},
 			{Action: Action{Kind: ActExhaust, Card: "c1"}, Dropped: true},

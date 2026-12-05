@@ -219,6 +219,12 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			},
 		},
 	}
+	return oneFileCatalog(t, file)
+}
+
+// oneFileCatalog returns a catalog of the one pack file.
+func oneFileCatalog(t *testing.T, file pack.PackFile) *pack.Catalog {
+	t.Helper()
 	data, err := json.Marshal(file)
 	if err != nil {
 		t.Fatal(err)
@@ -718,21 +724,7 @@ func leaderCatalog(t *testing.T) *pack.Catalog {
 			}},
 		}},
 	}
-	data, err := json.Marshal(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	index, err := json.Marshal(pack.Index{
-		Version: 1, Packs: []pack.PackRef{{Code: "t", Name: "Test", File: "t.json"}},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	cat, err := pack.Load(fstest.MapFS{"index.json": {Data: index}, "t.json": {Data: data}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return cat
+	return oneFileCatalog(t, file)
 }
 
 func TestSetupMarksLeaderStageAsVillain(t *testing.T) {

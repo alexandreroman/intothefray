@@ -318,8 +318,8 @@ type Table struct {
 	NextZ  int                   `json:"nextZ"`
 }
 
-// Clone returns a deep copy of the table; nothing is shared with t.
-func (t *Table) Clone() *Table {
+// clone returns a deep copy of the table; nothing is shared with t.
+func (t *Table) clone() *Table {
 	clone := *t
 	clone.Cards = cloneMapOfPtrs(t.Cards, (*Card).clone)
 	clone.Piles = cloneMapOfPtrs(t.Piles, (*Pile).clone)

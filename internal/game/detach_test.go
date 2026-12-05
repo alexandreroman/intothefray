@@ -59,7 +59,7 @@ func TestDetachRefusesACardTuckedUnderNone(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, Action{Kind: ActDetach, Card: tt.card, X: 400, Y: 200})
 

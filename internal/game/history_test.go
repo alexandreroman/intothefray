@@ -1514,7 +1514,7 @@ func TestUndoRestoresVillainBeforeStageChange(t *testing.T) {
 	f.mustDo(t, "h", Action{Kind: ActToken, Card: rhino, Name: "gen", Delta: 2}, at(2))
 	f.mustDo(t, "h", Action{Kind: ActStatus, Card: rhino, Name: "tough", Delta: 1}, at(3))
 	f.mustDo(t, "h", Action{Kind: ActModifier, Card: rhino, Name: "atk", Delta: -1}, at(4))
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	stage := f.g.Table.stage(pileKeyVillain)
 	next := stage.Cards[1]
 
@@ -1551,7 +1551,7 @@ func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
 		f.mustDo(t, "h", Action{Kind: ActToken, Card: id, Name: "dmg", Delta: i + 1}, at(i))
 		f.mustDo(t, "h", Action{Kind: ActStatus, Card: id, Name: "stunned", Delta: 1}, at(i))
 	}
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	stage := f.g.Table.stage("thunderball")
 	next := stage.Cards[1]
 

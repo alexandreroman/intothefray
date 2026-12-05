@@ -176,7 +176,7 @@ func TestDealUnderABadTargetIsRefused(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			f := newDoFixture(t)
 			target := tt.target(t, f)
-			before := f.g.Table.Clone()
+			before := f.g.Table.clone()
 
 			err := f.do("h", Action{Kind: ActDeal, Area: "p1", Target: target}, at(2))
 

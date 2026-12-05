@@ -108,7 +108,7 @@ func (h *History) record(e Event, live *Table) {
 // withoutViews returns a copy of t without its open views, which belong to
 // each player and are not part of the history.
 func withoutViews(t *Table) *Table {
-	clone := t.Clone()
+	clone := t.clone()
 	clone.Views = nil
 	return clone
 }
@@ -174,10 +174,10 @@ func (h *History) rebuild(
 func (h *History) restorePoint(from int) (int, *Table) {
 	for _, s := range slices.Backward(h.Snapshots) {
 		if s.Event <= from {
-			return s.Event, s.Table.Clone()
+			return s.Event, s.Table.clone()
 		}
 	}
-	return 0, h.Initial.Clone()
+	return 0, h.Initial.clone()
 }
 
 // refreshSnapshot sets the snapshot covering n events, if any, to a copy of

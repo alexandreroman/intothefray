@@ -104,7 +104,7 @@ func TestGroupMoveByAnotherSeatDoesNotReplace(t *testing.T) {
 func TestGroupDiscardOneUndo(t *testing.T) {
 	f := newDoFixture(t)
 	cards := f.playCards(t, "h", "p0", 3)
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	lines := len(f.g.Log)
 
 	f.mustDo(t, "h", groupOf(ActDiscard, "", "", cards...), at(10))

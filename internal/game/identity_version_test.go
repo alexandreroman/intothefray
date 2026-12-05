@@ -184,7 +184,7 @@ func TestLastPlayedVersionIsTheIdentity(t *testing.T) {
 
 func TestUndoPlayedVersionRestoresIdentity(t *testing.T) {
 	f, identity, version := ironheartFixture(t)
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	f.playOnTable(t, version, 1)
 
 	f.mustDo(t, "h", Action{Kind: ActUndo}, at(2))

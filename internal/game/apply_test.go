@@ -184,7 +184,7 @@ func TestAttachRejectsCycle(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.card+" on "+tt.target, func(t *testing.T) {
 			table := newChainTable(t)
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, Action{Kind: ActAttach, Card: tt.card, Target: tt.target})
 
@@ -430,7 +430,7 @@ func TestToHand(t *testing.T) {
 
 func TestToHandRefusesEncounterCard(t *testing.T) {
 	table := newTestTable()
-	before := table.Clone()
+	before := table.clone()
 
 	err := apply(table, Action{Kind: ActToHand, Card: "c7"})
 
@@ -502,7 +502,7 @@ func TestToDeckShuffleRejectsBadOrder(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, shuffleTo(Action{Kind: ActToDeck, Card: "c3", Where: "shuffle"}, order...))
 
@@ -545,7 +545,7 @@ func TestToPileRefusesOtherPiles(t *testing.T) {
 
 func TestUnknownIDIsRejected(t *testing.T) {
 	table := newTestTable()
-	before := table.Clone()
+	before := table.clone()
 
 	err := apply(table, Action{Kind: ActMove, Card: "c999", X: 0, Y: 0})
 
@@ -643,7 +643,7 @@ func TestPlayUnderACardIgnoresTheDropPoint(t *testing.T) {
 func TestPlayUnderRefusesATargetOffTheTable(t *testing.T) {
 	for _, target := range []string{"c4", "c3", "nope"} {
 		table := newTestTable()
-		before := table.Clone()
+		before := table.clone()
 
 		err := apply(table, Action{Kind: ActPlay, Card: "c5", Target: target})
 
@@ -665,7 +665,7 @@ func TestPlayOfARevealedCardRefusesItselfOrItsAttachmentsAsTarget(t *testing.T) 
 		table.Cards["c9"] = &Card{
 			ID: "c9", Owner: NoOwner, Home: PileEncounter, Zone: ZoneTable, X: 610, Y: 40, Z: 5, Parent: "c7",
 		}
-		before := table.Clone()
+		before := table.clone()
 
 		err := apply(table, Action{Kind: ActPlay, Card: "c7", Target: target})
 
@@ -778,7 +778,7 @@ func TestTokenAndStatusRejectBadInput(t *testing.T) {
 	}
 	for _, a := range tests {
 		table := newTestTable()
-		before := table.Clone()
+		before := table.clone()
 
 		if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 			t.Errorf("%+v: err = %v, want ErrInvalid", a, err)
@@ -918,7 +918,7 @@ func TestChooseStageReplacesCountersOfChosenCard(t *testing.T) {
 
 func TestChooseStageOtherFaceOfCurrent(t *testing.T) {
 	table := newStageTable()
-	before := table.Clone()
+	before := table.clone()
 
 	mustApply(t, table, Action{Kind: ActChooseStage, Stage: "villain", Card: "c20", Face: 1})
 
@@ -937,7 +937,7 @@ func TestChooseStageRejectsBadInput(t *testing.T) {
 	}
 	for _, a := range tests {
 		table := newStageTable()
-		before := table.Clone()
+		before := table.clone()
 
 		if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 			t.Errorf("%+v: err = %v, want ErrInvalid", a, err)
@@ -1060,7 +1060,7 @@ func TestRevealAndDealRejectAnotherCard(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 			if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 				t.Errorf("err = %v, want ErrInvalid", err)
 			}
@@ -1138,7 +1138,7 @@ func TestDiscardTopRejectsBadInput(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 			if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 				t.Errorf("err = %v, want ErrInvalid", err)
 			}
@@ -1305,7 +1305,7 @@ func TestChooseStageRemovesArrowsOfPreviousCard(t *testing.T) {
 
 func TestShuffleRejectsDuplicateNewIDs(t *testing.T) {
 	table := newTestTable()
-	before := table.Clone()
+	before := table.clone()
 
 	a := Action{Kind: ActShuffle, Pile: "deck:p0", Cards: []string{"x", "x", "y"}}
 	a.Renames = map[string]string{"c4": "x", "c5": "x", "c6": "y"}
@@ -1343,7 +1343,7 @@ func TestStageCurrentCardStaysOnTheTable(t *testing.T) {
 			if tt.prepare != nil {
 				tt.prepare(t, table)
 			}
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, tt.a)
 
@@ -1398,7 +1398,7 @@ func TestIdentityCardStaysOnTheTable(t *testing.T) {
 			if tt.prepare != nil {
 				tt.prepare(t, table)
 			}
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, tt.a)
 

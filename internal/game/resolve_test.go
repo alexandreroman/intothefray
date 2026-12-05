@@ -251,7 +251,7 @@ func TestResolvePlayFromDeckTakesItsTopCard(t *testing.T) {
 		t.Fatalf("Card = %q, want the deck's top card %q", got.Card, top)
 	}
 
-	table := f.g.Table.Clone()
+	table := f.g.Table.clone()
 	mustApply(t, table, got)
 	c := table.Cards[top]
 	if c.Zone != ZoneTable || !c.FaceDown || c.X != 400 || c.Y != 200 {
@@ -304,7 +304,7 @@ func TestResolveDrawTakesTop(t *testing.T) {
 	if got.Area != "p0" || !slices.Equal(got.Cards, want) {
 		t.Errorf("draw = area %q cards %v, want p0 %v", got.Area, got.Cards, want)
 	}
-	mustApply(t, f.g.Table.Clone(), got)
+	mustApply(t, f.g.Table.clone(), got)
 }
 
 func TestDrawUsesActingSeatDeck(t *testing.T) {
@@ -352,7 +352,7 @@ func TestResolveShuffleIsPermutation(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Client orders are ignored.
 			tt.a.Cards = []string{"bogus"}
-			before := table.Clone()
+			before := table.clone()
 
 			first, err := resolve(f.g, f.g.actorOf(tt.seat), tt.a, newTestRNG())
 			if err != nil {
@@ -376,7 +376,7 @@ func TestResolveShuffleIsPermutation(t *testing.T) {
 			if !reflect.DeepEqual(before, table) {
 				t.Error("resolve modified the table")
 			}
-			mustApply(t, table.Clone(), first)
+			mustApply(t, table.clone(), first)
 		})
 	}
 }

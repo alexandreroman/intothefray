@@ -201,7 +201,7 @@ func (t *Table) checkRenamedOnTheWay(a Action) (map[string]string, error) {
 // by the card revealed on its deck, changed (see replayEvent).
 func renamedAgain(t *Table, a Action, rng *rand.Rand) (Action, error) {
 	if a.Kind == ActGroup {
-		staged := t.Clone()
+		staged := t.clone()
 		subs := make([]Action, 0, len(a.Actions))
 		for _, sub := range a.Actions {
 			renamed, err := renamedAgain(staged, sub, rng)

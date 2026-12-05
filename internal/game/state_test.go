@@ -89,7 +89,7 @@ func TestTableJSONKeys(t *testing.T) {
 
 func TestCloneIsDeep(t *testing.T) {
 	original := sampleTable()
-	clone := original.Clone()
+	clone := original.clone()
 
 	if !reflect.DeepEqual(original, clone) {
 		t.Fatal("clone differs from original")

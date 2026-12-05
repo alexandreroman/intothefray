@@ -112,7 +112,7 @@ func TestGroupToPileVictory(t *testing.T) {
 
 func TestGroupApplyFailureLeavesTable(t *testing.T) {
 	table := newTestTable()
-	before := table.Clone()
+	before := table.clone()
 
 	// c4 lies in a deck: the second move fails after the first one ran.
 	err := apply(table, group(
@@ -270,7 +270,7 @@ func TestGroupRejectsOneOrTooMany(t *testing.T) {
 
 func TestGroupForbiddenSubIsAllOrNothing(t *testing.T) {
 	f := newDoFixture(t)
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	events := len(f.g.History.Events)
 
 	// Bob takes his own identity, then the host's.
