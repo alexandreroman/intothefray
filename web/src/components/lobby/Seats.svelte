@@ -61,7 +61,7 @@
   const seatsTaken = $derived(seatCount(view));
   // A newcomer takes the lowest colour no player uses.
   const freeColors = $derived(
-    [0, 1, 2, 3]
+    Array.from({ length: MAX_SEATS }, (_, c) => c)
       .filter((c) => !view.players.some((p) => p.color === c))
       .slice(0, Math.max(0, MAX_SEATS - seatsTaken)),
   );
