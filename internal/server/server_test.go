@@ -82,7 +82,7 @@ func newServerWithOrigins(t *testing.T, mr *miniredis.Miniredis, origins []strin
 		Catalog:        cat,
 		Decks:          stubMarvelcdb(t, blackPantherDeck),
 		Now:            time.Now,
-		Logger:         slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Logger:         slog.New(slog.DiscardHandler),
 	})
 }
 

@@ -309,7 +309,7 @@ func TestSendViewResendsWhenOnlyTheAudienceChanges(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := newConn(nil, testGameID, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	c := newConn(nil, testGameID, slog.New(slog.DiscardHandler))
 	host := g.Players[0].Color
 
 	// Each step builds on the views sent by the previous ones. A nil
