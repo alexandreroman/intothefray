@@ -84,6 +84,29 @@ const (
 	FaceTypeObligation       = "obligation"
 )
 
+// IsSchemeFace reports whether a face of the given type is a scheme: a main
+// scheme, a side scheme or a player side scheme.
+func IsSchemeFace(faceType string) bool {
+	switch faceType {
+	case FaceTypeMainScheme, FaceTypeSideScheme, FaceTypePlayerSideScheme:
+		return true
+	default:
+		return false
+	}
+}
+
+// IsPlayerCardType reports whether cards of the given marvelcdb type go in a
+// player's deck or play area: allies, events, resources, supports and
+// upgrades.
+func IsPlayerCardType(typeCode string) bool {
+	switch typeCode {
+	case "ally", "event", "resource", "support", "upgrade":
+		return true
+	default:
+		return false
+	}
+}
+
 // Face is one printed side of a card.
 type Face struct {
 	Name           string   `json:"name"`

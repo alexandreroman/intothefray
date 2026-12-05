@@ -368,13 +368,13 @@ func faceSize(entry marvelcdb.Card, override curated.CardOverride) pack.Size {
 	return sizeOf(entry.TypeCode)
 }
 
+// sizeOf returns the size of a card type: landscape for a scheme, standard
+// for the others.
 func sizeOf(typeCode string) pack.Size {
-	switch typeCode {
-	case pack.FaceTypeMainScheme, pack.FaceTypeSideScheme, pack.FaceTypePlayerSideScheme:
+	if pack.IsSchemeFace(typeCode) {
 		return pack.SizeLand
-	default:
-		return pack.SizeStd
 	}
+	return pack.SizeStd
 }
 
 // backOf picks the back from the card type, then from the set type, then from
@@ -389,7 +389,7 @@ func backOf(entry marvelcdb.Card) pack.Back {
 	case pack.FaceTypeObligation:
 		return pack.BackEncounter
 	}
-	if entry.FactionCode == "campaign" && isPlayerCardType(entry.TypeCode) {
+	if entry.FactionCode == "campaign" && pack.IsPlayerCardType(entry.TypeCode) {
 		return pack.BackPlayer
 	}
 	switch entry.SetType {
@@ -400,18 +400,6 @@ func backOf(entry marvelcdb.Card) pack.Back {
 		return pack.BackEncounter
 	}
 	return pack.BackPlayer
-}
-
-// isPlayerCardType reports whether cards of this marvelcdb type go in a
-// player's deck or play area: allies, events, resources, supports and
-// upgrades.
-func isPlayerCardType(typeCode string) bool {
-	switch typeCode {
-	case "ally", "event", "resource", "support", "upgrade":
-		return true
-	default:
-		return false
-	}
 }
 
 // aliasesOf lists the codes that resolve to the card: its face codes and its

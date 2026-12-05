@@ -206,10 +206,11 @@ func validRecordSetType(setType string) bool {
 // build knows: the face types it reads, the player card types and the other
 // encounter card types.
 func validRecordType(typeCode string) bool {
+	if pack.IsSchemeFace(typeCode) || pack.IsPlayerCardType(typeCode) {
+		return true
+	}
 	switch typeCode {
-	case pack.FaceTypeHero, pack.FaceTypeAlterEgo, pack.FaceTypeVillain, pack.FaceTypeLeader,
-		pack.FaceTypeMainScheme, pack.FaceTypeSideScheme, pack.FaceTypePlayerSideScheme, pack.FaceTypeObligation,
-		"ally", "event", "resource", "support", "upgrade",
+	case pack.FaceTypeHero, pack.FaceTypeAlterEgo, pack.FaceTypeVillain, pack.FaceTypeLeader, pack.FaceTypeObligation,
 		"attachment", "environment", "minion", "treachery",
 		"evidence_means", "evidence_motive", "evidence_opportunity":
 		return true

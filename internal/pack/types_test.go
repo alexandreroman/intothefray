@@ -27,6 +27,35 @@ func TestIsCardCode(t *testing.T) {
 	}
 }
 
+func TestIsSchemeFaceAndIsPlayerCardType(t *testing.T) {
+	tests := []struct {
+		typeCode   string
+		scheme     bool
+		playerCard bool
+	}{
+		{FaceTypeMainScheme, true, false},
+		{FaceTypeSideScheme, true, false},
+		{FaceTypePlayerSideScheme, true, false},
+		{FaceTypeVillain, false, false},
+		{FaceTypeHero, false, false},
+		{"ally", false, true},
+		{"event", false, true},
+		{"resource", false, true},
+		{"support", false, true},
+		{"upgrade", false, true},
+		{"treachery", false, false},
+		{"", false, false},
+	}
+	for _, tt := range tests {
+		if got := IsSchemeFace(tt.typeCode); got != tt.scheme {
+			t.Errorf("IsSchemeFace(%q) = %v, want %v", tt.typeCode, got, tt.scheme)
+		}
+		if got := IsPlayerCardType(tt.typeCode); got != tt.playerCard {
+			t.Errorf("IsPlayerCardType(%q) = %v, want %v", tt.typeCode, got, tt.playerCard)
+		}
+	}
+}
+
 func TestCardFaceOfTypeAndHeroFace(t *testing.T) {
 	identity := Card{Faces: []Face{
 		{Name: "Peter Parker", Type: FaceTypeAlterEgo},
