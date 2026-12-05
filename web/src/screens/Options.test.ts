@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import Options from './Options.svelte';
+import optionsSource from './Options.svelte?raw';
 import { getPref, setPref } from '../lib/prefs';
-import { applyTheme } from '../lib/theme';
+import { applyTheme, THEMES } from '../lib/theme';
+import { declarations } from '../styles/tokens.testing';
 
 const ASSETS = 'https://img.intothefray.xyz/assets/';
 
@@ -190,6 +192,14 @@ describe('Options', () => {
     const official = screen.getByRole('button', { name: 'Official' });
     const sources = [...official.querySelectorAll('img')].map((img) => img.getAttribute('src'));
     expect(sources).toEqual([ASSETS + 'back-player.avif', ASSETS + 'first-player-v2.avif']);
+  });
+
+  it('lays the themes out in pairs: none sits alone on a row', () => {
+    // The grid rule outside any media query, at the style block's first indent.
+    const grid = /\n {2}\.themes \{([^}]*)\}/.exec(optionsSource)?.[1];
+
+    expect(THEMES.length % 2).toBe(0);
+    expect(declarations(grid)).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
   });
 
   it('previews the drawn back and token of the minimal theme while the official one is stored', () => {

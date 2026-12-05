@@ -327,10 +327,11 @@
     height: 20px;
   }
 
+  /* Four themes: two rows of two, none alone beside empty cells. */
   .themes {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -456,7 +457,7 @@
     color: color-mix(in srgb, var(--warn) 60%, var(--table-bg));
   }
 
-  /* A phone: smaller theme cards to fit three in a row. */
+  /* A phone: smaller theme cards to fit two in a row. */
   @media (max-width: 560px) {
     .themes {
       gap: 8px;
