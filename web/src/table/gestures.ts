@@ -9,10 +9,10 @@ export const HOLD_MS = 300;
 export const HOLD_SLOP = 10;
 
 /** A second tap within this many milliseconds of the first makes a double tap. */
-export const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_MS = 300;
 
 /** A second tap within this distance of the first, in screen pixels, makes a double tap. */
-export const DOUBLE_TAP_SLOP = 30;
+const DOUBLE_TAP_SLOP = 30;
 
 /** The readable zoom: the cards at their own size. */
 const READABLE_ZOOM = 1;
