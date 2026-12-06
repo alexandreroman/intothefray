@@ -432,7 +432,9 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 // to a main scheme set, which MainScheme already decides, the side decks
 // without a label, which the table could not name, the side decks without a
 // back, whose cards would keep backs of their own that give away the face-down
-// top card, and the side decks with an unknown back or discard rule.
+// top card, the side decks with an unknown back or discard rule, and the
+// encounter side decks without the encounter back, whose encounter cards
+// would show another back in the encounter deck.
 func checkSetDefs(defs map[string]SetDef) error {
 	for _, code := range slices.Sorted(maps.Keys(defs)) {
 		def := defs[code]
@@ -457,6 +459,9 @@ func checkSetDefs(defs map[string]SetDef) error {
 				return fmt.Errorf("set %q: side deck has no back", code)
 			case !validSideBack(side.Back):
 				return fmt.Errorf("set %q: side deck has an unknown back %q", code, side.Back)
+			case side.Encounter && side.Back != pack.BackEncounter:
+				return fmt.Errorf("set %q: encounter side deck has the %q back, want %q", code, side.Back,
+					pack.BackEncounter)
 			case !side.Discard.Valid():
 				return fmt.Errorf("set %q: side deck has an unknown discard rule %q", code, side.Discard)
 			}

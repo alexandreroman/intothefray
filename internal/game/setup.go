@@ -1068,9 +1068,10 @@ func pileX(i int) int {
 // addSidePiles creates the empty side decks of seat's hero, each followed by
 // its own discard pile when it has one, from left to right after the discard
 // pile. Each side deck records where its cards are discarded (see
-// Pile.Discard): to its own discard pile, to the seat's discard pile by
-// default, to its own bottom for the rule "bottom", or nowhere for the rule
-// "none". It returns the number of piles it created.
+// Pile.Discard): to its own discard pile, to the owner's discard pile of its
+// cards by default (see ownerDiscardOf), to its own bottom for the rule
+// "bottom", or nowhere for the rule "none". It returns the number of piles it
+// created.
 func (b *tableBuilder) addSidePiles(seat int, hero pack.Hero) (int, error) {
 	y := rowY(playerRow(seat))
 	count := 0
@@ -1083,6 +1084,7 @@ func (b *tableBuilder) addSidePiles(seat int, hero pack.Hero) (int, error) {
 		deck := b.table.addPile(sideDeckID(seat, i), KindSideDeck, seat, pileX(2+count), y)
 		deck.Label = set.Side.Label
 		deck.TopFaceUp = set.Side.TopFaceUp
+		deck.Encounter = set.Side.Encounter
 		deck.Back = set.Side.Back
 		count++
 		switch set.Side.Discard {
@@ -1092,12 +1094,29 @@ func (b *tableBuilder) addSidePiles(seat int, hero pack.Hero) (int, error) {
 			deck.Discard = discard.ID
 			count++
 		case pack.DiscardOwner:
-			deck.Discard = playerDiscardID(PlayerArea(seat))
+			deck.Discard = b.ownerDiscardOf(deck, *set.Side)
 		case pack.DiscardBottom:
 			deck.Discard = deck.ID
 		}
 	}
 	return count, nil
+}
+
+// ownerDiscardOf returns the id of the pile the cards of side deck are
+// discarded to under the default rule, their owner's discard pile: the seat's
+// for a player's side deck, the encounter discard pile for an encounter side
+// deck (Elektra's Ninja deck). A table without that pile, whose scenario has
+// encounter decks of its own, discards an encounter side deck's cards to the
+// bottom of the deck instead: they stay in the game, and nothing tells which
+// of the scenario's encounter discard piles would take them.
+func (b *tableBuilder) ownerDiscardOf(deck *Pile, side pack.SideDeck) string {
+	if !side.Encounter {
+		return playerDiscardID(PlayerArea(deck.Owner))
+	}
+	if _, ok := b.table.Piles[PileEncounterDiscard]; ok {
+		return PileEncounterDiscard
+	}
+	return deck.ID
 }
 
 // setAsideCodes returns the canonical codes of the cards put aside at setup,
@@ -1150,19 +1169,28 @@ func (b *tableBuilder) sideDeckCodes(hero pack.Hero) ([]string, error) {
 }
 
 // setupSideCards creates the cards of seat's side decks, owned by the seat,
-// at home in their side deck and belonging to it for good (see
-// Card.SideDeck), and shuffles each deck. It then puts the cards the hero's
-// set and the deck's cards set aside on seat's set-aside pile, every catalog
-// copy of them, at home in seat's deck. The identity cards among them are
-// other versions of the identity (see Card.IdentityVersion).
+// or by nobody for an encounter side deck (see pack.SideDeck.Encounter), at
+// home in their side deck and belonging to it for good (see Card.SideDeck),
+// and shuffles each deck. It then puts the cards the hero's set and the deck's
+// cards set aside on seat's set-aside pile, every catalog copy of them, at
+// home in seat's deck. The identity cards among them are other versions of
+// the identity (see Card.IdentityVersion).
 func (b *tableBuilder) setupSideCards(seat int, deck *DeckChoice) error {
 	hero, ok := b.cat.HeroByIdentity(deck.Hero)
 	if !ok {
 		return invalid("%s is not a hero identity", deck.Hero)
 	}
 	for i, setCode := range hero.SideDecks {
+		set, ok := b.cat.Set(setCode)
+		if !ok || set.Side == nil {
+			return invalid("%q is not a side deck", setCode)
+		}
+		owner := seat
+		if set.Side.Encounter {
+			owner = NoOwner
+		}
 		pileID := sideDeckID(seat, i)
-		if err := b.addSetCards(setCode, seat, pileID, pileID, nil); err != nil {
+		if err := b.addSetCards(setCode, owner, pileID, pileID, nil); err != nil {
 			return err
 		}
 		for _, id := range b.table.Piles[pileID].Cards {

@@ -71,10 +71,23 @@ describe('a player with two decks', () => {
 
     const aside = tileActions(pileCard('a', 1), pileOf('aside:p1'), contextOf(view));
     expect(aside.map((tile) => tile.id)).toEqual(['play', 'discard', 'bottom', 'shuffle']);
-    expect(canShuffleIn(pileOf('aside:p1'), [0, 1], WITH_ENC)).toBe(true);
-    // Without an encounter deck on the table there is nothing to shuffle into.
-    expect(canShuffleIn(pileOf('aside:p1'), [0, 1], PILES)).toBe(false);
     expect(pileTitle(pileOf('deck:p1'), view)).toBe('Your Spider-Man deck');
+  });
+
+  it('shuffles the encounter cards of an own set-aside pile into the encounter deck', () => {
+    const view = makeView();
+    const encounterCard = card('e', { owner: -1, zone: 'pile', back: 'encounter' });
+    view.table!.cards = [pileCard('a', 1), encounterCard];
+    view.table!.piles = WITH_ENC;
+    const withEncounterCard = { ...pileOf('aside:p1'), count: 2, cards: ['a', 'e'] };
+    expect(canShuffleIn(withEncounterCard, [0, 1], view.table)).toBe(true);
+    // The server shuffles in only the cards at home in the encounter deck: a player's card
+    // alone leaves nothing to shuffle in.
+    const playerCardOnly = { ...pileOf('aside:p1'), count: 1, cards: ['a'] };
+    expect(canShuffleIn(playerCardOnly, [0, 1], view.table)).toBe(false);
+    // Without an encounter deck on the table there is nothing to shuffle into.
+    view.table!.piles = PILES;
+    expect(canShuffleIn(withEncounterCard, [0, 1], view.table)).toBe(false);
   });
 
   it('plays an own card of a shared pile to the row of its own deck', () => {
@@ -92,7 +105,10 @@ describe('a player with two decks', () => {
     const view = makeView();
     expect(tileActions(pileCard('s', 2), pileOf('deck:p2'), contextOf(view))).toEqual([]);
     expect(tileActions(pileCard('s', 2), pileOf('aside:p2'), contextOf(view))).toEqual([]);
-    expect(canShuffleIn(pileOf('aside:p2'), [0, 1], WITH_ENC)).toBe(false);
+    view.table!.cards = [card('e', { owner: -1, zone: 'pile', back: 'encounter' })];
+    view.table!.piles = WITH_ENC;
+    const samsAside = { ...pileOf('aside:p2'), count: 1, cards: ['e'] };
+    expect(canShuffleIn(samsAside, [0, 1], view.table)).toBe(false);
     expect(pileTitle(pileOf('deck:p2'), view)).toBe("Sam's deck");
   });
 });
@@ -171,10 +187,10 @@ describe("a modular set's set-aside box (The Hood)", () => {
 
   it('shuffles the whole set into the encounter deck, for any player', () => {
     const view = viewWithSet();
-    expect(canShuffleIn(beastyBoys, [0, 1], view.table!.piles)).toBe(true);
-    expect(canShuffleIn(beastyBoys, [2], view.table!.piles)).toBe(true);
+    expect(canShuffleIn(beastyBoys, [0, 1], view.table)).toBe(true);
+    expect(canShuffleIn(beastyBoys, [2], view.table)).toBe(true);
     // Once the set is in the encounter deck, its pile is empty: nothing left to shuffle in.
-    expect(canShuffleIn({ ...beastyBoys, count: 0, cards: [] }, [0, 1], WITH_ENC)).toBe(false);
+    expect(canShuffleIn({ ...beastyBoys, count: 0, cards: [] }, [0, 1], view.table)).toBe(false);
     const tiles = tileActions(view.table!.cards[0]!, beastyBoys, contextOf(view));
     expect(tiles.map((tile) => tile.id)).toEqual(['play', 'bottom', 'shuffle']);
   });
@@ -249,6 +265,98 @@ describe('a discard pile box', () => {
     const discard = tileActions(pileCard('e', -1), discardOf('disc:p1'), contextOf(view));
     expect(discard.map((tile) => tile.id)).toEqual(['draw', 'play', 'shuffle']);
     expect(discard[0]).toMatchObject({ label: 'Take to hand' });
+  });
+
+  it("shuffles a Ninja card home into the Ninja deck for Elektra's player only", () => {
+    // Alex's Elektra (p0) has the Ninja deck, Sam (p2) none: a Ninja card discarded at home in it
+    // lies on the encounter discard pile.
+    const view = viewWithDiscards();
+    view.table!.piles = [
+      ...view.table!.piles,
+      pile('side:p0:0', { kind: 'sideDeck', owner: 0, label: 'Ninja', back: 'encounter' }),
+    ];
+    const ninja = card('n', { owner: -1, zone: 'pile', home: 'side:p0:0', sideDeck: 'side:p0:0' });
+    const alex = tileActions(ninja, discardOf('encd'), contextOf(view));
+    expect(alex.map((tile) => tile.id)).toEqual(['play', 'shuffle']);
+    expect(alex[1]?.run()).toEqual({ kind: 'toDeck', card: 'n', where: 'shuffle' });
+
+    const sam: View = {
+      ...view,
+      you: { role: 'player', name: 'Sam', color: 1, host: false, areas: ['p2'] },
+    };
+    expect(tileActions(ninja, discardOf('encd'), contextOf(sam)).map((tile) => tile.id)).toEqual([
+      'play',
+    ]);
+  });
+
+  it("shuffles the viewer's set-aside card into the encounter deck (Double-Cross)", () => {
+    const view = viewWithDiscards();
+    const aside = pileOf('aside:p1');
+    const tiles = tileActions(pileCard('backstab', 1), aside, contextOf(view));
+    expect(tiles.map((tile) => [tile.id, tile.label])).toEqual([
+      ['play', 'Play'],
+      ['discard', 'Discard'],
+      ['bottom', 'Put at the bottom of the deck'],
+      ['shuffle', 'Shuffle into deck'],
+      ['shuffleEncounter', 'Shuffle into encounter deck'],
+    ]);
+    expect(tiles[4]?.run()).toEqual({
+      kind: 'toDeck',
+      card: 'backstab',
+      where: 'shuffle',
+      pile: 'enc',
+    });
+  });
+
+  it('offers no encounter deck without the classic one, nor for a card owned by nobody', () => {
+    const noEncounter = viewWithDiscards(false);
+    const ids = (c: CardView, view: View) =>
+      tileActions(c, pileOf('aside:p1'), contextOf(view)).map((tile) => tile.id);
+    expect(ids(pileCard('backstab', 1), noEncounter)).not.toContain('shuffleEncounter');
+    expect(ids(pileCard('e', -1), viewWithDiscards())).not.toContain('shuffleEncounter');
+  });
+
+  it('puts a card under the encounter deck, though its home is another deck', () => {
+    const view = viewWithDiscards();
+    const enc = pile('enc', { kind: 'encounter' });
+    const bottom = (c: CardView) =>
+      tileActions(c, enc, contextOf(view))
+        .find((tile) => tile.id === 'bottom')
+        ?.run();
+    // A Ninja card shuffled into the encounter deck keeps the Ninja deck for home.
+    const ninja = card('n', {
+      owner: -1,
+      zone: 'pile',
+      back: 'encounter',
+      home: 'side:p1:0',
+      sideDeck: 'side:p1:0',
+    });
+    expect(bottom(ninja)).toEqual({ kind: 'toDeck', card: 'n', where: 'bottom', pile: 'enc' });
+    // An own player card (Double-Cross) names it as well; an encounter card is at home there.
+    expect(bottom(pileCard('backstab', 1))).toEqual({
+      kind: 'toDeck',
+      card: 'backstab',
+      where: 'bottom',
+      pile: 'enc',
+    });
+    expect(bottom(card('e', { owner: -1, zone: 'pile', back: 'encounter' }))).toEqual({
+      kind: 'toDeck',
+      card: 'e',
+      where: 'bottom',
+    });
+  });
+
+  it("leaves another player's card in the encounter deck where it is", () => {
+    const view = viewWithDiscards();
+    const enc = pile('enc', { kind: 'encounter' });
+    const tiles = tileActions(pileCard('s', 2), enc, contextOf(view));
+    expect(tiles.map((tile) => tile.id)).not.toContain('bottom');
+  });
+
+  it("offers no encounter deck for another player's set-aside card", () => {
+    // Sam's set-aside pile is his alone: no action at all.
+    const view = viewWithDiscards();
+    expect(tileActions(pileCard('s', 2), pileOf('aside:p2'), contextOf(view))).toEqual([]);
   });
 
   it('does not shuffle without a home deck', () => {

@@ -17,13 +17,13 @@ import {
 import {
   deckDiscardOf,
   deckName,
+  deckNameFor,
   decksFor,
   discardPileOf,
   homeDeckOf,
   discardsFor,
   handSeatOf,
   staysOnTable,
-  yourDeckName,
   yourDiscardLabel,
 } from './actions';
 import type { Pressable } from './interaction.svelte';
@@ -303,9 +303,8 @@ function onPile(drag: CardSource, pile: string, drop: PileDrop): Action | null {
   if (drag.kind === 'pile' && drag.pile === pile) {
     return null;
   }
-  // A deck's top card is discarded on its discard pile; dropped back on its deck, it stays there.
   if (drag.kind === 'encounter' || drag.kind === 'deck') {
-    return drop === 'discard' ? { kind: 'discardTop', pile: drag.pile, n: 1 } : null;
+    return deckTopOnPile(drag.pile, pile, drop);
   }
   switch (drop) {
     case 'return':
@@ -316,6 +315,22 @@ function onPile(drag: CardSource, pile: string, drop: PileDrop): Action | null {
       return { kind: 'discard', card: drag.card };
     case 'pile':
       return { kind: 'toPile', card: drag.card, target: pile };
+  }
+}
+
+/**
+ * A deck's top card dropped on a pile: discarded on its discard pile, put on top of another deck
+ * (Elektra's Ninja card onto the encounter deck), or back on its own deck, where it stays. The
+ * client does not know the card: the server takes the top card of the deck it names.
+ */
+function deckTopOnPile(deck: string, pile: string, drop: PileDrop): Action | null {
+  switch (drop) {
+    case 'discard':
+      return { kind: 'discardTop', pile: deck, n: 1 };
+    case 'top':
+      return { kind: 'toDeck', from: deck, pile, where: 'top' };
+    default:
+      return null;
   }
 }
 
@@ -516,10 +531,12 @@ export interface PileTarget {
  * owner, a side deck only for a card of its own, its home deck first; the viewer's own cards and
  * cards of nobody's only), any deck but its home an exact target (see PileTarget), and its discard
  * pile, when it has one; none when it stays on the table. An encounter card also goes into the
- * viewer's own decks and onto their discard piles (Mysterio), each an exact target. Move to ▾
- * offers the same piles. The top card of a deck goes to the pile that deck discards to
- * (deckDiscardOf): a player's deck to its discard pile, the encounter deck's to the encounter
- * discard pile, a side or scenario deck's to the pile it names. A deck's top card also takes its
+ * viewer's own decks and onto their discard piles (Mysterio), and a player's card into the
+ * encounter deck (Double-Cross), each an exact target. Move to ▾ offers the same piles. The top
+ * card of a deck goes to the pile that deck discards to (deckDiscardOf): a player's deck to its
+ * discard pile, the encounter deck's to the encounter discard pile, a side or scenario deck's to
+ * the pile it names. The top card of a side deck of encounter cards (Elektra's Ninja deck) also
+ * goes on top of the encounter deck, an exact target. A deck's top card also takes its
  * own deck, an exact target, where a drop returns it and sends nothing. A deck whose cards are
  * discarded to its bottom (Sense) is no discard target of its own cards: a drop onto it puts the
  * card on top, or returns its top card.
@@ -544,6 +561,16 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
     if (discard !== null && discard !== deck.id) {
       targets.push({ pile: discard, drop: 'discard', label: 'Discard' });
     }
+    // The encounter deck takes the cards owned by nobody, as checkTakes has it on the server. It
+    // lies among the villain's cards: a card dropped near it is played on the table, not put on it.
+    if (deck.encounter === true && table.piles.some((p) => p.id === PILE_ENCOUNTER)) {
+      targets.push({
+        pile: PILE_ENCOUNTER,
+        drop: 'top',
+        label: 'Top of encounter deck',
+        exact: true,
+      });
+    }
     // A drop right over the deck cancels the drag: without this target, it would deal or play the
     // card at the deck's spot. Exact, so a card dropped beside the deck, next to the villain for
     // one, is placed on the table.
@@ -558,8 +585,7 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
   const targets: PileTarget[] = [];
   const home = homeDeckOf(card);
   for (const deck of decksFor(card, seats, table.piles)) {
-    // An encounter card goes into a player's deck that is not its owner's.
-    const name = deck.owner === card.owner ? deckName(deck) : yourDeckName(view, deck.owner);
+    const name = deckNameFor(deck, card, view);
     const target: PileTarget = { pile: deck.id, drop: 'top', label: `Top of ${name}` };
     if (deck.id !== home) {
       // Side decks lie next to the identity, scenario decks among the villain's cards: a card

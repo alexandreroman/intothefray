@@ -1,9 +1,9 @@
 // What changed on the table between two views, as the animations to play:
 // cards that moved, changed, turned in, flew to a pile or entered the table
 // from one, cards drawn into a hand or taken into one the viewer does not
-// see, piles that were shuffled, and the markers (the first player token,
-// the active counter) moved. Pure: the table plays the list
-// (motion.svelte.ts).
+// see, cards nobody sees passed from one pile to another, piles that were
+// shuffled, and the markers (the first player token, the active counter)
+// moved. Pure: the table plays the list (motion.svelte.ts).
 
 import {
   MARKERS,
@@ -106,6 +106,12 @@ export type Anim =
   /** Put on a pile out of a hand the viewer does not see: the card when the pile shows it. */
   | { kind: 'arrive'; pile: string; card?: string }
   /**
+   * Passed from a pile that does not show its cards to another (passes): nobody sees it, and it
+   * flies there on its back. The viewer's own drop of a deck's top card (dropped) flies from where
+   * it was let go.
+   */
+  | { kind: 'pass'; fromPile: string; toPile: string; dropped?: true }
+  /**
    * Put at the bottom of a deck that does not show it: it flies there and slips under (slidUnder),
    * from the top of that deck when it was the card the deck showed (fromPile).
    */
@@ -138,6 +144,7 @@ export interface Tuck {
 }
 
 type Fly = Extract<Anim, { kind: 'fly' }>;
+type Pass = Extract<Anim, { kind: 'pass' }>;
 
 /**
  * The viewer's own drop waiting for the view that shows it (interaction.landing):
@@ -269,11 +276,19 @@ export function diffViews(prev: View, next: View, ownDrop?: OwnDrop): Anim[] {
   anims.push(...arrivals(before, after, own, shrunk, tally));
   anims.push(...unseenArrivals(after, tally));
   for (const draw of drawsOf(before, after, shrunk, ownSeats(next))) {
+    // The card a hidden pile lost went into the hand: it passed to no other pile (passes).
+    takeOne(tally.losses, draw.fromPile);
     if (!dropped.has(draw.id) && draw.fromPile !== draggedPile) {
       anims.push(draw);
     }
   }
-  anims.push(...drawnAway(tally.rises, before, after));
+  for (const away of drawnAway(tally.rises, before, after)) {
+    if (away.kind === 'drawAway') {
+      takeOne(tally.losses, away.pile);
+    }
+    anims.push(away);
+  }
+  anims.push(...passes(after, tally, draggedPile));
   for (const pile of shuffledPiles(lines, next, after.piles)) {
     anims.push({ kind: 'shuffle', pile });
   }
@@ -1097,6 +1112,39 @@ function unseenArrivals(after: TableView, tally: Tally): Anim[] {
         takeOne(tally.growth, pile.id);
         anims.push({ kind: 'arrive', pile: pile.id });
         left--;
+      }
+    }
+  }
+  return anims;
+}
+
+/**
+ * The cards passed from a pile that does not show its cards to another, which nobody sees (the top
+ * card of Elektra's Ninja deck put on the encounter deck, or that drop undone): as many as such a
+ * pile grew by that nothing else accounts for, out of the piles that lost cards nothing else
+ * accounts for, at most MAX_PILE_FLIGHTS. The viewer's drag of a pile carries its top card only:
+ * the first card out of it is their own drop.
+ */
+function passes(after: TableView, tally: Tally, draggedPile: string | null): Anim[] {
+  const anims: Anim[] = [];
+  let ownDropLeft = draggedPile !== null;
+  const hidden = after.piles.filter((pile) => pile.cards === undefined);
+  for (const pile of hidden) {
+    for (const from of tally.losses.keys()) {
+      if (from === pile.id) {
+        continue;
+      }
+      while ((tally.growth.get(pile.id) ?? 0) > 0 && takeOne(tally.losses, from)) {
+        takeOne(tally.growth, pile.id);
+        if (!admitFlight(tally, from, pile.id)) {
+          continue;
+        }
+        const pass: Pass = { kind: 'pass', fromPile: from, toPile: pile.id };
+        if (ownDropLeft && from === draggedPile) {
+          ownDropLeft = false;
+          pass.dropped = true;
+        }
+        anims.push(pass);
       }
     }
   }

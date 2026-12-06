@@ -17,7 +17,9 @@ import type {
 import {
   discardPileOf,
   homeDeckFor,
+  homeDeckOf,
   isDeck,
+  mayPutInDeck,
   pileName,
   type SetNames,
   type TableElement,
@@ -89,7 +91,7 @@ function compareText(a: string, b: string): number {
 
 /** An action of a tile, which its context menu lists (contextItems.ts). */
 export interface TileAction {
-  /** 'draw', 'play', 'discard', 'bottom' or 'shuffle'. */
+  /** 'draw', 'play', 'discard', 'bottom', 'shuffle' or 'shuffleEncounter'. */
   id: string;
   label: string;
   /** Built when chosen: Play looks for the first free slot then. */
@@ -145,21 +147,24 @@ function ownedName(pile: PileView, view: View, noun: string): string {
 /**
  * Whether the viewer may shuffle a set-aside pile into the encounter deck from
  * its box: the scenario's own, a modular set's set aside whole (The Hood), or
- * that of one of their own seats (`seats`), once it holds cards and the table
- * (`piles`) has an encounter deck.
+ * that of one of their own seats (`seats`), once the table has an encounter
+ * deck and the pile holds a card at home in it: the server shuffles in those
+ * cards only, and a set-aside pile shows all of its cards.
  */
 export function canShuffleIn(
   pile: PileView,
   seats: readonly number[],
-  piles: readonly PileView[],
+  table: TableView | undefined,
 ): boolean {
+  if (table === undefined || pile.kind !== 'aside') {
+    return false;
+  }
   const allowed = pile.owner === -1 || seats.includes(pile.owner);
-  return (
-    pile.kind === 'aside' &&
-    allowed &&
-    pile.count > 0 &&
-    piles.some((other) => other.id === PILE_ENCOUNTER)
+  const hasEncounterDeck = table.piles.some((other) => other.id === PILE_ENCOUNTER);
+  const encounterCards = table.cards.filter(
+    (card) => pile.cards?.includes(card.id) && homeDeckOf(card) === PILE_ENCOUNTER,
   );
+  return allowed && hasEncounterDeck && encounterCards.length > 0;
 }
 
 /** A player's decks and discard piles, whose cards their owner draws from a box. */
@@ -171,9 +176,11 @@ const PLAYER_PILES: readonly PileKind[] = ['deck', 'discard', 'sideDeck', 'sideD
  * drawn, though both go to the hand), Play to
  * the first free slot of the credited deck's row (creditedSeat), face up even
  * out of a deck that hides its cards, Discard, Put at the bottom of the deck
- * (the deck it lies in for an encounter card in a player's deck), and Shuffle
- * into deck for the out-of-play and discard piles. Another player's decks or
- * set-aside cards cannot be touched.
+ * (the deck it lies in, but for another player's card there), Shuffle
+ * into deck for the out-of-play and discard piles, and Shuffle into encounter
+ * deck for the viewer's own card on their set-aside pile (Double-Cross's
+ * Linked treacheries). Another player's decks or set-aside cards cannot be
+ * touched.
  */
 export function tileActions(card: CardView, pile: PileView, context: TileContext): TileAction[] {
   const seats = ownSeats(context.view);
@@ -213,11 +220,12 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
     });
   }
 
-  // A deck's card goes under its own deck; an out-of-play card under its home
-  // deck, and an out-of-play or discarded card can be shuffled into it. Only
-  // its owner (or anyone, for the encounter deck) may touch that home deck.
+  // A deck's card goes under that deck, unless it is another player's; an
+  // out-of-play card under its home deck, and an out-of-play or discarded card
+  // can be shuffled into it. Only its owner (or anyone, for the encounter deck)
+  // may touch that home deck.
   const canGoHome = homeDeckFor(card, seats, piles) !== undefined;
-  if (isDeck(pile) || (outOfPlay && canGoHome)) {
+  if ((isDeck(pile) && mayPutInDeck(card, seats)) || (outOfPlay && canGoHome)) {
     actions.push({
       id: 'bottom',
       label: 'Put at the bottom of the deck',
@@ -231,16 +239,30 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
       run: () => ({ kind: 'toDeck', card: card.id, where: 'shuffle' }),
     });
   }
+  // The classic encounter deck takes a player's card from its owner only, which keeps its home
+  // (Double-Cross shuffles its set-aside Linked treacheries into it).
+  const toEncounter =
+    pile.kind === 'aside' &&
+    own &&
+    seats.includes(card.owner) &&
+    piles.some((other) => other.id === PILE_ENCOUNTER);
+  if (toEncounter) {
+    actions.push({
+      id: 'shuffleEncounter',
+      label: 'Shuffle into encounter deck',
+      run: () => ({ kind: 'toDeck', card: card.id, where: 'shuffle', pile: PILE_ENCOUNTER }),
+    });
+  }
   return actions;
 }
 
 /**
- * The card put at the bottom of the deck it lies in. An encounter card in a player's deck
- * (Mysterio) names that deck: without it, the server sends the card to its home, the encounter
- * deck, not to the deck it is in.
+ * The card put at the bottom of the deck it lies in. A card lying in a deck other than its home
+ * names that deck (an encounter card in a player's deck, for Mysterio, or a player's or Ninja
+ * card in the encounter deck): without it, the server sends the card to its home.
  */
 function bottomOf(card: CardView, pile: PileView): Action {
-  if (isDeck(pile) && pile.owner !== card.owner) {
+  if (isDeck(pile) && pile.id !== homeDeckOf(card)) {
     return { kind: 'toDeck', card: card.id, where: 'bottom', pile: pile.id };
   }
   return { kind: 'toDeck', card: card.id, where: 'bottom' };

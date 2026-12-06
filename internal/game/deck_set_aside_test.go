@@ -179,6 +179,7 @@ func TestSetupSetsAsideLinkedPlayerCards(t *testing.T) {
 		{"New Recruits", "49020", []string{"49033", "49034", "49035", "49036"}},
 		{"Show of Empathy", "51017", []string{"51036"}},
 		{"Captain America upgrade", "53023", []string{"53034"}},
+		{"Double-Cross", "63034", []string{"63035", "63036", "63037"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

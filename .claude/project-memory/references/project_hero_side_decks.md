@@ -1,6 +1,6 @@
 ---
 name: "Hero side decks"
-description: "Hero extra decks are curated side decks of their own set only; Invocation own discard, Sense bottom, others none; set-aside cards"
+description: "Hero extra decks are curated side decks of their own set only; Invocation own discard, Sense bottom; Ninja of encounter cards; set-aside"
 type: project
 ---
 
@@ -19,8 +19,22 @@ bottom (`"bottom"`); Weather, Labor and Gift have the rule `"none"` (see
 card faceup to everyone; the others lie facedown. Every side deck has a back of
 its own (`back` in `side`), and the generator rejects a curated side deck
 without one: every card of the set gets that classic back
-(encounter for Gift, player for the others), captioned at the bottom with the
-deck's name, since no source hosts an image of the printed one. The
+(encounter for Gift and Ninja, player for the others), captioned at the bottom
+with the deck's name, since no source hosts an image of the printed one. The
+caption follows the card's home deck. Elektra's Ninja deck is a side deck of
+encounter cards (`encounter: true` in `side`, which packgen accepts only with
+the encounter back): its cards are owned by nobody, the Ninja deck takes them
+back as cards of its set whoever owns them, and only Elektra's seat puts them
+there. It lies facedown, with no `discard` rule: a Ninja card discarded while
+at home in it goes to the encounter discard pile, or to the bottom of the
+Ninja deck on a table without one (Wrecking Crew). Shuffled into the encounter
+deck, a Ninja card is at home there like any encounter card: its back loses
+the caption and a discard sends it to the encounter discard pile. Its
+owner drags the Ninja deck's hidden top card onto the encounter deck: the
+card goes on top, unshuffled (`toDeck` with `from`, the deck whose top card
+the server picks; the pile view's `encounter` flag lets the client offer
+the drop for a side deck of encounter cards only). Players shuffle the
+encounter deck by hand when a card says so. The
 cards a hero set lists in `setAside` (Iceman's Frostbite, Valkyrie's Death-Glow,
 Rogue's Touched, Ironheart's other versions) go to the player's set-aside pile.
 A hero set's `setup` (one list, whatever the difficulty; packgen accepts it
@@ -37,7 +51,9 @@ stays manual: Storm picks her starting Weather card by hand.
 [[project_discard_destinations]]). One back for the whole deck keeps its
 face-down top card hidden: a card with a back of its own would show which
 card lies on top. Face and placement come from the FFG rules inserts and
-marvelcdb card text.
+marvelcdb card text. User decision for the Ninja deck: its cards are
+encounter cards (mc4db faction `encounter`; FFG's Elektra preview), which
+Elektra shuffles into the encounter deck and takes as facedown boost cards.
 
 **How to apply:** add a new hero's extra deck or set-aside cards as
 curated data in `sets.json`, never as per-hero code, and verify each

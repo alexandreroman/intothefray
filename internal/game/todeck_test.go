@@ -264,7 +264,6 @@ func TestToDeckRefusals(t *testing.T) {
 		want error
 	}{
 		{"player card onto a scenario deck", "", sideSchemeDeck, ErrInvalid},
-		{"player card onto the encounter deck", "", PileEncounter, ErrInvalid},
 		{"encounter card onto another player's deck", hydraPatrol, "deck:p1", ErrForbidden},
 		{"onto another player's deck", "", "deck:p1", ErrForbidden},
 		{"onto a discard pile", hydraPatrol, PileEncounterDiscard, ErrInvalid},

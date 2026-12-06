@@ -308,7 +308,24 @@ interface RiseFlight extends FlightBase {
   zoomed: boolean;
 }
 
-type Flight = PileFlight | DrawFlight | AwayFlight | ArriveFlight | RiseFlight;
+/**
+ * A copy of a card nobody sees, passed from a pile that does not show its cards to another (the top
+ * card of Elektra's Ninja deck put on the encounter deck): it flies there on its back, the one its
+ * pile shows.
+ */
+interface PassFlight extends FlightBase {
+  kind: 'pass';
+  /** No card: nobody saw it, and nothing waits for it to land (#waitingFor). */
+  card?: undefined;
+  /** The pile it flies to. */
+  pile: string;
+  to: Measured;
+  back: Back;
+  /** The caption of that back: the label of a side deck with its own back. */
+  caption: string | undefined;
+}
+
+type Flight = PileFlight | DrawFlight | AwayFlight | ArriveFlight | RiseFlight | PassFlight;
 
 const handCard = (id: string) => `.hand .hcard[data-id="${CSS.escape(id)}"]`;
 /** A card another player drags, or has just let go of (Presence.svelte). */
@@ -355,6 +372,7 @@ function subjectOf(anim: Anim): Subject | null {
       return pileSubject(anim.pile);
     case 'drawAway':
     case 'arrive':
+    case 'pass':
       return null;
     case 'marker':
       return markerSubject(anim.name);
@@ -722,6 +740,11 @@ function originOf(
       const ghost = find(remoteGhost(anim.id)) ?? pileGhost(anim.fromPile);
       return ghost ?? landed ?? find(pilePlace(anim.fromPile));
     }
+    // Nobody knew the card: the ghost of the pile's unknown top card stands for it.
+    case 'pass': {
+      const ghost = anim.dropped ? unknownTop(anim.fromPile) : pileGhost(anim.fromPile);
+      return ghost ?? find(pilePlace(anim.fromPile));
+    }
     default:
       return null;
   }
@@ -778,6 +801,8 @@ function hushedPiles(anim: Anim): string[] {
       return [anim.toPile];
     case 'enter':
       return anim.dropped ? [] : [anim.fromPile];
+    case 'pass':
+      return anim.dropped ? [anim.toPile] : [anim.toPile, anim.fromPile];
     case 'draw':
       return [anim.fromPile];
     case 'drawAway':
@@ -1006,6 +1031,9 @@ function flightMs(flight: Flight): number {
   if (flight.kind === 'rise') {
     return RISE_MS;
   }
+  if (flight.kind === 'pass') {
+    return FLY_MS;
+  }
   if (flight.kind !== 'toPile') {
     return DRAW_MS;
   }
@@ -1022,7 +1050,7 @@ function flightMs(flight: Flight): number {
 function lastLanding(flights: Flight[], pile: string): number {
   let landing = 0;
   for (const flight of flights) {
-    const intoPile = flight.kind === 'toPile' || flight.kind === 'arrive';
+    const intoPile = flight.kind === 'toPile' || flight.kind === 'arrive' || flight.kind === 'pass';
     if (intoPile && flight.pile === pile) {
       landing = Math.max(landing, flight.delay + flightMs(flight));
     }
@@ -1089,6 +1117,8 @@ function flightEnds(flight: Flight, touched: Set<Subject>, after: TableView | un
       if (flight.pile === undefined) {
         return isTouched(flight.card);
       }
+      return !piles.some((pile) => pile.id === flight.pile);
+    case 'pass':
       return !piles.some((pile) => pile.id === flight.pile);
   }
 }
@@ -1183,6 +1213,9 @@ class TableMotion {
     // Where each card about to travel shows now (originOf, measureOrigin).
     // eslint-disable-next-line svelte/prefer-svelte-reactivity
     const before = new Map<string, Measured>();
+    // Where each card passed from a pile to another shows now: it has no id (animate.ts passes).
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity
+    const passedFrom = new Map<Anim, Measured>();
     const pileGhostsTaken = new Set<HTMLElement>();
     for (const anim of shown) {
       const element = root
@@ -1190,6 +1223,8 @@ class TableMotion {
         : null;
       if (element && 'id' in anim) {
         before.set(anim.id, measureOrigin(element, zoom));
+      } else if (element && anim.kind === 'pass') {
+        passedFrom.set(anim, measureOrigin(element, zoom));
       }
     }
     // A card discarded or played from the viewer's hand in dock mode rises where the viewer saw it (riseOrigin).
@@ -1544,6 +1579,14 @@ class TableMotion {
             }
             break;
           }
+          case 'pass': {
+            const from = passedFrom.get(anim);
+            const flight = from ? this.#passFlight(root, anim, from, pileViews) : null;
+            if (flight) {
+              launch(anim, flight);
+            }
+            break;
+          }
         }
       }
       for (const start of starts) {
@@ -1703,6 +1746,16 @@ class TableMotion {
       case 'arrive':
         animations.push(this.#run(element, ARRIVE_FRAMES, { ...timing, duration: DRAW_MS }, null));
         break;
+      case 'pass': {
+        // As a copy flying to a pile that does not turn over: lifted on its way, on its back all along.
+        const options = { ...timing, duration: FLY_MS };
+        const frames = turningFrames(flight.from, flight.to, 0, false);
+        animations.push(this.#run(element, frames, options, null));
+        animations.push(
+          this.#run(element, FLIGHT_LIFT_FRAMES, { ...options, easing: 'ease-in-out' }, null),
+        );
+        break;
+      }
       case 'rise':
         animations.push(
           this.#run(
@@ -1855,6 +1908,7 @@ class TableMotion {
         return this.drawing;
       case 'drawAway':
       case 'rise':
+      case 'pass':
         return null;
     }
   }
@@ -2517,6 +2571,37 @@ class TableMotion {
       return null;
     }
     return { kind: 'draw', key: ++this.#nextKey, ...copy, ...landing, angle: 0, delay: 0 };
+  }
+
+  /**
+   * A copy of a card nobody sees, from where it showed (from) to the pile it was passed to, where
+   * that pile shows; null when it does not show.
+   */
+  #passFlight(
+    root: HTMLElement,
+    anim: Extract<Anim, { kind: 'pass' }>,
+    from: Measured,
+    piles: ReadonlyMap<string, PileView>,
+  ): PassFlight | null {
+    const pile = root.querySelector<HTMLElement>(pilePlace(anim.toPile));
+    if (!pile) {
+      return null;
+    }
+    const rect = pile.getBoundingClientRect();
+    return {
+      kind: 'pass',
+      key: ++this.#nextKey,
+      ...backOf(piles.get(anim.fromPile)),
+      pile: anim.toPile,
+      from,
+      to: {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        w: rect.width,
+        h: rect.height,
+      },
+      delay: 0,
+    };
   }
 
   /** A copy leaving its pile, or the table (no pile), for a hand the viewer does not see. */
