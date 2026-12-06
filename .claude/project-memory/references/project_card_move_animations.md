@@ -155,9 +155,16 @@ the sheet covers the table: the copy flying into the carousel over it is
 the simplest motion that still lands where the card shows, or on the
 count when that card is out of sight.
 
+A card passed between two piles that both hide their cards (the Ninja
+deck's top dropped on the encounter deck) has no id either side can follow:
+`pass` pairs the count one hidden pile lost with the count another gained,
+once draws and the other kinds have taken theirs, and flies a back with the
+source deck's back and caption from one pile to the other.
+
 **How to apply:** a new way for a card to change place needs its motion in
 `animate.ts` and `motion.svelte.ts`, reusing the kinds of `Anim` (`move`,
 `fly`, `enter`, `draw`, `drawAway`, `under`, `away`, `arrive`, `flip`,
-`tilt`, `turnIn`, `reveal`, `shuffle`, `marker`, `glow`, `settle`), the existing
-timing constants and `LIFT_SCALE` / `LIFT_SHADE` for a card held up. Reduced
-motion keeps only the change glow and the static lift of a drag ghost.
+`tilt`, `turnIn`, `reveal`, `shuffle`, `marker`, `glow`, `settle`, `pass`), the
+existing timing constants and `LIFT_SCALE` / `LIFT_SHADE` for a card held
+up. Reduced motion keeps only the change glow and the static lift of a drag
+ghost.

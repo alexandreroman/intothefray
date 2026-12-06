@@ -29,7 +29,12 @@ there. It lies facedown, with no `discard` rule: a Ninja card discarded while
 at home in it goes to the encounter discard pile, or to the bottom of the
 Ninja deck on a table without one (Wrecking Crew). Shuffled into the encounter
 deck, a Ninja card is at home there like any encounter card: its back loses
-the caption and a discard sends it to the encounter discard pile. The
+the caption and a discard sends it to the encounter discard pile. Its
+owner drags the Ninja deck's hidden top card onto the encounter deck: the
+card goes on top, unshuffled (`toDeck` with `from`, the deck whose top card
+the server picks; the pile view's `encounter` flag lets the client offer
+the drop for a side deck of encounter cards only). Players shuffle the
+encounter deck by hand when a card says so. The
 cards a hero set lists in `setAside` (Iceman's Frostbite, Valkyrie's Death-Glow,
 Rogue's Touched, Ironheart's other versions) go to the player's set-aside pile.
 A hero set's `setup` (one list, whatever the difficulty; packgen accepts it
