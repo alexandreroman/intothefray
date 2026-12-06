@@ -77,8 +77,13 @@ type: project
   to reach over the header, the footer and the box's border. The tile at
   rest under it keeps the pointer, as the hand's slots do. Moving from one
   card to another, the card zooming in always lies over the one shrinking
-  back (`.leaving`, a lower z-index), whatever their order in the grid. A
-  finger zooms nothing; dock mode has no zoom.
+  back (`.leaving`, a lower z-index), whatever their order in the grid,
+  and its ring fades out over the shrink. A tile whose card the grid cuts
+  takes no hover, ring or zoom (`shownWhole` in `web/src/table/boxes.ts`;
+  a card under a faded edge counts as shown in full); a click still opens
+  its menu. A wheel or a scroll over the grid puts the box at rest at
+  once, the zoomed copy gone without its shrink, until the pointer really
+  moves again. A finger zooms nothing; dock mode has no zoom.
 - In dock mode the hand is not drawn as a fan: it opens from the dock as
   a carousel sheet (see [[project_touch_phone_table]]), and card boxes
   fill the screen with tiles 104 px wide at least, filling the row. These
@@ -97,8 +102,9 @@ the hand is a fan their cards take its size on a small screen; elsewhere
 they stay at most 180 px wide, six to a row on a large screen, rather than
 growing with the hand (user decision). Tiles under a mouse or a pen zoom
 on hover so that a card reads without opening anything, as the hand's
-hovered card does, centred on the card, the card zooming in always on top
-(user decisions). A tall window shows a third row of
+hovered card does, centred on the card, the card zooming in always on top,
+its ring fading out; a cut card takes no hover, and a scroll leaves no card
+hovered (user decisions). A tall window shows a third row of
 tiles rather than larger ones, so that more cards show at once (user
 decision).
 
