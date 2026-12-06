@@ -21,8 +21,11 @@ Cards with a `setAside` list:
   (49033-49036)
 - Show of Empathy (51017): Redemption (51036)
 - Captain America upgrade (53023): Captain America's Shield (53034)
+- Double-Cross (63034): Backstab, Misdirect and Sabotage (63035-63037),
+  which its When Defeated shuffles into the encounter deck (see
+  [[project_player_cards_in_encounter_deck]])
 
-All four lists are the Linked player cards: under the Linked keyword, a
+All five lists are the Linked player cards: under the Linked keyword, a
 Linked card never goes in a deck and is set aside at the start of the game
 when the card named in its parentheses is in a player's deck. The Trickster
 Takeover allies (55063-55066) are linked to encounter minions, not to a
