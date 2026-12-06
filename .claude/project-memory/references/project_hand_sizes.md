@@ -69,13 +69,16 @@ type: project
   leaves) and the tablet's 44 px targets only, so every box of a window
   opens at the same size whatever it holds. With 180 px tiles, three rows
   show from a 1073 px high window (1087 px on a tablet).
-- Under a mouse or a pen, the hovered card box tile zooms as a hovered hand
-  card pops: `HOVER_POP_SCALE` (1.3), the same transition, a held card's
-  shade, on a transform only, so the grid never moves. An edge tile moves
-  in just far enough to show whole inside the grid's visible room, 6 px
-  from its edges and clear of its faded ones (`zoomRoom`, `zoomShift` in
-  `web/src/table/boxes.ts`). A finger zooms nothing; dock mode has no
-  zoom.
+- Under a mouse or a pen, the hovered card box tile's card zooms as a
+  hovered hand card pops: `HOVER_POP_SCALE` (1.3), the same timing, a held
+  card's shade, on `scale` only. It zooms about the card's own middle,
+  edge tiles included: a copy drawn over the box (`.tile-zoom` in
+  `CardBox.svelte`), out of the scrolling grid that would clip it, free
+  to reach over the header, the footer and the box's border. The tile at
+  rest under it keeps the pointer, as the hand's slots do. Moving from one
+  card to another, the card zooming in always lies over the one shrinking
+  back (`.leaving`, a lower z-index), whatever their order in the grid. A
+  finger zooms nothing; dock mode has no zoom.
 - In dock mode the hand is not drawn as a fan: it opens from the dock as
   a carousel sheet (see [[project_touch_phone_table]]), and card boxes
   fill the screen with tiles 104 px wide at least, filling the row. These
@@ -94,7 +97,8 @@ the hand is a fan their cards take its size on a small screen; elsewhere
 they stay at most 180 px wide, six to a row on a large screen, rather than
 growing with the hand (user decision). Tiles under a mouse or a pen zoom
 on hover so that a card reads without opening anything, as the hand's
-hovered card does (user decision). A tall window shows a third row of
+hovered card does, centred on the card, the card zooming in always on top
+(user decisions). A tall window shows a third row of
 tiles rather than larger ones, so that more cards show at once (user
 decision).
 
