@@ -1,4 +1,12 @@
-import { boxGrid, boxRows, canShuffleIn, pileTitle, tileActions, type TileContext } from './boxes';
+import {
+  boxGrid,
+  boxRows,
+  canShuffleIn,
+  pileTitle,
+  shownWhole,
+  tileActions,
+  type TileContext,
+} from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
 import { card, pile, playingView, seated } from './fixtures.testing';
 import { cssRule, tokensRule } from '../styles/tokens.testing';
@@ -495,5 +503,38 @@ describe('boxRows', () => {
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
     expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
     expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
+  });
+});
+
+describe('shownWhole', () => {
+  // The grid's client box, from (16, 100) to (1000, 600) on the screen.
+  const VIEW = { left: 16, top: 100, right: 1000, bottom: 600 };
+
+  /** A 180 × 252 px card whose corner lies at (left, top). */
+  function card(left: number, top: number) {
+    return { left, top, right: left + 180, bottom: top + 252 };
+  }
+
+  it('takes a card inside the grid, edges included', () => {
+    expect(shownWhole(card(400, 200), VIEW)).toBe(true);
+    expect(shownWhole(card(16, 100), VIEW)).toBe(true);
+    expect(shownWhole(card(820, 348), VIEW)).toBe(true);
+  });
+
+  it('leaves out a card cut at the top or at the bottom', () => {
+    expect(shownWhole(card(400, 90), VIEW)).toBe(false);
+    expect(shownWhole(card(400, 360), VIEW)).toBe(false);
+  });
+
+  it('leaves out a card cut at a side', () => {
+    expect(shownWhole(card(10, 200), VIEW)).toBe(false);
+    expect(shownWhole(card(830, 200), VIEW)).toBe(false);
+  });
+
+  it('takes a card within a px of an edge, as a fractional scroll leaves it', () => {
+    expect(shownWhole(card(400, 99), VIEW)).toBe(true);
+    expect(shownWhole(card(400, 348.6), VIEW)).toBe(true);
+    expect(shownWhole(card(400, 98.9), VIEW)).toBe(false);
+    expect(shownWhole(card(400, 349.1), VIEW)).toBe(false);
   });
 });

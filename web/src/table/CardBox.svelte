@@ -7,12 +7,14 @@
   the box is as wide as those columns. Under a mouse or a pen, the hovered
   tile's card zooms about its middle as the hand's hovered card pops, so that
   it reads: a copy drawn over the box, out of the grid that would clip it,
-  while the tile at rest keeps the pointer; a finger zooms nothing. A click,
-  a tap or a right click on a pile tile opens its context menu at the
-  pointer, over the box; in Look at top, tiles are reordered by dragging,
-  with a live preview. The stage choice and the out-of-play piles list their
-  cards by card number, the other piles top first. The box follows the view:
-  cards that leave the pile leave the box.
+  while the tile at rest keeps the pointer; a finger zooms nothing. A tile
+  the grid cuts takes no hover, and a scroll or a wheel over the grid puts
+  the box back at rest until the pointer moves. A click, a tap or a right
+  click on a pile tile opens its context menu at the pointer, over the box;
+  in Look at top, tiles are reordered by dragging, with a live preview. The
+  stage choice and the out-of-play piles list their cards by card number, the
+  other piles top first. The box follows the view: cards that leave the pile
+  leave the box.
   In dock mode (a phone) the box fills the screen: a one-line header, as many
   columns of tiles as fit, and the footer buttons side by side; no tile zooms.
 -->
@@ -44,8 +46,10 @@
     CARD_RATIO,
     compareCardNumbers,
     pileTitle,
+    shownWhole,
     stageFaceName,
     tileActions,
+    type ScreenBox,
     type ShownBox,
     type TileAction,
   } from './boxes';
@@ -274,25 +278,45 @@
   // How long a zoomed card takes to pop or shrink back, in ms: .tile-zoom's transition.
   const ZOOM_MS = 180;
 
+  // A zoomed card let go by a scroll of the grid goes at once: its shrink would play where its tile
+  // no longer lies. Read by shrinkOut as the card goes.
+  let dropZoomAtOnce = false;
+
   /**
-   * A finger hovers nothing: only a mouse or a pen zooms a tile, outside dock mode. The stage face
-   * on the table zooms too, to be read, though it takes no ring: it cannot be chosen.
+   * A tile whose card the grid cuts takes no hover, neither ring nor zoom (shownWhole). A finger
+   * hovers nothing: only a mouse or a pen zooms a tile, outside dock mode. The stage face on the
+   * table zooms too, to be read, though it takes no ring: it cannot be chosen.
    */
   function enterTile(tile: Tile, event: PointerEvent): void {
-    if (!isRealHover(event) || drag?.lifted) {
+    if (!isRealHover(event) || drag?.lifted || !grid) {
+      return;
+    }
+    // Read first: the card's box and the part of the grid that shows.
+    const rect = imageOf(tile.key)?.getBoundingClientRect();
+    if (!rect || !shownWhole(rect, clientBox(grid))) {
       return;
     }
     if (event.pointerType !== 'touch' && !dock.current) {
-      const rect = imageOf(tile.key)?.getBoundingClientRect();
-      if (rect) {
-        zoomCount += 1;
-        zoom = { id: zoomCount, key: tile.key, rect };
-      }
+      zoomCount += 1;
+      zoom = { id: zoomCount, key: tile.key, rect };
+      dropZoomAtOnce = false;
     }
     if (box.kind === 'stage' && tile.shown) {
       return;
     }
     hovered = tile.key;
+  }
+
+  /**
+   * A pointer moving over a tile it has not hovered: the browser fires no enter on a tile the
+   * pointer never left, such as one it rested on as the grid scrolled (restAfterScroll), or one cut
+   * by the grid then scrolled into full view. Nothing changes over the tile already hovered.
+   */
+  function moveOverTile(tile: Tile, event: PointerEvent): void {
+    if (hovered === tile.key || zoom?.key === tile.key) {
+      return;
+    }
+    enterTile(tile, event);
   }
 
   function leaveTile(tile: Tile): void {
@@ -329,11 +353,47 @@
 
   /**
    * A zoomed card going shrinks back to its tile's size (`.leaving`), under the card zooming in its
-   * place whatever their order in the page, and stays as long as its shrink plays.
+   * place whatever their order in the page, and stays as long as its shrink plays; one let go by a
+   * scroll goes at once (restAfterScroll).
    */
   function shrinkOut(node: Element): TransitionConfig {
+    if (dropZoomAtOnce) {
+      return { duration: 0 };
+    }
     node.classList.add('leaving');
     return { duration: motionMs(ZOOM_MS) };
+  }
+
+  /**
+   * A scroll of the grid, or a wheel over it (`at`, the pointer's place), puts the box back at
+   * rest at once: no ring and no zoomed card, which goes without its shrink. Then the browser
+   * reports the tile scrolled under the resting pointer as entered, at that very place: no tile is
+   * hovered until the pointer moves (isRealHover, moveOverTile).
+   */
+  function restAfterScroll(at: { x: number; y: number }): void {
+    pointer = { ...at };
+    drawnAt = { ...at };
+    dropZoomAtOnce = true;
+    hovered = null;
+    zoom = null;
+  }
+
+  /**
+   * Any wheel over the grid rests it, even one at its end that scrolls nothing. Passive, so that
+   * the scroll never waits for it: Svelte's own wheel handlers are not.
+   */
+  function restOnWheel(element: HTMLElement): () => void {
+    const onWheel = (event: WheelEvent) => restAfterScroll({ x: event.clientX, y: event.clientY });
+    element.addEventListener('wheel', onWheel, { passive: true });
+    return () => element.removeEventListener('wheel', onWheel);
+  }
+
+  /** The part of the grid that shows, on the screen: its box less its border and scrollbar gutter. */
+  function clientBox(element: HTMLElement): ScreenBox {
+    const r = element.getBoundingClientRect();
+    const left = r.left + element.clientLeft;
+    const top = r.top + element.clientTop;
+    return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight };
   }
 
   /** The tile whose context menu is open, and the point of the screen it opened at. */
@@ -523,10 +583,11 @@
     return matching;
   });
 
-  // When other players' actions move the tiles, the browser reports the tile
-  // that lands under a pointer at rest as entered, at the very spot the
-  // pointer rests: that is not the viewer hovering it, and its ring
-  // would mark a card they did not point at.
+  // When other players' actions move the tiles, or the grid scrolls
+  // (restAfterScroll), the browser reports the tile that lands under a
+  // pointer at rest as entered, at the very spot the pointer rests: that is
+  // not the viewer hovering it, and its ring would mark a card they did not
+  // point at.
   let pointer = { x: NaN, y: NaN };
   let drawnAt = { x: NaN, y: NaN };
 
@@ -784,10 +845,8 @@
     {@attach measureGutter}
     {@attach sizeGrid}
     {@attach scrollFade}
-    onscroll={() => {
-      hovered = null;
-      zoom = null;
-    }}
+    {@attach restOnWheel}
+    onscroll={() => restAfterScroll(pointer)}
   >
     {#each shownTiles as tile (tile.key)}
       <li
@@ -800,6 +859,7 @@
         data-tip={box.kind === 'stage' ? tile.name : undefined}
         aria-label={tile.name}
         onpointerenter={(event) => enterTile(tile, event)}
+        onpointermove={(event) => moveOverTile(tile, event)}
         onpointerleave={() => leaveTile(tile)}
       >
         {#if box.kind === 'stage'}

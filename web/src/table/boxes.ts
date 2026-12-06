@@ -345,3 +345,30 @@ export function boxRows(tile: number, windowHeight: number, tablet: boolean): nu
   const box = 2 * BOX_BORDER + head + threeRows + foot;
   return box <= column ? 3 : 2;
 }
+
+// ---- The hover ----
+
+/** A box on the screen, by its edges, in px: a DOMRect is one. */
+export interface ScreenBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+// A scroll offset may be a fraction of a px: a card within a px of the grid's edge shows in full.
+const SHOWN_SLACK = 1;
+
+/**
+ * Whether a tile's card (`card`) shows in full in the part of the grid that shows (`view`, its
+ * client box: its box less its border and scrollbar gutter). A card under one of the grid's faded
+ * edges shows in full: scrolled to the end, the first row lies under the top one.
+ */
+export function shownWhole(card: ScreenBox, view: ScreenBox): boolean {
+  return (
+    card.left >= view.left - SHOWN_SLACK &&
+    card.top >= view.top - SHOWN_SLACK &&
+    card.right <= view.right + SHOWN_SLACK &&
+    card.bottom <= view.bottom + SHOWN_SLACK
+  );
+}
