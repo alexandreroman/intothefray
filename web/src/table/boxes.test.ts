@@ -1,13 +1,4 @@
-import {
-  boxGrid,
-  boxRows,
-  canShuffleIn,
-  pileTitle,
-  tileActions,
-  zoomRoom,
-  zoomShift,
-  type TileContext,
-} from './boxes';
+import { boxGrid, boxRows, canShuffleIn, pileTitle, tileActions, type TileContext } from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
 import { card, pile, playingView, seated } from './fixtures.testing';
 import { cssRule, tokensRule } from '../styles/tokens.testing';
@@ -504,74 +495,5 @@ describe('boxRows', () => {
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
     expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
     expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
-  });
-});
-
-describe('the zoomed tile', () => {
-  // Six columns of 180 px tiles three rows high, in the widest box: a 1182 px wide grid inside the
-  // box's border, 812 px high, whose tiles start at 16 + 194 n across and 14 + 266 n down.
-  const GRID = { clientWidth: 1182, clientHeight: 812, scrollTop: 0 };
-  const NO_FADE = { top: false, bottom: false };
-  const SCALE = 1.3;
-
-  function tileAt(column: number, row: number) {
-    return { left: 16 + 194 * column, top: 14 + 266 * row, width: 180, height: 252 };
-  }
-
-  it('keeps within the part of the grid that shows, 6 px off its edges', () => {
-    expect(zoomRoom(GRID, NO_FADE)).toEqual({ left: 6, top: 6, right: 1176, bottom: 806 });
-  });
-
-  it('keeps off the faded edges of a scrolled grid', () => {
-    const scrolled = { ...GRID, scrollTop: 100 };
-    expect(zoomRoom(scrolled, { top: true, bottom: true })).toEqual({
-      left: 6,
-      top: 100 + 32 + 6,
-      right: 1176,
-      bottom: 100 + 812 - 32 - 6,
-    });
-    expect(zoomRoom(scrolled, { top: false, bottom: true }).top).toBe(106);
-    expect(zoomRoom(scrolled, { top: true, bottom: false }).bottom).toBe(906);
-  });
-
-  it('mirrors the depth of the faded edges of the stylesheet', () => {
-    // SCROLL_FADE (tokens.css).
-    expect(tokensRule("[data-scroll-fade~='top']")).toContain('--scroll-fade-top: 32px;');
-    expect(tokensRule("[data-scroll-fade~='bottom']")).toContain('--scroll-fade-bottom: 32px;');
-  });
-
-  it('zooms a tile in the middle where it is', () => {
-    expect(zoomShift(tileAt(2, 1), SCALE, zoomRoom(GRID, NO_FADE))).toEqual({ x: 0, y: 0 });
-  });
-
-  it('moves a tile at an edge in just as far as it takes', () => {
-    const room = zoomRoom(GRID, NO_FADE);
-    // Zoomed, a tile reaches 27 px past its sides and 37.8 px past its top and bottom.
-    expect(zoomShift(tileAt(0, 1), SCALE, room)).toEqual({ x: 6 - (16 - 27), y: 0 });
-    expect(zoomShift(tileAt(5, 1), SCALE, room)).toEqual({ x: 1176 - (986 + 180 + 27), y: 0 });
-    const top = zoomShift(tileAt(2, 0), SCALE, room);
-    expect(top.x).toBe(0);
-    expect(top.y).toBeCloseTo(6 - (14 - 37.8));
-    const bottom = zoomShift(tileAt(2, 2), SCALE, room);
-    expect(bottom.y).toBeCloseTo(806 - (546 + 252 + 37.8));
-    // A corner tile moves on both axes.
-    const corner = zoomShift(tileAt(5, 2), SCALE, room);
-    expect(corner.x).toBeCloseTo(-17);
-    expect(corner.y).toBeCloseTo(-29.8);
-  });
-
-  it('brings a tile partly scrolled out of view back into it, off the faded edge', () => {
-    // Scrolled 100 px down: the first row's tiles show from 86 px down their 252.
-    const room = zoomRoom({ ...GRID, scrollTop: 100 }, { top: true, bottom: true });
-    const shift = zoomShift(tileAt(1, 0), SCALE, room);
-    expect(shift.x).toBe(0);
-    expect(shift.y).toBeCloseTo(138 - (14 - 37.8));
-  });
-
-  it('centres a tile on a room smaller than it is zoomed', () => {
-    // A short window's grid: 300 px high, a room of 288 px for a 327.6 px high zoomed tile.
-    const room = zoomRoom({ ...GRID, clientHeight: 300 }, NO_FADE);
-    // The room's middle lies 150 px down, the first row's tiles' 140 px down.
-    expect(zoomShift(tileAt(2, 0), SCALE, room)).toEqual({ x: 0, y: 10 });
   });
 });

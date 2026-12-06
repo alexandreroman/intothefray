@@ -5,20 +5,21 @@
   footer. Its tiles are as wide as the raised hand's cards, at most
   180 px (`tileWidth`, boxGrid), in as many columns as the window holds, and
   the box is as wide as those columns. Under a mouse or a pen, the hovered
-  tile zooms as the hand's hovered card pops, so that its card reads, moved
-  in as far as it takes to show whole within the grid's unfaded room
-  (zoomShift); a finger zooms nothing. A click, a tap or a right click on a
-  pile tile opens its context menu at the pointer, over the box; in Look at
-  top, tiles are reordered by dragging, with a live preview. The stage choice
-  and the out-of-play piles list their cards by card number, the other piles
-  top first. The box follows the view: cards that leave the pile leave the
-  box.
+  tile's card zooms about its middle as the hand's hovered card pops, so that
+  it reads: a copy drawn over the box, out of the grid that would clip it,
+  while the tile at rest keeps the pointer; a finger zooms nothing. A click,
+  a tap or a right click on a pile tile opens its context menu at the
+  pointer, over the box; in Look at top, tiles are reordered by dragging,
+  with a live preview. The stage choice and the out-of-play piles list their
+  cards by card number, the other piles top first. The box follows the view:
+  cards that leave the pile leave the box.
   In dock mode (a phone) the box fills the screen: a one-line header, as many
   columns of tiles as fit, and the footer buttons side by side; no tile zooms.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
+  import type { TransitionConfig } from 'svelte/transition';
   import Dialog from '../components/Dialog.svelte';
   import { byId } from '../lib/byId';
   import { overflowTip } from '../lib/overflowTip';
@@ -45,8 +46,6 @@
     pileTitle,
     stageFaceName,
     tileActions,
-    zoomRoom,
-    zoomShift,
     type ShownBox,
     type TileAction,
   } from './boxes';
@@ -55,6 +54,7 @@
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';
   import { dockMode } from './dockMode';
+  import { motionMs } from '../lib/motion';
   import { DRAG_THRESHOLD } from './drag';
   import { interaction, LANDING_MS } from './interaction.svelte';
   import { HOVER_POP_SCALE, isLandscape, isOutOfPlay } from './layout';
@@ -258,16 +258,21 @@
   let hovered = $state<string | null>(null);
 
   /**
-   * The tile a mouse or a pen hovers, drawn larger so that its card reads, and the translation, in
-   * px, that keeps it whole within the grid's unfaded room (zoomShift).
+   * The tile a mouse or a pen hovers, its card drawn larger over it so that it reads: its key, the
+   * box of its card on the screen at rest, and a number of its own, larger for every zoom, which
+   * tells a card zooming in from the one it replaces.
    */
   interface Zoom {
+    id: number;
     key: string;
-    x: number;
-    y: number;
+    rect: DOMRect;
   }
 
   let zoom = $state.raw<Zoom | null>(null);
+  let zoomCount = 0;
+
+  // How long a zoomed card takes to pop or shrink back, in ms: .tile-zoom's transition.
+  const ZOOM_MS = 180;
 
   /**
    * A finger hovers nothing: only a mouse or a pen zooms a tile, outside dock mode. The stage face
@@ -278,7 +283,11 @@
       return;
     }
     if (event.pointerType !== 'touch' && !dock.current) {
-      zoom = zoomOf(tile.key, event.currentTarget as HTMLElement);
+      const rect = imageOf(tile.key)?.getBoundingClientRect();
+      if (rect) {
+        zoomCount += 1;
+        zoom = { id: zoomCount, key: tile.key, rect };
+      }
     }
     if (box.kind === 'stage' && tile.shown) {
       return;
@@ -295,28 +304,17 @@
     }
   }
 
-  /**
-   * Where the tile `element` zooms to, from its place in the grid's content: its offsets and size,
-   * which no transform changes (its bounding box grows with its zoom, and shrinks back with it).
-   */
-  function zoomOf(key: string, element: HTMLElement): Zoom | null {
-    if (!grid) {
-      return null;
-    }
-    const fades = grid.dataset.scrollFade?.split(' ') ?? [];
-    const room = zoomRoom(grid, { top: fades.includes('top'), bottom: fades.includes('bottom') });
-    const place = {
-      left: element.offsetLeft,
-      top: element.offsetTop,
-      width: element.offsetWidth,
-      height: element.offsetHeight,
-    };
-    return { key, ...zoomShift(place, HOVER_POP_SCALE, room) };
-  }
+  // The zoomed card with its tile, as a list of one or none: a keyed each plays a card's
+  // shrink as it goes, and drops it at once when the box closes.
+  const zoomedCards = $derived.by(() => {
+    const current = zoom;
+    const tile = current ? shownTiles.find((t) => t.key === current.key) : undefined;
+    return current && tile ? [{ ...current, tile }] : [];
+  });
 
-  // Once the grid is drawn again, the zoomed tile is placed again where it lies: other players'
+  // Once the grid is drawn again, the zoomed card is placed again over its tile: other players'
   // actions draw the tiles again without moving them, a filter or a reorder moves them. It is let go
-  // once it no longer shows.
+  // once its tile no longer shows.
   $effect(() => {
     void shownTiles;
     untrack(() => {
@@ -324,10 +322,19 @@
       if (current === null) {
         return;
       }
-      const element = grid?.querySelector<HTMLElement>(`.tile[data-id="${current.key}"]`);
-      zoom = element ? zoomOf(current.key, element) : null;
+      const rect = imageOf(current.key)?.getBoundingClientRect();
+      zoom = rect ? { ...current, rect } : null;
     });
   });
+
+  /**
+   * A zoomed card going shrinks back to its tile's size (`.leaving`), under the card zooming in its
+   * place whatever their order in the page, and stays as long as its shrink plays.
+   */
+  function shrinkOut(node: Element): TransitionConfig {
+    node.classList.add('leaving');
+    return { duration: motionMs(ZOOM_MS) };
+  }
 
   /** The tile whose context menu is open, and the point of the screen it opened at. */
   let tileMenu = $state.raw<{ key: string; at: Point } | null>(null);
@@ -559,26 +566,19 @@
       if (distance < DRAG_THRESHOLD) {
         return;
       }
-      const image = imageOf(drag.key);
-      if (!image) {
+      const r = imageOf(drag.key)?.getBoundingClientRect();
+      if (!r) {
         return;
       }
-      // A zoomed tile, or one shrinking back from its zoom, is drawn larger than its place: the
-      // ghost takes the place's size (offsetWidth and offsetHeight, which no transform changes, in
-      // whole px), and the point grabbed keeps its share of the card, under the pointer.
-      const drawn = image.getBoundingClientRect();
-      const scaled = drawn.width - image.offsetWidth >= 1;
-      const width = scaled ? image.offsetWidth : drawn.width;
-      const height = scaled ? image.offsetHeight : drawn.height;
       drag.lifted = true;
       drag.before = drag.order[drag.order.indexOf(drag.key) + 1] ?? null;
       drag.ghost = {
-        x: drawn.left,
-        y: drawn.top,
-        width,
-        height,
-        dx: ((drag.start.x - drawn.left) * width) / drawn.width,
-        dy: ((drag.start.y - drawn.top) * height) / drawn.height,
+        x: r.left,
+        y: r.top,
+        width: r.width,
+        height: r.height,
+        dx: drag.start.x - r.left,
+        dy: drag.start.y - r.top,
       };
       hovered = null;
       zoom = null;
@@ -781,7 +781,6 @@
     style:height={gridHeight === null ? undefined : `${gridHeight}px`}
     style:--tile={fitted ? `${fitted.tile}px` : undefined}
     style:--columns={fitted?.columns}
-    style:--zoom-scale={HOVER_POP_SCALE}
     {@attach measureGutter}
     {@attach sizeGrid}
     {@attach scrollFade}
@@ -791,24 +790,18 @@
     }}
   >
     {#each shownTiles as tile (tile.key)}
-      {@const zoomed = zoom?.key === tile.key ? zoom : null}
       <li
         class="tile"
         class:pick={box.kind === 'stage'}
         class:shown={tile.shown}
         class:hovered={hovered === tile.key || tileMenu?.key === tile.key}
         class:lifting={drag?.lifted && drag.key === tile.key}
-        class:zoomed={zoomed !== null}
-        style:--zoom-x={zoomed ? `${zoomed.x}px` : undefined}
-        style:--zoom-y={zoomed ? `${zoomed.y}px` : undefined}
         data-id={tile.key}
         data-tip={box.kind === 'stage' ? tile.name : undefined}
         aria-label={tile.name}
         onpointerenter={(event) => enterTile(tile, event)}
         onpointerleave={() => leaveTile(tile)}
       >
-        <!-- The zoomed tile's shadow, outside its card, which clips what overflows it. -->
-        <span class="shade"></span>
         {#if box.kind === 'stage'}
           <button
             type="button"
@@ -896,6 +889,26 @@
     {/key}
   {/if}
 
+  <!-- Out of the grid, which would clip it. Decorative: its tile, at rest under it, is the card. -->
+  {#each zoomedCards as zoomed (zoomed.id)}
+    <div
+      class="tile-zoom"
+      class:hovered={hovered === zoomed.key || tileMenu?.key === zoomed.key}
+      class:shown={zoomed.tile.shown}
+      aria-hidden="true"
+      style:translate="{zoomed.rect.left}px {zoomed.rect.top}px"
+      style:width="{zoomed.rect.width}px"
+      style:height="{zoomed.rect.height}px"
+      style:--zoom-scale={HOVER_POP_SCALE}
+      out:shrinkOut
+    >
+      <span class="shade"></span>
+      <div class="img">
+        {@render art(zoomed.tile)}
+      </div>
+    </div>
+  {/each}
+
   {#if drag?.lifted}
     <div
       class="tile-ghost"
@@ -968,10 +981,8 @@
     font: inherit;
   }
 
-  /* The tiles' stacking, the zoomed one over the others, stays inside the grid. */
   .mgrid {
     position: relative;
-    isolation: isolate;
     display: grid;
     align-content: start;
     gap: 14px;
@@ -998,51 +1009,10 @@
     align-content: center;
   }
 
-  /*
-    Under a mouse or a pen, the hovered tile zooms as the hand's hovered card pops (--zoom-scale,
-    HOVER_POP_SCALE), moved in as far as it takes to show whole within the grid's unfaded room
-    (--zoom-x, --zoom-y: zoomShift, boxes.ts). Only its transform changes: the grid's layout never
-    moves. It lies over the other tiles, and a tile shrinking back stays over them until it is back
-    in its place: its z-index drops once its transform has played.
-  */
   .tile {
-    position: relative;
-    z-index: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    transition:
-      transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
-      z-index 0s 0.18s;
-  }
-
-  .tile.zoomed {
-    z-index: 1;
-    transform: translate(var(--zoom-x), var(--zoom-y)) scale(var(--zoom-scale));
-    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  /*
-    The zoomed tile casts a hand card's shadow (.shade, tokens.css), with the tile's corners, and
-    lets it fade as it shrinks back. The tile's own stacking (its z-index) keeps it under the card.
-  */
-  .tile > .shade {
-    --shade-shadow: var(--held-card-shadow);
-    border-radius: 9px;
-    opacity: 0;
-    transition: opacity 0.18s;
-  }
-
-  .tile.zoomed > .shade {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tile,
-    .tile.zoomed,
-    .tile > .shade {
-      transition: none;
-    }
   }
 
   .img {
@@ -1101,7 +1071,7 @@
     aspect-ratio: 7 / 5;
   }
 
-  /* The rings: the stage face on the table, and the hovered tile, as on the table. */
+  /* The rings: the stage face on the table, and the hovered tile, as on the table; its zoomed card's too. */
   .img::before {
     content: '';
     position: absolute;
@@ -1112,12 +1082,14 @@
     transition: box-shadow 0.12s;
   }
 
-  .tile.pick.shown .img::before {
+  .tile.pick.shown .img::before,
+  .tile-zoom.shown .img::before {
     box-shadow: 0 0 0 2px var(--sel);
   }
 
   /* Under the pointer, or pressed (a tap's feedback), a tile is ringed; a disabled stage takes no press. */
   .tile.hovered .img::before,
+  .tile-zoom.hovered .img::before,
   .tile:not(.lifting) .img:active:not(:disabled)::before {
     box-shadow:
       0 0 0 2px #ffffffb0,
@@ -1277,5 +1249,56 @@
 
   .tile-ghost .face.land .shade {
     border-radius: var(--card-radius-land);
+  }
+
+  /*
+    The hovered tile's card, zoomed so that it reads, as the hand's hovered card pops: about its
+    middle, to --zoom-scale (HOVER_POP_SCALE), on the same timing, from its tile's size
+    (@starting-style). A copy over the tile at rest, out of the grid, which would clip it; the
+    pointer goes through it to that tile. It casts a held card's shadow (.shade, tokens.css) with
+    the tile's corners. A card going shrinks back to its tile's size and lets its shadow fade,
+    under the card zooming in its place whatever their order in the page (.leaving, set by
+    shrinkOut). Over the grid, the header and the footer, under the reorder ghost and the tile menu.
+  */
+  .tile-zoom {
+    --shade-shadow: var(--held-card-shadow);
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    pointer-events: none;
+    scale: var(--zoom-scale);
+    transition: scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tile-zoom > .shade {
+    border-radius: 9px;
+    transition: opacity 0.18s;
+  }
+
+  @starting-style {
+    .tile-zoom {
+      scale: 1;
+    }
+
+    .tile-zoom > .shade {
+      opacity: 0;
+    }
+  }
+
+  .tile-zoom:global(.leaving) {
+    z-index: 3;
+    scale: 1;
+  }
+
+  .tile-zoom:global(.leaving) > .shade {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile-zoom,
+    .tile-zoom > .shade {
+      transition: none;
+    }
   }
 </style>
