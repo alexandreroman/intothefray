@@ -677,9 +677,10 @@ func applyToHand(t *Table, a Action) error {
 // handFor returns the area of the hand a toHand puts c into: its owner's
 // for a player's card. An encounter card goes to a hand from a player's
 // cards only, as Mysterio's scenario adds it to them: the hand that holds it
-// (see handOf), or the hand of the player whose deck or discard pile holds it,
-// a card revealed on that deck included. ok is false for any other encounter
-// card.
+// (see handOf), or the hand of the player whose deck, side deck or discard
+// pile holds it, a card revealed on that deck included, as a draw from the
+// deck puts it there (a card of Elektra's Ninja deck). ok is false for any
+// other encounter card.
 func handFor(t *Table, c *Card) (area Area, ok bool) {
 	if c.Owner != NoOwner {
 		return PlayerArea(c.Owner), true
@@ -692,10 +693,15 @@ func handFor(t *Table, c *Card) (area Area, ok bool) {
 		pileID = c.OnPile
 	}
 	pile, found := t.Piles[pileID]
-	if !found || (pile.Kind != KindDeck && pile.Kind != KindDiscard) {
+	if !found {
 		return "", false
 	}
-	return PlayerArea(pile.Owner), true
+	switch pile.Kind {
+	case KindDeck, KindDiscard, KindSideDeck, KindSideDiscard:
+		return PlayerArea(pile.Owner), true
+	default:
+		return "", false
+	}
 }
 
 // addToHand puts c, which has just left its place, last in the hand of area.
@@ -714,12 +720,13 @@ func toDeckID(c *Card, a Action) string {
 	return cmp.Or(a.Pile, c.Home)
 }
 
-// checkTakes verifies that deck takes c: a deck takes the cards of its owner
-// only, and a side deck only the cards of its own set (see Card.SideDeck). A
-// player's deck takes that player's cards, those of their side decks too,
-// and encounter cards (see takesEncounterCard); the encounter decks and the
-// scenario decks, owned by nobody, take the cards owned by nobody. No other
-// pile is a deck. A stage card never leaves its stage (see
+// checkTakes verifies that deck takes c: a side deck takes the cards of its
+// own set only (see Card.SideDeck), whoever owns them, as Elektra's Ninja deck
+// takes its encounter cards back; any other deck takes the cards of its owner,
+// and a few cards of another owner (see takesForeignCard). A player's deck
+// takes that player's cards, those of their side decks too; the encounter
+// decks and the scenario decks, owned by nobody, take the cards owned by
+// nobody. No other pile is a deck. A stage card never leaves its stage (see
 // checkStaysOnTable), so it goes into no deck either.
 func checkTakes(deck *Pile, c *Card) error {
 	switch deck.Kind {
@@ -727,27 +734,50 @@ func checkTakes(deck *Pile, c *Card) error {
 	default:
 		return invalid("pile %q is not a deck", deck.ID)
 	}
-	if deck.Owner != c.Owner && !takesEncounterCard(deck, c) {
-		return invalid("deck %q does not take card %q, which has another owner", deck.ID, c.ID)
+	if deck.Kind == KindSideDeck {
+		if c.SideDeck != deck.ID {
+			return invalid("side deck %q does not take card %q, which is not one of its cards", deck.ID, c.ID)
+		}
+		return nil
 	}
-	if deck.Kind == KindSideDeck && c.SideDeck != deck.ID {
-		return invalid("side deck %q does not take card %q, which is not one of its cards", deck.ID, c.ID)
+	if deck.Owner != c.Owner && !takesForeignCard(deck, c) {
+		return invalid("deck %q does not take card %q, which has another owner", deck.ID, c.ID)
 	}
 	return nil
 }
 
-// takesEncounterCard reports whether deck, of another owner than c, takes it
+// takesForeignCard reports whether deck, of another owner than c, takes it
 // all the same: a player's deck takes an encounter card, a card owned by
-// nobody, as Mysterio's scenario adds them to a player's deck, face down. A
-// side deck holds the cards of its own set only.
-func takesEncounterCard(deck *Pile, c *Card) bool {
-	return deck.Kind == KindDeck && c.Owner == NoOwner
+// nobody, as Mysterio's scenario adds them to a player's deck, face down; the
+// classic encounter deck takes a player's card, as Double-Cross shuffles its
+// Linked treacheries into it. The scenario decks, encounter or not, take
+// neither, and a player's deck never takes another player's card.
+func takesForeignCard(deck *Pile, c *Card) bool {
+	switch {
+	case deck.Kind == KindDeck:
+		return c.Owner == NoOwner
+	case deck.ID == PileEncounter:
+		return c.Owner != NoOwner
+	default:
+		return false
+	}
+}
+
+// becomesHome reports whether deck, which takes c, becomes its home: a deck
+// of its owner, or the side deck it belongs to (a Ninja card back in Elektra's
+// Ninja deck). A card a deck of another owner takes keeps its home (see
+// takesForeignCard): an encounter card in a player's deck, a player's card in
+// the encounter deck.
+func becomesHome(deck *Pile, c *Card) bool {
+	return deck.Owner == c.Owner || c.SideDeck == deck.ID
 }
 
 // applyToDeck puts the card into the deck a names (see toDeckID), which
-// becomes its home: discarded later, it goes where that deck's cards go (see
-// discardPileID). An encounter card put into a player's deck keeps its home
-// on the encounter side: discarded, it goes where encounter cards go.
+// becomes its home when becomesHome says so: discarded later, it goes where
+// that deck's cards go (see discardPileID). An encounter card put into a
+// player's deck keeps its home on the encounter side, a player's card put into
+// the encounter deck its home on the player's: discarded, each goes where its
+// home deck's cards go.
 func applyToDeck(t *Table, a Action) error {
 	c, err := t.card(a.Card)
 	if err != nil {
@@ -791,7 +821,7 @@ func applyToDeck(t *Table, a Action) error {
 	}
 	c.Zone = ZonePile
 	c.Pile = deck.ID
-	if deck.Owner == c.Owner {
+	if becomesHome(deck, c) {
 		c.Home = deck.ID
 	}
 	return nil
@@ -1648,7 +1678,8 @@ func applyShuffleIn(t *Table, a Action) error {
 
 // mergeAndOrder moves the cards of the source pile accepted by wanted into
 // the destination pile, then gives every card of the destination a new id and
-// sets the destination order to a.Cards (see checkRenames).
+// sets the destination order to a.Cards (see checkRenames). A moved card keeps
+// its home, but for a card of an encounter side deck (see rehomedByShuffle).
 func mergeAndOrder(t *Table, a Action, destID string, wanted func(*Card) bool) error {
 	source, err := t.pile(a.Pile)
 	if err != nil {
@@ -1669,11 +1700,27 @@ func mergeAndOrder(t *Table, a Action, destID string, wanted func(*Card) bool) e
 	}
 
 	for _, id := range moving {
-		t.putOnPile(dest, t.Cards[id])
+		c := t.Cards[id]
+		t.putOnPile(dest, c)
+		if rehomedByShuffle(dest, c) {
+			c.Home = dest.ID
+		}
 	}
 	renameCards(t, a.Renames)
 	dest.Cards = cardList(a.Cards)
 	return nil
+}
+
+// rehomedByShuffle reports whether c, shuffled into deck from a pile, makes
+// that deck its home: a card of an encounter side deck, owned by nobody and at
+// home in that side deck (a Ninja card discarded from Elektra's Ninja deck),
+// shuffled back into the encounter deck becomes an encounter card there, as a
+// toDeck makes it (see becomesHome). Its face-down view then shows no home or
+// side deck that would tell it from any encounter card. Any other card keeps
+// its home: a weapon shuffled into the encounter deck stays at home in
+// Experimental Weapons.
+func rehomedByShuffle(deck *Pile, c *Card) bool {
+	return c.Owner == NoOwner && strings.HasPrefix(c.Home, sideDeckPrefix) && becomesHome(deck, c)
 }
 
 func applyReorderTop(t *Table, a Action) error {

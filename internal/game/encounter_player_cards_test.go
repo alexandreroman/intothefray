@@ -578,7 +578,7 @@ func TestEncounterCardGoesToNoHandFromTheTable(t *testing.T) {
 	}
 }
 
-func TestTopBackOnlyForAPlayerDeckWithNothingRevealed(t *testing.T) {
+func TestTopBackOnlyForADeckWithNothingRevealed(t *testing.T) {
 	f := newDoFixture(t)
 	dealt := f.dealtEncounterCard(t, 1)
 	f.mustDo(t, "h", Action{Kind: ActToDeck, Card: dealt, Pile: hostDeck, Where: whereTop}, at(2))
@@ -586,11 +586,13 @@ func TestTopBackOnlyForAPlayerDeckWithNothingRevealed(t *testing.T) {
 		t.Fatalf("top back of %s = %q, want %q", hostDeck, back, pack.BackEncounter)
 	}
 
-	for _, id := range []string{PileEncounter, "deck:p1"} {
-		want := pack.Back("")
-		if id == "deck:p1" {
-			want = pack.BackPlayer
-		}
+	wantBacks := map[string]pack.Back{
+		PileEncounter:        pack.BackEncounter,
+		"deck:p1":            pack.BackPlayer,
+		PileEncounterDiscard: "",
+		hostDiscard:          "",
+	}
+	for id, want := range wantBacks {
 		if back := pileSeenBy(t, f.g, "b", id).TopBack; back != want {
 			t.Errorf("top back of %s = %q, want %q", id, back, want)
 		}

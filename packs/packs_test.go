@@ -2190,12 +2190,14 @@ func TestEmbeddedHeroSetup(t *testing.T) {
 	files := loadPackFiles(t)
 	sets := make(map[string]pack.Set)
 	heroes := make(map[string]pack.Hero)
+	cards := make(map[string]pack.Card)
 	backs := make(map[string]pack.Back)
 	for _, file := range files {
 		for _, set := range file.Sets {
 			sets[set.Code] = set
 		}
 		for _, card := range file.Cards {
+			cards[card.Code] = card
 			backs[card.Code] = card.Back
 		}
 		for _, hero := range file.Heroes {
@@ -2228,6 +2230,10 @@ func TestEmbeddedHeroSetup(t *testing.T) {
 				{"daredevil_sense_deck", pack.SideDeck{
 					Label: "Sense", TopFaceUp: true, Discard: pack.DiscardBottom, Back: pack.BackPlayer,
 				}},
+			}},
+			// Elektra's Ninja deck holds encounter cards.
+			{"63001", []sideDeck{
+				{"elektra_ninja_deck", pack.SideDeck{Label: "Ninja", Encounter: true, Back: pack.BackEncounter}},
 			}},
 		}
 		for _, tt := range tests {
@@ -2273,6 +2279,26 @@ func TestEmbeddedHeroSetup(t *testing.T) {
 		for _, tt := range tests {
 			if got := sets[tt.set].SetAside; !slices.Equal(got, tt.want) {
 				t.Errorf("set %s set-aside cards = %v, want %v", tt.set, got, tt.want)
+			}
+		}
+	})
+
+	// The Linked player cards a deck card sets aside (see the setAside of
+	// packs/curated/cards.json).
+	t.Run("cards set aside by a deck card", func(t *testing.T) {
+		tests := []struct {
+			card string
+			want []string
+		}{
+			{"43021", []string{"43034", "43035", "43036", "43037"}},
+			{"49020", []string{"49033", "49034", "49035", "49036"}},
+			{"51017", []string{"51036"}},
+			{"53023", []string{"53034"}},
+			{"63034", []string{"63035", "63036", "63037"}}, // Double-Cross
+		}
+		for _, tt := range tests {
+			if got := cards[tt.card].SetAside; !slices.Equal(got, tt.want) {
+				t.Errorf("card %s set-aside cards = %v, want %v", tt.card, got, tt.want)
 			}
 		}
 	})

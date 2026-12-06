@@ -109,6 +109,13 @@ describe('PileView', () => {
     expect(screen.getByRole('img', { name: 'Encounter card back' })).toBeTruthy();
   });
 
+  it("the encounter deck shows the back of its top card: a player card's back", () => {
+    // Double-Cross: a player's card put on top of the encounter deck shows its player back.
+    const enc = pile('enc', { kind: 'encounter', count: 20 });
+    render(PileView, { pile: { ...enc, topBack: 'player' } });
+    expect(screen.getByRole('img', { name: 'Player card back' })).toBeTruthy();
+  });
+
   it('a scenario deck shows the back of its top card, else the encounter back', () => {
     // Sinister Six: the Set-aside villains deck holds villain-backed cards.
     const villains = pile('sdeck:villains', { kind: 'scenarioDeck', count: 5, label: 'Villains' });

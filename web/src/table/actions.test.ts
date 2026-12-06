@@ -1634,6 +1634,102 @@ describe('a side deck discarding to its bottom', () => {
   });
 });
 
+describe("Elektra's Ninja deck, a side deck of encounter cards", () => {
+  // Alex (p0) plays Elektra: her face-down Ninja deck holds encounter cards, owned by nobody,
+  // discarded to the encounter discard pile.
+  const ninjaDeck = pile('side:p0:0', {
+    kind: 'sideDeck',
+    owner: 0,
+    count: 5,
+    label: 'Ninja',
+    back: 'encounter',
+    discard: 'encd',
+  });
+  const ninja = (id: string, extra: Partial<CardView> = {}) =>
+    card(id, { code: '01100', owner: -1, back: 'encounter', sideDeck: 'side:p0:0', ...extra });
+  const cards = [
+    // Shuffled into the encounter deck, then revealed: its home is the encounter deck.
+    ninja('stray'),
+    // Played out of the Ninja deck, its home.
+    ninja('ninja', { home: 'side:p0:0' }),
+    // Revealed on the Ninja deck.
+    ninja('revealed', { home: 'side:p0:0', onPile: 'side:p0:0' }),
+  ];
+  const view = () => makeView({ cards, piles: [...makeView().table!.piles, ninjaDeck] });
+  const moveTo = (id: string, v = view(), you?: YouView) =>
+    menuOf(itemsFor({ kind: 'card', id }, v, you), 'moveTo');
+
+  it('sends a Ninja card at home in the encounter deck back into the Ninja deck', () => {
+    const move = moveTo('stray');
+    expect(move.map((it) => [it.id, it.label])).toEqual([
+      ['deckTop', 'Top of deck'],
+      ['deckBottom', 'Bottom of deck'],
+      ['deckShuffle', 'Shuffle into encounter deck'],
+      ['sep', '-'],
+      ['deckTop:side:p0:0', 'Top of Ninja deck'],
+      ['deckBottom:side:p0:0', 'Bottom of Ninja deck'],
+      ['deckShuffle:side:p0:0', 'Shuffle into Ninja deck'],
+      ['deckTop:deck:p0', 'Top of your deck'],
+      ['deckBottom:deck:p0', 'Bottom of your deck'],
+      ['deckShuffle:deck:p0', 'Shuffle into your deck'],
+      ['disc:p0', 'Your discard pile'],
+      ['sep', '-'],
+      ['victory', 'Victory display'],
+      ['aside', 'Set aside'],
+    ]);
+    expect(actionOf(item(move, 'deckShuffle:side:p0:0'))).toEqual({
+      kind: 'toDeck',
+      card: 'stray',
+      where: 'shuffle',
+      pile: 'side:p0:0',
+    });
+  });
+
+  it("keeps the Ninja deck to Elektra's player", () => {
+    const sam: YouView = { role: 'player', name: 'Sam', color: 1, host: false, areas: ['p1'] };
+    const stray = moveTo('stray', view(), sam).map((it) => it.id);
+    expect(stray.filter((id) => id.includes('side:p0:0'))).toEqual([]);
+    expect(stray).toContain('deckShuffle');
+    // At home in the Ninja deck, it goes into the encounter deck only.
+    const ninja = moveTo('ninja', view(), sam).map((it) => it.label);
+    expect(ninja.filter((label) => label.includes('Ninja'))).toEqual([]);
+    expect(ninja).toContain('Shuffle into encounter deck');
+  });
+
+  it('sends a Ninja card at home in the Ninja deck into the encounter deck, and discards it there', () => {
+    const move = moveTo('ninja');
+    expect(move.map((it) => it.label).slice(0, 7)).toEqual([
+      'Top of Ninja deck',
+      'Bottom of Ninja deck',
+      'Shuffle into Ninja deck',
+      '-',
+      'Top of encounter deck',
+      'Bottom of encounter deck',
+      'Shuffle into encounter deck',
+    ]);
+    expect(actionOf(item(move, 'deckShuffle:enc'))).toEqual({
+      kind: 'toDeck',
+      card: 'ninja',
+      where: 'shuffle',
+      pile: 'enc',
+    });
+    expect(discardPileOf(card('n', { owner: -1, home: 'side:p0:0' }), view().table!.piles)).toBe(
+      'encd',
+    );
+  });
+
+  it("takes a Ninja card revealed on the Ninja deck to Elektra's hand", () => {
+    expect(item(moveTo('revealed'), 'hand')).toMatchObject({ label: 'Hand', key: 'H' });
+  });
+});
+
+describe('a player card and the encounter deck (Double-Cross)', () => {
+  it("leaves the encounter deck out of a player card's Move to: a drag or the set-aside box puts it there", () => {
+    const ids = menuOf(itemsFor({ kind: 'card', id: 'mine' }), 'moveTo').map((it) => it.id);
+    expect(ids.filter((it) => it.includes(':enc'))).toEqual([]);
+  });
+});
+
 describe('a selected group', () => {
   // Alex's three cards, listed out of their drawing order (z), an encounter
   // card, Sam's card, Alex's identity, two cards of Alex's Weather deck and one

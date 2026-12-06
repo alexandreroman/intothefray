@@ -242,13 +242,18 @@ describe('groupPileTargets', () => {
   it('offers the targets every unit has', () => {
     expect(of(['a', 'b'])).toEqual([
       ['deck:p0', 'top'],
+      ['enc', 'top'],
       ['disc:p0', 'discard'],
     ]);
   });
 
   it('pileTargetIntersection', () => {
-    // An own card and an encounter card share the viewer's deck alone: each is discarded elsewhere.
-    expect(of(['a', 'minion'])).toEqual([['deck:p0', 'top']]);
+    // An own card and an encounter card share the viewer's deck and the encounter deck alone: each
+    // is discarded elsewhere.
+    expect(of(['a', 'minion'])).toEqual([
+      ['deck:p0', 'top'],
+      ['enc', 'top'],
+    ]);
     // Another player's card has no deck target: their discard pile is not ours.
     expect(of(['a', 'theirs'])).toEqual([]);
   });
@@ -294,9 +299,13 @@ describe('a group dropped on a deck of its owner', () => {
   });
 
   it("offers the viewer's cards the decks that take each of them: a side deck only its own cards", () => {
-    expect(of(['a', 'sense'])).toEqual([['deck:p0', 'top']]);
+    expect(of(['a', 'sense'])).toEqual([
+      ['deck:p0', 'top'],
+      ['enc', 'top'],
+    ]);
     expect(of(['sense', 'sense2'])).toEqual([
       ['side:p0:0', 'top'],
+      ['enc', 'top'],
       ['deck:p0', 'top'],
     ]);
   });
@@ -311,9 +320,13 @@ describe('a group dropped on a deck of its owner', () => {
       ['disc:p0', true],
     ]);
     // The Sense card's home is the Sense deck, the other card's Alex's deck: neither is home to both.
-    expect(exact(['a', 'sense'])).toEqual([['deck:p0', true]]);
+    expect(exact(['a', 'sense'])).toEqual([
+      ['deck:p0', true],
+      ['enc', true],
+    ]);
     expect(exact(['sense', 'sense2'])).toEqual([
       ['side:p0:0', undefined],
+      ['enc', true],
       ['deck:p0', true],
     ]);
   });

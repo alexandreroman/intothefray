@@ -188,9 +188,10 @@ export interface PileView {
    */
   discard?: string;
   /**
-   * The back of the top card of a player's deck or a scenario deck, shown to everyone: an encounter
-   * card on top of a player's deck shows its encounter back. Absent for any other pile, an empty
-   * deck, and a deck with a card revealed on it.
+   * The back of the top card of a player's deck, an encounter deck or a scenario deck, shown to
+   * everyone: an encounter card on top of a player's deck shows its encounter back, a player's card
+   * on top of the encounter deck its player back. Absent for any other pile, a side deck (see
+   * `back`), an empty deck, and a deck with a card revealed on it.
    */
   topBack?: Back;
 }

@@ -566,7 +566,9 @@ func resolveToPile(t *Table, who actor, a Action) (Action, error) {
 }
 
 // resolveToDeck checks that who may use the deck the card goes to (see
-// toDeckID) and that this deck takes it (see checkTakes). A shuffle into it is
+// toDeckID) and that this deck takes it (see checkTakes). Only its owner puts
+// a player's card into a deck: the encounter deck is anyone's to use, a
+// player's card in it is not (see takesForeignCard). A shuffle into it is
 // resolved here.
 func resolveToDeck(t *Table, who actor, a Action, rng *rand.Rand) (Action, error) {
 	c, err := usableCard(t, who, a.Card)
@@ -579,6 +581,9 @@ func resolveToDeck(t *Table, who actor, a Action, rng *rand.Rand) (Action, error
 	}
 	if err := checkPile(deck, who, false); err != nil {
 		return a, err
+	}
+	if c.Owner != NoOwner && !who.owns(c.Owner) {
+		return a, forbidden("card %q belongs to another player", c.ID)
 	}
 	if err := checkTakes(deck, c); err != nil {
 		return a, err

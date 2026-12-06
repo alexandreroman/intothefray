@@ -66,7 +66,7 @@
   "63031": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63031.png"},
   "63032": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63032.png"},
   "63033": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63033.png"},
-  "63034": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63034.png"},
+  "63034": {"setAside": ["63035", "63036", "63037"], "image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63034.png"},
   "63035": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63035.png"},
   "63036": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63036.png"},
   "63037": {"image": "https://raw.githubusercontent.com/quincarter/marvel-champions-digital-game/93daffc714ca5a091b135f5b511ef47c35a08e7a/incoming/assets/card-art/bundles/cards/63037.png"},

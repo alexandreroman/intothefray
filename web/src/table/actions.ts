@@ -781,9 +781,8 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     });
   }
 
-  const sections = [menu, playerPileItems(units, context), outOfPlay].filter(
-    (section) => section.length > 0,
-  );
+  const others = [...otherDeckItems(units, context), ...playerPileItems(units, context)];
+  const sections = [menu, others, outOfPlay].filter((section) => section.length > 0);
   return sections.flatMap((section, index) => (index === 0 ? section : [SEPARATOR, ...section]));
 }
 
@@ -806,6 +805,41 @@ function homeDeckNames(
 }
 
 /**
+ * The decks besides their home that every unit goes into (decksFor), apart from the viewer's own
+ * decks (playerPileItems): the encounter side deck a card belongs to and the encounter deck, for
+ * the cards of an encounter side deck (a Ninja card back into Elektra's Ninja deck, or shuffled
+ * into the encounter deck). Any other card goes into another deck by a drag only: a player's card
+ * into the encounter deck (the set-aside box shuffles one in, Double-Cross), a player's side card
+ * at home in their deck into its side deck, an encounter card into a scenario deck.
+ */
+function otherDeckItems(units: readonly CardView[], context: Context): ActionItem[] {
+  const { seats, table, view } = context;
+  const otherDecks = (unit: CardView) =>
+    decksFor(unit, seats, table.piles).filter(
+      (deck) => deck.id !== homeDeckOf(unit) && offersDeck(deck, unit),
+    );
+  const [first] = units;
+  if (!first) {
+    return [];
+  }
+  return otherDecks(first)
+    .filter((deck) => units.every((unit) => otherDecks(unit).some((other) => other.id === deck.id)))
+    .flatMap((deck) => deckItems(units, { name: deckNameFor(deck, first, view), pile: deck.id }));
+}
+
+/**
+ * Whether Move to offers the deck, one that takes the card but is not its home (otherDeckItems):
+ * for a card of an encounter side deck, owned by nobody, the side deck it belongs to, the only one
+ * that takes it (deckTakes), and the encounter deck.
+ */
+function offersDeck(deck: PileView, card: CardView): boolean {
+  if (card.owner !== -1 || card.sideDeck === undefined) {
+    return false;
+  }
+  return deck.kind === 'sideDeck' || deck.id === PILE_ENCOUNTER;
+}
+
+/**
  * The viewer's own decks and discard piles, for encounter cards only (Mysterio: "cards from the
  * encounter deck may be added to your player deck, hand, or discard pile"): the top and the bottom
  * of each deck, a shuffle into it for a single card, and its discard pile, seat by seat. Another
@@ -813,10 +847,12 @@ function homeDeckNames(
  */
 function playerPileItems(units: readonly CardView[], context: Context): ActionItem[] {
   const { seats, table, view } = context;
-  // The same rules as a drag's (pileTargets): the decks a card goes into though it is not their
-  // owner's (decksFor), and the discard piles it is put on by hand (discardsFor).
+  // The same rules as a drag's (pileTargets): the player's decks a card goes into though they are
+  // not their owner's (decksFor), and the discard piles it is put on by hand (discardsFor).
   const playerDecks = (unit: CardView) =>
-    decksFor(unit, seats, table.piles).filter((deck) => deck.owner !== unit.owner);
+    decksFor(unit, seats, table.piles).filter(
+      (deck) => deck.kind === 'deck' && deck.owner !== unit.owner,
+    );
   const discards = (unit: CardView) => discardsFor(unit, seats, table.piles);
   const takenByAll = (pile: PileView, pilesOf: (unit: CardView) => PileView[]) =>
     units.every((unit) => pilesOf(unit).some((other) => other.id === pile.id));
@@ -925,6 +961,22 @@ export function deckName(home: PileView): string {
   return plain ? 'deck' : pileName(home);
 }
 
+/**
+ * How a drop target or a Move to entry names a deck the card goes into: a player's deck that is not
+ * the card's owner's after the viewer ("your deck", an encounter card's, Mysterio), the encounter
+ * deck in full when it is not the card's home ("encounter deck", a player's card's, Double-Cross),
+ * and any other as deckName has it.
+ */
+export function deckNameFor(deck: PileView, card: CardView, view: View): string {
+  if (deck.kind === 'deck' && deck.owner !== card.owner) {
+    return yourDeckName(view, deck.owner);
+  }
+  if (deck.id === PILE_ENCOUNTER && deck.id !== homeDeckOf(card)) {
+    return 'encounter deck';
+  }
+  return deckName(deck);
+}
+
 /** The id of Draw an arrow, whatever card it is for. */
 export const ARROW_ID = 'arrow';
 
@@ -975,15 +1027,15 @@ export function isEncounterCard(card: CardView): boolean {
 
 /**
  * The seat whose hand a toHand puts the table card into, as handFor has it on the server: its
- * owner's, or for an encounter card revealed on a player's deck (Mysterio), that deck's owner's.
- * Undefined for any other encounter card, which goes to no hand.
+ * owner's, or for an encounter card revealed on a player's deck (Mysterio) or side deck (Elektra's
+ * Ninja deck), that deck's owner's. Undefined for any other encounter card, which goes to no hand.
  */
 export function handSeatOf(card: CardView, piles: readonly PileView[]): number | undefined {
   if (card.owner !== -1) {
     return card.owner;
   }
   const deck = piles.find((pile) => pile.id === card.onPile);
-  return deck?.kind === 'deck' ? deck.owner : undefined;
+  return deck?.kind === 'deck' || deck?.kind === 'sideDeck' ? deck.owner : undefined;
 }
 
 /**
@@ -1006,13 +1058,15 @@ export function discardsFor(
  * Whether the viewer, seated at `seats`, may put the card into a deck: a deck is private to its
  * owner, so the viewer's own cards and cards of nobody's (encounter and scenario cards) only.
  */
-function mayPutInDeck(card: CardView, seats: readonly number[]): boolean {
+export function mayPutInDeck(card: CardView, seats: readonly number[]): boolean {
   return seats.includes(card.owner) || card.owner === -1;
 }
 
 /**
- * The home deck (homeDeckOf) the viewer may return the card to (mayPutInDeck).
- * Undefined when the card is another player's, or the table lacks that deck.
+ * The home deck (homeDeckOf) the viewer may return the card to (mayPutInDeck), when that deck is
+ * theirs or nobody's: a deck is private to its owner (checkPile), so only Elektra's player returns a
+ * Ninja card to her Ninja deck. Undefined when the card or its home deck is another player's, or the
+ * table lacks that deck.
  */
 export function homeDeckFor(
   card: CardView,
@@ -1022,8 +1076,8 @@ export function homeDeckFor(
   if (!mayPutInDeck(card, seats)) {
     return undefined;
   }
-  const home = homeDeckOf(card);
-  return piles.find((pile) => pile.id === home);
+  const home = piles.find((pile) => pile.id === homeDeckOf(card));
+  return home && (home.owner === -1 || seats.includes(home.owner)) ? home : undefined;
 }
 
 /** The kinds of pile a card can be put into: on top, at the bottom or shuffled in. */
@@ -1035,24 +1089,36 @@ export function isDeck(pile: PileView): boolean {
 }
 
 /**
- * Whether the deck takes the card, as checkTakes has it on the server: a deck of the card's owner,
- * a side deck only a card of its own (`sideDeck`), and a player's deck (not a side deck) an
- * encounter card too (isEncounterCard).
+ * Whether the deck takes the card, as checkTakes has it on the server: a side deck only a card of
+ * its own (`sideDeck`), whoever owns it (Elektra's Ninja deck its encounter cards), any other deck
+ * a card of its owner, and a few cards of another owner (takesForeignCard).
  */
 function deckTakes(deck: PileView, card: CardView): boolean {
   if (!isDeck(deck)) {
     return false;
   }
-  if (deck.owner !== card.owner) {
-    return deck.kind === 'deck' && isEncounterCard(card);
+  if (deck.kind === 'sideDeck') {
+    return card.sideDeck === deck.id;
   }
-  return deck.kind !== 'sideDeck' || card.sideDeck === deck.id;
+  return deck.owner === card.owner || takesForeignCard(deck, card);
 }
 
 /**
- * The decks on the table that take the card (deckTakes): a player's deck for that player's card,
- * and the side deck it belongs to, the encounter and scenario decks and every player's deck for a
- * card of nobody's. Its home deck (homeDeckOf) comes first.
+ * Whether the deck, of another owner than the card, takes it all the same, as takesForeignCard has
+ * it on the server: a player's deck an encounter card (isEncounterCard, Mysterio), the encounter
+ * deck a player's card (Double-Cross's Linked treacheries). No scenario deck takes either.
+ */
+function takesForeignCard(deck: PileView, card: CardView): boolean {
+  if (deck.kind === 'deck') {
+    return isEncounterCard(card);
+  }
+  return deck.id === PILE_ENCOUNTER && card.owner !== -1;
+}
+
+/**
+ * The decks on the table that take the card (deckTakes): a player's deck and the encounter deck for
+ * that player's card, the side deck it belongs to, and the encounter and scenario decks and every
+ * player's deck for a card of nobody's. Its home deck (homeDeckOf) comes first.
  */
 export function decksOf(card: CardView, piles: readonly PileView[]): PileView[] {
   const decks = piles.filter((pile) => deckTakes(pile, card));

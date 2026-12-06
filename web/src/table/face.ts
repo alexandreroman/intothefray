@@ -17,14 +17,18 @@ const ENCOUNTER_BACKS: readonly PileView['kind'][] = [
   'scenarioDiscard',
 ];
 
+/** The decks whose view carries the back of their top card (topBack): every deck but a side deck. */
+const TOP_BACK_KINDS: readonly PileView['kind'][] = ['deck', 'encounter', 'scenarioDeck'];
+
 /**
  * The back a pile shows when its top card is not known: a side deck may have its own. The deck, the
  * ghost of its dragged top card and the other players' stand-in for it all draw this back.
  */
 export function pileBack(pile: PileView): Back {
-  // A player's deck or a scenario deck shows the back of its top card: an encounter card's put on a
-  // player's deck (Mysterio), a villain's in the Sinister Six's set-aside villains deck.
-  if ((pile.kind === 'deck' || pile.kind === 'scenarioDeck') && pile.topBack) {
+  // A deck other than a side deck shows the back of its top card: an encounter card's put on a
+  // player's deck (Mysterio), a player's card's put on the encounter deck (Double-Cross), a
+  // villain's in the Sinister Six's set-aside villains deck.
+  if (TOP_BACK_KINDS.includes(pile.kind) && pile.topBack) {
     return pile.topBack;
   }
   if (pile.kind === 'sideDeck' && pile.back) {

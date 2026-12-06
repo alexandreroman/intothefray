@@ -59,8 +59,9 @@ type Card struct {
 	Back     pack.Back `json:"back"`
 	Owner    int       `json:"owner"` // seat, or NoOwner
 	// Home is the id of its deck: the one it starts in, then the last a toDeck
-	// put it into. An encounter card put into a player's deck keeps its
-	// encounter home, where it is discarded (see discardPileID).
+	// put it into (see becomesHome). An encounter card put into a player's
+	// deck keeps its encounter home, a player's card put into the encounter
+	// deck its player home, where each is discarded (see discardPileID).
 	Home      string         `json:"home"`
 	Zone      Zone           `json:"zone"`
 	X         int            `json:"x"`
@@ -88,7 +89,9 @@ type Card struct {
 	IdentityVersion bool `json:"identityVersion,omitempty"`
 	// SideDeck is the id of the side deck a card of one belongs to, set at
 	// setup and never changed: it is the only side deck that takes the card
-	// (see checkTakes), wherever its home has been since.
+	// (see checkTakes), wherever its home has been since, and it takes it
+	// whoever owns it: the cards of an encounter side deck, such as Elektra's
+	// Ninja deck, are owned by nobody.
 	SideDeck string `json:"sideDeck,omitempty"`
 	// Shapes holds the shape of each face, filled at setup: its length is the
 	// card's number of faces (see faceCount), and a stack lies according to
@@ -258,8 +261,11 @@ type Pile struct {
 	// deck are discarded to, set at setup from the deck's discard rule: its
 	// own discard pile, its owner's (the encounter discard pile for a
 	// scenario deck), the deck itself when they go to its bottom (see
-	// discardsToBottom), or empty when they are never discarded. The other
-	// decks always discard to the same pile (see discardOf).
+	// discardsToBottom), or empty when they are never discarded. An encounter
+	// side deck (Elektra's Ninja deck) discards by default to the encounter
+	// discard pile, the owner's of its cards, or to its own bottom on a table
+	// without one (see ownerDiscardOf). The other decks always discard to the
+	// same pile (see discardOf).
 	Discard string `json:"discard,omitempty"`
 }
 

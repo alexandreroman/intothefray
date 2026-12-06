@@ -227,6 +227,9 @@ type SideDeck struct {
 	// Back is the printed back every card of the deck shows, captioned with
 	// the deck's label; curated data must give it.
 	Back Back `json:"back,omitempty"`
+	// Encounter makes the deck's cards encounter cards, owned by nobody, as
+	// Elektra's Ninja deck holds; such a deck has the encounter back.
+	Encounter bool `json:"encounter,omitempty"`
 }
 
 // Hero links a hero identity card to its set, obligation, nemesis and side

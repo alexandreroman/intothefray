@@ -168,6 +168,11 @@ func TestLoadRejectsInvalidSets(t *testing.T) {
 			`set "hercules_labor_deck": side deck has an unknown back "side"`,
 		},
 		{
+			"encounter side deck with the player back",
+			`{"elektra_ninja_deck":{"side":{"label":"Ninja","back":"player","encounter":true}}}`,
+			`set "elektra_ninja_deck": encounter side deck has the "player" back, want "encounter"`,
+		},
+		{
 			"side deck with an unknown discard rule",
 			`{"hercules_labor_deck":{"side":{"label":"Labor","back":"player","discard":"victory"}}}`,
 			`set "hercules_labor_deck": side deck has an unknown discard rule "victory"`,

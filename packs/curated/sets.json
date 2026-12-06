@@ -47,6 +47,7 @@
   "daredevil_sense_deck": {"side": {"label": "Sense", "topFaceUp": true, "discard": "bottom", "back": "player"}},
   "hercules_labor_deck": {"side": {"label": "Labor", "discard": "none", "back": "player"}},
   "hercules_gift_deck": {"side": {"label": "Gift", "discard": "none", "back": "encounter"}},
+  "elektra_ninja_deck": {"side": {"label": "Ninja", "encounter": true, "back": "encounter"}},
   "iceman": {"setAside": ["46002"]},
   "valk": {"setAside": ["25002"]},
   "rogue": {"setAside": ["38002"]},

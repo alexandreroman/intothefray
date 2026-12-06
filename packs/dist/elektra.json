@@ -46,7 +46,7 @@
         }
       ],
       "set": "elektra_ninja_deck",
-      "back": "player",
+      "back": "encounter",
       "quantity": 2
     },
     {
@@ -62,7 +62,7 @@
         }
       ],
       "set": "elektra_ninja_deck",
-      "back": "player",
+      "back": "encounter",
       "quantity": 2
     },
     {
@@ -78,7 +78,7 @@
         }
       ],
       "set": "elektra_ninja_deck",
-      "back": "player",
+      "back": "encounter",
       "quantity": 2
     },
     {
@@ -496,7 +496,12 @@
         }
       ],
       "back": "player",
-      "quantity": 1
+      "quantity": 1,
+      "setAside": [
+        "63035",
+        "63036",
+        "63037"
+      ]
     },
     {
       "code": "63035",
@@ -616,7 +621,12 @@
         "63002",
         "63003",
         "63004"
-      ]
+      ],
+      "side": {
+        "label": "Ninja",
+        "back": "encounter",
+        "encounter": true
+      }
     }
   ],
   "heroes": [
@@ -624,7 +634,10 @@
       "identity": "63001",
       "set": "elektra",
       "obligation": "63028",
-      "nemesis": "elektra_nemesis"
+      "nemesis": "elektra_nemesis",
+      "sideDecks": [
+        "elektra_ninja_deck"
+      ]
     }
   ]
 }
