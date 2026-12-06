@@ -42,6 +42,7 @@ import tokenPillSource from './TokenPill.svelte?raw';
 import sheetSource from '../components/Sheet.svelte?raw';
 import dialogSource from '../components/Dialog.svelte?raw';
 import { card, fakeSession, pile, playingView, seated, spectatorYou } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/catalog')>()),
@@ -125,6 +126,11 @@ function handCard(id: string): TableCard {
 
 /** A face-up card of Sam's in play: hovered, it is previewed (a hand card or a back is not). */
 const IN_PLAY: TableCard = card('t1', { x: 300 });
+
+/** The z-index of a top-level rule of a component, by its exact selector: NaN when it has none. */
+function zIndexOf(source: string, selector: string): number {
+  return Number(/z-index: (\d+);/.exec(cssRule(source, selector))?.[1]);
+}
 
 /** Rhino with the viewer, Sam, alone at the table, holding three cards, one card in play. */
 function makeView(): View {
@@ -374,26 +380,22 @@ describe('Table in the window', () => {
   });
 
   it("draws the hero selector above the raised hand's veil, under that hand; the zoom control under the veil", () => {
-    const zIndex = (source: string, selector: string) => {
-      const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-      return Number(/z-index: (\d+);/.exec(pattern.exec(source)?.[1] ?? '')?.[1]);
-    };
-    const veil = zIndex(handSource, '.veil');
-    const raisedHand = zIndex(handSource, '.hand.open');
-    const picker = zIndex(tableSource, '.seatpick');
+    const veil = zIndexOf(handSource, '.veil');
+    const raisedHand = zIndexOf(handSource, '.hand.open');
+    const picker = zIndexOf(tableSource, '.seatpick');
     expect(veil).toBe(2550);
     expect(raisedHand).toBe(2600);
     expect(picker).toBeGreaterThan(veil);
     expect(picker).toBeLessThan(raisedHand);
-    expect(zIndex(tableSource, '.corner')).toBeLessThan(veil);
+    expect(zIndexOf(tableSource, '.corner')).toBeLessThan(veil);
     // The hand's backdrop: raised, over the veil and under the selector; at rest, under the hand's
     // cards and every control.
-    const raisedBackdrop = zIndex(handSource, '.backdrop.open');
+    const raisedBackdrop = zIndexOf(handSource, '.backdrop.open');
     expect(raisedBackdrop).toBeGreaterThan(veil);
     expect(raisedBackdrop).toBeLessThan(picker);
-    const restingBackdrop = zIndex(handSource, '.backdrop');
-    expect(restingBackdrop).toBeLessThan(zIndex(handSource, '.hand'));
-    expect(restingBackdrop).toBeLessThan(zIndex(tableSource, '.corner'));
+    const restingBackdrop = zIndexOf(handSource, '.backdrop');
+    expect(restingBackdrop).toBeLessThan(zIndexOf(handSource, '.hand'));
+    expect(restingBackdrop).toBeLessThan(zIndexOf(tableSource, '.corner'));
   });
 
   it("clips the hands to the table's column: their backdrop stops at its edges", () => {
@@ -1350,20 +1352,13 @@ describe('Table history column under End game', () => {
 
 describe('Table status bar band', () => {
   // jsdom has no env() and applies no stylesheet: the rules themselves are checked.
-  /** The z-index of a top-level rule of a component. */
-  function zIndexOf(source: string, selector: string): number {
-    const escaped = selector.replace(/[.]/g, '\\.');
-    const rule = new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`).exec(source)?.[1] ?? '';
-    return Number(/z-index: (\d+);/.exec(rule)?.[1]);
-  }
-
   it("lies behind the status bar of a Home Screen app, in the table's own stacking context", () => {
     mockScreen(TABLET);
     const { container } = render(Table, { session: fakeSession(), view: makeView() });
     const band = container.querySelector('.app > .status-band');
     expect(band?.getAttribute('aria-hidden')).toBe('true');
 
-    const rule = /\n {2}\.status-band \{([^}]*)\}/.exec(tableSource)?.[1] ?? '';
+    const rule = cssRule(tableSource, '.status-band');
     expect(rule).toMatch(/position: fixed;/);
     expect(rule).toMatch(/top: 0;/);
     expect(rule).toMatch(/height: var\(--status-room\);/);

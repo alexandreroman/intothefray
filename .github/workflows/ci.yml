@@ -18,9 +18,9 @@ concurrency:
 # A release run is a push or a manual run on main:
 #   github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
 # It publishes the image, deploys the frontend to GitHub Pages, then the
-# backend; a manual run on main republishes them. Only the publish job and
-# the steps of the web job test that expression (conditions cannot share a
-# variable, so each one repeats it); the later jobs follow through needs.
+# backend; a manual run on main republishes them. The web job computes it
+# once as RELEASE for its steps; the publish job repeats it, since a job
+# condition cannot read env; the later jobs follow through needs.
 jobs:
   go:
     runs-on: ubuntu-latest
@@ -49,6 +49,8 @@ jobs:
       contents: read
       # configure-pages reads the site settings to find its base path.
       pages: read
+    env:
+      RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,20 +79,20 @@ jobs:
       # No VITE_API_URL: the app then calls the API on its own origin. A release
       # run skips it: the build for Pages below replaces it.
       - name: Build
-        if: ${{ !(github.ref == 'refs/heads/main' && github.event_name != 'pull_request') }}
+        if: env.RELEASE != 'true'
         working-directory: web
         run: pnpm build
 
       # The site's base path: "/<repo>" for a project site, empty at the domain
       # root (custom domain or user/organisation site).
       - id: pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: env.RELEASE == 'true'
         uses: actions/configure-pages@v6
 
       # An unset variable would ship relative API URLs, which hit the GitHub
       # Pages origin where no API runs.
       - name: Build for Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: env.RELEASE == 'true'
         working-directory: web
         run: |
           if [ -z "$VITE_API_URL" ]; then
@@ -109,7 +111,7 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
 
       - name: Upload the Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: env.RELEASE == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist

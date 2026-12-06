@@ -24,7 +24,7 @@
   import CardBack from './CardBack.svelte';
   import CardFace from './CardFace.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE } from './dockPiles';
+  import { DOCK_SCALE } from './dockLayout';
   import { isHidden } from './face';
   import { isLandscape } from './layout';
   import { motion } from './motion.svelte';

@@ -77,15 +77,7 @@ func newCardsGame(t *testing.T, id string) *game.Game {
 // getCards fetches the card pool of a game with the given request headers.
 func getCards(t *testing.T, ts *httptest.Server, id string, header map[string]string) reply {
 	t.Helper()
-
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/api/games/"+id+"/cards", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, value := range header {
-		req.Header.Set(name, value)
-	}
-	return send(t, req)
+	return get(t, ts.URL+"/api/games/"+id+"/cards", header)
 }
 
 func TestGameCards(t *testing.T) {

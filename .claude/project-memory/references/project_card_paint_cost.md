@@ -82,10 +82,10 @@ type: project
 - `contain` on cards and piles brings no measurable gain: a token change
   already relayouts little.
 
-**Why:** on a busy table (133 cards), the drop-shadow filters drew every
-card offscreen: the GPU work of hovering or dragging was about 9× higher,
-of scrolling about 20× (with the clip-path corners), all with the same look
-on both table themes and at every zoom. On a low-end Android tablet, the
+**Why:** on a busy table (133 cards), drop-shadow filters draw every card
+offscreen: hovering or dragging costs about 9× the GPU work, scrolling
+about 20× (with clip-path corners), for the same look on both table themes
+and at every zoom. On a low-end Android tablet, the
 hand fan and drag and drop stutter when a moving card carries a filter (the
 GPU blurs it again on every frame, per card), when a move plays on a layout
 property (`left`, `top`: every frame or pointer move lays the page out

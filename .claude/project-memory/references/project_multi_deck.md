@@ -12,7 +12,7 @@ type: project
   slots exist.
 - In the engine a seat is one deck: seats are numbered across players in
   order, then their slots. Areas (`pN`), card and pile owners, rows,
-  obligations, nemesis sets and starting threat are all per seat.
+  obligations and nemesis sets are all per seat.
 - Each action carries the seat it is credited to: the owner of the card
   or pile touched when it is one of the player's seats, else the deck
   selected in the hero selector. The server checks ownership.

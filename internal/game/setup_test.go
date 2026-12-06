@@ -141,6 +141,16 @@ func codesOf(table *Table, ids []string) []string {
 	return codes
 }
 
+// tableCodes returns the code of every card of the table, one per copy, in no
+// particular order.
+func tableCodes(table *Table) []string {
+	codes := make([]string, 0, len(table.Cards))
+	for _, c := range table.Cards {
+		codes = append(codes, c.Code)
+	}
+	return codes
+}
+
 // setCodes returns the sorted codes of every copy of the sets' cards.
 func setCodes(t *testing.T, cat *pack.Catalog, skip []string, setCodes ...string) []string {
 	t.Helper()
@@ -222,9 +232,9 @@ func TestSetupStages(t *testing.T) {
 		t.Errorf("villain flags = %v %v, want the villain stage marked, not the main scheme",
 			table.Stages[0].Villain, table.Stages[1].Villain)
 	}
-	if villain.Owner != NoOwner || villain.Home != PileEncounter || villain.Faces != 1 ||
+	if villain.Owner != NoOwner || villain.Home != PileEncounter || faceCount(villain) != 1 ||
 		villain.Back != pack.BackVillain {
-		t.Errorf("Rhino I owner/home/faces/back = %d %q %d %q", villain.Owner, villain.Home, villain.Faces, villain.Back)
+		t.Errorf("Rhino I owner/home/faces/back = %d %q %d %q", villain.Owner, villain.Home, faceCount(villain), villain.Back)
 	}
 }
 
@@ -458,7 +468,7 @@ func TestSetupSetsAsideEncounterSetCards(t *testing.T) {
 	if !slices.Contains(deck, crisisOfInfiniteDeadpools) {
 		t.Errorf("Crisis of Infinite Deadpools (%s) is missing from the encounter deck", crisisOfInfiniteDeadpools)
 	}
-	checkSetCopies(t, cat, table, []string{"dreadpool"})
+	packstest.CheckSetCopies(t, cat, tableCodes(table), []string{"dreadpool"})
 	checkIntegrity(t, table)
 }
 

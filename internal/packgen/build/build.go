@@ -14,7 +14,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 const indexVersion = 1
@@ -52,12 +51,12 @@ type Inputs struct {
 type Result struct {
 	Packs  []pack.PackFile
 	Index  pack.Index
-	Report []report.Unsupported
+	Report []Unsupported
 	// Fallback lists the records taken from mc4db, sorted by pack and code.
-	Fallback []report.Fallback
+	Fallback []Fallback
 	// Curated lists the records taken from the hand-written record files,
 	// sorted by pack and code.
-	Curated []report.Fallback
+	Curated []Fallback
 	// Superseded lists the codes of the hand-written cards a source holds and
 	// whose images no source record borrows, so their records can be deleted,
 	// sorted.
@@ -67,7 +66,7 @@ type Result struct {
 	// stay until the source has the image.
 	ImageOnly []string
 	// Coverage counts the localized faces, one entry per language.
-	Coverage []report.Coverage
+	Coverage []Coverage
 }
 
 // Build derives the packs and the index from the sources. The marvelcdb
@@ -76,8 +75,8 @@ type Result struct {
 // out and listed in the report.
 func Build(in Inputs) (Result, error) {
 	// Every step below sees the merged records, as Sources does.
-	var fallback []report.Fallback
-	var fallbackProblems []report.Unsupported
+	var fallback []Fallback
+	var fallbackProblems []Unsupported
 	var merge curatedMerge
 	in.MC, in.MCPacks, fallback, fallbackProblems = withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
 	in.MC, in.MCPacks, merge = withCurated(in.MC, in.MCPacks, in.Curated.Records)
@@ -143,7 +142,7 @@ func Build(in Inputs) (Result, error) {
 		Curated:    merge.added,
 		Superseded: merge.superseded,
 		ImageOnly:  merge.imageOnly,
-		Coverage:   []report.Coverage{frenchCoverage(packs)},
+		Coverage:   []Coverage{frenchCoverage(packs)},
 	}, nil
 }
 
@@ -399,7 +398,7 @@ func checkMainScheme(set pack.Set, mainScheme bool, mainSchemeCards map[string]b
 // setup reads them from. A hero set puts them on its player's set-aside pile:
 // they may belong to another set, as Iceman's Frostbite cards do, but must
 // exist in the catalog. An encounter set that setup adds to the encounter deck
-// (modular, standard, expert or main scheme) puts them on the encounter
+// (modular, standard, expert or main scheme) puts them on the scenario's
 // set-aside pile instead, as Dreadpool does for Crisis of Infinite Deadpools:
 // they must belong to the set, whose other cards join the encounter deck.
 func checkSetAside(set pack.Set, setAside []string, cardCodes map[string]bool) error {
@@ -520,12 +519,12 @@ func checkStartingCards(set pack.Set, what string, refs []pack.FaceRef, faceCoun
 func checkHeroes(
 	heroes map[string][]pack.Hero,
 	cardCodes map[string]bool,
-) (checked map[string][]pack.Hero, problems []report.Unsupported) {
+) (checked map[string][]pack.Hero, problems []Unsupported) {
 	checked = make(map[string][]pack.Hero, len(heroes))
 	for packCode, packHeroes := range heroes {
 		for _, hero := range packHeroes {
 			if !cardCodes[hero.Identity] {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   hero.Identity,
 					Name:   hero.Set,
 					Pack:   packCode,
@@ -534,7 +533,7 @@ func checkHeroes(
 				continue
 			}
 			if hero.Obligation != "" && !cardCodes[hero.Obligation] {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   hero.Obligation,
 					Name:   hero.Set,
 					Pack:   packCode,
@@ -545,7 +544,7 @@ func checkHeroes(
 			checked[packCode] = append(checked[packCode], hero)
 		}
 	}
-	slices.SortFunc(problems, func(a, b report.Unsupported) int { return cmp.Compare(a.Code, b.Code) })
+	slices.SortFunc(problems, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
 	return checked, problems
 }
 
@@ -555,7 +554,7 @@ func dropInvalidFaceRefs(
 	scenarios map[string][]pack.Scenario,
 	refs []pack.ScenarioRef,
 	faceCounts map[string]int,
-) (valid map[string][]pack.Scenario, updatedRefs []pack.ScenarioRef, problems []report.Unsupported) {
+) (valid map[string][]pack.Scenario, updatedRefs []pack.ScenarioRef, problems []Unsupported) {
 	valid = make(map[string][]pack.Scenario, len(scenarios))
 	for packCode, packScenarios := range scenarios {
 		for _, scenario := range packScenarios {
@@ -565,7 +564,7 @@ func dropInvalidFaceRefs(
 				continue
 			}
 			for _, ref := range bad {
-				problems = append(problems, report.Unsupported{
+				problems = append(problems, Unsupported{
 					Code:   ref.Card,
 					Name:   scenario.Name,
 					Pack:   packCode,

@@ -20,6 +20,8 @@ type: project
   cards). Cerebro links to its GitHub repository
   (`https://github.com/UnicornSnuggler/Cerebro`); OCTGN shows without a
   link.
+- The credits name the card data sources only: the people behind the
+  hand-picked scans of `packs/curated/` get no credit on the page.
 - The page lists no tech stack: no languages, frameworks, libraries or
   fonts.
 - External links open in a new tab (`target="_blank"`,

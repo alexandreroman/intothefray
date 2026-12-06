@@ -19,7 +19,6 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/alexandreroman/intothefray/internal/config"
-	"github.com/alexandreroman/intothefray/internal/decks"
 	"github.com/alexandreroman/intothefray/internal/store"
 	"github.com/alexandreroman/intothefray/internal/store/storetest"
 	"github.com/alexandreroman/intothefray/internal/version"
@@ -54,7 +53,8 @@ func newTestServerWith(t *testing.T, configure func(*Server)) (*httptest.Server,
 }
 
 // newServer builds a Server backed by a fresh miniredis and the real card
-// catalog. Its deck importer points nowhere: tests that load decks replace it.
+// catalog. Its deck importer serves the Black Panther deck as decklist 1 (see
+// stubMarvelcdb): tests that need another deck replace it.
 func newServer(t *testing.T) (*Server, *miniredis.Miniredis) {
 	t.Helper()
 
@@ -66,23 +66,23 @@ func newServer(t *testing.T) (*Server, *miniredis.Miniredis) {
 // servers may share to act as instances of one deployment.
 func newServerOn(t *testing.T, mr *miniredis.Miniredis) *Server {
 	t.Helper()
-	return newServerWithConfig(t, mr, config.Config{AllowedOrigins: []string{allowedOrigin}, GameTTL: time.Hour})
+	return newServerWithOrigins(t, mr, []string{allowedOrigin})
 }
 
-// newServerWithConfig builds a Server like newServerOn, with cfg.
-func newServerWithConfig(t *testing.T, mr *miniredis.Miniredis, cfg config.Config) *Server {
+// newServerWithOrigins builds a Server like newServerOn, which allows origins.
+func newServerWithOrigins(t *testing.T, mr *miniredis.Miniredis, origins []string) *Server {
 	t.Helper()
 
 	cat := packstest.Catalog(t)
 	rdb := storetest.Client(t, mr)
 
 	return New(Deps{
-		Config:  cfg,
-		Store:   store.New(rdb, cfg.GameTTL),
-		Catalog: cat,
-		Decks:   &decks.Importer{BaseURL: "http://127.0.0.1:0"},
-		Now:     time.Now,
-		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
+		AllowedOrigins: origins,
+		Store:          store.New(rdb, time.Hour),
+		Catalog:        cat,
+		Decks:          stubMarvelcdb(t, blackPantherDeck),
+		Now:            time.Now,
+		Logger:         slog.New(slog.DiscardHandler),
 	})
 }
 
@@ -111,6 +111,20 @@ func send(t *testing.T, req *http.Request) reply {
 		t.Fatal(err)
 	}
 	return reply{status: resp.StatusCode, header: resp.Header, body: body}
+}
+
+// get sends a GET request for target with the given request headers.
+func get(t *testing.T, target string, header map[string]string) reply {
+	t.Helper()
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, target, http.NoBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range header {
+		req.Header.Set(name, value)
+	}
+	return send(t, req)
 }
 
 func postGame(t *testing.T, ts *httptest.Server, origin, body string) reply {
@@ -291,8 +305,7 @@ func TestOriginChecks(t *testing.T) {
 func newSameOriginServer(t *testing.T) *httptest.Server {
 	t.Helper()
 
-	cfg := config.Config{GameTTL: time.Hour}
-	ts := httptest.NewServer(newServerWithConfig(t, miniredis.RunT(t), cfg).Handler())
+	ts := httptest.NewServer(newServerWithOrigins(t, miniredis.RunT(t), nil).Handler())
 	t.Cleanup(ts.Close)
 	return ts
 }
@@ -345,7 +358,7 @@ func TestCORSAndWebSocketAgree(t *testing.T) {
 	if err != nil {
 		t.Fatalf("config.Load: %v", err)
 	}
-	ts := httptest.NewServer(newServerWithConfig(t, miniredis.RunT(t), cfg).Handler())
+	ts := httptest.NewServer(newServerWithOrigins(t, miniredis.RunT(t), cfg.AllowedOrigins).Handler())
 	t.Cleanup(ts.Close)
 
 	tests := []struct {
@@ -483,11 +496,7 @@ func TestUnknownGameWSChecksOrigin(t *testing.T) {
 func TestHealthz(t *testing.T) {
 	ts, _ := newTestServer(t)
 
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/healthz", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp := send(t, req)
+	resp := get(t, ts.URL+"/healthz", nil)
 
 	if resp.status != http.StatusOK || string(resp.body) != "ok" {
 		t.Errorf("got %d %q, want 200 \"ok\"", resp.status, resp.body)
@@ -497,12 +506,7 @@ func TestHealthz(t *testing.T) {
 func TestVersion(t *testing.T) {
 	ts, _ := newTestServer(t)
 
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/api/version", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	req.Header.Set("Origin", allowedOrigin)
-	resp := send(t, req)
+	resp := get(t, ts.URL+"/api/version", map[string]string{"Origin": allowedOrigin})
 
 	if resp.status != http.StatusOK {
 		t.Fatalf("status = %d, want %d", resp.status, http.StatusOK)

@@ -2,29 +2,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import { tick } from 'svelte';
 import SidePanel from './SidePanel.svelte';
 import { interaction } from './interaction.svelte';
-import type { LogView } from '../lib/types';
-
-/** An RFC 3339 time that reads hh:mm in the local time zone. */
-function at(hours: number, minutes: number): string {
-  return new Date(2026, 9, 18, hours, minutes).toISOString();
-}
-
-function line(extra: Partial<LogView>): LogView {
-  return { who: 'Alex', color: 0, text: '', at: at(14, 5), ...extra };
-}
-
-const LOG: LogView[] = [
-  line({ text: 'started the game (Rhino, Bomb Scare)', at: at(14, 1) }),
-  line({ who: 'Sam', color: 1, text: 'drew 1 card', at: at(14, 2), undone: true }),
-  line({ who: 'Sam', color: 1, text: 'undid “drew 1 card”', at: at(14, 3) }),
-];
+import { at, historyLines, line, LOG } from './history.testing';
 
 /** The callbacks and ids the panel takes, which these tests do not look at. */
 const PANEL = { onundo: () => {}, ontoggle: () => {}, controls: 'history-panel' };
-
-function historyLines(): HTMLElement[] {
-  return within(screen.getByRole('list', { name: 'History' })).getAllByRole('listitem');
-}
 
 afterEach(() => {
   interaction.highlighted = new Set();

@@ -28,10 +28,36 @@
 // and the slot it left closed up.
 
 import type { Point } from '../lib/types';
-import { DOCK_SCALE, type Placement } from './dockPiles';
 import { ceilTo, floorTo, GRID, snapTo } from './grid';
-import { PORTRAIT_CARD, SLOT_GAP, visualBox } from './layout';
+import { CARD_SLOT, PORTRAIT_CARD, SLOT_GAP, visualBox } from './layout';
 import { ROW_LABEL_ROOM, rowHeight, rowOf, rowTop } from './rows';
+
+/** How much smaller dock mode draws the table: its cards, piles, owner frames and the room between them. */
+export const DOCK_SCALE = 0.6;
+
+/**
+ * How far apart the table's dots lie in dock mode, in table units: four times the 10-unit GRID
+ * (grid.ts), so that the dots stay apart on the smaller table. Drops do not snap to it: a drop
+ * on a row is an insertion among its cards (insertAt).
+ */
+export const DOCK_DOT_PITCH = 40;
+
+/** A box on the table, in table units. */
+export interface Placement {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * A table card's or pile's box as dock mode draws it, from its own top-left corner: its size scaled.
+ * The projection places that corner; only the drawing changes, the positions the server holds stay
+ * as they are.
+ */
+export function dockCardBox<T extends { w: number; h: number }>(box: T): T {
+  return { ...box, w: box.w * DOCK_SCALE, h: box.h * DOCK_SCALE };
+}
 
 /** The room above a row's lines for its owner names, in drawn units. */
 const DOCK_NAME_ROOM = 12;
@@ -84,9 +110,6 @@ export interface DockLayoutInput {
   seatRows?: readonly number[];
   /** The width a row wraps at, in drawn units. */
   wrapWidth: number;
-  rowGap?: number;
-  lineGap?: number;
-  nameRoom?: number;
   /**
    * The drawn width of each frame's owner line, by frame id, from the frame's left edge; a frame
    * without one has a line no wider than itself.
@@ -459,7 +482,7 @@ interface Grid {
 
 function gridOf(splits: readonly Split[], scale: number): Grid {
   const lefts = splits.flatMap(({ fixed }) => fixed.map((item) => visualBox(item).left));
-  const pitch = (PORTRAIT_CARD.w + SLOT_GAP) * scale;
+  const pitch = CARD_SLOT * scale;
   return {
     origin: lefts.length > 0 ? Math.min(...lefts) * scale : 0,
     pitch,
@@ -634,9 +657,6 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
     throw new Error('dockLayout needs at least one row to show');
   }
   const scale = DOCK_SCALE;
-  const nameRoom = input.nameRoom ?? DOCK_NAME_ROOM;
-  const lineGap = input.lineGap ?? DOCK_LINE_GAP;
-  const rowGap = input.rowGap ?? DOCK_ROW_GAP;
   const lineWidths = input.lineWidths ?? new Map<string, number>();
   const lineRises = input.lineRises ?? new Map<string, number>();
   const gap = SLOT_GAP * scale;
@@ -734,13 +754,13 @@ export function dockLayout(input: DockLayoutInput): DockLayout {
       0,
       ...split.fixedGroups.map((group) => lineRises.get(group.root.id) ?? 0),
     );
-    let lineTop = top + nameRoom + rise;
+    let lineTop = top + DOCK_NAME_ROOM + rise;
     for (let i = 0; i < heights.length; i++) {
       const height = heights[i] ?? 0;
       row.lines.push({ top: lineTop, height, inset: insets[i] ?? 0 });
-      lineTop += height + lineGap;
+      lineTop += height + DOCK_LINE_GAP;
     }
-    row.height = lineTop + rowGap - top;
+    row.height = lineTop + DOCK_ROW_GAP - top;
     rows.set(rowNumber, row);
     top += row.height;
 

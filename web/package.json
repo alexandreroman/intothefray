@@ -12,7 +12,6 @@
     "watch": "vite build --watch",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write .",
     "test": "vitest run",
     "bench": "BENCH=1 vitest run src/table/Table.render.test.ts"
   },

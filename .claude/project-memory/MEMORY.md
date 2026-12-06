@@ -26,7 +26,7 @@
 - [Tech stack choices](references/project_tech_stack.md) — Go + Redis backend, Svelte SPA on GitHub Pages, path routes (/g/?id=), why
 - [Product constraints](references/project_constraints.md) — anti-cheat, images on img.intothefray.xyz, 24 h expiry, pack scope, accepted limits
 - [Card image CDN](references/project_image_cdn.md) — img.intothefray.xyz is the only image origin; filled by intothefray-img `make publish`; AVIF
-- [Card data sources](references/reference_card_sources.md) — marvelcdb primary, mc4db fallback, hand-written records; curated image URLs; sources.json
+- [Card data sources](references/reference_card_sources.md) — marvelcdb primary, mc4db fallback, hand-written records; image overrides; sources.json
 - [Automated setup scope](references/project_setup_scope.md) — scheme on 1A, environments and printed side schemes placed, no threat
 - [Replayable board state](references/project_replayable_state.md) — seed at start, full action history, snapshots every 10 actions
 - [Moving card stacks](references/project_stack_moves.md) — chain down-right, first card centred on a scheme unless hidden there; deck tops join
@@ -34,7 +34,7 @@
 - [Caddy as the local web server](references/project_caddy_entry_point.md) — Caddy serves web/dist from disk, single local entry point
 - [mise pins the frontend toolchain](references/project_mise_versions.md) — root mise.toml pins node/pnpm; package.json engines is a floor
 - [Random player name](references/project_player_name.md) — no name prompt; random "Adjective Noun" name in itf-name; 16 chars, no emoji
-- [Standard and Expert set setup](references/project_set_setup.md) — Setup-keyword cards in play via sets.json; Dreadpool set aside; unlisted sets
+- [Standard and Expert set setup](references/project_set_setup.md) — Setup-keyword cards in play via sets.json; Dreadpool aside; unlisted sets
 - [Cards excluded from a set](references/project_set_exclude.md) — sets.json `exclude` drops a source's misfiled card (Shang-Chi 10098)
 - [Villains from another set](references/project_set_villains.md) — sets.json `villains`, `imageCard`: Marauders images for NeXt Evolution
 - [Hero side decks](references/project_hero_side_decks.md) — own set only; Invocation "own", Sense "bottom", others "none"; set-aside, in-play cards
@@ -60,11 +60,11 @@
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
 - [Shadowland scenarios](references/project_shadowland_scenarios.md) — hand-written records; Dark Protégé pick manual; trap deck; English only
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
-- [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per difficulty; Stage 3 deck; no obligations
+- [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per level; Stage 3 deck; no obligations
 - [The Hood scenario](references/project_the_hood_scenario.md) — insert ranks 1–7 preselected; each modular set in its own set-aside pile and chip
 - [Encounter cards in a player's cards](references/project_encounter_cards_in_player_cards.md) — deck, hand, discard hold encounter cards
 - [Scenario out-of-play areas](references/project_scenario_areas.md) — curated `areas` (The Collection): public pile, star chip before victory
-- [Campaign player card backs](references/project_campaign_card_backs.md) — faction campaign + player card type gets the player back
+- [Campaign player cards have the player back](references/project_campaign_card_backs.md) — faction campaign + player card type gets the player back
 - [Rise of Red Skull scenarios](references/project_red_skull_scenarios.md) — five villains curated; weapons and side-scheme decks; searches manual
 - [Scenario decks and several villains](references/project_scenario_decks.md) — deck cards out of the classic deck; several villains
 - [Discard destinations](references/project_discard_destinations.md) — owner's discard by default; "own", "bottom", "none"; side decks own set only
@@ -88,13 +88,13 @@
 - [Hand card sizes](references/project_hand_sizes.md) — raised: 80 % of the preview (tablet 65 %); boxes alike, ≤ 160 px, 3 rows if tall; resting 82 %
 - [Scrolling lists fade at their edges](references/project_scroll_fade.md) — card boxes, Add a set menu, What's new: scrollFade
 - [Lobby layout](references/project_lobby_layout.md) — one column: Players (seat per deck, 32px .btn-icon tools), Scenario, Start
-- [Add a set menu groups by pack](references/project_modular_menu.md) — sets under sticky pack names; ★ in their pack; name filter field
+- [Add a set menu groups modular sets by pack](references/project_modular_menu.md) — sticky pack names; ★ in their pack; name filter
 - [Close is the main button of a card box](references/project_card_box_close.md) — Close is primary in every card box footer; other buttons secondary
 - [Face-down cards](references/project_face_down_cards.md) — Flip toggles single-faced cards, turns stage cards over; hidden-deck Play lands face up
 - [Revealed card is its deck's top card](references/project_deck_reveal.md) — encounter, scenario, own hidden decks reveal; top card; drags landscape
 - [No compatibility for games in progress](references/feedback_no_live_game_compat.md) — action changes ignore stored histories; simplest design
 - [Memory notes carry no dates](references/feedback_timeless_memory.md) — timeless notes: decisions and reasons, no dates
-- [Immutable views](references/project_view_immutable.md) — raw view, reused card objects, byId; one CardView redraw per moved card
+- [Views are immutable and share unchanged cards](references/project_view_immutable.md) — raw view, reused objects, byId; one CardView redraw per card
 - [Cards are cheap to paint](references/project_card_paint_cost.md) — shades not filters, moves on transforms, reads before writes, CSS zoom
 - [Text scales with CSS zoom on iOS](references/project_ios_zoom_text.md) — html text-size-adjust: none, else iOS Safari keeps text unzoomed
 - [About screen](references/project_about_screen.md) — /about: Apache-2.0, card data credits, fan disclaimer; no tech stack
@@ -102,10 +102,10 @@
 - [Notes cite no local specs or plans](references/feedback_no_docs_references.md) — never point to docs/ specs or plans; state the decision
 - [README home page screenshot](references/project_readme_screenshot.md) — refresh .github/images/home.webp when the home page changes; recipe
 - [On-screen keyboard keeps the UI in sight](references/project_touch_keyboard.md) — visibleArea: dialogs and menus; 16 px fields; no focus on touch
-- [Search fields offer no autocomplete](references/project_search_fields.md) — filters: autocomplete=off, spellcheck=false, no autosave; one matcher
+- [Search fields offer no autocomplete or autosave](references/project_search_fields.md) — autocomplete=off, spellcheck=false; one matcher
 - [What's new](references/project_whats_new.md) — Home dialog, unread dot + one-time banner; hand-written player-facing entries; no count
 - [Share previews and SEO](references/project_share_previews.md) — build-written meta; invite /g/?id=<id> is a real page; og images; sitemap: home
-- [Table press releases focus](references/project_press_releases_focus.md) — press blurs a button; pointerBlur on chrome; (hover: hover); a finger rests nowhere
+- [A table press releases a control's focus](references/project_press_releases_focus.md) — press blurs a button; pointerBlur on chrome; (hover: hover)
 - [Games in progress counter](references/project_games_in_progress.md) — game:<id>:info keys; /api/stats counts and lists live games; Home capsule
 - [The page is frozen under a dialog](references/project_dialog_scroll_lock.md) — openModal() (dialogs, modal sheets) locks html scroll; offset kept
 - [Pile counts step aside during animations](references/project_pile_count_hush.md) — badge fades out while a pile animates; back with final count

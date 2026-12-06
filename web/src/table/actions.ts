@@ -14,6 +14,7 @@ import {
   asideId,
   deckId,
   discardId,
+  heroNoun,
   isScenarioDeckId,
   isSideDeckId,
   modularAsideSet,
@@ -22,7 +23,6 @@ import {
   PILE_ENCOUNTER_DISCARD,
   PILE_SCENARIO_ASIDE,
   PILE_VICTORY,
-  seatHero,
   seatPlayer,
 } from './seats';
 import { groupUnits } from './selection';
@@ -111,7 +111,8 @@ export interface ActionItem {
  * them. Several actions share a key, each on its own kind of element: W draws a
  * revealed card or from a deck, X discards a card, a hand card or a deck's
  * top card, H takes a card or an own discard pile's top card to the hand, and
- * with Shift, Draw X and Discard X.
+ * with Shift, Draw X and Discard X. Undo and Next deck act wherever the
+ * pointer is, and have no menu entry.
  */
 export const KEYS = {
   exhaust: 'E',
@@ -127,6 +128,8 @@ export const KEYS = {
   search: 'K',
   shuffle: 'U',
   play: 'P',
+  undo: 'Z',
+  nextDeck: 'Q',
 } as const;
 
 // Groups of a card in play, in menu order: Exhaust (none on a villain or a
@@ -462,13 +465,16 @@ function drawRevealedItem(card: CardView): ActionItem {
   };
 }
 
-/** Whether a card of this type never exhausts in the game: the villain and the schemes. */
+/**
+ * Whether a card of this type never exhausts in the game: the villain, a leader (a villain the
+ * players face, as pack.Card.IsVillain has it) and the schemes.
+ */
 function neverExhausts(type: string): boolean {
-  return type === 'villain' || SCHEME_TYPES.includes(type);
+  return type === 'villain' || type === 'leader' || SCHEME_TYPES.includes(type);
 }
 
 /**
- * Whether the card offers Exhaust (or Ready): a villain or a scheme does not, unless it is
+ * Whether the card offers Exhaust (or Ready): a villain, a leader or a scheme does not, unless it is
  * somehow exhausted already, so that it can always be readied. A card whose face the viewer
  * does not know (face down, or not in the catalog yet) keeps it.
  */
@@ -715,7 +721,7 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
  * The Move to submenu of a card or a group. The viewer's cards go to the hand of their own deck
  * (the server picks it), an encounter card only off the viewer's deck it is revealed on
  * (handSeatOf). A deck shows when every unit may return to its home deck (homeDeckFor), named
- * "decks" when those differ. Encounter cards also go into the viewer's own decks and onto their
+ * as homeDeckNames has it. Encounter cards also go into the viewer's own decks and onto their
  * discard piles (playerPileItems). Only a single card shuffles into a deck: the server refuses to
  * shuffle a group (resolveGroup).
  */
@@ -741,10 +747,9 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     .filter((home) => home !== undefined);
   const [first] = homes;
   if (first && homes.length === units.length) {
-    const name = homes.every((home) => home.id === first.id) ? deckName(first) : 'decks';
-    const encounter = units.every((unit) => unit.owner === -1) && !first.label;
-    const shuffleName = encounter ? 'encounter deck' : name;
-    menu.push(...deckItems(units, { name, shuffleName, bottomKey: KEYS.bottom }));
+    menu.push(
+      ...deckItems(units, { ...homeDeckNames(units, homes, first), bottomKey: KEYS.bottom }),
+    );
   }
 
   // The scenario's own areas come first and take any card, as the victory display does:
@@ -780,6 +785,24 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     (section) => section.length > 0,
   );
   return sections.flatMap((section, index) => (index === 0 ? section : [SEPARATOR, ...section]));
+}
+
+/**
+ * How the Move to entries name the units' home decks: the deck they share, "decks" when those
+ * differ, and "its deck" for a single card whose home the viewer cannot know (hidesHome): the
+ * entries send no pile, and the server puts it into its real home.
+ */
+function homeDeckNames(
+  units: readonly CardView[],
+  homes: readonly PileView[],
+  first: PileView,
+): Pick<DeckEntries, 'name' | 'shuffleName'> {
+  if (units.some(hidesHome)) {
+    return { name: units.length === 1 ? 'its deck' : 'decks' };
+  }
+  const name = homes.every((home) => home.id === first.id) ? deckName(first) : 'decks';
+  const encounter = units.every((unit) => unit.owner === -1) && !first.label;
+  return { name, shuffleName: encounter ? 'encounter deck' : name };
 }
 
 /**
@@ -876,14 +899,12 @@ function deckItems(
  * decks, "your Iron Man deck".
  */
 export function yourDeckName(view: View, seat: number): string {
-  const hero = seatHero(view, seat);
-  return hero ? `your ${hero} deck` : 'your deck';
+  return `your ${heroNoun(view, seat, 'deck')}`;
 }
 
 /** How one of the viewer's own discard piles reads: "Your discard pile", "Your Iron Man discard pile". */
 export function yourDiscardLabel(view: View, seat: number): string {
-  const hero = seatHero(view, seat);
-  return hero ? `Your ${hero} discard pile` : 'Your discard pile';
+  return `Your ${heroNoun(view, seat, 'discard pile')}`;
 }
 
 /**
@@ -935,6 +956,16 @@ export function homeDeckOf(card: CardView): string {
 }
 
 /**
+ * Whether the viewer cannot know the deck the card goes back to: a face-down card of nobody's
+ * whose view leaves out its home, as the server does for a scenario deck's card (an Experimental
+ * Weapon dealt face down), lest it tell that card from an encounter card. homeDeckOf takes it for
+ * the encounter deck.
+ */
+function hidesHome(card: CardView): boolean {
+  return card.faceDown === true && card.owner === -1 && card.home === undefined;
+}
+
+/**
  * Whether the card is an encounter card a player's deck and discard pile take (Mysterio): owned by
  * nobody and shown by no stage, as checkTakes has it on the server.
  */
@@ -983,7 +1014,7 @@ function mayPutInDeck(card: CardView, seats: readonly number[]): boolean {
  * The home deck (homeDeckOf) the viewer may return the card to (mayPutInDeck).
  * Undefined when the card is another player's, or the table lacks that deck.
  */
-function homeDeckFor(
+export function homeDeckFor(
   card: CardView,
   seats: readonly number[],
   piles: readonly PileView[],
@@ -998,13 +1029,18 @@ function homeDeckFor(
 /** The kinds of pile a card can be put into: on top, at the bottom or shuffled in. */
 const DECK_KINDS: readonly PileKind[] = ['deck', 'sideDeck', 'encounter', 'scenarioDeck'];
 
+/** Whether the pile is a deck (DECK_KINDS): the boxes search it with a choice to shuffle on closing. */
+export function isDeck(pile: PileView): boolean {
+  return DECK_KINDS.includes(pile.kind);
+}
+
 /**
  * Whether the deck takes the card, as checkTakes has it on the server: a deck of the card's owner,
  * a side deck only a card of its own (`sideDeck`), and a player's deck (not a side deck) an
  * encounter card too (isEncounterCard).
  */
 function deckTakes(deck: PileView, card: CardView): boolean {
-  if (!DECK_KINDS.includes(deck.kind)) {
+  if (!isDeck(deck)) {
     return false;
   }
   if (deck.owner !== card.owner) {
@@ -1204,12 +1240,13 @@ export function handActions(
 function pileActions(pile: PileView, context: Context): ActionItem[] | { text: string } {
   // Shared piles have no owner (-1).
   const own = pile.owner === -1 || context.seats.includes(pile.owner);
+  // A deck and a side deck are private to their owner.
+  if (!own && (pile.kind === 'deck' || pile.kind === 'sideDeck')) {
+    const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
+    return { text: `Belongs to ${name}: only they can use it.` };
+  }
   switch (pile.kind) {
     case 'deck':
-      if (!own) {
-        const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
-        return { text: `Belongs to ${name}: only they can use it.` };
-      }
       return [
         drawOneItem(),
         drawCountItem(pile, context.table),
@@ -1222,11 +1259,6 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
         shuffleItem(pile),
       ];
     case 'sideDeck': {
-      // Private to its owner, like a deck.
-      if (!own) {
-        const name = seatPlayer(context.view, pile.owner)?.name ?? 'another player';
-        return { text: `Belongs to ${name}: only they can use it.` };
-      }
       const pileName = `your ${sideLabel(pile)} deck`;
       const items = [drawOneItem(pile), drawCountItem(pile, context.table)];
       // A side deck showing its top card has nothing to reveal.

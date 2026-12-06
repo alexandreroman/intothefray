@@ -25,7 +25,7 @@
   import { localizedFace, localizedName } from '../lib/localize';
   import { playerColorVar } from '../lib/playerColor';
   import { getPref, setPref } from '../lib/prefs';
-  import type { Rect } from '../lib/rect';
+  import { intersect, type Rect } from '../lib/rect';
   import { pointerBlur } from '../lib/releaseFocus';
   import {
     NARROW_SCREEN_QUERY,
@@ -91,7 +91,7 @@
     type DockPreview,
   } from './dockLayout';
   import { setDockMode } from './dockMode';
-  import { DRAG_THRESHOLD, intersect, sourceOf, takesHandDrop } from './drag';
+  import { DRAG_THRESHOLD, sourceOf, takesHandDrop } from './drag';
   import Flights from './Flights.svelte';
   import { backCaption, isHidden, pileBack } from './face';
   import { titleParts } from './gameTitle';
@@ -104,6 +104,7 @@
   import { handleKey } from './keys';
   import KeysSheet from './KeysSheet.svelte';
   import {
+    CARD_SLOT,
     contentWidth,
     fanOffsets,
     filledHandCard,
@@ -118,8 +119,6 @@
     chipsByFrame,
     ownerFrames,
     type OwnerFrame,
-    PORTRAIT_CARD,
-    SLOT_GAP,
     raisedHandCard,
     restingFanWidth,
     restingStrip,
@@ -147,14 +146,15 @@
     areaOf,
     creditedSeat,
     creditedSeatAmong,
+    heroNoun,
     ownerLook,
     ownSeats,
     seatColor,
     seatDeck,
     seatFullLabel,
-    seatHero,
     seatOf,
     seatPlayer,
+    stepSeat,
   } from './seats';
   import { tableCard, tablePile } from './screen';
   import { cardsInBand, dragUnits, isFree } from './selection';
@@ -439,8 +439,8 @@
 
   /** "Your hand", or, beside another one, "Your Spider-Man hand". */
   function handLabel(seat: number): string {
-    const hero = handSeats.length > 1 ? seatHero(view, seat) : '';
-    return hero ? `Your ${hero} hand` : 'Your hand';
+    const noun = handSeats.length > 1 ? heroNoun(view, seat, 'hand') : 'hand';
+    return `Your ${noun}`;
   }
 
   // The hero selector at the bottom left (HeroPicker): in "Villain + player", every seat, its entry
@@ -481,16 +481,10 @@
   /** Picks the previous or next hero (Shift + ← / →): in the hero selector, else among own decks. */
   function stepHero(step: -1 | 1): void {
     if (focused && shownSeat !== null) {
-      stepAmong(seats, shownSeat, step);
+      selectSeat(stepSeat(seats, shownSeat, step));
     } else if (selected !== null) {
-      stepAmong(own, selected, step);
+      selectSeat(stepSeat(own, selected, step));
     }
-  }
-
-  /** Selects the seat `step` choices after the current one, round the choices. */
-  function stepAmong(choices: readonly number[], current: number, step: number): void {
-    const index = choices.indexOf(current);
-    selectSeat(choices[(index + step + choices.length) % choices.length] ?? current);
   }
 
   // Out-of-play piles are not drawn: the chips on their owner's frame open them.
@@ -845,9 +839,8 @@
   // The zoom that fits the content's width into the scroller, as they are now.
   // On a narrow screen (PHONE_QUERY) the content keeps an empty card slot at its right, which the
   // fit brings into view and the surface keeps, so that a card can be dropped past the last one.
-  const NARROW_FREE_SLOT = PORTRAIT_CARD.w + SLOT_GAP;
   const fittedWidth = $derived(
-    contentWidth(tableCards, tablePiles, sizeOf) + (phone.current ? NARROW_FREE_SLOT : 0),
+    contentWidth(tableCards, tablePiles, sizeOf) + (phone.current ? CARD_SLOT : 0),
   );
   const widthFit = $derived(
     fitZoom(fittedWidth, scrollerWidth - 2 * SCROLL_PADDING - SCROLLBAR_ROOM, zoomMin),
@@ -2481,7 +2474,7 @@
       showKeys: showKeySheet,
       selectNextDeck: () => {
         if (selected !== null) {
-          stepAmong(own, selected, 1);
+          selectSeat(stepSeat(own, selected, 1));
         }
       },
       canStepHero,
@@ -2890,7 +2883,7 @@
     <Dock
       hand={dockCards}
       seat={selected ?? undefined}
-      avatar={dockDeck?.heroImage ? [dockDeck.heroImage] : null}
+      avatar={dockDeck?.heroImage}
       heroName={dockDeck?.heroName ?? ''}
       color={dockColor}
       canUndo={view.canUndo ?? false}
@@ -3279,7 +3272,7 @@
 
   /*
     Whatever lies under the pointer while something is dragged, the pointer holds it. Important:
-    the grab and pointer cursors of the cards and piles are set by their own components.
+    the pointer cursor of the cards and piles is set by their own components, their grab cursor by tokens.css.
   */
   .app.dragging,
   .app.dragging :global(*) {

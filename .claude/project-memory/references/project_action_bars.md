@@ -38,11 +38,11 @@ type: project
   inspector passes `TouchOptions` (`sizeOf`) to `actionsFor`, which adds
   it; the mouse menu and the keys call `actionsFor` without them. Never
   for spectators. See [[project_stack_moves]].
-- A villain, a main scheme, a side scheme and a player side scheme never
-  offer Exhaust (menu, E key, inspector): their default is Flip when they
-  have one, else "Change card…". One already exhausted still offers
-  Ready. A card whose face is unknown (face down, not in the catalog)
-  keeps Exhaust (`canExhaust` in actions.ts).
+- A villain, a leader, a main scheme, a side scheme and a player side scheme
+  never offer Exhaust (menu, E key, inspector): their default is Flip when they
+  have one, else "Change card…". One already exhausted still offers Ready. A
+  card whose face is unknown (face down, not in the catalog) keeps Exhaust
+  (`canExhaust` in actions.ts).
 - Pile entries: own deck Draw 1 (W), Draw X (⇧W), Reveal (R) │ Top X
   (L), Search (K) │ Discard 1 (X or ⌫), Discard X (⇧X), Set aside X │
   Shuffle (U); encounter deck Reveal (R) │ Top X, Search │ Discard 1,
@@ -52,10 +52,10 @@ type: project
   the viewer may use it. Take top
   card to hand is the own discard pile's default, as Draw 1 is the own
   deck's; it sends `toHand` for the top card, which goes to its owner's
-  hand, and is refused (greyed with its reason, left out of the
-  inspector) for an encounter card or another player's card, as the
-  engine refuses them. In a pile's box a tile offers "Take to hand" on a
-  discard pile, "Draw" on a deck. Shuffle is always
+  hand (an encounter card to the pile owner's hand), and is refused
+  (greyed with its reason, left out of the inspector) for another
+  player's card, as the engine refuses it. In a pile's box a tile offers
+  "Take to hand" on a discard pile, "Draw" on a deck. Shuffle is always
   its own last group (`GROUP_SHUFFLE`). Dragging the top of
   an own deck (or the encounter deck) onto its discard pile discards it,
   as Discard 1 does. A deck's top card dropped right over its own deck

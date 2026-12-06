@@ -12,16 +12,20 @@ type: project
   (`Action.Renames`; `renamedOnTheWay`, `hiddenByCovering` in
   internal/game) when it goes onto a deck, unless it lands as the shown
   top card of a face-up side deck, and when it goes into a hand out of a
-  hand or face down off the table. So do the tucked cards that drop under
-  a deck, those under a covered revealed card included, and a revealed
-  card covered by a card put on top (see [[project_deck_reveal]]). The
-  new ids of one action or group are distinct. A card in a hand or a pile
-  carries no table position (x, y and z are 0, `resetCard` in
-  internal/game), so its last spot cannot follow it out of sight.
-- Card images, card backs and theme images are stored in a Cloudflare R2
-  bucket and served by `https://img.intothefray.xyz`, the only image host
-  the browser loads from (see [[project_image_cdn]]). The user accepts that
-  this redistributes FFG/Marvel scans publicly.
+  hand or face down off the table, and when an encounter card is played
+  face down out of a hand or a revealed card is turned face down. So do
+  the tucked cards that drop under a deck, those under a covered revealed
+  card included, and a revealed card covered by a card put on top (see
+  [[project_deck_reveal]]). The new ids of one action or group are
+  distinct. A card in a hand or a pile carries no table position (x, y and
+  z are 0, `resetCard` in internal/game), so its last spot cannot follow
+  it out of sight.
+- Card images (faces, localized faces, backs, first player token) are
+  stored in a Cloudflare R2 bucket and served by
+  `https://img.intothefray.xyz`, the only host of card imagery (see
+  [[project_image_cdn]]); the app's own assets (icons, news thumbnails,
+  table-theme art) ship with the SPA. The user accepts that this
+  redistributes FFG/Marvel scans publicly.
 - No accounts and no long-term persistence; a game with nobody connected
   expires after 24 hours; only the host can "End game".
 - Card packs are additive data files and hold every pack's player cards;

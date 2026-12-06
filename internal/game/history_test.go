@@ -194,7 +194,7 @@ func TestFlipBackRemovesLine(t *testing.T) {
 func (f *doFixture) dealSingleFaced(t *testing.T, token string, at time.Time) string {
 	t.Helper()
 	enc := f.g.Table.Piles[PileEncounter]
-	i := slices.IndexFunc(enc.Cards, func(id string) bool { return f.g.Table.Cards[id].Faces == 1 })
+	i := slices.IndexFunc(enc.Cards, func(id string) bool { return faceCount(f.g.Table.Cards[id]) == 1 })
 	if i < 0 {
 		t.Fatal("the encounter deck has no single-faced card")
 	}
@@ -476,6 +476,20 @@ func TestLookAndSearchOpenViews(t *testing.T) {
 	}
 	if err := f.do("h", Action{Kind: ActLook, Pile: "deck:p0", N: 0}, at(5)); !errors.Is(err, ErrInvalid) {
 		t.Errorf("look at 0 cards = %v, want ErrInvalid", err)
+	}
+}
+
+// TestSearchRecordsNoCount checks that a search, which reads no count, does
+// not record the one a client sends, while a look records its own.
+func TestSearchRecordsNoCount(t *testing.T) {
+	f := newDoFixture(t)
+	f.mustDo(t, "h", Action{Kind: ActSearch, Pile: "deck:p0", N: 5}, at(1))
+	if got := f.lastEvent(t).Action.N; got != 0 {
+		t.Errorf("search recorded N = %d, want 0", got)
+	}
+	f.mustDo(t, "h", Action{Kind: ActLook, Pile: "deck:p0", N: 3}, at(2))
+	if got := f.lastEvent(t).Action.N; got != 3 {
+		t.Errorf("look recorded N = %d, want 3", got)
 	}
 }
 
@@ -1500,7 +1514,7 @@ func TestUndoRestoresVillainBeforeStageChange(t *testing.T) {
 	f.mustDo(t, "h", Action{Kind: ActToken, Card: rhino, Name: "gen", Delta: 2}, at(2))
 	f.mustDo(t, "h", Action{Kind: ActStatus, Card: rhino, Name: "tough", Delta: 1}, at(3))
 	f.mustDo(t, "h", Action{Kind: ActModifier, Card: rhino, Name: "atk", Delta: -1}, at(4))
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	stage := f.g.Table.stage(pileKeyVillain)
 	next := stage.Cards[1]
 
@@ -1537,7 +1551,7 @@ func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
 		f.mustDo(t, "h", Action{Kind: ActToken, Card: id, Name: "dmg", Delta: i + 1}, at(i))
 		f.mustDo(t, "h", Action{Kind: ActStatus, Card: id, Name: "stunned", Delta: 1}, at(i))
 	}
-	before := f.g.Table.Clone()
+	before := f.g.Table.clone()
 	stage := f.g.Table.stage("thunderball")
 	next := stage.Cards[1]
 

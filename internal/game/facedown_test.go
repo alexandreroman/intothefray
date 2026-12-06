@@ -32,7 +32,7 @@ func (f *doFixture) singleFacedInDeck(t *testing.T) string {
 	t.Helper()
 	deck := f.g.Table.Piles["deck:p0"].Cards
 	for _, id := range deck[:len(deck)-1] {
-		if f.g.Table.Cards[id].Faces == 1 {
+		if faceCount(f.g.Table.Cards[id]) == 1 {
 			return id
 		}
 	}

@@ -1099,8 +1099,9 @@
     }
   }
 
-  /* The extra class outranks the lobby's shared hint rule (.lobby :global(.hint)). */
   .modulars .hint {
+    color: var(--muted);
+    font-size: 12px;
     margin: 10px 0 0;
   }
 

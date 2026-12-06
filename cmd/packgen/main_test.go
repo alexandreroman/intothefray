@@ -21,11 +21,10 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/cdn"
 	"github.com/alexandreroman/intothefray/internal/packgen/fetch"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 func TestPrintFallback(t *testing.T) {
-	entries := []report.Fallback{
+	entries := []build.Fallback{
 		{Pack: "fne", Code: "60065"},
 		{Pack: "fne", Code: "60066"},
 		{Pack: "thor", Code: "06099"},
@@ -41,11 +40,11 @@ func TestPrintFallback(t *testing.T) {
 }
 
 func TestPrintCurated(t *testing.T) {
-	var entries []report.Fallback
+	var entries []build.Fallback
 	for i := range 93 {
-		entries = append(entries, report.Fallback{Pack: "shadowland", Code: fmt.Sprintf("65%03d", i+1)})
+		entries = append(entries, build.Fallback{Pack: "shadowland", Code: fmt.Sprintf("65%03d", i+1)})
 	}
-	entries = append(entries, report.Fallback{Pack: "zz", Code: "99001"})
+	entries = append(entries, build.Fallback{Pack: "zz", Code: "99001"})
 
 	var out strings.Builder
 	printCurated(&out, entries, []string{"65005"}, []string{"65001", "65010"})

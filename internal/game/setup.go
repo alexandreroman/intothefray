@@ -55,8 +55,9 @@ import (
 // its cards and the owner label of the first player's row, the active counter
 // in that band. A player's row is tight: under its portrait cards, 33 units
 // hold an exhausted card, turned 15° and so about 12 units lower, and the
-// owner frame, 10 units past the piles, on the 10-unit grid. The client's
-// focus view uses the same bands (web/src/table/rows.ts).
+// owner frame, 10 units past the piles, on the 10-unit grid. The client
+// draws its rows from the same bands, in both of its views
+// (web/src/table/rows.ts).
 const (
 	villainRowHeight = 440
 	rowHeight        = 220
@@ -281,7 +282,6 @@ func (b *tableBuilder) newCard(code string, owner int, home string) (*Card, pack
 	c := &Card{
 		ID:     newCardID(b.table, b.rng, nil),
 		Code:   def.Code,
-		Faces:  len(def.Faces),
 		Shapes: faceShapes(def.Faces),
 		Back:   def.Back,
 		Owner:  owner,
@@ -295,20 +295,9 @@ func (b *tableBuilder) newCard(code string, owner int, home string) (*Card, pack
 func faceShapes(faces []pack.Face) []FaceShape {
 	shapes := make([]FaceShape, len(faces))
 	for i, face := range faces {
-		shapes[i] = FaceShape{Size: face.Size, Scheme: isScheme(face.Type)}
+		shapes[i] = FaceShape{Size: face.Size, Scheme: pack.IsSchemeFace(face.Type)}
 	}
 	return shapes
-}
-
-// isScheme tells whether a face of the given type is a scheme: a main scheme,
-// a side scheme or a player side scheme.
-func isScheme(faceType string) bool {
-	switch faceType {
-	case pack.FaceTypeMainScheme, pack.FaceTypeSideScheme, pack.FaceTypePlayerSideScheme:
-		return true
-	default:
-		return false
-	}
 }
 
 // newEncounterCard creates a card of the encounter deck's owner: nobody.

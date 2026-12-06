@@ -9,7 +9,7 @@ export
 
 # Local overrides, loaded only for the development targets of DEV_TARGETS;
 # every other target reads .env only. Later assignments win.
-DEV_TARGETS := dev test check web-install web-check infra-up infra-down infra-logs
+DEV_TARGETS := dev test check web-install web-check infra-up infra-down
 ifneq (,$(filter $(DEV_TARGETS),$(MAKECMDGOALS)))
 -include .env.local
 endif
@@ -31,10 +31,6 @@ infra-up: ## Start local infrastructure services (Redis, Caddy)
 infra-down: ## Stop local infrastructure services
 	$(COMPOSE) stop $(INFRA_SERVICES)
 
-.PHONY: infra-logs
-infra-logs: ## Follow logs from infrastructure services
-	$(COMPOSE) logs -f $(INFRA_SERVICES)
-
 ##@ Stack
 
 .PHONY: app-up
@@ -44,10 +40,6 @@ app-up: web-build ## Build and start the full stack (web + server + Redis)
 .PHONY: app-down
 app-down: ## Stop and remove the full stack
 	$(COMPOSE) down
-
-.PHONY: app-logs
-app-logs: ## Follow logs from the full stack
-	$(COMPOSE) logs -f
 
 ##@ Develop
 

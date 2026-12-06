@@ -27,12 +27,13 @@ import {
 } from '../lib/types';
 import { playerColorToken } from '../lib/playerColor';
 import type { Anim, Tuck, Turn } from './animate';
-import { DOCK_SCALE } from './dockPiles';
+import { DOCK_SCALE } from './dockLayout';
 import { unknownTopId } from './drag';
 import { isHidden, pileBack, pileCaption } from './face';
 import { EXHAUST_DEGREES, isDiscardPile, PORTRAIT_CARD } from './layout';
 import { tableCard, tablePile } from './screen';
 import { seatOf } from './seats';
+import { rotateDegrees } from './untilt';
 
 /**
  * A card held up off the table: dragged, turning over, flying. It shows a little larger, and its
@@ -422,8 +423,7 @@ function hasMoved(was: Measured, now: Measured): boolean {
 
 /** What is left of a tilt still playing on a card, in degrees (its rotate property): 0 at rest. */
 function playingTilt(element: HTMLElement): number {
-  const angle = Number.parseFloat(getComputedStyle(element).rotate);
-  return Number.isFinite(angle) ? angle : 0;
+  return rotateDegrees(getComputedStyle(element).rotate);
 }
 
 /**

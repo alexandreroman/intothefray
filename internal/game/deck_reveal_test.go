@@ -660,7 +660,7 @@ func TestFlipFaceDownPutsTheRevealedCardBack(t *testing.T) {
 func TestFlipToAnotherFaceKeepsTheCardRevealed(t *testing.T) {
 	table := newTestTable()
 	c7 := table.Cards["c7"]
-	c7.OnPile, c7.Faces = PileEncounter, 2
+	c7.OnPile, c7.Shapes = PileEncounter, []FaceShape{portraitShape, portraitShape}
 
 	mustApply(t, table, Action{Kind: ActFlip, Card: "c7", Face: 1, FaceDown: new(false)})
 
@@ -675,7 +675,7 @@ func TestFlipToAnotherFaceKeepsTheCardRevealed(t *testing.T) {
 func TestPlayOfARevealedCardKeepsItsFace(t *testing.T) {
 	table := newTestTable()
 	c7 := table.Cards["c7"]
-	c7.OnPile, c7.Faces = PileEncounter, 2
+	c7.OnPile, c7.Shapes = PileEncounter, []FaceShape{portraitShape, portraitShape}
 	mustApply(t, table, Action{Kind: ActFlip, Card: "c7", Face: 1, FaceDown: new(false)})
 
 	mustApply(t, table, Action{Kind: ActPlay, Card: "c7", X: 400, Y: 200})

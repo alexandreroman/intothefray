@@ -4,7 +4,7 @@ import path from 'node:path';
 import { tick } from 'svelte';
 import Hand from './Hand.svelte';
 import handSource from './Hand.svelte?raw';
-import { hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule, hasNoTapHighlight } from '../styles/tokens.testing';
 import { interaction } from './interaction.svelte';
 import {
   fanExtent,
@@ -54,8 +54,7 @@ function handCards(): HTMLElement[] {
 
 /** The declarations of a rule of the hand's stylesheet. */
 function rule(selector: string): string {
-  const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-  return pattern.exec(handSource)?.[1] ?? '';
+  return cssRule(handSource, selector);
 }
 
 afterEach(() => {

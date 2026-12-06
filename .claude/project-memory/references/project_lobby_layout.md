@@ -46,25 +46,25 @@ type: project
   column's edge. The cross icon closes things only (the top bar's Close
   the lobby, dialogs, a set chip's remove).
 - **Scenario**, host (`ScenarioPicker.svelte`): the filter field, with no
-  visible label, in the left column of the recap's two-column grid (as wide
-  as Difficulty); then the scenarios as rows 44px tall (40px on a phone),
-  8px padding, a 40×30 art icon and the name, the icons on the pack names'
-  edge (a negative margin offsets the padding), grouped by pack in
-  release order, packs in 2 / 3 / 4 CSS columns, never split. The list
-  opens on whole packs up to 16 scenarios (`FOLDED_MIN_SCENARIOS`) plus the
-  chosen scenario's pack; `Show all villains (N more)` unfolds it for the
-  rest of the visit and goes away; a filter query searches every scenario.
-  The chosen row is outlined in signal blue with a check; an unsupported one
-  is greyed, `aria-disabled`, tip `Not supported yet`. Under the list, once
-  a scenario is chosen, the recap on two rows: the villain header (art
-  120×90, 88×66 on a phone; name and pack beside it, one line each), then,
-  under a rule, Difficulty | Modular sets in two equal columns split by a
-  vertical rule, so neither resizes as its content changes; their labels and
-  first controls sit level. On a phone the host's two settings stack. Every
-  settings control is `--ctl` (34px) tall. The host's Difficulty column
-  holds the switch, then the set dropdowns stacked in an inner column; in a
-  column under 282px wide the dropdowns go under the switch. `Show all
-  villains` is centred from 600px, full width on a phone.
+  visible label, in the left column of the recap's two-column grid (as wide as
+  Difficulty); then the scenarios as rows 44px tall (40px on a phone), 8px
+  padding, a 40×30 art icon (34×26 on a phone) and the name, the icons on the
+  pack names' edge (a negative margin offsets the padding), grouped by pack in
+  release order, packs in 2 / 3 / 4 CSS columns, never split. The list opens
+  on whole packs up to 16 scenarios (`FOLDED_MIN_SCENARIOS`) plus the chosen
+  scenario's pack; `Show all villains (N more)` unfolds it for the rest of the
+  visit and goes away; a filter query searches every scenario. The chosen row
+  is outlined in signal blue with a check; an unsupported one is greyed,
+  `aria-disabled`, tip `Not supported yet`. Under the list, once a scenario is
+  chosen, the recap on two rows: the villain header (art 120×90, 88×66 on a
+  phone; name and pack beside it, one line each), then, under a rule,
+  Difficulty | Modular sets in two equal columns split by a vertical rule, so
+  neither resizes as its content changes; their labels and first controls sit
+  level. On a phone the host's two settings stack. Every settings control is
+  `--ctl` (34px) tall. The host's Difficulty column holds the switch, then the
+  set dropdowns stacked in an inner column; in a column under 282px wide the
+  dropdowns go under the switch. `Show all villains` is centred from 600px,
+  full width on a phone.
 - **Scenario**, guest or spectator: no box until the host has chosen; then
   the box shows the recap read only (difficulty as a chip), its two
   settings side by side at every width.

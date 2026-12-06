@@ -1,13 +1,9 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { boxGrid, boxRows, canShuffleIn, pileLabel, tileActions, type TileContext } from './boxes';
+import { boxGrid, boxRows, canShuffleIn, pileTitle, tileActions, type TileContext } from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
 import { card, pile, playingView, seated } from './fixtures.testing';
+import { cssRule, tokensRule } from '../styles/tokens.testing';
 import boxSource from './CardBox.svelte?raw';
 import dialogSource from '../components/Dialog.svelte?raw';
-
-// Read from disk: vitest imports a stylesheet as an empty module, ?raw too.
-const tokensSource = readFileSync(path.join(import.meta.dirname, '../styles/tokens.css'), 'utf8');
 
 /** A card of that seat's, in one of the piles. */
 function pileCard(id: string, owner: number): CardView {
@@ -70,7 +66,7 @@ describe('a player with two decks', () => {
     expect(canShuffleIn(pileOf('aside:p1'), [0, 1], WITH_ENC)).toBe(true);
     // Without an encounter deck on the table there is nothing to shuffle into.
     expect(canShuffleIn(pileOf('aside:p1'), [0, 1], PILES)).toBe(false);
-    expect(pileLabel(pileOf('deck:p1'), view)).toBe('Your deck');
+    expect(pileTitle(pileOf('deck:p1'), view)).toBe('Your Spider-Man deck');
   });
 
   it('plays an own card of a shared pile to the row of its own deck', () => {
@@ -89,7 +85,7 @@ describe('a player with two decks', () => {
     expect(tileActions(pileCard('s', 2), pileOf('deck:p2'), contextOf(view))).toEqual([]);
     expect(tileActions(pileCard('s', 2), pileOf('aside:p2'), contextOf(view))).toEqual([]);
     expect(canShuffleIn(pileOf('aside:p2'), [0, 1], WITH_ENC)).toBe(false);
-    expect(pileLabel(pileOf('deck:p2'), view)).toBe("Sam's deck");
+    expect(pileTitle(pileOf('deck:p2'), view)).toBe("Sam's deck");
   });
 });
 
@@ -131,7 +127,7 @@ describe('a scenario area box', () => {
     expect(sams.map((tile) => tile.id)).toEqual(['play', 'discard']);
     const enemy = tileActions(view.table!.cards[2]!, area, contextOf(view));
     expect(enemy.map((tile) => tile.id)).toEqual(['play', 'discard', 'bottom', 'shuffle']);
-    expect(pileLabel(area, view)).toBe('The Collection');
+    expect(pileTitle(area, view)).toBe('The Collection');
   });
 });
 
@@ -155,14 +151,14 @@ describe("a modular set's set-aside box (The Hood)", () => {
 
   it("is named after its set, in the viewer's language when the index has it", () => {
     const view = viewWithSet();
-    expect(pileLabel(beastyBoys, view)).toBe('Set-aside Beasty Boys cards');
+    expect(pileTitle(beastyBoys, view)).toBe('Set-aside Beasty Boys cards');
     const french = new Map([['beasty_boys', 'Les Gros Bras']]);
-    expect(pileLabel(beastyBoys, view, french)).toBe('Set-aside Les Gros Bras cards');
+    expect(pileTitle(beastyBoys, view, french)).toBe('Set-aside Les Gros Bras cards');
     // Another set's name leaves it to the server's label; the scenario's own pile keeps its name.
-    expect(pileLabel(beastyBoys, view, new Map([['other', 'Other']]))).toBe(
+    expect(pileTitle(beastyBoys, view, new Map([['other', 'Other']]))).toBe(
       'Set-aside Beasty Boys cards',
     );
-    expect(pileLabel(pile('saside', { kind: 'aside' }), view, french)).toBe('Set-aside cards');
+    expect(pileTitle(pile('saside', { kind: 'aside' }), view, french)).toBe('Set-aside cards');
   });
 
   it('shuffles the whole set into the encounter deck, for any player', () => {
@@ -293,10 +289,10 @@ describe('side decks', () => {
 
   it('names the side decks and their discard piles after their label', () => {
     const view = viewWithSideDecks();
-    expect(pileLabel(sideOf('side:p0:0'), view)).toBe('Your Invocation deck');
-    expect(pileLabel(sideOf('side:p2:0'), view)).toBe("Sam's Invocation deck");
-    expect(pileLabel(sideOf('sided:p0:0'), view)).toBe('Your Invocation discard');
-    expect(pileLabel(sideOf('sided:p2:0'), view)).toBe("Sam's Invocation discard");
+    expect(pileTitle(sideOf('side:p0:0'), view)).toBe('Your Iron Man Invocation deck');
+    expect(pileTitle(sideOf('side:p2:0'), view)).toBe("Sam's Invocation deck");
+    expect(pileTitle(sideOf('sided:p0:0'), view)).toBe('Your Iron Man Invocation discard');
+    expect(pileTitle(sideOf('sided:p2:0'), view)).toBe("Sam's Invocation discard");
   });
 
   it('draws, plays, discards and puts under its side deck a card of an own side deck', () => {
@@ -418,9 +414,9 @@ describe('boxGrid', () => {
 
   it('mirrors the sizes of the stylesheets it computes with', () => {
     // BACKDROP_PADDING and BOX_BORDER (Dialog.svelte), GRID_PADDING_X and GRID_GAP (CardBox.svelte).
-    expect(ruleOf(dialogSource, '.backdrop')).toContain('padding: 16px;');
-    expect(ruleOf(dialogSource, '.box')).toContain('border: 1px solid');
-    const grid = ruleOf(boxSource, '.mgrid');
+    expect(cssRule(dialogSource, '.backdrop')).toContain('padding: 16px;');
+    expect(cssRule(dialogSource, '.box')).toContain('border: 1px solid');
+    const grid = cssRule(boxSource, '.mgrid');
     expect(grid).toContain('gap: 14px;');
     expect(grid).toContain('padding: 14px 16px;');
   });
@@ -470,36 +466,26 @@ describe('boxRows', () => {
 
   it('mirrors the sizes of the stylesheets it computes with', () => {
     // COLUMN_MAX_SHARE and BACKDROP_PADDING (Dialog.svelte).
-    expect(ruleOf(dialogSource, '.box.wide')).toContain(
+    expect(cssRule(dialogSource, '.box.wide')).toContain(
       'max-height: min(88vh, calc(var(--visible-height, 100vh) - 32px));',
     );
     // HEAD_FRAME and FILTER_HEIGHT (CardBox.svelte), on the page's 14px/1.4 text (tokens.css).
-    const head = ruleOf(boxSource, '.mhead');
+    const head = cssRule(boxSource, '.mhead');
     expect(head).toContain('padding: 14px 16px;');
     expect(head).toContain('border-bottom: 1px solid');
-    const filter = ruleOf(boxSource, '.mhead .filter');
+    const filter = cssRule(boxSource, '.mhead .filter');
     expect(filter).toContain('padding: 7px 12px;');
     expect(filter).toContain('border: 1px solid');
     expect(filter).toContain('font: inherit;');
-    expect(ruleOf(tokensSource, 'body', '')).toContain('font: 14px/1.4 var(--font);');
+    expect(tokensRule('body')).toContain('font: 14px/1.4 var(--font);');
     // FOOT_FRAME and FOOT_BUTTON_HEIGHT (CardBox.svelte), around the main button's height (tokens.css).
-    const foot = ruleOf(boxSource, '.mfoot');
+    const foot = cssRule(boxSource, '.mfoot');
     expect(foot).toContain('padding: 12px 16px;');
     expect(foot).toContain('border-top: 1px solid');
-    expect(ruleOf(boxSource, '.mfoot button:not(.btn-primary)')).toContain('height: 40px;');
-    expect(ruleOf(tokensSource, '.btn-primary.compact', '')).toContain('height: 40px;');
+    expect(cssRule(boxSource, '.mfoot button:not(.btn-primary)')).toContain('height: 40px;');
+    expect(tokensRule('.btn-primary.compact')).toContain('height: 40px;');
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
-    expect(ruleOf(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
-    expect(ruleOf(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
+    expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
+    expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
   });
 });
-
-/**
- * The declarations of a top-level rule of a stylesheet, its selector indented by `indent`: two
- * spaces in a component's style block, none in a CSS file.
- */
-function ruleOf(source: string, selector: string, indent = '  '): string {
-  const escaped = selector.replace(/[.()]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n${indent}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(source)?.[1] ?? '';
-}

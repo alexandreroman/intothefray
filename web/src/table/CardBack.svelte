@@ -30,13 +30,15 @@
   };
 
   const url = $derived(backUrl(back, theme));
-  let broken = $state(false);
+  // The failure is kept per URL: a pile reuses its back as its top card changes, and a new back tries its own image.
+  let failedUrl = $state<string | null>(null);
+  const broken = $derived(failedUrl === url);
 </script>
 
 <!-- The back itself; `name` is its accessible name, empty when the caption's frame has it. -->
 {#snippet art(name: string)}
   {#if url && !broken}
-    <img src={url} alt={name} onerror={() => (broken = true)} />
+    <img src={url} alt={name} onerror={() => (failedUrl = url)} />
   {:else}
     <div class="back {back}" role={name ? 'img' : undefined} aria-label={name || undefined}>
       {label}

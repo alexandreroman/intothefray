@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { swapFade } from '../../lib/motion';
+  import { TOUCH_MODE_QUERY } from '../../lib/screen';
   import type { DeckView, UnsupportedCard } from '../../lib/types';
   import Icon from '../Icon.svelte';
   import DeckNames from './DeckNames.svelte';
@@ -10,7 +12,7 @@
    * One deck slot of the viewer. `number` is the 1-based number shown when the
    * player has several decks, null with a single one; `onremove` is given only
    * when the slot can be removed. `autofocus` focuses the deck link as the slot
-   * mounts. `loading` tells that the slot's deck load is in flight: the form
+   * mounts, except on a touch screen. `loading` tells that the slot's deck load is in flight: the form
    * then waits for its answer. `locked` tells that a deck load is in flight,
    * this slot's or another's, so it is set whenever `loading` is: meanwhile
    * the slot can neither start a load nor be removed, and only the loading
@@ -67,8 +69,11 @@
       : `${unsupportedCount} cards aren't supported.`,
   );
 
+  const touchMode = new MediaQuery(TOUCH_MODE_QUERY);
+
+  // On a touch screen the focus would pop the on-screen keyboard: it waits for a tap on the field.
   onMount(() => {
-    if (autofocus) {
+    if (autofocus && !touchMode.current) {
       input?.focus();
     }
   });

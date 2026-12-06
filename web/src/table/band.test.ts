@@ -5,14 +5,15 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Arrow, CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
+  moveTo,
   placed,
   playingView,
+  releaseAt,
   seated,
-  VILLAIN_STAGE,
   spectatorYou,
+  VILLAIN_STAGE,
 } from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
@@ -67,17 +68,17 @@ const SURFACE = { left: 20, top: 40 };
 function layOut(view: () => View): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
-      return domRect(0, 0, 1000, 900);
+      return new DOMRect(0, 0, 1000, 900);
     }
     if (this.classList.contains('surface')) {
-      return domRect(SURFACE.left, SURFACE.top, 1200, 1200);
+      return new DOMRect(SURFACE.left, SURFACE.top, 1200, 1200);
     }
     const id = (this as HTMLElement).dataset.id;
     const placed = view().table?.cards.find((c) => c.id === id && c.zone === 'table');
     if (this.closest('.surface') && placed) {
-      return domRect(SURFACE.left + placed.x, SURFACE.top + placed.y, 100, 140);
+      return new DOMRect(SURFACE.left + placed.x, SURFACE.top + placed.y, 100, 140);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 
@@ -119,14 +120,6 @@ async function pressEmpty(x: number, y: number, extra: Partial<PointerEventInit>
   });
 }
 
-async function moveTo(x: number, y: number) {
-  await fireEvent.pointerMove(window, { clientX: x, clientY: y, buttons: 1 });
-}
-
-async function letGo(x: number, y: number) {
-  await fireEvent.pointerUp(window, { clientX: x, clientY: y });
-}
-
 async function pressEscape() {
   await fireEvent.keyDown(window, { key: 'Escape' });
 }
@@ -158,7 +151,7 @@ describe('the rubber band', () => {
     expect(band?.style.width).toBe('440px');
     expect(band?.style.height).toBe('180px');
 
-    await letGo(450, 500);
+    await releaseAt(450, 500);
     expect([...interaction.group].sort()).toEqual(['mine', 'other']);
     expect(interaction.band).toBeNull();
     expect(drawnBand()).toBeNull();
@@ -173,7 +166,7 @@ describe('the rubber band', () => {
     await moveTo(50, 1000);
 
     expect(interaction.band).toEqual({ left: 50, top: 470, right: 130, bottom: 900 });
-    await letGo(50, 1000);
+    await releaseAt(50, 1000);
     expect([...interaction.group]).toEqual(['mine', 'sam']);
   });
 
@@ -188,7 +181,7 @@ describe('the rubber band', () => {
     expect(interaction.band).toBeNull();
     expect(drawnBand()).toBeNull();
 
-    await letGo(13, 320);
+    await releaseAt(13, 320);
     expect(session.act).toHaveBeenCalledExactlyOnceWith({ kind: 'arrowClear' }, 0);
     expect(interaction.group.size).toBe(0);
   });
@@ -197,7 +190,7 @@ describe('the rubber band', () => {
     const { session } = await renderTable(makeView({ arrows: [OWN_ARROW] }));
     await pressEmpty(10, 320);
     await moveTo(450, 500);
-    await letGo(450, 500);
+    await releaseAt(450, 500);
 
     expect(session.act).not.toHaveBeenCalled();
     expect(interaction.group.size).toBe(2);
@@ -216,7 +209,7 @@ describe('the rubber band', () => {
     expect(interaction.band).toBeNull();
     expect(drawnBand()).toBeNull();
 
-    await letGo(500, 520);
+    await releaseAt(500, 520);
     expect(interaction.group.size).toBe(0);
     // Nor is the click that ends it a click on an empty spot.
     expect(await fireEvent.click(surface())).toBe(false);
@@ -227,7 +220,7 @@ describe('the rubber band', () => {
     await pressEmpty(10, 320);
     await moveTo(450, 500);
     await pressEscape();
-    await letGo(450, 500);
+    await releaseAt(450, 500);
 
     expect(session.act).not.toHaveBeenCalled();
   });
@@ -237,7 +230,7 @@ describe('the rubber band', () => {
     interaction.setGroup(new Set(['mine']));
     await pressEmpty(600, 700);
     await moveTo(700, 800);
-    await letGo(700, 800);
+    await releaseAt(700, 800);
 
     expect(interaction.group.size).toBe(0);
   });
@@ -256,7 +249,7 @@ describe('the rubber band', () => {
     await pressEmpty(10, 320, { shiftKey: true });
     await moveTo(450, 500);
     expect(interaction.band).toBeNull();
-    await letGo(450, 500);
+    await releaseAt(450, 500);
 
     await pressEmpty(10, 320, { button: 2 });
     await moveTo(450, 500);
@@ -276,7 +269,7 @@ describe('the rubber band', () => {
     await renderTable();
     interaction.setGroup(new Set(['mine', 'other']));
     await pressEmpty(600, 700);
-    await letGo(600, 700);
+    await releaseAt(600, 700);
 
     expect(interaction.group.size).toBe(0);
   });
@@ -355,7 +348,7 @@ describe('the chips of an owner frame', () => {
     await moveTo(450, 500);
     expect(interaction.band).toBeNull();
     expect(drawnBand()).toBeNull();
-    await letGo(450, 500);
+    await releaseAt(450, 500);
 
     expect([...interaction.group]).toEqual(['mine']);
     expect(interaction.hovered).toEqual({ kind: 'card', id: 'other' });

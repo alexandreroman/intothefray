@@ -20,7 +20,6 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/alexandreroman/intothefray/internal/config"
 	"github.com/alexandreroman/intothefray/internal/decks"
 	"github.com/alexandreroman/intothefray/internal/game"
 	"github.com/alexandreroman/intothefray/internal/pack"
@@ -29,8 +28,7 @@ import (
 )
 
 const (
-	gameIDAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
-	gameIDLength   = 10
+	gameIDLength = 10
 	// maxCreateAttempts bounds the retries when a generated game id is taken.
 	maxCreateAttempts = 5
 	tokenBytes        = 32
@@ -49,12 +47,14 @@ const (
 
 // Deps are the collaborators of a Server.
 type Deps struct {
-	Config  config.Config
-	Store   *store.Store
-	Catalog *pack.Catalog
-	Decks   *decks.Importer
-	Now     func() time.Time
-	Logger  *slog.Logger
+	// AllowedOrigins are the origins, other than the server's own, that may
+	// call the API and open the WebSocket.
+	AllowedOrigins []string
+	Store          *store.Store
+	Catalog        *pack.Catalog
+	Decks          *decks.Importer
+	Now            func() time.Time
+	Logger         *slog.Logger
 }
 
 // Server serves the HTTP API and the game WebSocket endpoint.
@@ -90,7 +90,7 @@ func New(d Deps) *Server {
 		onlineInterval:    onlineInterval,
 		createBodyTimeout: createBodyTimeout,
 	}
-	for _, origin := range d.Config.AllowedOrigins {
+	for _, origin := range d.AllowedOrigins {
 		s.originPatterns = append(s.originPatterns, patternEscaper.Replace(origin))
 	}
 	return s
@@ -138,7 +138,7 @@ func handleVersion(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
-		allowed := slices.Contains(s.deps.Config.AllowedOrigins, origin)
+		allowed := slices.Contains(s.deps.AllowedOrigins, origin)
 		sameOrigin := isSameOrigin(origin, r.Host)
 
 		// Every reply varies on Origin, whether CORS headers are added or not:
@@ -314,7 +314,7 @@ func validGameID(id string) bool {
 		return false
 	}
 	for _, r := range id {
-		if !strings.ContainsRune(gameIDAlphabet, r) {
+		if !strings.ContainsRune(game.IDAlphabet, r) {
 			return false
 		}
 	}
@@ -329,7 +329,7 @@ func newGameID() string {
 	for i, b := range id {
 		// The alphabet has 31 letters; the modulo bias over 256 values is
 		// irrelevant for an unguessable-enough public id.
-		id[i] = gameIDAlphabet[int(b)%len(gameIDAlphabet)]
+		id[i] = game.IDAlphabet[int(b)%len(game.IDAlphabet)]
 	}
 	return string(id)
 }

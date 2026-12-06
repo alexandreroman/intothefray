@@ -34,7 +34,10 @@ describe('dialogs and the on-screen keyboard', () => {
 describe('text fields on a touch screen', () => {
   it('are at least 16 px, so that iOS does not zoom into them', () => {
     expect(tokensCss).toMatch(
-      /@media \(any-pointer: coarse\) \{\s*input\[type='text'\],\s*textarea,\s*select \{\s*font-size: 16px !important;\s*\}\s*\}/,
+      new RegExp(
+        String.raw`@media \(any-pointer: coarse\) \{\s*input\[type='text'\],\s*textarea,\s*select \{` +
+          String.raw`\s*font-size: 16px !important;\s*\}\s*\}`,
+      ),
     );
   });
 });

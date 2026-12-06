@@ -81,7 +81,7 @@ func TestModifierRejectsBadInput(t *testing.T) {
 	}
 	for _, a := range tests {
 		table := newTestTable()
-		before := table.Clone()
+		before := table.clone()
 
 		if err := apply(table, a); !errors.Is(err, ErrInvalid) {
 			t.Errorf("%+v: err = %v, want ErrInvalid", a, err)

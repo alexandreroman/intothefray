@@ -13,6 +13,28 @@ import { declarations, hasNoTapHighlight, tokensCss, tokensRule } from './styles
 import CardBox from './table/CardBox.svelte';
 import { card, pile, playingView } from './table/fixtures.testing';
 
+/**
+ * The specificity of a selector made of type names, classes and :is() lists of single classes, as
+ * [classes, types]: such an :is() weighs as one class.
+ */
+function specificity(selector: string): [number, number] {
+  const flattened = selector.replace(/:is\(\.[\w-]+(, \.[\w-]+)*\)/g, '.is');
+  const classes = flattened.match(/\.[\w-]+/g)?.length ?? 0;
+  const types = flattened.match(/(^|\s)[a-z][\w-]*/g)?.length ?? 0;
+  return [classes, types];
+}
+
+/** Whether a specificity outweighs another: more classes, or as many and more types. */
+function outweighs(
+  [classes, types]: [number, number],
+  [otherClasses, otherTypes]: [number, number],
+): boolean {
+  if (classes !== otherClasses) {
+    return classes > otherClasses;
+  }
+  return types > otherTypes;
+}
+
 describe('the page', () => {
   it('draws under the notch and the home indicator: the app keeps to the safe areas itself', () => {
     const viewport = /<meta name="viewport" content="([^"]*)"/.exec(indexHtml)?.[1];
@@ -118,6 +140,16 @@ describe('the table page on a touch screen', () => {
     expect(touchRules).toMatch(
       /html\.fixed-screen\.dock-screen \{\s*touch-action: manipulation;\s*\}/,
     );
+  });
+
+  it('pinch-zooms on a phone with two fingers on a card, a pile or a marker, over the touch mode rule', () => {
+    const touchSelector = '.app.touch :is(.surface, .draglayer, .presence) :is(.card, .marker)';
+    const dockSelector =
+      'html.dock-screen .app :is(.surface, .draglayer, .presence) :is(.card, .marker)';
+    expect(tokensRule(touchSelector)).toContain('touch-action: pan-x pan-y;');
+    expect(tokensRule(dockSelector)).toContain('touch-action: manipulation;');
+    // Dock mode always comes with touch mode, so both rules meet the same pieces: the phone's must weigh more.
+    expect(outweighs(specificity(dockSelector), specificity(touchSelector))).toBe(true);
   });
 
   it('leaves no hover look on the button tapped last, which a touch screen keeps hovered', () => {

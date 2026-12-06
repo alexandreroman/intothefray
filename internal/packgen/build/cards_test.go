@@ -12,7 +12,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/cerebro"
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 func readJSON[T any](t *testing.T, path string) []T {
@@ -141,7 +140,7 @@ func TestCardWithoutImagesIsUnsupported(t *testing.T) {
 	if len(cards["sm"]) != 0 {
 		t.Errorf("cards = %+v, want none", cards)
 	}
-	want := []report.Unsupported{{Code: "27049", Name: "Spider-Man", Pack: "sm", Reason: "no image"}}
+	want := []Unsupported{{Code: "27049", Name: "Spider-Man", Pack: "sm", Reason: "no image"}}
 	if !reflect.DeepEqual(unsupported, want) {
 		t.Errorf("unsupported = %+v, want %+v", unsupported, want)
 	}
@@ -300,7 +299,7 @@ func TestUnattachableReprintsAreReported(t *testing.T) {
 	entries = append(entries, reprints...)
 	cards, unsupported := buildCards(entries, nil, manifestFor(entries))
 
-	want := []report.Unsupported{
+	want := []Unsupported{
 		{Code: "50001", Name: "Lost", Pack: "p", Reason: "original not found"},
 		{Code: "50002", Name: "Loop A", Pack: "p", Reason: "reprint cycle"},
 		{Code: "50003", Name: "Loop B", Pack: "p", Reason: "reprint cycle"},
@@ -383,7 +382,7 @@ func TestReprintsOfUnsupportedRootAreReported(t *testing.T) {
 
 	_, unsupported := buildCards(cards, nil, cdn.Manifest{})
 
-	want := []report.Unsupported{
+	want := []Unsupported{
 		{Code: "60001", Name: "No art", Pack: "p", Reason: "no image"},
 		{Code: "70001", Name: "No art", Pack: "q", Reason: "original has no image"},
 		{Code: "80001", Name: "No art", Pack: "r", Reason: "original has no image"},
@@ -403,7 +402,12 @@ func TestStartingKeyword(t *testing.T) {
 		{"keyword first", "Starting. <i>(You may add this card to your hand.)</i>\nYour hero gets +1 DEF.", "", true},
 		{"after tags and spaces", " <p><b>Starting.</b> (<i>You may add this card.</i>)", "", true},
 		{"text without real text", "", "Starting. (<i>You may add this card.</i>)", true},
-		{"starting hand mid-text", "<b>Setup</b>: Search your deck for this card and add it to your starting hand.", "", false},
+		{
+			"starting hand mid-text",
+			"<b>Setup</b>: Search your deck for this card and add it to your starting hand.",
+			"",
+			false,
+		},
 		{"starting threat mid-text", "<b>When Revealed</b>: Place starting threat on this scheme.", "", false},
 		{"word without the period", "Starting threat: 3.", "", false},
 		{"no text", "", "", false},

@@ -7,7 +7,6 @@ import (
 
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // defaultRecordFaction is the faction of a hand-written card that names none.
@@ -16,7 +15,7 @@ const defaultRecordFaction = "encounter"
 // curatedMerge is what withCurated reports about the hand-written cards.
 type curatedMerge struct {
 	// added lists the records added, sorted by pack and code.
-	added []report.Fallback
+	added []Fallback
 	// superseded lists the codes of the hand-written cards a source holds and
 	// whose images no source record borrows, sorted: their records can be
 	// deleted.
@@ -78,7 +77,7 @@ func withCurated(
 			}
 			merged = append(merged, faces...)
 			for _, face := range faces {
-				merge.added = append(merge.added, report.Fallback{Pack: packCode, Code: face.Code})
+				merge.added = append(merge.added, Fallback{Pack: packCode, Code: face.Code})
 			}
 		}
 	}
@@ -92,7 +91,7 @@ func withCurated(
 		}
 	}
 
-	slices.SortFunc(merge.added, func(a, b report.Fallback) int {
+	slices.SortFunc(merge.added, func(a, b Fallback) int {
 		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
 	})
 	slices.Sort(merge.superseded)

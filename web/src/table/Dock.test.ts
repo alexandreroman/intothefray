@@ -14,7 +14,7 @@ function props(overrides: Record<string, unknown> = {}) {
   return {
     hand: ['a', 'b', 'c', 'd', 'e'].map((id) => handCard(id)),
     seat: 2,
-    avatar: [CARD + 'hero.avif'],
+    avatar: CARD + 'hero.avif',
     heroName: 'Rocket Raccoon',
     color: 'var(--p1)',
     canUndo: true,
@@ -99,7 +99,7 @@ describe('Dock', () => {
   });
 
   it('draws a plain disc without a hero', () => {
-    render(Dock, props({ avatar: null }));
+    render(Dock, props({ avatar: undefined }));
     const avatar = handButton().querySelector('.avatar');
     expect(avatar?.classList.contains('empty')).toBe(true);
     expect(avatar?.querySelector('img')).toBeNull();
@@ -153,7 +153,7 @@ describe('Dock', () => {
   });
 
   it('has no hand button without a hand to show, as for a spectator', () => {
-    render(Dock, props({ seat: undefined, hand: [], avatar: null, heroName: '' }));
+    render(Dock, props({ seat: undefined, hand: [], avatar: undefined, heroName: '' }));
     expect(screen.queryByRole('button', { name: /hand/i })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
     expect(screen.getByRole('button', { name: UNDO_TIP })).toBeTruthy();

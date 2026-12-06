@@ -1,12 +1,13 @@
-// Package report describes the problems met while generating the packs, the
-// records taken from fallback sources and hand-written files, and how much of
-// the packs is localized.
-package report
+package build
 
 import (
 	"fmt"
 	"strconv"
 )
+
+// The types below are the build reports of Result: the problems met while
+// generating the packs, the records taken from fallback sources and
+// hand-written files, and how much of the packs is localized.
 
 // Unsupported is a card left out of the generated packs, with the reason why.
 type Unsupported struct {

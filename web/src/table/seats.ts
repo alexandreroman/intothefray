@@ -112,6 +112,15 @@ export function creditedSeatAmong(
   return selected ?? undefined;
 }
 
+/**
+ * The seat `step` choices after `current`, round the choices, as the hero selector steps: a seat
+ * that is not one of them counts as one just before the first; `current` itself without a choice.
+ */
+export function stepSeat(choices: readonly number[], current: number, step: number): number {
+  const index = choices.indexOf(current);
+  return choices[(index + step + choices.length) % choices.length] ?? current;
+}
+
 /** The seat owning the card (on the table or in a hand) or the pile, if it is still there. */
 function ownerOf(target: TableElement, view: View): number | undefined {
   const table = view.table;
@@ -180,6 +189,15 @@ export function seatHero(view: View, seat: number): string {
     return '';
   }
   return found.deck.heroName ?? '';
+}
+
+/**
+ * A noun for one of the seat's piles or its hand, after the seat's hero when its player holds
+ * several decks (seatHero): "Iron Man deck", else "deck". The viewer's own reads "Your <noun>".
+ */
+export function heroNoun(view: View, seat: number, noun: string): string {
+  const hero = seatHero(view, seat);
+  return hero ? `${hero} ${noun}` : noun;
 }
 
 /** How an owner reads and shows: its name and the CSS colour of its frame and name. */

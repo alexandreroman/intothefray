@@ -9,7 +9,7 @@
   import type { MarkerName } from '../lib/types';
   import ActiveCounterArt from './ActiveCounterArt.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import FirstPlayerArt from './FirstPlayerArt.svelte';
   import { interaction } from './interaction.svelte';
   import { MARKER_BOXES } from './layout';
@@ -88,15 +88,7 @@
       translate var(--shift-glide, 0s) ease-out;
   }
 
-  /* In touch mode, a finger swiping over the marker scrolls the table: only a hold drags it. */
-  :global(.app.touch) .marker {
-    touch-action: pan-x pan-y;
-  }
-
-  /* On a phone (dock mode), two fingers on it pinch-zoom the page. */
-  :global(html.dock-screen) .marker {
-    touch-action: manipulation;
-  }
+  /* Its touch-action in touch mode and on a phone is the table's (tokens.css). */
 
   /* Dock mode: the element is the marker's drawn box, and its art is zoomed by the same scale. */
   .marker.scaled > :global(*) {

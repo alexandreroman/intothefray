@@ -1,6 +1,6 @@
 ---
 name: "Standard and Expert set setup"
-description: "Setup-keyword cards of Standard/Expert sets start in play from sets.json; encounter set-aside cards (Dreadpool); Standard PvP and campaign-only sets are unlisted"
+description: "Setup-keyword cards of Standard/Expert sets start in play from sets.json; scenario set-aside cards (Dreadpool); Standard PvP and campaign-only sets are unlisted"
 type: project
 ---
 
@@ -29,7 +29,7 @@ Defenders and the Registration and Resistance sets (Civil War, a box
 with no campaign mode), Longshot (MojoMania) and Prelates stay listed.
 
 An encounter set (modular, standard, expert or main scheme) lists in
-`setAside` the cards of the set that setup puts on the encounter set-aside
+`setAside` the cards of the set that setup puts on the scenario's set-aside
 pile, every copy, out of the encounter deck. Dreadpool (Deadpool pack) sets
 aside 44038 to 44042: only Crisis of Infinite Deadpools (44037) goes into the
 encounter deck, and it brings the rest out when revealed. The players add the

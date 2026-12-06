@@ -20,7 +20,7 @@
   import './counters.css';
   import { dockCounterLayout, measureChipText, moreText, type Box } from './dockCounters';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, SCHEME_TYPES } from './face';
   import { interaction } from './interaction.svelte';
   import { cardBox, SLOT_GAP } from './layout';
@@ -312,30 +312,7 @@
     touch-action: none;
   }
 
-  /* In touch mode, a finger swiping over the card scrolls the table: only a hold drags it. */
-  :global(.app.touch) .card {
-    touch-action: pan-x pan-y;
-  }
-
-  /* On a phone (dock mode), two fingers on it pinch-zoom the page. */
-  :global(html.dock-screen) .card {
-    touch-action: manipulation;
-  }
-
-  /*
-    A hold lifts it in place (.armed) only in touch mode, where it eases up and back down, let go without a move
-    or not. Pushed aside by a drag (dock mode), it glides as the surface says (--shift-glide). A ghost
-    takes its own transition.
-  */
-  :global(.app.touch) .card:not(.ghost) {
-    transition:
-      scale 0.14s ease-out,
-      translate var(--shift-glide, 0s) ease-out;
-  }
-
-  :global(.app.touch) .card:not(.ghost) .shade {
-    transition: translate 0.14s ease-out;
-  }
+  /* Its touch-action, its grab cursor and its lift by a hold (.armed) are the table's (tokens.css). */
 
   /*
     The card's shadow (.shade, tokens.css) has the card's corners (CardFace), so it falls from the rounded card. The
@@ -360,23 +337,6 @@
 
   .card.lifted {
     visibility: hidden;
-  }
-
-  .card.grab {
-    cursor: grab;
-  }
-
-  /*
-    Armed by a hold, held up in place as its ghost will be (--lift-scale, --lift-shade), casting the lifted shadow
-    (tokens.css) as its ghost does.
-  */
-  .card.armed {
-    scale: var(--lift-scale);
-    --shade-shadow: var(--lifted-card-shadow);
-  }
-
-  .card.armed .shade {
-    translate: var(--lift-shade);
   }
 
   /*
@@ -432,32 +392,20 @@
 
   /* Pointed at: the chip is ringed. */
   .tok.hot {
-    box-shadow:
-      inset 0 1px 1px #ffffff80,
-      inset 0 -2px 3px #0000004d,
-      0 0 0 2px #fff,
-      0 2px 6px #000000a0;
+    box-shadow: var(--tok-ring);
   }
 
   .st.hot {
-    box-shadow:
-      0 0 0 2px #fff,
-      0 2px 4px #0009;
+    box-shadow: var(--st-ring);
   }
 
   @media (hover: hover) {
     .tok:hover {
-      box-shadow:
-        inset 0 1px 1px #ffffff80,
-        inset 0 -2px 3px #0000004d,
-        0 0 0 2px #fff,
-        0 2px 6px #000000a0;
+      box-shadow: var(--tok-ring);
     }
 
     .st:hover {
-      box-shadow:
-        0 0 0 2px #fff,
-        0 2px 4px #0009;
+      box-shadow: var(--st-ring);
     }
   }
 

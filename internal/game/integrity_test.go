@@ -171,7 +171,7 @@ func checkHistory(t *testing.T, g *Game) {
 		snapshots[s.Event] = s.Table
 	}
 
-	table := h.Initial.Clone()
+	table := h.Initial.clone()
 	for i, e := range h.Events {
 		if e.live() && !notReplayedKinds[e.Action.Kind] {
 			if err := apply(table, e.Action); err != nil {

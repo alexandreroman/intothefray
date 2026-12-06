@@ -395,7 +395,8 @@ func TestPlayerDiscardRefusesOtherPlayersCard(t *testing.T) {
 	f.mustDo(t, "h", Action{Kind: ActDraw, N: 1}, at(2))
 
 	// Only Host adds cards to his discard pile by hand.
-	if err := f.do("b", Action{Kind: ActToPile, Card: bobCard, Target: hostDiscard}, at(3)); !errors.Is(err, ErrForbidden) {
+	bobCardToHostDiscard := Action{Kind: ActToPile, Card: bobCard, Target: hostDiscard}
+	if err := f.do("b", bobCardToHostDiscard, at(3)); !errors.Is(err, ErrForbidden) {
 		t.Errorf("Bob's card to Host's discard pile: err = %v, want ErrForbidden", err)
 	}
 	// A player's own card goes to their discard pile by a Discard.

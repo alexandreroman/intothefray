@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { cubicOut } from 'svelte/easing';
-  import { fade, slide, type TransitionConfig } from 'svelte/transition';
+  import { fade } from 'svelte/transition';
   import { createGame } from '../lib/api';
-  import { motionMs } from '../lib/motion';
+  import { motionMs, unfold } from '../lib/motion';
   import { playerName } from '../lib/names';
   import { NewsState } from '../lib/newsState.svelte';
   import { isIPad, isInstalledApp } from '../lib/platform';
@@ -107,23 +106,6 @@
     }
   }
 
-  /** A banner comes by unfolding as it fades in, and leaves the other way; at once under reduced motion. */
-  function bannerFold(node: Element): TransitionConfig {
-    const folding = slide(node, {
-      duration: motionMs(BANNER_FOLD_MS),
-      easing: cubicOut,
-    });
-    // The opacity follows the slide's styles, overriding the slide's own, which only fades at the
-    // very end. Exactly one semicolon between them: Svelte stops reading at an empty declaration.
-    return {
-      ...folding,
-      css: (t, u) => {
-        const slideStyles = (folding.css?.(t, u) ?? '').replace(/;\s*$/, '');
-        return `${slideStyles}; opacity: ${t}`;
-      },
-    };
-  }
-
   async function startGame(): Promise<void> {
     starting = true;
     error = '';
@@ -168,7 +150,7 @@
             <aside
               class="banner"
               aria-label="Latest news"
-              out:bannerFold
+              out:unfold={{ duration: BANNER_FOLD_MS }}
               onoutroend={() => (newsBannerGone = true)}
             >
               <!-- The news itself opens the dialog: a button that reads as the banner's text. -->
@@ -181,7 +163,11 @@
             </aside>
           {/if}
           {#if showsHomeScreenBanner}
-            <aside class="banner" aria-label="Home Screen tip" transition:bannerFold>
+            <aside
+              class="banner"
+              aria-label="Home Screen tip"
+              transition:unfold={{ duration: BANNER_FOLD_MS }}
+            >
               <button class="open" onclick={() => (explainingHomeScreen = true)}>
                 <span class="label">Play full screen:</span>
                 <span class="title">add Into the Fray to your Home Screen.</span>

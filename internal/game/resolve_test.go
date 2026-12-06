@@ -251,7 +251,7 @@ func TestResolvePlayFromDeckTakesItsTopCard(t *testing.T) {
 		t.Fatalf("Card = %q, want the deck's top card %q", got.Card, top)
 	}
 
-	table := f.g.Table.Clone()
+	table := f.g.Table.clone()
 	mustApply(t, table, got)
 	c := table.Cards[top]
 	if c.Zone != ZoneTable || !c.FaceDown || c.X != 400 || c.Y != 200 {
@@ -304,7 +304,7 @@ func TestResolveDrawTakesTop(t *testing.T) {
 	if got.Area != "p0" || !slices.Equal(got.Cards, want) {
 		t.Errorf("draw = area %q cards %v, want p0 %v", got.Area, got.Cards, want)
 	}
-	mustApply(t, f.g.Table.Clone(), got)
+	mustApply(t, f.g.Table.clone(), got)
 }
 
 func TestDrawUsesActingSeatDeck(t *testing.T) {
@@ -352,7 +352,7 @@ func TestResolveShuffleIsPermutation(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Client orders are ignored.
 			tt.a.Cards = []string{"bogus"}
-			before := table.Clone()
+			before := table.clone()
 
 			first, err := resolve(f.g, f.g.actorOf(tt.seat), tt.a, newTestRNG())
 			if err != nil {
@@ -376,7 +376,7 @@ func TestResolveShuffleIsPermutation(t *testing.T) {
 			if !reflect.DeepEqual(before, table) {
 				t.Error("resolve modified the table")
 			}
-			mustApply(t, table.Clone(), first)
+			mustApply(t, table.clone(), first)
 		})
 	}
 }
@@ -409,7 +409,7 @@ func TestResolveRecordsTheResultingState(t *testing.T) {
 		t.Errorf("exhaust = %+v, %v; want Exhausted %t", exhaust, err, !c.Exhausted)
 	}
 
-	c.Faces, c.Face = 2, 1
+	c.Shapes, c.Face = []FaceShape{portraitShape, portraitShape}, 1
 	flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: f.ownTable, Face: 1}, newTestRNG())
 	if err != nil || flip.Face != 0 || flip.FaceDown == nil || *flip.FaceDown {
 		t.Errorf("flip of face 1 of 2 = %+v, %v; want face 0, face up", flip, err)
@@ -446,7 +446,8 @@ func TestFlipSides(t *testing.T) {
 			f := newResolveFixture(t)
 			// The fixture's table card is p0's identity, which never turns face down.
 			c := f.g.Table.Cards[f.ownTable]
-			c.Owner, c.Faces, c.Face, c.FaceDown, c.Identity = tt.owner, tt.faces, 0, false, false
+			c.Owner, c.Face, c.FaceDown, c.Identity = tt.owner, 0, false, false
+			c.Shapes = slices.Repeat([]FaceShape{portraitShape}, tt.faces)
 
 			for i, want := range tt.want {
 				flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: c.ID}, newTestRNG())
@@ -488,7 +489,7 @@ func TestFlipLeavesAnIdentityFaceUp(t *testing.T) {
 		t.Fatalf("fixture table card = %+v, want p0's face-up identity", identity)
 	}
 	// No identity has a single face in the packs; the guard holds for one all the same.
-	identity.Faces, identity.Face = 1, 0
+	identity.Shapes, identity.Face = []FaceShape{portraitShape}, 0
 
 	flip, err := resolve(f.g, f.g.actorOf(0), Action{Kind: ActFlip, Card: identity.ID}, newTestRNG())
 	if err != nil || flip.Face != 0 || flip.FaceDown == nil || *flip.FaceDown {

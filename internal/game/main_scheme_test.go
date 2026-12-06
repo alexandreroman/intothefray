@@ -31,16 +31,6 @@ func encounterCount(table *Table, code string) int {
 	return count
 }
 
-// stageWithKey returns the stage with the given key.
-func stageWithKey(t *testing.T, table *Table, key string) *Stage {
-	t.Helper()
-	i := slices.IndexFunc(table.Stages, func(s *Stage) bool { return s.Key == key })
-	if i < 0 {
-		t.Fatalf("no stage %q", key)
-	}
-	return table.Stages[i]
-}
-
 // stageCodes returns the codes of a stage's cards, in stage order.
 func stageCodes(table *Table, stage *Stage) []string {
 	codes := make([]string, 0, len(stage.Cards))
@@ -96,7 +86,7 @@ func TestSetupMainSchemeStage(t *testing.T) {
 	cat := packstest.Catalog(t)
 	table := startedGame(t, underlingConfig("bullseye", "art_museum_heist", "cops", "the_owl")).Table
 
-	villains := stageWithKey(t, table, "villain")
+	villains := mustStage(t, table, pileKeyVillain)
 	if got, want := stageCodes(table, villains), []string{"60065", "60066", "60067"}; !slices.Equal(got, want) {
 		t.Errorf("villain stage = %v, want %v", got, want)
 	}
@@ -110,7 +100,7 @@ func TestSetupMainSchemeStage(t *testing.T) {
 		}
 	}
 
-	schemes := stageWithKey(t, table, "scheme")
+	schemes := mustStage(t, table, pileKeyScheme)
 	if schemes.Label != "Main scheme" {
 		t.Errorf("scheme stage label = %q, want Main scheme", schemes.Label)
 	}
@@ -289,11 +279,11 @@ func TestStartUnderlingAtExpert(t *testing.T) {
 	cfg.Expert = "expert"
 	table := startedGame(t, cfg).Table
 
-	villains := stageWithKey(t, table, "villain")
+	villains := mustStage(t, table, pileKeyVillain)
 	if villain := cardWithCode(t, table, "60065"); villains.Current != villain.ID || villain.Face != 0 {
 		t.Errorf("Bullseye I = %+v, want the current villain, face 0", villain)
 	}
-	schemes := stageWithKey(t, table, "scheme")
+	schemes := mustStage(t, table, pileKeyScheme)
 	if scheme := cardWithCode(t, table, "60121"); schemes.Current != scheme.ID || scheme.Face != 0 {
 		t.Errorf("Art Museum Heist = %+v, want the current scheme, face 0", scheme)
 	}
@@ -355,7 +345,7 @@ func TestSetupEveryUnderlingScenario(t *testing.T) {
 					if cfg.Expert != "" {
 						sets = append(sets, cfg.Expert)
 					}
-					checkSetCopies(t, cat, table, sets)
+					packstest.CheckSetCopies(t, cat, tableCodes(table), sets)
 					checkIntegrity(t, table)
 				})
 			}
@@ -363,27 +353,12 @@ func TestSetupEveryUnderlingScenario(t *testing.T) {
 	}
 }
 
-// checkSetCopies verifies that every card of the given sets is on the table
-// exactly as many times as its quantity.
-func checkSetCopies(t *testing.T, cat *pack.Catalog, table *Table, setCodes []string) {
+// mustStage returns the stage with the given key, failing the test if there is none.
+func mustStage(t *testing.T, table *Table, key string) *Stage {
 	t.Helper()
-	counts := map[string]int{}
-	for _, c := range table.Cards {
-		counts[c.Code]++
+	stage := table.stage(key)
+	if stage == nil {
+		t.Fatalf("no stage %q", key)
 	}
-	for _, setCode := range setCodes {
-		set, ok := cat.Set(setCode)
-		if !ok {
-			t.Fatalf("no set %q", setCode)
-		}
-		for _, code := range set.Cards {
-			card, _, err := cat.Card(code)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := counts[card.Code]; got != card.Quantity {
-				t.Errorf("set %s: %d copies of %s, want %d", setCode, got, card.Code, card.Quantity)
-			}
-		}
-	}
+	return stage
 }

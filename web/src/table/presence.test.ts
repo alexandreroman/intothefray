@@ -8,7 +8,6 @@ import { FakeWebSocket } from '../lib/socket.testing';
 import type { Arrow, CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
-  domRect,
   ghostCorner,
   infoFrom,
   placed,
@@ -78,24 +77,24 @@ let zoom = 1;
 function layOut(): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap') || this.classList.contains('presence')) {
-      return domRect(0, TABLE_TOP, 1000, 860);
+      return new DOMRect(0, TABLE_TOP, 1000, 860);
     }
     const surfaceLeft = SURFACE.left - scrolled.x;
     const surfaceTop = SURFACE.top - scrolled.y;
     if (this.classList.contains('surface')) {
-      return domRect(surfaceLeft, surfaceTop, 1200 * zoom, 1200 * zoom);
+      return new DOMRect(surfaceLeft, surfaceTop, 1200 * zoom, 1200 * zoom);
     }
     const id = (this as HTMLElement).dataset.id;
     const placed = CARDS.find((c) => c.id === id && c.zone === 'table');
     if (this.closest('.surface') && placed) {
-      return domRect(
+      return new DOMRect(
         surfaceLeft + placed.x * zoom,
         surfaceTop + placed.y * zoom,
         100 * zoom,
         140 * zoom,
       );
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 

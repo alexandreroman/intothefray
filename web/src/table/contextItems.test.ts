@@ -9,7 +9,15 @@ import {
 } from './contextItems';
 import { knownCard } from '../lib/catalog';
 import type { CardView, PackFace, View, YouView } from '../lib/types';
-import { card, infoFrom, pile, playingView, VILLAIN_STAGE, spectatorYou } from './fixtures.testing';
+import {
+  card,
+  infoFrom,
+  pile,
+  playingView,
+  seated,
+  VILLAIN_STAGE,
+  spectatorYou,
+} from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/catalog')>()),
@@ -370,6 +378,58 @@ describe('contextItems', () => {
     ]);
   });
 
+  it('names no deck for a face-down card of nobody whose home the view leaves out', () => {
+    // An Experimental Weapon dealt face down: the server leaves out its home, the weapons deck,
+    // so the viewer cannot tell it from an encounter card. Its entries still send it home.
+    const view = makeView();
+    const facedown = { code: undefined, faceDown: true, owner: -1, back: 'encounter' } as const;
+    view.table!.cards.push(
+      card('dealt', facedown),
+      card('dealt2', facedown),
+      card('weapon', { ...facedown, home: 'sdeck:weapons' }),
+      card('enemy', { owner: -1, back: 'encounter' }),
+    );
+    view.table!.piles.push(
+      pile('sdeck:weapons', { kind: 'scenarioDeck', count: 3, label: 'Experimental Weapons' }),
+    );
+    const moveTo = (id: string, group?: ReadonlySet<string>) => {
+      const element: TableElement = { kind: 'card', id };
+      return submenu(contextItems(element, actionsFor(element, view, 'en', group)), 'Move to')
+        .entries;
+    };
+
+    const dealt = moveTo('dealt');
+    expect(texts(dealt).slice(0, 4)).toEqual([
+      'Top of its deck',
+      'Bottom of its deck [B]',
+      'Shuffle into its deck',
+      '---',
+    ]);
+    // The viewer's own deck stays named.
+    expect(texts(dealt)).toContain('Top of your deck');
+    expect(itemOf(dealt, 'Shuffle into its deck').run?.()).toEqual({
+      kind: 'toDeck',
+      card: 'dealt',
+      where: 'shuffle',
+    });
+    // A group with such a card reads decks: its cards may go to different ones.
+    expect(texts(moveTo('dealt', new Set(['dealt', 'dealt2']))).slice(0, 2)).toEqual([
+      'Top of decks',
+      'Bottom of decks [B]',
+    ]);
+    // Its home in the view, or its face up, the deck keeps its name.
+    expect(texts(moveTo('weapon')).slice(0, 3)).toEqual([
+      'Top of Experimental Weapons deck',
+      'Bottom of Experimental Weapons deck [B]',
+      'Shuffle into Experimental Weapons deck',
+    ]);
+    expect(texts(moveTo('enemy')).slice(0, 3)).toEqual([
+      'Top of deck',
+      'Bottom of deck [B]',
+      'Shuffle into encounter deck',
+    ]);
+  });
+
   it('offers a spectator Browse… only, and no card actions', () => {
     expect(texts(entriesFor({ kind: 'pile', id: 'disc:p0' }, SPECTATOR))).toEqual(['*Browse…']);
     expect(entriesFor({ kind: 'card', id: 'mine' }, SPECTATOR)).toEqual([]);
@@ -516,6 +576,31 @@ describe('cardHeader and pileHeader', () => {
       label: 'Your Invocation deck, 4 cards',
     });
     expect(headerOfPile('sided:p0:0').name).toBe('Invocation discard');
+  });
+
+  it("names the hero of a viewer's pile when they play several decks, as the box title does", () => {
+    const view = makeView();
+    view.you.areas = ['p0', 'p1'];
+    view.players = [
+      seated(
+        'Alex',
+        0,
+        [
+          { area: 'p0', heroName: 'Iron Man' },
+          { area: 'p1', heroName: 'Spider-Man' },
+        ],
+        true,
+      ),
+    ];
+    const headerOfPile = (id: string) =>
+      pileHeader(
+        view.table!.piles.find((p) => p.id === id)!,
+        view,
+      );
+
+    expect(headerOfPile('deck:p0').label).toBe('Your Iron Man deck, 34 cards');
+    expect(headerOfPile('disc:p1').label).toBe('Your Spider-Man discard, 3 cards');
+    expect(headerOfPile('side:p0:0').label).toBe('Your Iron Man Invocation deck, 4 cards');
   });
 
   it('counts a card revealed on a deck in its header, as its top card', () => {

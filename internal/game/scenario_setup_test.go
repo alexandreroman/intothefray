@@ -219,6 +219,12 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			},
 		},
 	}
+	return oneFileCatalog(t, file)
+}
+
+// oneFileCatalog returns a catalog of the one pack file.
+func oneFileCatalog(t *testing.T, file pack.PackFile) *pack.Catalog {
+	t.Helper()
 	data, err := json.Marshal(file)
 	if err != nil {
 		t.Fatal(err)
@@ -601,7 +607,7 @@ func TestScenarioDeckSetsStayOutOfClassicDeck(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	checkSetCopies(t, cat, b.table, []string{"vs_d", "sa"})
+	packstest.CheckSetCopies(t, cat, tableCodes(b.table), []string{"vs_d", "sa"})
 	for _, c := range b.table.Cards {
 		var want string
 		switch c.Code {
@@ -718,21 +724,7 @@ func leaderCatalog(t *testing.T) *pack.Catalog {
 			}},
 		}},
 	}
-	data, err := json.Marshal(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	index, err := json.Marshal(pack.Index{
-		Version: 1, Packs: []pack.PackRef{{Code: "t", Name: "Test", File: "t.json"}},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	cat, err := pack.Load(fstest.MapFS{"index.json": {Data: index}, "t.json": {Data: data}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return cat
+	return oneFileCatalog(t, file)
 }
 
 func TestSetupMarksLeaderStageAsVillain(t *testing.T) {
@@ -952,8 +944,8 @@ func TestHoodExpertStartsOnTheHoodII(t *testing.T) {
 }
 
 // TestShuffleInModularSetAside shuffles one set-aside modular set into the
-// encounter deck, leaving the others aside, and puts a card back on its pile
-// by hand.
+// encounter deck, leaving the others aside. A card is not put back on its
+// set's pile by hand: that pile is no target.
 func TestShuffleInModularSetAside(t *testing.T) {
 	f := hoodGame(t, pack.Standard, hoodModulars, "standard", "")
 	table := f.g.Table
@@ -982,9 +974,12 @@ func TestShuffleInModularSetAside(t *testing.T) {
 
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
 	revealed := table.revealedOn(PileEncounter)[0].ID
-	f.mustDo(t, "h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
-	if got := table.Piles[beastyBoys].Cards; !slices.Equal(got, []string{revealed}) {
-		t.Errorf("pile %s = %v, want [%s]", beastyBoys, got, revealed)
+	err := f.do("h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
+	if !errors.Is(err, ErrInvalid) {
+		t.Errorf("card put on %s: err = %v, want ErrInvalid", beastyBoys, err)
+	}
+	if got := table.Piles[beastyBoys].Cards; len(got) != 0 {
+		t.Errorf("pile %s = %v, want empty", beastyBoys, got)
 	}
 	checkIntegrity(t, table)
 }

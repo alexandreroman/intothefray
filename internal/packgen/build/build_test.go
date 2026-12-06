@@ -11,7 +11,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/cerebro"
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 const cdnBase = "https://img.intothefray.xyz/"
@@ -203,7 +202,7 @@ func TestBuildClearsMissingObligation(t *testing.T) {
 	if len(heroes) != 1 || heroes[0].Obligation != "" {
 		t.Errorf("got heroes %+v, want one hero without obligation", heroes)
 	}
-	if !slices.ContainsFunc(result.Report, func(e report.Unsupported) bool {
+	if !slices.ContainsFunc(result.Report, func(e Unsupported) bool {
 		return e.Code == "01165" && strings.Contains(e.Reason, "obligation")
 	}) {
 		t.Errorf("report %+v does not mention the obligation", result.Report)
@@ -234,7 +233,7 @@ func TestBuildRejectsScenarioWithInvalidFace(t *testing.T) {
 			t.Error("rhino is still marked supported")
 		}
 	}
-	if !slices.ContainsFunc(result.Report, func(e report.Unsupported) bool {
+	if !slices.ContainsFunc(result.Report, func(e Unsupported) bool {
 		return e.Code == "01094" && strings.Contains(e.Reason, "face 3")
 	}) {
 		t.Errorf("report %+v does not name the card and face", result.Report)

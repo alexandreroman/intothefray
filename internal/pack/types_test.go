@@ -7,6 +7,55 @@ import (
 	"testing"
 )
 
+func TestIsCardCode(t *testing.T) {
+	tests := []struct {
+		code string
+		want bool
+	}{
+		{"01001", true},
+		{"60163", true},
+		{"0100", false},
+		{"010011", false},
+		{"01001a", false},
+		{"0100a", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		if got := IsCardCode(tt.code); got != tt.want {
+			t.Errorf("IsCardCode(%q) = %v, want %v", tt.code, got, tt.want)
+		}
+	}
+}
+
+func TestIsSchemeFaceAndIsPlayerCardType(t *testing.T) {
+	tests := []struct {
+		typeCode   string
+		scheme     bool
+		playerCard bool
+	}{
+		{FaceTypeMainScheme, true, false},
+		{FaceTypeSideScheme, true, false},
+		{FaceTypePlayerSideScheme, true, false},
+		{FaceTypeVillain, false, false},
+		{FaceTypeHero, false, false},
+		{"ally", false, true},
+		{"event", false, true},
+		{"resource", false, true},
+		{"support", false, true},
+		{"upgrade", false, true},
+		{"treachery", false, false},
+		{"", false, false},
+	}
+	for _, tt := range tests {
+		if got := IsSchemeFace(tt.typeCode); got != tt.scheme {
+			t.Errorf("IsSchemeFace(%q) = %v, want %v", tt.typeCode, got, tt.scheme)
+		}
+		if got := IsPlayerCardType(tt.typeCode); got != tt.playerCard {
+			t.Errorf("IsPlayerCardType(%q) = %v, want %v", tt.typeCode, got, tt.playerCard)
+		}
+	}
+}
+
 func TestCardFaceOfTypeAndHeroFace(t *testing.T) {
 	identity := Card{Faces: []Face{
 		{Name: "Peter Parker", Type: FaceTypeAlterEgo},

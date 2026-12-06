@@ -222,17 +222,6 @@ export interface OwnerFrame {
 // scroller's padding for the villain's frame.
 const FRAME_PADDING = 10;
 
-const HOME_KINDS: readonly PileKind[] = [
-  'deck',
-  'discard',
-  'sideDeck',
-  'sideDiscard',
-  'encounter',
-  'encounterDiscard',
-  'scenarioDeck',
-  'scenarioDiscard',
-];
-
 /** The label a pile frames itself by: a scenario deck and its discard pile have a frame of their own. */
 export function frameLabel(pile: PileView): string | undefined {
   return pile.owner === -1 && pile.label ? pile.label : undefined;
@@ -246,7 +235,8 @@ export function frameLabel(pile: PileView): string | undefined {
 export function ownerFrames(piles: PileView[]): OwnerFrame[] {
   const byFrame = new Map<string, PileView[]>();
   for (const pile of piles) {
-    if (HOME_KINDS.includes(pile.kind)) {
+    // Every pile drawn on the table is framed; the out-of-play ones open from chips instead.
+    if (!isOutOfPlay(pile)) {
       const key = `${pile.owner}:${frameLabel(pile) ?? ''}`;
       byFrame.set(key, [...(byFrame.get(key) ?? []), pile]);
     }
@@ -682,8 +672,8 @@ export function restingFanWidth(
 
 /**
  * Lays out `n` cards of a resting hand (restingFanPositions): the cards
- * overlap by 40, more when the row does not fit `width` (keeping 112 plus a
- * third of a card for the tilted outer cards, the 112 growing with a card
+ * overlap by 40, more when the row does not fit `width` (keeping 112 plus
+ * 35 % of a card for the tilted outer cards, the 112 growing with a card
  * wider than 185), and turn 5 degrees apart, 44 at most in total. Each card
  * sags by how far a circle of radius 1260 falls away from its top at that
  * angle.
@@ -803,6 +793,9 @@ export function restingFanPositions(
 // without overlapping. The row is as high as a portrait card.
 const SLOT_ROW_HEIGHT = PORTRAIT_CARD.h;
 export const SLOT_GAP = 40;
+
+/** A card slot of a row: a portrait card and the gap after it, 152 units. */
+export const CARD_SLOT = PORTRAIT_CARD.w + SLOT_GAP;
 
 /** What the free slot of a row depends on: what lies on the table. */
 type SlotTable = Pick<TableView, 'cards' | 'piles' | 'firstPlayer' | 'active'>;

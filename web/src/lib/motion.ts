@@ -25,9 +25,15 @@ export function pop(node: Element): TransitionConfig {
   return scale(node, { start: 0.96, duration: motionMs(APPEAR_MS), easing: cubicOut });
 }
 
-/** An item opening or closing: it unfolds from no height and fades in, or folds and fades out. */
-export function unfold(node: Element): TransitionConfig {
-  const opening = slide(node, { duration: motionMs(MOVE_MS), easing: cubicOut });
+/**
+ * An item opening or closing: it unfolds from no height and fades in, or folds and fades out, in
+ * MOVE_MS unless given another duration (in ms).
+ */
+export function unfold(
+  node: Element,
+  { duration = MOVE_MS }: { duration?: number } = {},
+): TransitionConfig {
+  const opening = slide(node, { duration: motionMs(duration), easing: cubicOut });
   // The slide is all but opaque from its first frame: the opacity given after it wins.
   return { ...opening, css: (t, u) => `${opening.css?.(t, u) ?? ''};opacity: ${t}` };
 }

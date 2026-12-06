@@ -52,8 +52,8 @@
      * has no hand button.
      */
     seat?: number;
-    /** The image URLs of the current deck's hero, or null before a hero is chosen. */
-    avatar: string[] | null;
+    /** The image URL of the current deck's hero, or none before a hero is chosen. */
+    avatar?: string;
     heroName: string;
     /** The seat colour, a CSS value: the ring around the avatar. */
     color: string;
@@ -81,8 +81,6 @@
     }
     return heroName ? `${handName}, ${heroName}` : handName;
   });
-  // The art shows the hero's first image, as the hero selector does.
-  const avatarSrc = $derived(avatar?.[0]);
 </script>
 
 <nav class="dock" class:rail={landscape} aria-label="Table controls">
@@ -100,8 +98,8 @@
         <span class="drop-label">{DROP_LABEL}</span>
       {:else}
         <span class="avatar" class:empty={!avatar} style:--seat={color} aria-hidden="true">
-          {#if avatarSrc}
-            <CardArt src={avatarSrc} aspect={1} />
+          {#if avatar}
+            <CardArt src={avatar} aspect={1} />
           {/if}
         </span>
         {#if landscape}

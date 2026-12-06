@@ -2,9 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import KeysSheet from './KeysSheet.svelte';
 import Table from './Table.svelte';
 import { interaction } from './interaction.svelte';
-import { knownCard, loadGameCards, type CardInfo } from '../lib/catalog';
-import type { CardView as TableCard, View } from '../lib/types';
-import { fakeSession, playingView, seated } from './fixtures.testing';
+import { knownCard, loadGameCards } from '../lib/catalog';
+import type { View } from '../lib/types';
+import { card, fakeSession, infoFrom, playingView, seated } from './fixtures.testing';
 
 vi.mock('../lib/catalog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/catalog')>()),
@@ -12,29 +12,12 @@ vi.mock('../lib/catalog', async (importOriginal) => ({
   loadGameCards: vi.fn(),
 }));
 
-function infoOf(code: string): CardInfo {
-  const face = { name: 'Spider-Man', type: 'hero', size: 'std' as const, images: [`${code}.png`] };
-  return { card: { code, faces: [face], back: 'player', quantity: 1 }, face: 0 };
-}
-
-const MINE: TableCard = {
-  id: 'mine',
-  code: '01001',
-  face: 0,
-  back: 'player',
-  owner: 0,
-  zone: 'table',
-  x: 280,
-  y: 0,
-  z: 1,
-};
-
 /** Alex (p0, the viewer) alone, with one card on the table. */
 function makeView(): View {
   return playingView({
     players: [seated('Alex', 0, [{ area: 'p0' }], true)],
     table: {
-      cards: [MINE],
+      cards: [card('mine', { x: 280 })],
     },
   });
 }
@@ -49,7 +32,9 @@ function press(key: string) {
 
 beforeEach(() => {
   vi.mocked(loadGameCards).mockResolvedValue();
-  vi.mocked(knownCard).mockImplementation(infoOf);
+  vi.mocked(knownCard).mockImplementation(
+    infoFrom({ '01001': [{ name: 'Spider-Man', type: 'hero' }] }),
+  );
 });
 
 afterEach(() => {

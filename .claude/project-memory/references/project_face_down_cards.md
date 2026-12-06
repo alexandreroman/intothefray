@@ -33,6 +33,11 @@ type: project
   face up.
 - Face down, a card's code leaves every view, its owner's included, and
   every history line that named it loses its card id (`logViews`).
+- A face-down card of nobody's at home in a scenario deck (a weapon
+  dealt as a boost) shows no home in the view, so nothing tells it from
+  an encounter card. Its Move to entries name no deck: "Top of its
+  deck", "Bottom of its deck", "Shuffle into its deck"; the server sends
+  it to its real home.
 - A card leaving the table loses its face-down state wherever it goes:
   a hand, a deck, a discard pile, an out-of-play pile. Into a hand or
   onto a deck it also gets a new id (see [[project_constraints]]).

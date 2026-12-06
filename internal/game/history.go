@@ -94,7 +94,7 @@ func (g *Game) perform(who actor, a Action, cat *pack.Catalog, rng *rand.Rand, n
 	if err != nil {
 		return err
 	}
-	before := g.Table.Clone()
+	before := g.Table.clone()
 	// apply is all-or-nothing, so an error leaves the table untouched.
 	if err := apply(g.Table, resolved); err != nil {
 		return err
@@ -334,11 +334,14 @@ func (g *Game) openView(who actor, a Action, now time.Time) error {
 	}
 
 	view := &PrivateView{Pile: pile.ID}
+	// Only a look reads its count: a search records none.
+	recorded := Action{Kind: a.Kind, Pile: a.Pile}
 	var text string
 	if a.Kind == ActLook {
 		if err := checkCount(a.N); err != nil {
 			return err
 		}
+		recorded.N = a.N
 		n := min(a.N, len(cards))
 		view.Mode = viewModeTop
 		view.Cards = topOf(cards, n)
@@ -354,7 +357,6 @@ func (g *Game) openView(who actor, a Action, now time.Time) error {
 	}
 	g.Table.Views[who.homeArea()] = view
 	g.appendLog(who.seat, words(text), nil, now)
-	recorded := Action{Kind: a.Kind, Pile: a.Pile, N: a.N}
 	g.History.record(Event{Seat: who.seat, Action: recorded, Log: len(g.Log) - 1, At: now}, g.Table)
 	return nil
 }

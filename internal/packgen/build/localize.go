@@ -13,7 +13,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // Language codes of the image manifest and of the localized overrides.
@@ -153,10 +152,10 @@ func cgbuilderNames(in Inputs, cardSources frenchSources) nameSource {
 // cardNumber returns the number of a card in its pack, the three digits after
 // the two of the pack: 184 for 50184 or 50184a.
 func cardNumber(code string) (int, bool) {
-	if len(code) < 5 {
+	if len(code) < baseCodeLength {
 		return 0, false
 	}
-	digits, err := strconv.Atoi(code[:5])
+	digits, err := strconv.Atoi(code[:baseCodeLength])
 	if err != nil || digits < 0 {
 		return 0, false
 	}
@@ -244,6 +243,18 @@ func faceCodesOf(mc []marvelcdb.Card) map[string][]string {
 	return codes
 }
 
+// faceCodeSet returns the set of the face codes of faceCodes, which maps a
+// card code to the marvelcdb codes of its faces (see faceCodesOf).
+func faceCodeSet(faceCodes map[string][]string) map[string]bool {
+	set := make(map[string]bool)
+	for _, codes := range faceCodes {
+		for _, code := range codes {
+			set[code] = true
+		}
+	}
+	return set
+}
+
 // localizeIndex adds the French names of the packs, sets and scenarios of the
 // index, where they differ from English. A scenario is named after its villain
 // set, so it takes the French name of that set.
@@ -289,8 +300,8 @@ func localizedName(frenchName string) map[string]pack.Localized {
 // list would say nothing. A name that French keeps as is, e.g. "Rhino", is
 // not counted either, so the figure is a lower bound. The French images are
 // counted against the manifest, by the generator's report.
-func frenchCoverage(packs []pack.PackFile) report.Coverage {
-	coverage := report.Coverage{Lang: french}
+func frenchCoverage(packs []pack.PackFile) Coverage {
+	coverage := Coverage{Lang: french}
 	for _, packFile := range packs {
 		for _, card := range packFile.Cards {
 			for _, face := range card.Faces {
@@ -321,12 +332,7 @@ func checkCuratedNames(
 			setCodes[set.Code] = true
 		}
 	}
-	knownFaces := make(map[string]bool)
-	for _, codes := range faceCodes {
-		for _, code := range codes {
-			knownFaces[code] = true
-		}
-	}
+	knownFaces := faceCodeSet(faceCodes)
 
 	for _, lang := range slices.Sorted(maps.Keys(names)) {
 		if lang != french {

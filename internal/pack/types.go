@@ -84,6 +84,29 @@ const (
 	FaceTypeObligation       = "obligation"
 )
 
+// IsSchemeFace reports whether a face of the given type is a scheme: a main
+// scheme, a side scheme or a player side scheme.
+func IsSchemeFace(faceType string) bool {
+	switch faceType {
+	case FaceTypeMainScheme, FaceTypeSideScheme, FaceTypePlayerSideScheme:
+		return true
+	default:
+		return false
+	}
+}
+
+// IsPlayerCardType reports whether cards of the given marvelcdb type go in a
+// player's deck or play area: allies, events, resources, supports and
+// upgrades.
+func IsPlayerCardType(typeCode string) bool {
+	switch typeCode {
+	case "ally", "event", "resource", "support", "upgrade":
+		return true
+	default:
+		return false
+	}
+}
+
 // Face is one printed side of a card.
 type Face struct {
 	Name           string   `json:"name"`
@@ -176,8 +199,9 @@ type Set struct {
 	Kind  string   `json:"kind"`
 	Cards []string `json:"cards"`
 	// InPlay lists, per difficulty, the cards of the set that start in play
-	// instead of in the encounter deck (the "Setup." keyword, or a main scheme
-	// set's own setup environment).
+	// instead of in the encounter deck (the "Setup." keyword, or the cards a
+	// main scheme set's 1A Setup puts in play: Daily Bugle, Out Front, Master
+	// Key).
 	InPlay map[Difficulty][]FaceRef `json:"inPlay,omitempty"`
 	// Setup lists the cards a hero set's identity Setup puts in play, which
 	// start in their player's row right of the identity instead of in the
@@ -189,7 +213,7 @@ type Set struct {
 	Side     *SideDeck `json:"side,omitempty"` // hero_special set used as a side deck
 	// SetAside lists the cards the set puts aside at setup: a hero set's go
 	// to its player's set-aside pile, an encounter set's (modular, standard,
-	// expert or main scheme) to the encounter set-aside pile, out of the
+	// expert or main scheme) to the scenario's set-aside pile, out of the
 	// encounter deck, as Dreadpool's do for Crisis of Infinite Deadpools.
 	SetAside []string `json:"setAside,omitempty"`
 }
@@ -200,8 +224,8 @@ type SideDeck struct {
 	Label     string      `json:"label"`               // "Invocation": "Invocation deck"
 	TopFaceUp bool        `json:"topFaceUp,omitempty"` // top card faceup for everyone
 	Discard   DiscardRule `json:"discard,omitempty"`   // where its cards are discarded
-	// Back is the printed back all the set's cards share, captioned with the
-	// deck's label, as Hercules' Labor deck has.
+	// Back is the printed back every card of the deck shows, captioned with
+	// the deck's label; curated data must give it.
 	Back Back `json:"back,omitempty"`
 }
 

@@ -13,7 +13,6 @@ import { IPAD, resetDevice, setDevice } from '../lib/platform.testing';
 import type { CardView as TableCard, Index, PackFace, PileView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   pile,
@@ -763,12 +762,12 @@ describe('Table', () => {
       this: Element,
     ) {
       if (this.classList.contains('tablewrap')) {
-        return domRect(0, 0, 1000, 800);
+        return new DOMRect(0, 0, 1000, 800);
       }
       // Rhino lies under the bottom right corner.
       return (this as HTMLElement).dataset.id === 'v'
-        ? domRect(800, 500, 112, 157)
-        : domRect(0, 0, 0, 0);
+        ? new DOMRect(800, 500, 112, 157)
+        : new DOMRect(0, 0, 0, 0);
     });
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(450);
@@ -796,9 +795,9 @@ describe('Table', () => {
       this: Element,
     ) {
       if (this.classList.contains('tablewrap')) {
-        return domRect(0, 0, 1000, 800);
+        return new DOMRect(0, 0, 1000, 800);
       }
-      return domRect(0, 0, 10, 10);
+      return new DOMRect(0, 0, 10, 10);
     });
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(450);
@@ -1570,7 +1569,7 @@ describe('Table view modes', () => {
       const top = inSurface ? Number.parseFloat(style.top) || 0 : 0;
       const width = inSurface ? Number.parseFloat(style.width) || 0 : 1000;
       const height = inSurface ? Number.parseFloat(style.height) || 0 : 900;
-      return domRect(left, top, width, height);
+      return new DOMRect(left, top, width, height);
     });
     const session = fakeSession();
     render(Table, { session, view: makeView() });
@@ -1717,12 +1716,12 @@ describe('several decks', () => {
       this: Element,
     ) {
       if (this.classList.contains('tablewrap')) {
-        return domRect(0, 0, 1000, 800);
+        return new DOMRect(0, 0, 1000, 800);
       }
       // Rhino lies under the bottom right corner.
       return (this as HTMLElement).dataset.id === 'v'
-        ? domRect(800, 500, 112, 157)
-        : domRect(0, 0, 0, 0);
+        ? new DOMRect(800, 500, 112, 157)
+        : new DOMRect(0, 0, 0, 0);
     });
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(450);

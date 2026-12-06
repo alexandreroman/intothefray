@@ -9,7 +9,7 @@
   import CardBack from './CardBack.svelte';
   import CardFace from './CardFace.svelte';
   import { dockMode } from './dockMode';
-  import { DOCK_SCALE, dockCardBox } from './dockPiles';
+  import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, pileBack, pileCaption } from './face';
   import { interaction, type PreviewChange } from './interaction.svelte';
   import { isLandscape, pileBox } from './layout';
@@ -158,53 +158,10 @@
     touch-action: none;
   }
 
-  /* In touch mode, a finger swiping over the pile scrolls the table: only a hold drags from it. */
-  :global(.app.touch) .card {
-    touch-action: pan-x pan-y;
-  }
-
-  /* On a phone (dock mode), two fingers on it pinch-zoom the page. */
-  :global(html.dock-screen) .card {
-    touch-action: manipulation;
-  }
-
-  /*
-    A hold lifts it in place (.armed) only in touch mode: it eases up, and back down when let go, moved or not.
-    Pushed aside with its frame by a drag (dock mode), it glides as the surface says (--shift-glide).
-  */
-  :global(.app.touch) .card {
-    transition:
-      scale 0.14s ease-out,
-      translate var(--shift-glide, 0s) ease-out;
-  }
-
-  /*
-    Its shadow (.shade, tokens.css) keeps a card's portrait corners: a pile's slot is always portrait, a landscape
-    top card turned to fit it.
-  */
-  :global(.app.touch) .card .shade {
-    transition: translate 0.14s ease-out;
-  }
-
-  .card.grab {
-    cursor: grab;
-  }
+  /* Its touch-action, its grab cursor and its lift by a hold (.armed) are the table's (tokens.css). */
 
   .card.inert {
     cursor: default;
-  }
-
-  /*
-    Armed by a hold, held up in place as the card dragged from it will be (--lift-scale, --lift-shade), casting the
-    lifted shadow (tokens.css) as that card does.
-  */
-  .card.armed {
-    scale: var(--lift-scale);
-    --shade-shadow: var(--lifted-card-shadow);
-  }
-
-  .card.armed .shade {
-    translate: var(--lift-shade);
   }
 
   .art {

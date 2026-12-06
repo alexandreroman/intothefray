@@ -6,6 +6,7 @@ import pileSource from './PileView.svelte?raw';
 import tableSource from './Table.svelte?raw';
 import type { CardView as TableCard, PackFace, PileView as TablePile } from '../lib/types';
 import { card, pile } from './fixtures.testing';
+import { cssRule, tokensRule } from '../styles/tokens.testing';
 
 const ENCOUNTER_BACK = 'https://img.intothefray.xyz/assets/back-encounter.avif';
 
@@ -56,24 +57,30 @@ describe('PileView', () => {
 
   it('draws its count over its card and every ring the table draws on it', () => {
     const zOf = (rule: string | undefined) => Number(/z-index: (\d+);/.exec(rule ?? '')?.[1]);
-    const count = zOf(/\n {2}\.count \{([^}]*)\}/.exec(pileSource)?.[1]);
+    const count = zOf(cssRule(pileSource, '.count'));
     const rings = zOf(/drop-pile\)::before,[^{]*\{([^}]*)\}/.exec(tableSource)?.[1]);
     expect(rings).toBeGreaterThan(0);
     expect(count).toBeGreaterThan(rings);
   });
 
   it('fades its count out of the way of an animation on its opacity alone', () => {
-    const rule = (selector: string) =>
-      new RegExp(`\\n {2}${selector} \\{([^}]*)\\}`).exec(pileSource)?.[1];
-    expect(rule('\\.count\\.hushed')).toContain('opacity: 0;');
-    expect(rule('\\.count')).toContain('transition: opacity 0.12s');
+    expect(cssRule(pileSource, '.count.hushed')).toContain('opacity: 0;');
+    expect(cssRule(pileSource, '.count')).toContain('transition: opacity 0.12s');
     expect(pileSource).not.toMatch(/filter:/);
+  });
+
+  // Empty as drawn while a dropped card waits for the server, a pile is both inert and draggable.
+  it('keeps the default cursor while inert, even when it can be dragged from', () => {
+    expect(cssRule(pileSource, '.card.inert')).toContain('cursor: default;');
+    expect(tokensRule('.surface .card.grab:not(.inert)')).toContain('cursor: grab;');
+    expect(tokensRule('.surface .card.grab')).toBe('');
   });
 
   // Soft and light, the lifted shadow falls on the card below as a soft shadow, not a dark band.
   it('casts the lifted shadow while a hold lifts its card in place', () => {
-    const armed = /\n {2}\.card\.armed \{([^}]*)\}/.exec(pileSource)?.[1];
-    expect(armed).toContain('--shade-shadow: var(--lifted-card-shadow);');
+    expect(tokensRule('.surface .card.armed')).toContain(
+      '--shade-shadow: var(--lifted-card-shadow);',
+    );
   });
 
   it('draws the ring of the player who previews it inside itself, so that it follows the pile', () => {
@@ -211,13 +218,11 @@ describe('PileView in dock mode (small piles)', () => {
   });
 
   it('zooms what it draws by its scale, so that its back and face shrink alike', () => {
-    const rule = (selector: string) =>
-      new RegExp(`\\n {2}${selector} \\{([^}]*)\\}`).exec(pileSource)?.[1];
     const inner = /\n {2}(\.card\.scaled > \.shade,[^{]*)\{([^}]*)\}/.exec(pileSource);
     expect(inner?.[1]).toContain('.card.scaled .art');
     expect(inner?.[1]).toContain('.card.scaled > .slot');
     expect(inner?.[2]).toContain('zoom: var(--scale);');
-    expect(rule('\\.card\\.scaled \\.count')).toMatch(
+    expect(cssRule(pileSource, '.card.scaled .count')).toMatch(
       /font-size: max\(9px, 9px \/ var\(--z, 1\)\);/,
     );
     // Nothing is drawn smaller inside the element: the table's rings go round it as it is.

@@ -5,7 +5,7 @@
 
 import type { CardView, PackFace, PileView, View } from '../lib/types';
 import { arrowItem, deckCount, pileName, type ActionItem, type TableElement } from './actions';
-import { pileLabel, stageLabel, type TileAction } from './boxes';
+import { pileTitle, stageLabel, type TileAction } from './boxes';
 import { isHidden, SCHEME_TYPES } from './face';
 import { ownerLook } from './seats';
 
@@ -171,7 +171,8 @@ export function cardHeader(card: CardView, face: PackFace | null, view: View): C
 /**
  * The header of a pile's menu, in its owner's colour: its owner as their
  * frame names them over its kind and its count ("Villain" over "Encounter
- * deck (29)"); named from the viewer's side for screen readers ("Your deck, 34 cards").
+ * deck (29)"); named from the viewer's side for screen readers as the box title names it
+ * (pileTitle): "Your deck, 34 cards", "Your Iron Man deck, 34 cards" with several decks.
  * A card revealed on a deck counts as its top card, as the menu's limits have it (deckCount).
  */
 export function pileHeader(pile: PileView, view: View): ContextHeader {
@@ -183,7 +184,7 @@ export function pileHeader(pile: PileView, view: View): ContextHeader {
     name: pileName(pile),
     count,
     color: owner.color,
-    label: `${pileLabel(pile, view)}, ${count} ${cards}`,
+    label: `${pileTitle(pile, view)}, ${count} ${cards}`,
   };
 }
 

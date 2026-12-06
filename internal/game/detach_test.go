@@ -25,7 +25,8 @@ func TestDetachClosesTheStack(t *testing.T) {
 func TestDetachKeepsTheCardState(t *testing.T) {
 	table := newTestTable()
 	c2 := table.Cards["c2"]
-	c2.Face, c2.Faces, c2.FaceDown, c2.Exhausted = 1, 2, true, true
+	c2.Face, c2.FaceDown, c2.Exhausted = 1, true, true
+	c2.Shapes = []FaceShape{portraitShape, portraitShape}
 	c2.Tokens = map[string]int{"dmg": 3}
 	c2.Status = map[string]int{"tough": 1}
 	c2.Mods = map[string]int{"atk": 2}
@@ -59,7 +60,7 @@ func TestDetachRefusesACardTuckedUnderNone(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			table := newTestTable()
-			before := table.Clone()
+			before := table.clone()
 
 			err := apply(table, Action{Kind: ActDetach, Card: tt.card, X: 400, Y: 200})
 

@@ -459,9 +459,10 @@ func TestReplayRecordedGames(t *testing.T) {
 }
 
 // recordRandomGame plays a random Rhino game and stores its setup and events
-// at recording, and its live table at golden. Seed 2519 gives a varied game:
-// every action kind randomAction picks, bursts, a replaced move, a dropped
-// event, and tucked cards that later leave the table.
+// at recording, and its live table at golden. The stored game, recorded from
+// seed 2519, holds bursts, a replaced move, a dropped event, tucked cards that
+// later leave the table and every action kind randomAction picks but detach
+// and asideTop.
 func recordRandomGame(t *testing.T, recording, golden string) {
 	t.Helper()
 	f := newDoFixture(t)

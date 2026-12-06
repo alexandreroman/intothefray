@@ -5,6 +5,7 @@ import { cutShort } from '../lib/overflowTip.testing';
 import { loadIndex } from '../lib/catalog';
 import { MENU_EDGE } from '../lib/dropdown';
 import { GameSession } from '../lib/session.svelte';
+import { PHONE, mockScreen } from '../lib/screen.testing';
 import { FakeWebSocket } from '../lib/socket.testing';
 import type {
   DeckView,
@@ -140,16 +141,13 @@ interface FakeSession {
   lobby: ReturnType<typeof vi.fn>;
 }
 
-function lobbyView(players: PlayerView[]): View {
-  return {
-    id: 'g1',
-    phase: 'lobby',
-    you: asHost,
-    players,
-    spectators: 0,
-    config: noScenario,
-    log: [],
-  };
+/** A lobby view of game g1, as the host sees it unless told otherwise, with no scenario by default. */
+function lobbyView(
+  players: PlayerView[],
+  you: YouView = asHost,
+  config: LobbyConfig = noScenario,
+): View {
+  return { id: 'g1', phase: 'lobby', you, players, spectators: 0, config, log: [] };
 }
 
 /** Renders the lobby on a live session, the way Game does, and returns a way to push views. */
@@ -193,15 +191,7 @@ function renderLobby(fields: {
   config?: LobbyConfig;
   deckError?: UnsupportedCard[];
 }) {
-  const view: View = {
-    id: 'g1',
-    phase: 'lobby',
-    you: fields.you ?? asHost,
-    players: fields.players ?? [alex, sam],
-    spectators: 0,
-    config: fields.config ?? noScenario,
-    log: [],
-  };
+  const view = lobbyView(fields.players ?? [alex, sam], fields.you, fields.config);
   const session: FakeSession = {
     view,
     deckError: fields.deckError ?? null,
@@ -698,6 +688,29 @@ describe('Lobby', () => {
     await tick();
 
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Deck 2 link' }));
+  });
+
+  describe('on a touch screen', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('leaves the deck link of the slot the viewer just added unfocused: the keyboard waits for a tap', async () => {
+      mockScreen(PHONE);
+      const live = renderLive();
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Add a deck' }));
+      await live.receive({
+        type: 'view',
+        version: 2,
+        view: lobbyView([{ ...alex, decks: [noDeck, noDeck] }, sam]),
+      });
+      await tick();
+
+      expect(screen.getByRole('textbox', { name: 'Deck 2 link' })).toBeTruthy();
+      expect(document.activeElement).toBe(document.body);
+    });
   });
 
   it('moves no focus when the slots change without an Add a deck', async () => {

@@ -14,9 +14,16 @@ import type {
   TableView,
   View,
 } from '../lib/types';
-import { discardPileOf, homeDeckOf, pileName, type SetNames, type TableElement } from './actions';
+import {
+  discardPileOf,
+  homeDeckFor,
+  isDeck,
+  pileName,
+  type SetNames,
+  type TableElement,
+} from './actions';
 import { freeSlot, isDiscardPile, isOutOfPlay } from './layout';
-import { creditedSeatAmong, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
+import { creditedSeatAmong, heroNoun, ownSeats, PILE_ENCOUNTER, seatPlayer } from './seats';
 
 /** A box opened by the client alone: browsing a public pile, or choosing a stage card. */
 export type LocalBox = { kind: 'browse'; pile: string } | { kind: 'stage'; stage: string };
@@ -98,25 +105,25 @@ export interface TileContext {
 }
 
 /**
- * The name of a pile from the viewer's side, as the box titles say it: "Your
- * deck", "Sam's discard", "Your Invocation deck", "Sam's Invocation discard",
- * "Set-aside Beasty Boys cards" (a modular set set aside whole, named as
- * `setNames` has it: see pileName).
+ * The name of a pile from the viewer's side, as the box titles say it: "Your deck", "Sam's
+ * discard", "Your Invocation deck", "Sam's Invocation discard", "Set-aside Beasty Boys cards" (a
+ * modular set set aside whole, named as `setNames` has it: see pileName). With several decks of
+ * their own, the viewer reads which one: "Your Spider-Man deck" rather than "Your deck"
+ * (heroNoun).
  */
-export function pileLabel(pile: PileView, view: View, setNames?: SetNames): string {
+export function pileTitle(pile: PileView, view: View, setNames?: SetNames): string {
+  const owned = (noun: string) => ownedName(pile, view, noun);
   switch (pile.kind) {
     case 'deck':
-      return `${ownerOf(pile, view)} deck`;
+      return owned('deck');
     case 'discard':
-      return `${ownerOf(pile, view)} discard`;
+      return owned('discard');
     case 'sideDeck':
     case 'sideDiscard':
-      return `${ownerOf(pile, view)} ${pileName(pile)}`;
+      return owned(pileName(pile));
     case 'aside':
       // The scenario's own set-aside cards and its modular sets set aside whole belong to nobody.
-      return pile.owner === -1
-        ? pileName(pile, setNames)
-        : `${ownerOf(pile, view)} set-aside cards`;
+      return pile.owner === -1 ? pileName(pile, setNames) : owned('set-aside cards');
     default:
       // The encounter and scenario piles, the victory display and the scenario areas are shared:
       // nobody's.
@@ -124,12 +131,15 @@ export function pileLabel(pile: PileView, view: View, setNames?: SetNames): stri
   }
 }
 
-/** "Your" for a pile of one of the viewer's own decks, else "<name>'s". */
-function ownerOf(pile: PileView, view: View): string {
+/**
+ * The noun after "Your" for a pile of one of the viewer's own decks, its hero named first
+ * (heroNoun); else after "<name>'s".
+ */
+function ownedName(pile: PileView, view: View, noun: string): string {
   if (ownSeats(view).includes(pile.owner)) {
-    return 'Your';
+    return `Your ${heroNoun(view, pile.owner, noun)}`;
   }
-  return `${seatPlayer(view, pile.owner)?.name ?? 'Another player'}'s`;
+  return `${seatPlayer(view, pile.owner)?.name ?? 'Another player'}'s ${noun}`;
 }
 
 /**
@@ -149,16 +159,6 @@ export function canShuffleIn(
     allowed &&
     pile.count > 0 &&
     piles.some((other) => other.id === PILE_ENCOUNTER)
-  );
-}
-
-/** Whether the pile is a deck the boxes search with a choice to shuffle on closing. */
-export function isDeck(pile: PileView): boolean {
-  return (
-    pile.kind === 'deck' ||
-    pile.kind === 'encounter' ||
-    pile.kind === 'sideDeck' ||
-    pile.kind === 'scenarioDeck'
   );
 }
 
@@ -216,16 +216,15 @@ export function tileActions(card: CardView, pile: PileView, context: TileContext
   // A deck's card goes under its own deck; an out-of-play card under its home
   // deck, and an out-of-play or discarded card can be shuffled into it. Only
   // its owner (or anyone, for the encounter deck) may touch that home deck.
-  const canGoHome = card.owner === -1 || seats.includes(card.owner);
-  const hasHome = piles.some((p) => p.id === homeDeckOf(card));
-  if (isDeck(pile) || (outOfPlay && canGoHome && hasHome)) {
+  const canGoHome = homeDeckFor(card, seats, piles) !== undefined;
+  if (isDeck(pile) || (outOfPlay && canGoHome)) {
     actions.push({
       id: 'bottom',
       label: 'Put at the bottom of the deck',
       run: () => bottomOf(card, pile),
     });
   }
-  if ((outOfPlay || discardPile) && canGoHome && hasHome) {
+  if ((outOfPlay || discardPile) && canGoHome) {
     actions.push({
       id: 'shuffle',
       label: 'Shuffle into deck',

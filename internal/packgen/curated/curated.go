@@ -81,16 +81,18 @@ type ScenarioDef struct {
 	// shared, public pile per area, next to the victory display; players move
 	// cards in and out of it by hand.
 	Areas []pack.ScenarioArea `json:"areas,omitempty"`
-	// Recommended lists the modular sets the scenario recommends, replacing
-	// Cerebro's list, for scenarios Cerebro does not know.
+	// Recommended lists the modular sets the scenario recommends. When
+	// present, even empty, it replaces Cerebro's list, for scenarios Cerebro
+	// does not know (Shadowland) or recommends nothing for (The Hood).
 	Recommended []string `json:"recommended,omitempty"`
 }
 
 // SetDef completes a generated set with hand-written setup data.
 type SetDef struct {
 	// InPlay lists, per difficulty, the cards of the set that start in play
-	// instead of in the encounter deck (the "Setup." keyword, or a main scheme
-	// set's own setup environment).
+	// instead of in the encounter deck (the "Setup." keyword, or the cards a
+	// main scheme set's 1A Setup puts in play: Daily Bugle, Out Front, Master
+	// Key).
 	InPlay map[pack.Difficulty][]pack.FaceRef `json:"inPlay,omitempty"`
 	// Setup lists the cards a hero set's identity Setup puts in play, which
 	// start in their player's row right of the identity instead of in the
@@ -104,8 +106,8 @@ type SetDef struct {
 	// SetAside lists the cards the set puts aside, out of play, at setup. A
 	// hero set puts them on its player's set-aside pile; they may belong to
 	// another set. An encounter set (modular, standard, expert or main scheme)
-	// puts its own cards on the encounter set-aside pile, out of the encounter
-	// deck, as Dreadpool does for Crisis of Infinite Deadpools.
+	// puts its own cards on the scenario's set-aside pile, out of the
+	// encounter deck, as Dreadpool does for Crisis of Infinite Deadpools.
 	SetAside []string `json:"setAside,omitempty"`
 	// MainScheme makes the set a main scheme set, which the sources list as a
 	// villain set although it has no villain card.
@@ -268,8 +270,8 @@ func checkScenarioDef(def ScenarioDef) error {
 	if err := checkAreas(def.Areas); err != nil {
 		return err
 	}
-	if err := checkRecommended(def.Recommended); err != nil {
-		return err
+	if code, found := firstDuplicate(def.Recommended); found {
+		return fmt.Errorf("duplicate recommended set %q", code)
 	}
 
 	stages := make(map[string]pack.Pile, len(def.Piles))
@@ -308,23 +310,20 @@ func checkSets(def ScenarioDef, encounter bool) error {
 	if encounter {
 		return errors.New("encounter sets need a scenario without an encounter deck")
 	}
-	listed := make(map[string]bool, len(def.Sets))
-	for _, code := range def.Sets {
-		if code == def.VillainSet {
-			return fmt.Errorf("encounter set %q is the villain set", code)
-		}
-		if listed[code] {
-			return fmt.Errorf("duplicate encounter set %q", code)
-		}
-		listed[code] = true
+	if slices.Contains(def.Sets, def.VillainSet) {
+		return fmt.Errorf("encounter set %q is the villain set", def.VillainSet)
+	}
+	if code, found := firstDuplicate(def.Sets); found {
+		return fmt.Errorf("duplicate encounter set %q", code)
 	}
 	return nil
 }
 
 // checkMainSchemes rejects the main scheme sets listed twice, those of a
 // self-contained scenario, which is played without any set picked in the lobby,
-// and those of a scenario with a stage under the key setup gives the stage of
-// the chosen main scheme.
+// those of a scenario with a stage under the key setup gives the stage of the
+// chosen main scheme, and those of a scenario with recommended sets, which the
+// build would drop: the modular sets come with the main scheme set.
 func checkMainSchemes(def ScenarioDef) error {
 	if len(def.MainSchemes) == 0 {
 		return nil
@@ -335,12 +334,11 @@ func checkMainSchemes(def ScenarioDef) error {
 	if slices.ContainsFunc(def.Piles, func(pile pack.Pile) bool { return pile.Key == pack.MainSchemeStage }) {
 		return fmt.Errorf("main scheme sets need a scenario without a stage %q", pack.MainSchemeStage)
 	}
-	listed := make(map[string]bool, len(def.MainSchemes))
-	for _, code := range def.MainSchemes {
-		if listed[code] {
-			return fmt.Errorf("duplicate main scheme set %q", code)
-		}
-		listed[code] = true
+	if len(def.Recommended) > 0 {
+		return errors.New("recommended sets need a scenario without main scheme sets: they come with the main scheme set")
+	}
+	if code, found := firstDuplicate(def.MainSchemes); found {
+		return fmt.Errorf("duplicate main scheme set %q", code)
 	}
 	return nil
 }
@@ -367,14 +365,26 @@ func checkAreas(areas []pack.ScenarioArea) error {
 	return nil
 }
 
-// checkRecommended rejects the recommended modular sets listed twice.
-func checkRecommended(codes []string) error {
+// firstDuplicate returns the first code of codes listed a second time, and
+// whether there is one.
+func firstDuplicate(codes []string) (string, bool) {
 	listed := make(map[string]bool, len(codes))
 	for _, code := range codes {
 		if listed[code] {
-			return fmt.Errorf("duplicate recommended set %q", code)
+			return code, true
 		}
 		listed[code] = true
+	}
+	return "", false
+}
+
+// checkDifficulties rejects the keys of byDifficulty other than Standard and
+// Expert, the only difficulties the lobby offers.
+func checkDifficulties[V any](byDifficulty map[pack.Difficulty]V) error {
+	for _, difficulty := range slices.Sorted(maps.Keys(byDifficulty)) {
+		if difficulty != pack.Standard && difficulty != pack.Expert {
+			return fmt.Errorf("unknown difficulty %q", difficulty)
+		}
 	}
 	return nil
 }
@@ -384,10 +394,8 @@ func checkRecommended(codes []string) error {
 // starts every stage on one of its own cards and puts in-play cards with
 // existing stages.
 func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stages map[string]pack.Pile) error {
-	for _, difficulty := range slices.Sorted(maps.Keys(starts)) {
-		if difficulty != pack.Standard && difficulty != pack.Expert {
-			return fmt.Errorf("unknown difficulty %q", difficulty)
-		}
+	if err := checkDifficulties(starts); err != nil {
+		return err
 	}
 	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
 		start, found := starts[difficulty]
@@ -419,7 +427,8 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 }
 
 // checkSetDefs rejects the in-play cards listed under an unknown difficulty,
-// which setup would silently ignore, the unknown set kinds, the kinds given
+// which setup would silently ignore, the unknown set kinds, the main scheme
+// kind, which only MainScheme gives along with its checks, the kinds given
 // to a main scheme set, which MainScheme already decides, the side decks
 // without a label, which the table could not name, the side decks without a
 // back, whose cards would keep backs of their own that give away the face-down
@@ -428,17 +437,17 @@ func checkSetDefs(defs map[string]SetDef) error {
 	for _, code := range slices.Sorted(maps.Keys(defs)) {
 		def := defs[code]
 		if def.Kind != "" {
-			if !validSetKind(def.Kind) {
+			switch {
+			case def.Kind == pack.SetKindMainScheme:
+				return fmt.Errorf("set %q: use mainScheme for a main scheme set", code)
+			case !validSetKind(def.Kind):
 				return fmt.Errorf("set %q: unknown kind %q", code, def.Kind)
-			}
-			if def.MainScheme {
+			case def.MainScheme:
 				return fmt.Errorf("set %q: kind and mainScheme both decide the set kind", code)
 			}
 		}
-		for _, difficulty := range slices.Sorted(maps.Keys(def.InPlay)) {
-			if difficulty != pack.Standard && difficulty != pack.Expert {
-				return fmt.Errorf("set %q: unknown difficulty %q", code, difficulty)
-			}
+		if err := checkDifficulties(def.InPlay); err != nil {
+			return fmt.Errorf("set %q: %w", code, err)
 		}
 		if side := def.Side; side != nil {
 			switch {
@@ -479,12 +488,14 @@ func checkNames(names map[string]Names) error {
 	return nil
 }
 
-// validSetKind reports whether kind is one of the set kinds the code reads.
+// validSetKind reports whether kind is one of the set kinds a curated set may
+// give: all the kinds the code reads but the main scheme kind, which MainScheme
+// gives.
 func validSetKind(kind string) bool {
 	switch kind {
 	case pack.SetKindHero, pack.SetKindHeroSpecial, pack.SetKindVillain, pack.SetKindLeader,
 		pack.SetKindUnderling, pack.SetKindModular, pack.SetKindStandard, pack.SetKindExpert,
-		pack.SetKindMainScheme, pack.SetKindNemesis:
+		pack.SetKindNemesis:
 		return true
 	default:
 		return false

@@ -7,7 +7,6 @@ import (
 
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // shadowlandRecords returns a record file with a two-face main scheme, 65001,
@@ -72,7 +71,7 @@ func TestWithCuratedExpandsFaces(t *testing.T) {
 		t.Errorf("recordImage = %q, want the file's URL", url)
 	}
 
-	wantAdded := []report.Fallback{
+	wantAdded := []Fallback{
 		{Pack: "shadowland", Code: "65001a"},
 		{Pack: "shadowland", Code: "65001b"},
 		{Pack: "shadowland", Code: "65005"},
@@ -147,7 +146,7 @@ func TestWithCuratedSkipsKnownBase(t *testing.T) {
 	if got := cards[0]; !reflect.DeepEqual(got, mc[0]) {
 		t.Errorf("source record = %+v, want it unchanged %+v", got, mc[0])
 	}
-	if !reflect.DeepEqual(merge.added, []report.Fallback{{Pack: "shadowland", Code: "65005"}}) {
+	if !reflect.DeepEqual(merge.added, []Fallback{{Pack: "shadowland", Code: "65005"}}) {
 		t.Errorf("added = %+v, want 65005 only", merge.added)
 	}
 	if !slices.Equal(merge.superseded, []string{"65001"}) {
@@ -322,7 +321,7 @@ func TestBuildReportsCuratedRecords(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	wantCurated := []report.Fallback{
+	wantCurated := []Fallback{
 		{Pack: "shadowland", Code: "65001a"},
 		{Pack: "shadowland", Code: "65001b"},
 	}

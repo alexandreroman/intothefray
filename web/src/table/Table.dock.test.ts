@@ -21,7 +21,6 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Area, CardView as TableCard, DeckView, LogView, PackFace, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   ghostCorner,
   infoFrom,
@@ -419,11 +418,11 @@ describe('a drop on the dock', () => {
       const style = (this as HTMLElement).style;
       const inSurface = this.closest('.surface') !== null && !this.classList.contains('surface');
       if (!inSurface) {
-        return domRect(0, 0, size.width, size.height);
+        return new DOMRect(0, 0, size.width, size.height);
       }
       const left = Number.parseFloat(style.left) || 0;
       const top = Number.parseFloat(style.top) || 0;
-      return domRect(
+      return new DOMRect(
         left,
         top,
         Number.parseFloat(style.width) || 0,
@@ -433,8 +432,8 @@ describe('a drop on the dock', () => {
   }
 
   // The hand button of the bar at the bottom, 8 px off the window's edges, and of the rail.
-  const BAR_BUTTON = domRect(8, PHONE.height - 68, 220, 60);
-  const RAIL_BUTTON = domRect(8, 8, 48, 72);
+  const BAR_BUTTON = new DOMRect(8, PHONE.height - 68, 220, 60);
+  const RAIL_BUTTON = new DOMRect(8, 8, 48, 72);
 
   /** Drags the card with the mouse from its place (pressed at `from`) to that point. */
   async function dragTo(
@@ -865,14 +864,14 @@ describe('small cards and small piles in dock mode', () => {
     ) {
       // The dock's hand button lies off the screen: a drop on the table stays there.
       if (this.closest('.handbtn')) {
-        return domRect(-100, -100, 0, 0);
+        return new DOMRect(-100, -100, 0, 0);
       }
       const style = (this as HTMLElement).style;
       const inSurface = this.closest('.surface') !== null && !this.classList.contains('surface');
       if (!inSurface) {
-        return domRect(0, 0, size.width, size.height);
+        return new DOMRect(0, 0, size.width, size.height);
       }
-      return domRect(
+      return new DOMRect(
         Number.parseFloat(style.left) || 0,
         Number.parseFloat(style.top) || 0,
         Number.parseFloat(style.width) || 0,
@@ -1306,14 +1305,14 @@ describe('the compact, wrapped table in dock mode', () => {
     ) {
       const z = shownZoom();
       if (this.closest('.handbtn')) {
-        return domRect(-100, -100, 0, 0);
+        return new DOMRect(-100, -100, 0, 0);
       }
       const inSurface = this.closest('.surface') !== null && !this.classList.contains('surface');
       if (!inSurface) {
-        return domRect(0, 0, PHONE.width, PHONE.height);
+        return new DOMRect(0, 0, PHONE.width, PHONE.height);
       }
       const box = drawnBox(this as HTMLElement);
-      return domRect(box.x * z, box.y * z, box.w * z, box.h * z);
+      return new DOMRect(box.x * z, box.y * z, box.w * z, box.h * z);
     });
   }
 
@@ -1996,7 +1995,7 @@ describe('a card leaving a chip in dock mode', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
     ) {
-      return domRect(
+      return new DOMRect(
         Number.parseFloat(this.style.left) || 0,
         Number.parseFloat(this.style.top) || 0,
         Number.parseFloat(this.style.width) || 0,

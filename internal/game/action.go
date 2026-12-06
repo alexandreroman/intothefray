@@ -170,8 +170,9 @@ var namedKinds = map[Kind]bool{
 // kind does not read: whatever a client sends there would be recorded and
 // replayed for nothing. Renames, Seats, Exhausted and FaceDown are never the
 // client's: resolve fills them for the kinds that read them, Cards too, but
-// for the client's orders of a reorder of a deck's top or of a hand. The
-// sub-actions of a group are resolved, so dropped from, in turn.
+// for the client's orders of a reorder of a deck's top or of a hand. Each
+// sub-action of a group is resolved in turn, which drops its own unread
+// fields.
 func withoutUnreadFields(a Action) Action {
 	if a.Kind != ActReorderTop && a.Kind != ActHandOrder {
 		a.Cards = nil
@@ -347,7 +348,7 @@ func resolveGroup(g *Game, who actor, a Action, rng *rand.Rand) (Action, error) 
 	}
 
 	staged := *g
-	staged.Table = t.Clone()
+	staged.Table = t.clone()
 	resolved := make([]Action, 0, len(a.Actions))
 	for _, sub := range a.Actions {
 		r, err := resolve(&staged, who, sub, rng)
@@ -475,7 +476,6 @@ func resolveExhaust(t *Table, who actor, a Action) (Action, error) {
 // whoever owns it, but the locked ones, in id order. A rebuild readies those
 // cards, whatever lies on the table then.
 func resolveReadyAll(t *Table, a Action) (Action, error) {
-	a.Cards = nil
 	for _, id := range slices.Sorted(maps.Keys(t.Cards)) {
 		c := t.Cards[id]
 		if c.Zone == ZoneTable && c.Exhausted && !locked(c) {
@@ -724,7 +724,6 @@ func resolveDiscardTop(t *Table, who actor, a Action, rng *rand.Rand) (Action, e
 		return a, invalid("cannot discard %d cards from pile %q", a.N, pile.ID)
 	}
 	a.Cards = topCards(pile, a.N)
-	a.Renames = nil
 	if cycledOutOfSight(pile, len(a.Cards)) {
 		a.Renames = map[string]string{}
 		addFreshIDs(t, a.Renames, a.Cards, rng)

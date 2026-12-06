@@ -4,7 +4,7 @@ import Table from './Table.svelte';
 import CardBox from './CardBox.svelte';
 import boxSource from './CardBox.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
-import { compareCardNumbers, pileLabel, tileActions, type TileAction } from './boxes';
+import { compareCardNumbers, pileTitle, tileActions, type TileAction } from './boxes';
 import { DRAG_THRESHOLD } from './drag';
 import { interaction, LONG_PRESS_MS } from './interaction.svelte';
 import { knownCard, loadGameCards } from '../lib/catalog';
@@ -13,7 +13,6 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
-  domRect,
   fakeSession,
   infoFrom,
   pile,
@@ -21,6 +20,7 @@ import {
   playingView,
   spectatorYou,
 } from './fixtures.testing';
+import { cssRule } from '../styles/tokens.testing';
 
 // The card language, as each test chooses: the table reads it once, as it opens.
 const cardLang = vi.hoisted(() => ({ current: 'en' as Lang }));
@@ -219,9 +219,9 @@ function layOutTiles(): void {
     const tileOf = this.closest('.tile');
     if (tileOf && this.classList.contains('img')) {
       const index = [...document.querySelectorAll('.mgrid .tile')].indexOf(tileOf);
-      return domRect(index * 150, 100, 132, 185);
+      return new DOMRect(index * 150, 100, 132, 185);
     }
-    return domRect(0, 0, 0, 0);
+    return new DOMRect(0, 0, 0, 0);
   });
 }
 
@@ -1112,9 +1112,7 @@ describe('CardBox', () => {
 
 /** The declarations of a rule of the box's stylesheet. */
 function boxRule(selector: string): string {
-  const escaped = selector.replace(/[.()]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(boxSource)?.[1] ?? '';
+  return cssRule(boxSource, selector);
 }
 
 describe('CardBox in dock mode', () => {
@@ -1388,10 +1386,10 @@ describe('compareCardNumbers', () => {
   });
 });
 
-describe('pileLabel', () => {
+describe('pileTitle', () => {
   it('names piles from the viewer side', () => {
     const view = makeView();
-    const label = (p: PileView) => pileLabel(p, view);
+    const label = (p: PileView) => pileTitle(p, view);
     expect(label(pile('deck:p0', { owner: 0 }))).toBe('Your deck');
     expect(label(pile('disc:p1', { kind: 'discard', owner: 1 }))).toBe("Sam's discard");
     expect(label(pile('aside:p0', { kind: 'aside', owner: 0 }))).toBe('Your set-aside cards');

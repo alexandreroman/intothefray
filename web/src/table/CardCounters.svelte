@@ -56,10 +56,7 @@
   const GAP = 4;
 
   /** The table card's box, in table units, which the layer zooms to the face's width. */
-  const box = $derived.by(() => {
-    const portrait = cardBox('std', {});
-    return landscape ? { w: portrait.h, h: portrait.w } : portrait;
-  });
+  const box = $derived(cardBox(landscape ? 'land' : 'std', {}));
 
   let layerWidth = $state(0);
   const zoom = $derived(layerWidth > 0 ? layerWidth / box.w : 1);
@@ -351,18 +348,12 @@
   /* Its pill open, or the chip pressed: it is ringed, as a hovered one on the table. */
   .tok.open,
   button.tok:active {
-    box-shadow:
-      inset 0 1px 1px #ffffff80,
-      inset 0 -2px 3px #0000004d,
-      0 0 0 2px #fff,
-      0 2px 6px #000000a0;
+    box-shadow: var(--tok-ring);
   }
 
   .st.open,
   button.st:active {
-    box-shadow:
-      0 0 0 2px #fff,
-      0 2px 4px #0009;
+    box-shadow: var(--st-ring);
   }
 
   /*

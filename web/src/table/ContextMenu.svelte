@@ -29,10 +29,9 @@
     ContextSeparator,
     ContextSubmenu,
   } from './contextItems';
-  import { intersect } from './drag';
   import { placeAtPoint, placeSubmenu, type DropdownPlace } from '../lib/dropdown';
   import { onVisibleAreaChange, withinVisible } from '../lib/visibleArea';
-  import type { Rect } from '../lib/rect';
+  import { intersect, type Rect } from '../lib/rect';
 
   let {
     header,

@@ -8,7 +8,7 @@ import Flights from './Flights.svelte';
 import flightsSource from './Flights.svelte?raw';
 import sheetSource from '../components/Sheet.svelte?raw';
 import { DOCK_MODE_KEY } from './dockMode';
-import { DOCK_SCALE } from './dockPiles';
+import { DOCK_SCALE } from './dockLayout';
 import { PORTRAIT_CARD } from './layout';
 import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
 import type { Anim } from './animate';

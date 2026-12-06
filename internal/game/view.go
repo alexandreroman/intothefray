@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"maps"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/alexandreroman/intothefray/internal/pack"
@@ -32,8 +33,10 @@ type CardView struct {
 	Identity  bool           `json:"identity,omitempty"`
 	// Home is the side deck or scenario deck a card of one returns to, sent
 	// whatever its face: as at a real table, everyone sees which deck a card
-	// came from. It is left out for every other card, whose home the client
-	// infers.
+	// came from. A face-down table card at home in a scenario deck does not
+	// show it, so a weapon shuffled into the encounter deck and dealt face
+	// down is not identified by its home. It is left out for every other card,
+	// whose home the client infers.
 	Home string `json:"home,omitempty"`
 	// SideDeck is the side deck a card of one belongs to (see
 	// Card.SideDeck): the client offers that side deck, and no other, to put
@@ -438,7 +441,11 @@ func (c *Card) viewOf(stageKey string) CardView {
 	if hidden {
 		cv.Code = ""
 	}
-	if ruledDeckID(c.Home) {
+	// A face-down table card at home in a scenario deck does not show its
+	// home: a weapon shuffled into the encounter deck and dealt face down
+	// would be identified by it.
+	hiddenHome := hidden && strings.HasPrefix(c.Home, scenarioDeckPrefix)
+	if ruledDeckID(c.Home) && !hiddenHome {
 		cv.Home = c.Home
 	}
 	// A side card at home in the player's deck looks like any card of it.

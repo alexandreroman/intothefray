@@ -112,7 +112,8 @@ type: project
     screen: `html.dock-screen` with `touch-action: manipulation`, and
     `pinch-zoom` allowed on cards, piles, markers, sheet handles, card
     box tiles and the hand carousel.
-  - Card boxes do not focus their filter, so no keyboard pops up.
+  - Nothing focuses a text field on its own (see
+    [[project_touch_keyboard]]).
   - No card preview and no keyboard-shortcuts button (the keys still
     work); the top bar's buttons are 44 px high (`TopBar.svelte`), the
     hero selector's step arrows 44 px wide.

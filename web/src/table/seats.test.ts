@@ -1,12 +1,14 @@
 import {
   creditedSeat,
   creditedSeatAmong,
+  heroNoun,
   ownerLook,
   ownSeats,
   seatColor,
   seatFullLabel,
   seatHero,
   seatOf,
+  stepSeat,
 } from './seats';
 import type { View } from '../lib/types';
 import { card, pile, playingView, seated, spectatorYou } from './fixtures.testing';
@@ -101,12 +103,37 @@ describe('creditedSeatAmong', () => {
   });
 });
 
+describe('stepSeat', () => {
+  it('steps round the choices', () => {
+    expect(stepSeat([0, 2, 3], 2, 1)).toBe(3);
+    expect(stepSeat([0, 2, 3], 3, 1)).toBe(0);
+    expect(stepSeat([0, 2, 3], 0, -1)).toBe(3);
+  });
+
+  it('counts a seat that is not a choice as one just before the first', () => {
+    expect(stepSeat([0, 2, 3], 1, 1)).toBe(0);
+    expect(stepSeat([0, 2, 3], 1, -1)).toBe(2);
+  });
+
+  it('stays put without a choice', () => {
+    expect(stepSeat([], 1, 1)).toBe(1);
+  });
+});
+
 describe('seatHero', () => {
   it('names the hero of a deck of a player with several decks only', () => {
     const view = makeView();
     expect(seatHero(view, 1)).toBe('Spider-Man');
     expect(seatHero(view, 2)).toBe('');
     expect(seatHero(view, 3)).toBe('');
+  });
+});
+
+describe('heroNoun', () => {
+  it('puts the hero before the noun for a player with several decks only', () => {
+    const view = makeView();
+    expect(heroNoun(view, 1, 'deck')).toBe('Spider-Man deck');
+    expect(heroNoun(view, 2, 'discard pile')).toBe('discard pile');
   });
 });
 

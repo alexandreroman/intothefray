@@ -72,12 +72,12 @@ func run() error {
 	}
 
 	app := server.New(server.Deps{
-		Config:  cfg,
-		Store:   store.New(rdb, cfg.GameTTL),
-		Catalog: catalog,
-		Decks:   &decks.Importer{BaseURL: cfg.MarvelcdbURL},
-		Now:     time.Now,
-		Logger:  slog.Default(),
+		AllowedOrigins: cfg.AllowedOrigins,
+		Store:          store.New(rdb, cfg.GameTTL),
+		Catalog:        catalog,
+		Decks:          &decks.Importer{BaseURL: cfg.MarvelcdbURL},
+		Now:            time.Now,
+		Logger:         slog.Default(),
 	})
 
 	addr := net.JoinHostPort("0.0.0.0", cfg.Port)

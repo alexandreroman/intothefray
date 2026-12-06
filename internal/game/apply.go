@@ -186,7 +186,7 @@ func applyKind(t *Table, a Action) error {
 // copy of t, swapped in once all of them succeed, so that a failing one
 // leaves t untouched.
 func applyGroup(t *Table, a Action) error {
-	next := t.Clone()
+	next := t.clone()
 	for _, sub := range a.Actions {
 		if err := apply(next, sub); err != nil {
 			return err
@@ -869,14 +869,11 @@ func applyToPile(t *Table, a Action) error {
 }
 
 // isPlainTargetPile reports whether id is a pile cards can be sent to by hand:
-// the victory display, a scenario area or a set-aside pile. A modular set's
-// own set-aside pile is one too, as the scenario's and the players' are, so a
-// card can be put back on its set's pile, although the web app offers no such
-// target yet. No deck or discard pile is one, so a side deck card never lands
+// the victory display, a scenario area or a set-aside pile, the scenario's or
+// a player's. No deck or discard pile is one, so a side deck card never lands
 // in a regular deck or discard pile this way.
 func isPlainTargetPile(id string) bool {
 	return id == PileVictory || id == PileScenarioAside ||
-		strings.HasPrefix(id, modularAsidePrefix) ||
 		strings.HasPrefix(id, scenarioAreaPrefix) || strings.HasPrefix(id, asidePrefix)
 }
 
@@ -1050,10 +1047,10 @@ func applyReadyAll(t *Table, a Action) error {
 	return nil
 }
 
-// faceCount returns the number of faces of c; cards built without a face
-// count have a single face.
+// faceCount returns the number of faces of c, one per shape; cards built
+// without shapes have a single face.
 func faceCount(c *Card) int {
-	return max(c.Faces, 1)
+	return max(len(c.Shapes), 1)
 }
 
 // applyFlip sets the side resolve recorded (see resolveFlip).
@@ -1398,7 +1395,7 @@ func (t *Table) coveredFor(a Action, hand Area) (*Table, []string, error) {
 		}
 	}
 
-	covered := t.Clone()
+	covered := t.clone()
 	deck := covered.Piles[deckID]
 	for _, c := range covering {
 		covered.putOnPile(deck, covered.Cards[c.ID])

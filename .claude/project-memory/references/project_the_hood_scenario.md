@@ -20,7 +20,8 @@ type: project
   `saside:<set>` (kind `aside`, owned by nobody, labelled with the set's
   name), every copy, Setup-keyword cards included; a set's own `setAside`
   cards go to the scenario's set-aside pile as usual. The encounter deck
-  starts with the villain set and the Standard (and Expert) set only.
+  starts with the villain set, the Standard (and Expert) set and the
+  heroes' obligations only.
 - Each such pile is a chip on the villain's frame after Set-aside cards,
   named "Set-aside <set> cards" with the set's localized name, hidden once
   empty. Its box's "Shuffle into the encounter deck" moves the whole set

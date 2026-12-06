@@ -71,6 +71,8 @@ lies mostly covered, without disturbing the others.
 
 **How to apply:** keep the server's "carried cards" rule (whole chain for a
 main card, nothing for a tucked card) and the client's `stackOf` in step;
-never make a drag on a tucked card move its host. `layOutStack`
-(internal/game/apply.go) is the single place that lays out and orders a
-chain; appending to a chain and closing one go through it.
+never make a drag on a tucked card move its host. `placeStack`
+(internal/game/apply.go) is the single place that places a chain;
+`layOutStack` places it and gives fresh Zs. Appending to a chain and
+closing one go through `layOutStack`, a flip and a stage change through
+`placeStack`.

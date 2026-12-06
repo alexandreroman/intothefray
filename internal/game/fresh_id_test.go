@@ -444,7 +444,7 @@ func TestGroupOfSenseCardsUnderTheirEmptiedDeck(t *testing.T) {
 
 func TestApplyRefusesAMissingFreshID(t *testing.T) {
 	table := newTestTable()
-	before := table.Clone()
+	before := table.clone()
 
 	err := apply(table, Action{Kind: ActToDeck, Card: "c3", Where: whereTop})
 

@@ -107,10 +107,10 @@
     [
       'Table',
       [
-        { what: 'Undo your last action', keys: ['Z'] },
+        { what: 'Undo your last action', keys: [KEYS.undo] },
         { what: 'Ready all cards', keys: ['⇧ Space'] },
         { what: 'Previous / next hero', keys: ['⇧ ←', '⇧ →'], severalHeroes: true },
-        { what: 'Next deck', keys: ['Q'], severalDecks: true },
+        { what: 'Next deck', keys: [KEYS.nextDeck], severalDecks: true },
         { what: 'Zoom in / out', keys: ['+', '−'] },
         { what: 'Zoom back to 100%', keys: ['0'] },
         { what: 'Zoom around the mouse', keys: [MOD], with: 'wheel' },

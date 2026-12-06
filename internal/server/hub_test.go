@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"io"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -45,7 +44,6 @@ func startInstance(t *testing.T, mr *miniredis.Miniredis, configure func(*Server
 	t.Helper()
 
 	srv := newServerOn(t, mr)
-	srv.deps.Decks = stubMarvelcdb(t, blackPantherDeck)
 	if configure != nil {
 		configure(srv)
 	}
@@ -505,7 +503,7 @@ func TestPresenceRateLimit(t *testing.T) {
 }
 
 func TestPresenceNeverDropsSlowViewer(t *testing.T) {
-	c := newConn(nil, testGameID, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	c := newConn(nil, testGameID, slog.New(slog.DiscardHandler))
 	for range sendQueueSize/2 + 1 {
 		c.send(errorMessage{Type: typeError, Code: codeInvalid})
 	}

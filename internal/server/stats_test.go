@@ -29,7 +29,6 @@ func newStatsServer(t *testing.T) (ts *httptest.Server, mr *miniredis.Miniredis,
 	start := time.Date(2026, 11, 4, 12, 0, 0, 0, time.UTC)
 	var elapsed atomic.Int64
 	ts, mr = newTestServerWith(t, func(s *Server) {
-		s.deps.Decks = stubMarvelcdb(t, blackPantherDeck)
 		s.deps.Now = func() time.Time { return start.Add(time.Duration(elapsed.Load())) }
 	})
 	advance = func(d time.Duration) { elapsed.Add(int64(d)) }
@@ -38,13 +37,7 @@ func newStatsServer(t *testing.T) (ts *httptest.Server, mr *miniredis.Miniredis,
 
 func getStats(t *testing.T, ts *httptest.Server) reply {
 	t.Helper()
-
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, ts.URL+"/api/stats", http.NoBody)
-	if err != nil {
-		t.Fatal(err)
-	}
-	req.Header.Set("Origin", allowedOrigin)
-	return send(t, req)
+	return get(t, ts.URL+"/api/stats", map[string]string{"Origin": allowedOrigin})
 }
 
 // statsIn decodes a successful stats reply.

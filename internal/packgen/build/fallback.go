@@ -7,7 +7,6 @@ import (
 
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 // officialTag marks the mc4db codes of the official packs and sets, which
@@ -47,7 +46,7 @@ func withFallback(
 	mcPacks []marvelcdb.Pack,
 	mc4dbCards []mc4db.Card,
 	mc4dbPacks []marvelcdb.Pack,
-) (cards []marvelcdb.Card, packs []marvelcdb.Pack, added []report.Fallback, unsupported []report.Unsupported) {
+) (cards []marvelcdb.Card, packs []marvelcdb.Pack, added []Fallback, unsupported []Unsupported) {
 	knownBases := make(map[string]bool, len(mc))
 	for _, card := range mc {
 		knownBases[baseCode(card.Code)] = true
@@ -65,7 +64,7 @@ func withFallback(
 			continue
 		}
 		if card.BackImageSrc != "" {
-			unsupported = append(unsupported, report.Unsupported{
+			unsupported = append(unsupported, Unsupported{
 				Code:   card.Code,
 				Name:   card.Name,
 				Pack:   packCode,
@@ -79,13 +78,13 @@ func withFallback(
 		record.SetCode = marvelcdbCode(record.SetCode)
 		record.ImageHost = mc4db.BaseURL
 		cards = append(cards, record)
-		added = append(added, report.Fallback{Pack: packCode, Code: record.Code})
+		added = append(added, Fallback{Pack: packCode, Code: record.Code})
 	}
 
-	slices.SortFunc(added, func(a, b report.Fallback) int {
+	slices.SortFunc(added, func(a, b Fallback) int {
 		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
 	})
-	slices.SortFunc(unsupported, func(a, b report.Unsupported) int { return cmp.Compare(a.Code, b.Code) })
+	slices.SortFunc(unsupported, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
 	return cards, mapper.packs, added, unsupported
 }
 

@@ -19,7 +19,6 @@ import (
 	"github.com/alexandreroman/intothefray/internal/packgen/cerebro"
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
-	"github.com/alexandreroman/intothefray/internal/packgen/report"
 )
 
 const baseCodeLength = 5 // digits of a code, without its face letter
@@ -34,7 +33,7 @@ func buildCards(
 	mc []marvelcdb.Card,
 	overrides map[string]curated.CardOverride,
 	manifest cdn.Manifest,
-) (cards map[string][]pack.Card, unsupported []report.Unsupported) {
+) (cards map[string][]pack.Card, unsupported []Unsupported) {
 	entriesByCard, _, reprints := groupEntries(mc)
 	reprintsByCard, unresolved := resolveReprints(reprints, entriesByCard)
 	unsupported = append(unsupported, unresolved...)
@@ -44,7 +43,7 @@ func buildCards(
 		first := entries[0]
 		faces, ok := buildFaces(entries, overrides, manifest)
 		if !ok {
-			unsupported = append(unsupported, report.Unsupported{
+			unsupported = append(unsupported, Unsupported{
 				Code:   code,
 				Name:   first.Name,
 				Pack:   first.PackCode,
@@ -70,7 +69,7 @@ func buildCards(
 	for _, packCards := range cards {
 		slices.SortFunc(packCards, func(a, b pack.Card) int { return cmp.Compare(a.Code, b.Code) })
 	}
-	slices.SortFunc(unsupported, func(a, b report.Unsupported) int { return cmp.Compare(a.Code, b.Code) })
+	slices.SortFunc(unsupported, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
 	return cards, unsupported
 }
 
@@ -124,12 +123,7 @@ func checkCardOverrides(
 	mc []marvelcdb.Card,
 	cb []cerebro.Card,
 ) error {
-	faceCodes := make(map[string]bool)
-	for _, codes := range faceCodesOf(mc) {
-		for _, code := range codes {
-			faceCodes[code] = true
-		}
-	}
+	faceCodes := faceCodeSet(faceCodesOf(mc))
 	cerebroIDs := cerebroIDsOf(cb)
 
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
@@ -243,7 +237,7 @@ func hasLinkedChain(group []marvelcdb.Card) bool {
 func resolveReprints(
 	reprints []marvelcdb.Card,
 	entries map[string][]marvelcdb.Card,
-) (attached map[string][]marvelcdb.Card, unsupported []report.Unsupported) {
+) (attached map[string][]marvelcdb.Card, unsupported []Unsupported) {
 	originalOf := make(map[string]string, len(reprints))
 	for _, reprint := range reprints {
 		originalOf[reprint.Code] = reprint.DuplicateOf
@@ -296,8 +290,8 @@ func rootOf(
 	return root, ""
 }
 
-func reportReprint(reprint marvelcdb.Card, reason string) report.Unsupported {
-	return report.Unsupported{Code: reprint.Code, Name: reprint.Name, Pack: reprint.PackCode, Reason: reason}
+func reportReprint(reprint marvelcdb.Card, reason string) Unsupported {
+	return Unsupported{Code: reprint.Code, Name: reprint.Name, Pack: reprint.PackCode, Reason: reason}
 }
 
 func baseCode(code string) string {
@@ -368,13 +362,13 @@ func faceSize(entry marvelcdb.Card, override curated.CardOverride) pack.Size {
 	return sizeOf(entry.TypeCode)
 }
 
+// sizeOf returns the size of a card type: landscape for a scheme, standard
+// for the others.
 func sizeOf(typeCode string) pack.Size {
-	switch typeCode {
-	case pack.FaceTypeMainScheme, pack.FaceTypeSideScheme, pack.FaceTypePlayerSideScheme:
+	if pack.IsSchemeFace(typeCode) {
 		return pack.SizeLand
-	default:
-		return pack.SizeStd
 	}
+	return pack.SizeStd
 }
 
 // backOf picks the back from the card type, then from the set type, then from
@@ -389,7 +383,7 @@ func backOf(entry marvelcdb.Card) pack.Back {
 	case pack.FaceTypeObligation:
 		return pack.BackEncounter
 	}
-	if entry.FactionCode == "campaign" && isPlayerCardType(entry.TypeCode) {
+	if entry.FactionCode == "campaign" && pack.IsPlayerCardType(entry.TypeCode) {
 		return pack.BackPlayer
 	}
 	switch entry.SetType {
@@ -400,18 +394,6 @@ func backOf(entry marvelcdb.Card) pack.Back {
 		return pack.BackEncounter
 	}
 	return pack.BackPlayer
-}
-
-// isPlayerCardType reports whether cards of this marvelcdb type go in a
-// player's deck or play area: allies, events, resources, supports and
-// upgrades.
-func isPlayerCardType(typeCode string) bool {
-	switch typeCode {
-	case "ally", "event", "resource", "support", "upgrade":
-		return true
-	default:
-		return false
-	}
 }
 
 // aliasesOf lists the codes that resolve to the card: its face codes and its

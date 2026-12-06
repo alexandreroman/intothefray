@@ -16,7 +16,7 @@ import { MOVE_EASING, TILT_MS } from './motion.svelte';
 import type { ContextEntry, ContextHeader } from './contextItems';
 import type { SheetCounter, StackCard } from './inspector';
 import { stubImageDecode } from '../lib/decodeImage.testing';
-import { declarations, hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule, declarations, hasNoTapHighlight } from '../styles/tokens.testing';
 
 // Whether the viewer prefers reduced motion; the tests of the motion turn it on and off.
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -199,9 +199,7 @@ function placeBox(element: HTMLElement, left: number, width: number): void {
 
 /** The declarations of a rule of the sheet's stylesheet, at the given indent. */
 function rule(selector: string, indent = 2): string {
-  const escaped = selector.replace(/[.()[\]*+]/g, (c) => `\\${c}`);
-  const pattern = new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`);
-  return pattern.exec(sheetSource)?.[1] ?? '';
+  return cssRule(sheetSource, selector, indent);
 }
 
 /** The pages of the entries, as high as given: jsdom lays nothing out. */
@@ -1753,7 +1751,10 @@ describe('CardSheet', () => {
       expect(rule('.slide > .face')).not.toContain('transition');
       // Inside the block: its lines are indented by four spaces at least, up to its closing brace.
       expect(sheetSource).toMatch(
-        /@media \(prefers-reduced-motion: no-preference\) \{(?:\n {4}.*|\n)*?\n {4}\.slide > \.face \{\n {6}transition: translate/,
+        new RegExp(
+          String.raw`@media \(prefers-reduced-motion: no-preference\) \{(?:\n {4}.*|\n)*?` +
+            String.raw`\n {4}\.slide > \.face \{\n {6}transition: translate`,
+        ),
       );
     });
 

@@ -55,7 +55,6 @@ type Card struct {
 	ID       string    `json:"id"`   // opaque and random (see newCardID)
 	Code     string    `json:"code"` // canonical pack code
 	Face     int       `json:"face"`
-	Faces    int       `json:"faces"` // number of faces, filled at setup
 	FaceDown bool      `json:"faceDown,omitempty"`
 	Back     pack.Back `json:"back"`
 	Owner    int       `json:"owner"` // seat, or NoOwner
@@ -91,9 +90,10 @@ type Card struct {
 	// setup and never changed: it is the only side deck that takes the card
 	// (see checkTakes), wherever its home has been since.
 	SideDeck string `json:"sideDeck,omitempty"`
-	// Shapes holds the shape of each face, filled at setup: a stack lies
-	// according to the shapes of its cards (see placeStack). The server keeps
-	// it for itself; the client reads the faces from the card pool.
+	// Shapes holds the shape of each face, filled at setup: its length is the
+	// card's number of faces (see faceCount), and a stack lies according to
+	// the shapes of its cards (see placeStack). The server keeps it for
+	// itself; the client reads the faces from the card pool.
 	Shapes []FaceShape `json:"shapes,omitempty"`
 }
 
@@ -318,8 +318,8 @@ type Table struct {
 	NextZ  int                   `json:"nextZ"`
 }
 
-// Clone returns a deep copy of the table; nothing is shared with t.
-func (t *Table) Clone() *Table {
+// clone returns a deep copy of the table; nothing is shared with t.
+func (t *Table) clone() *Table {
 	clone := *t
 	clone.Cards = cloneMapOfPtrs(t.Cards, (*Card).clone)
 	clone.Piles = cloneMapOfPtrs(t.Piles, (*Pile).clone)

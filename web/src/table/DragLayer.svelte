@@ -19,7 +19,7 @@
   import { tick, untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { byId } from '../lib/byId';
-  import type { Rect } from '../lib/rect';
+  import { contains, type Rect } from '../lib/rect';
   import type {
     Action,
     Area,
@@ -37,7 +37,6 @@
   import CardView from './CardView.svelte';
   import MarkerToken from './MarkerToken.svelte';
   import {
-    contains,
     dealRecipient,
     DECK_TOP_ID,
     DRAG_THRESHOLD,
@@ -51,6 +50,7 @@
     handAreaOf,
     handBand,
     isDownward,
+    isUpward,
     mainCardOf,
     ownHandTarget,
     pileTargets,
@@ -69,8 +69,7 @@
     type TableRect,
   } from './drag';
   import { dockMode } from './dockMode';
-  import type { DockPreview } from './dockLayout';
-  import { dockCardBox } from './dockPiles';
+  import { dockCardBox, type DockPreview } from './dockLayout';
   import { backCaption, isHidden, pileBack } from './face';
   import { HOLD_MS } from './gestures';
   import { FINE_GRID, type SnapGrid } from './grid';
@@ -420,11 +419,6 @@
       interaction.inCarousel &&
       !isUpward(pressed.start, at)
     );
-  }
-
-  /** Whether the move from `from` to `to` goes mostly up. */
-  function isUpward(from: Point, to: Point): boolean {
-    return from.y - to.y > Math.abs(to.x - from.x);
   }
 
   /**

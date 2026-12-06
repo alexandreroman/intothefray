@@ -19,7 +19,6 @@ type: project
 - Face codes in `names.json` are the card code for single-faced cards,
   the card code plus a letter otherwise (Loki the Miscreant is
   `55030a`); an unknown code fails the build.
-
 - cgbuilder is the lowest, gap-filling source: a cgbuilder failure logs
   a warning and the packs build without its names; a failure of any
   other source stops the build.

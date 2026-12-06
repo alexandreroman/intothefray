@@ -27,23 +27,23 @@ type: project
   moves the top cards under the deck, one after another.
 - A card keeps its home wherever it is discarded: Top of deck returns a
   weapon to the Experimental Weapons deck.
-- A card's home is the deck it was last put into. A hero side deck takes
-  only the cards of its own set (`Card.SideDeck`, set at setup), wherever
-  they have been: a Sense card shuffled into the player's deck may return
-  to the Sense deck, a player card of another set never enters it. Every
-  other deck (a player's deck, the encounter deck, a scenario deck) takes
-  any card of its owner: a player's cards go to that player's decks, cards
-  owned by nobody to the encounter and scenario decks. A player's deck
-  takes encounter cards too, which keep their encounter home there (see
-  [[project_encounter_cards_in_player_cards]]). A drag onto the deck
-  puts the card on top (`toDeck` with `pile`), a Sense card included; the
-  deck becomes its home, so its discard follows that deck's rule: a modular
-  side scheme shuffled into Red Skull's side-scheme deck is discarded to
-  that deck's discard pile. A deck other than the card's home takes a drop
-  only right over it, and a card lying on it (a revealed card) takes the
-  drop instead; the home deck takes a drop near it too, except a deck's own
-  top card, which returns only when dropped right over the deck (see
-  [[project_action_bars]]).
+- A card's home is the deck a toDeck last put it into; a shuffle back leaves it
+  as it is (a weapon shuffled into the encounter deck stays at home in
+  Experimental Weapons). A hero side deck takes only the cards of its own set
+  (`Card.SideDeck`, set at setup), wherever they have been: a Sense card
+  shuffled into the player's deck may return to the Sense deck, a player card of
+  another set never enters it. Every other deck (a player's deck, the encounter
+  deck, a scenario deck) takes any card of its owner: a player's cards go to
+  that player's decks, cards owned by nobody to the encounter and scenario
+  decks. A player's deck takes encounter cards too, which keep their encounter
+  home there (see [[project_encounter_cards_in_player_cards]]). A drag onto the
+  deck puts the card on top (`toDeck` with `pile`), a Sense card included; the
+  deck becomes its home, so its discard follows that deck's rule: a modular side
+  scheme shuffled into Red Skull's side-scheme deck is discarded to that deck's
+  discard pile. A deck other than the card's home takes a drop only right over
+  it, and a card lying on it (a revealed card) takes the drop instead; the home
+  deck takes a drop near it too, except a deck's own top card, which returns
+  only when dropped right over the deck (see [[project_action_bars]]).
 - A scenario with its own encounter decks has no classic encounter discard
   pile, so each of its decks states `"own"` or `"none"` (checked by the
   pack generator). `"bottom"` is a side deck rule only; the generator

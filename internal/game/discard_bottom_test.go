@@ -206,7 +206,7 @@ func TestSenseDeckDiscardOfAllItsCardsKeepsTheirIDs(t *testing.T) {
 // discarded to a discard pile.
 func TestDiscardTopRefusesMissingRenames(t *testing.T) {
 	f := sideDeckFixture(t)
-	tb := f.g.Table.Clone()
+	tb := f.g.Table.clone()
 	sense := Action{Kind: ActDiscardTop, Pile: senseDeck, N: 1, Cards: topCards(tb.Piles[senseDeck], 1)}
 	if err := apply(tb, sense); !errors.Is(err, ErrInvalid) {
 		t.Errorf("discard to the bottom without renames = %v, want ErrInvalid", err)
