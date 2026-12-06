@@ -1084,6 +1084,7 @@ func (b *tableBuilder) addSidePiles(seat int, hero pack.Hero) (int, error) {
 		deck := b.table.addPile(sideDeckID(seat, i), KindSideDeck, seat, pileX(2+count), y)
 		deck.Label = set.Side.Label
 		deck.TopFaceUp = set.Side.TopFaceUp
+		deck.Encounter = set.Side.Encounter
 		deck.Back = set.Side.Back
 		count++
 		switch set.Side.Discard {

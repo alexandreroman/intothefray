@@ -777,11 +777,22 @@ func becomesHome(deck *Pile, c *Card) bool {
 // that deck's cards go (see discardPileID). An encounter card put into a
 // player's deck keeps its home on the encounter side, a player's card put into
 // the encounter deck its home on the player's: discarded, each goes where its
-// home deck's cards go.
+// home deck's cards go. A toDeck that took the top card of a deck
+// (Action.From) takes that card wherever it is in the deck, as a discard of
+// a deck's top does (see applyDiscardTop), but only from that deck.
 func applyToDeck(t *Table, a Action) error {
 	c, err := t.card(a.Card)
 	if err != nil {
 		return err
+	}
+	if a.From != "" {
+		from, err := t.pile(a.From)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(t.deckCards(from), c.ID) {
+			return invalid("card %q is not in pile %q", c.ID, from.ID)
+		}
 	}
 	deck, err := t.pile(toDeckID(c, a))
 	if err != nil {

@@ -59,8 +59,9 @@ type PileView struct {
 	Label     string    `json:"label,omitempty"`   // see Pile.Label
 	Compact   bool      `json:"compact,omitempty"` // see Pile.Compact
 	TopFaceUp bool      `json:"topFaceUp,omitempty"`
-	Back      pack.Back `json:"back,omitempty"`    // see Pile.Back
-	Discard   string    `json:"discard,omitempty"` // see Pile.Discard
+	Encounter bool      `json:"encounter,omitempty"` // see Pile.Encounter
+	Back      pack.Back `json:"back,omitempty"`      // see Pile.Back
+	Discard   string    `json:"discard,omitempty"`   // see Pile.Discard
 	// TopBack is the back of the top card of a deck other than a side deck (a
 	// player's deck, an encounter deck or a scenario deck), shown to everyone:
 	// card backs are not hidden information. An encounter card on top of a
@@ -425,7 +426,7 @@ func (p *Pile) viewOf() PileView {
 	return PileView{
 		ID: p.ID, Kind: p.Kind, Owner: p.Owner, X: p.X, Y: p.Y, Count: len(p.Cards),
 		Cards: p.shownCards(), Label: p.Label, Compact: p.Compact, TopFaceUp: p.TopFaceUp, Back: p.Back,
-		Discard: p.Discard,
+		Encounter: p.Encounter, Discard: p.Discard,
 	}
 }
 

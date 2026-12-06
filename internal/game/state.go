@@ -251,6 +251,11 @@ type Pile struct {
 	Label string `json:"label,omitempty"`
 	// TopFaceUp shows the top card of a side deck to everyone.
 	TopFaceUp bool `json:"topFaceUp,omitempty"`
+	// Encounter marks a side deck of encounter cards, owned by nobody
+	// (Elektra's Ninja deck, see pack.SideDeck.Encounter): the client tells
+	// it from a side deck of its seat's cards, and offers to drag its top
+	// card onto the encounter deck, which takes the cards owned by nobody.
+	Encounter bool `json:"encounter,omitempty"`
 	// Back is the printed back the cards of a side deck share, which the
 	// client captions with the deck's label; empty on any other pile.
 	Back pack.Back `json:"back,omitempty"`

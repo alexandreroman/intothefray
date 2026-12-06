@@ -2387,6 +2387,56 @@ describe('diffViews', () => {
   });
 });
 
+// Elektra's Ninja deck, a side deck of encounter cards that shows none, gives its top card to the
+// encounter deck, which shows none either (a toDeck naming the deck it takes the top of).
+describe('diffViews: a card nobody sees passed from a hidden pile to another', () => {
+  const ninja = (count: number) =>
+    seatPile('side:p0:0', { kind: 'sideDeck', count, label: 'Ninja', back: 'encounter' });
+  const encounter = (count: number) => seatPile('enc', { kind: 'encounter', owner: -1, count });
+  const samDeck = (count: number) => seatPile('deck:p1', { owner: 1, count });
+
+  it('flies from the Ninja deck to the encounter deck', () => {
+    const prev = view({ piles: [ninja(6), encounter(10)] });
+    const next = view({ piles: [ninja(5), encounter(11)] });
+
+    expect(diffViews(prev, next)).toEqual([{ kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc' }]);
+  });
+
+  it("flies from where the viewer let it go, for the viewer's own drop of the deck's top card", () => {
+    const prev = view({ piles: [ninja(6), encounter(10)] });
+    const next = view({ piles: [ninja(5), encounter(11)] });
+    const ownDrop: OwnDrop = { element: { kind: 'pile', id: 'side:p0:0' }, card: null, lifted: [] };
+
+    expect(diffViews(prev, next, ownDrop)).toEqual([
+      { kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc', dropped: true },
+    ]);
+  });
+
+  it('flies back when that drop is undone', () => {
+    const prev = view({ piles: [ninja(5), encounter(11)] });
+    const next = view({ piles: [ninja(6), encounter(10)] });
+
+    expect(diffViews(prev, next)).toEqual([{ kind: 'pass', fromPile: 'enc', toPile: 'side:p0:0' }]);
+  });
+
+  it("is told from another player's draw in the same view", () => {
+    const prev = view({ piles: [ninja(6), encounter(10), samDeck(20)], handCounts: [0, 5] });
+    const next = view({ piles: [ninja(5), encounter(11), samDeck(19)], handCounts: [0, 6] });
+
+    expect(diffViews(prev, next)).toEqual([
+      { kind: 'drawAway', pile: 'deck:p1' },
+      { kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc' },
+    ]);
+  });
+
+  it('is no draw: a pile that lost a card into a hand passes nothing on', () => {
+    const prev = view({ piles: [ninja(6), encounter(10), samDeck(20)], handCounts: [0, 5] });
+    const next = view({ piles: [ninja(6), encounter(10), samDeck(19)], handCounts: [0, 6] });
+
+    expect(diffViews(prev, next)).toEqual([{ kind: 'drawAway', pile: 'deck:p1' }]);
+  });
+});
+
 describe('mergedLines', () => {
   it('lists the lines already shown whose text or time changed', () => {
     const prev = [OLD_LINE, line('added 1 damage to Spider-Man')];

@@ -709,3 +709,102 @@ describe("a rising copy's animation", () => {
     expect(zIndex(flightsSource, rule)).toBeGreaterThan(zIndex(sheetSource, '\\.sheet'));
   });
 });
+
+// Elektra's Ninja deck gives its top card, which nobody sees, to the encounter deck.
+describe('a card nobody sees passed from a pile to another', () => {
+  const NINJA: PileView = {
+    id: 'side:p0:0',
+    kind: 'sideDeck',
+    owner: 0,
+    x: 0,
+    y: 0,
+    count: 6,
+    label: 'Ninja',
+    back: 'encounter',
+    encounter: true,
+  };
+  const ENCOUNTER: PileView = { id: 'enc', kind: 'encounter', owner: -1, x: 0, y: 0, count: 10 };
+  const BEFORE_PASS = table([], [NINJA, ENCOUNTER]);
+  const AFTER_PASS = table(
+    [],
+    [
+      { ...NINJA, count: 5 },
+      { ...ENCOUNTER, count: 11 },
+    ],
+  );
+
+  /** The table screen with the Ninja deck at (100, 20) and the encounter deck at (300, 20). */
+  function piles(): HTMLElement {
+    const app = page(false);
+    const surface = app.querySelector('.surface')!;
+    for (const [id, left] of [
+      ['side:p0:0', 100],
+      ['enc', 300],
+    ] as const) {
+      const pile = box('card pile', { left, top: 20, width: 67, height: 94 });
+      pile.dataset.id = id;
+      surface.append(pile);
+    }
+    return app;
+  }
+
+  it("flies from the deck it left to the other, on that deck's captioned back", async () => {
+    const app = piles();
+
+    await motion.animate(
+      app,
+      [{ kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc' }],
+      { before: BEFORE_PASS, after: AFTER_PASS },
+      ZOOM,
+    );
+
+    expect(motion.flights).toMatchObject([
+      {
+        kind: 'pass',
+        pile: 'enc',
+        back: 'encounter',
+        caption: 'Ninja',
+        from: { cx: 133.5, cy: 67 },
+        to: { cx: 333.5, cy: 67 },
+      },
+    ]);
+  });
+
+  it("flies from where the viewer let the deck's unknown top card go, for their own drop", async () => {
+    const app = piles();
+    const layer = document.createElement('div');
+    layer.className = 'draglayer';
+    const ghost = box('card ghost landed', { left: 280, top: 300, width: 67, height: 94 });
+    ghost.dataset.id = unknownTopId(NINJA);
+    layer.append(ghost);
+    app.append(layer);
+
+    await motion.animate(
+      app,
+      [{ kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc', dropped: true }],
+      { before: BEFORE_PASS, after: AFTER_PASS },
+      ZOOM,
+    );
+
+    expect(motion.flights).toMatchObject([
+      { kind: 'pass', pile: 'enc', from: { cx: 313.5, cy: 347 } },
+    ]);
+  });
+
+  it('draws the copy on its back', async () => {
+    const app = piles();
+    render(Flights, { props: { faceOf: () => null, captionOf: () => undefined } });
+
+    await motion.animate(
+      app,
+      [{ kind: 'pass', fromPile: 'side:p0:0', toPile: 'enc' }],
+      { before: BEFORE_PASS, after: AFTER_PASS },
+      ZOOM,
+    );
+    await tick();
+
+    const copy = document.querySelector('.fly');
+    expect(copy).not.toBeNull();
+    expect(copy!.textContent).toMatch(/ninja/i);
+  });
+});

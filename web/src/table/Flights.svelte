@@ -18,6 +18,7 @@
   the hand sheet to its deck's entry in the sheet's hero selector, when no
   hand sheet shows its hand, and over the hand sheet into its carousel slot
   when one does (into the sheet's hand size when that slot lies out of sight).
+  A card nobody sees passed from a pile to another flies there on its back.
 -->
 <script lang="ts">
   import type { PackFace, CardView as TableCard } from '../lib/types';
@@ -130,6 +131,8 @@
       {#if !flight.faceUp}
         {@render turningBack(flight.card)}
       {/if}
+    {:else if flight.kind === 'pass'}
+      <CardBack back={flight.back} caption={flight.caption} />
     {:else if flight.card && !isHidden(flight.card)}
       <!-- Taken off the table, it shows as the table drew it. -->
       {@render (flight.kind === 'drawAway' && flight.pile === undefined ? placed : portrait)(

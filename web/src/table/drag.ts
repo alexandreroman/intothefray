@@ -303,9 +303,8 @@ function onPile(drag: CardSource, pile: string, drop: PileDrop): Action | null {
   if (drag.kind === 'pile' && drag.pile === pile) {
     return null;
   }
-  // A deck's top card is discarded on its discard pile; dropped back on its deck, it stays there.
   if (drag.kind === 'encounter' || drag.kind === 'deck') {
-    return drop === 'discard' ? { kind: 'discardTop', pile: drag.pile, n: 1 } : null;
+    return deckTopOnPile(drag.pile, pile, drop);
   }
   switch (drop) {
     case 'return':
@@ -316,6 +315,22 @@ function onPile(drag: CardSource, pile: string, drop: PileDrop): Action | null {
       return { kind: 'discard', card: drag.card };
     case 'pile':
       return { kind: 'toPile', card: drag.card, target: pile };
+  }
+}
+
+/**
+ * A deck's top card dropped on a pile: discarded on its discard pile, put on top of another deck
+ * (Elektra's Ninja card onto the encounter deck), or back on its own deck, where it stays. The
+ * client does not know the card: the server takes the top card of the deck it names.
+ */
+function deckTopOnPile(deck: string, pile: string, drop: PileDrop): Action | null {
+  switch (drop) {
+    case 'discard':
+      return { kind: 'discardTop', pile: deck, n: 1 };
+    case 'top':
+      return { kind: 'toDeck', from: deck, pile, where: 'top' };
+    default:
+      return null;
   }
 }
 
@@ -520,7 +535,8 @@ export interface PileTarget {
  * encounter deck (Double-Cross), each an exact target. Move to ▾ offers the same piles. The top
  * card of a deck goes to the pile that deck discards to (deckDiscardOf): a player's deck to its
  * discard pile, the encounter deck's to the encounter discard pile, a side or scenario deck's to
- * the pile it names. A deck's top card also takes its
+ * the pile it names. The top card of a side deck of encounter cards (Elektra's Ninja deck) also
+ * goes on top of the encounter deck, an exact target. A deck's top card also takes its
  * own deck, an exact target, where a drop returns it and sends nothing. A deck whose cards are
  * discarded to its bottom (Sense) is no discard target of its own cards: a drop onto it puts the
  * card on top, or returns its top card.
@@ -544,6 +560,16 @@ export function pileTargets(drag: DragSource, view: View): PileTarget[] {
     const discard = deckDiscardOf(deck, table.piles);
     if (discard !== null && discard !== deck.id) {
       targets.push({ pile: discard, drop: 'discard', label: 'Discard' });
+    }
+    // The encounter deck takes the cards owned by nobody, as checkTakes has it on the server. It
+    // lies among the villain's cards: a card dropped near it is played on the table, not put on it.
+    if (deck.encounter === true && table.piles.some((p) => p.id === PILE_ENCOUNTER)) {
+      targets.push({
+        pile: PILE_ENCOUNTER,
+        drop: 'top',
+        label: 'Top of encounter deck',
+        exact: true,
+      });
     }
     // A drop right over the deck cancels the drag: without this target, it would deal or play the
     // card at the deck's spot. Exact, so a card dropped beside the deck, next to the villain for

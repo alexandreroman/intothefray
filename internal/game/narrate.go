@@ -404,8 +404,15 @@ func (n narrator) toHandEvent(a Action) logLine {
 	return logLine{text: join(words("took "), n.name(a.Card), words(" into hand"))}
 }
 
+// toDeckEvent narrates a card put into a deck: "put Web-Shooter on top of
+// their deck". A card taken from the top of a deck (Action.From) goes by that
+// deck's top card, never by its name: "put the top card of their Ninja deck on
+// top of the encounter deck".
 func (n narrator) toDeckEvent(a Action) logLine {
 	card := n.name(a.Card)
+	if a.From != "" {
+		card = join(words("the top card of "), n.pile(a.From))
+	}
 	deck := n.pile(toDeckID(n.before.Cards[a.Card], a))
 	var text phrase
 	switch a.Where {

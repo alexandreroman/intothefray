@@ -55,6 +55,7 @@ type Action struct {
 	Card   string `json:"card,omitempty"`
 	Target string `json:"target,omitempty"` // card id (attach, arrow, play or deal under it) or pile id
 	Pile   string `json:"pile,omitempty"`   // also the deck a play takes the top of, or a toDeck goes to (toDeckID)
+	From   string `json:"from,omitempty"`   // the deck a toDeck takes the top card of, Card then (resolveOnTable)
 	Area   Area   `json:"area,omitempty"`   // whose hand (handOrder; filled by resolve for a draw), who is dealt to (deal)
 	X      int    `json:"x,omitempty"`
 	Y      int    `json:"y,omitempty"`
@@ -166,13 +167,13 @@ var namedKinds = map[Kind]bool{
 	ActMarker:   true,
 }
 
-// withoutUnreadFields returns a without the lists, maps, flags and name its
-// kind does not read: whatever a client sends there would be recorded and
-// replayed for nothing. Renames, Seats, Exhausted and FaceDown are never the
-// client's: resolve fills them for the kinds that read them, Cards too, but
-// for the client's orders of a reorder of a deck's top or of a hand. Each
-// sub-action of a group is resolved in turn, which drops its own unread
-// fields.
+// withoutUnreadFields returns a without the lists, maps, flags, name and
+// source deck its kind does not read: whatever a client sends there would be
+// recorded and replayed for nothing. Renames, Seats, Exhausted and FaceDown
+// are never the client's: resolve fills them for the kinds that read them,
+// Cards too, but for the client's orders of a reorder of a deck's top or of a
+// hand. Each sub-action of a group is resolved in turn, which drops its own
+// unread fields.
 func withoutUnreadFields(a Action) Action {
 	if a.Kind != ActReorderTop && a.Kind != ActHandOrder {
 		a.Cards = nil
@@ -185,6 +186,9 @@ func withoutUnreadFields(a Action) Action {
 	}
 	if a.Kind != ActPlay {
 		a.FaceUp = false
+	}
+	if a.Kind != ActToDeck {
+		a.From = ""
 	}
 	a.Renames = nil
 	a.Seats = nil
@@ -199,8 +203,17 @@ func withoutUnreadFields(a Action) Action {
 // cards are those apply takes. It picks every new id, a client choosing none:
 // those of the cards covering hides, those of a shuffle, and those of the
 // cards a takes out of sight (see renamedOnTheWay). A rebuild resolves its
-// shuffles again here too (see replayEvent).
+// shuffles again here too (see replayEvent). A toDeck that names the deck it
+// takes the top card of (Action.From) gets that card first: covering depends
+// on the card it moves (see actedDeck).
 func resolveOnTable(original *Table, who actor, a Action, rng *rand.Rand) (Action, error) {
+	if a.Kind == ActToDeck && a.From != "" {
+		top, err := fromDeckTop(original, who, a)
+		if err != nil {
+			return Action{}, err
+		}
+		a.Card = top
+	}
 	t, hidden, err := original.coveredFor(a, PlayerArea(who.seat))
 	if err != nil {
 		return Action{}, err
@@ -324,6 +337,9 @@ func resolveGroup(g *Game, who actor, a Action, rng *rand.Rand) (Action, error) 
 		}
 		if sub.Kind == ActToDeck && sub.Where == whereShuffle {
 			return a, invalid("a group cannot shuffle cards into their decks")
+		}
+		if sub.Kind == ActToDeck && sub.From != "" {
+			return a, invalid("a group cannot take the top card of a deck")
 		}
 		// The group's line names one place for all its cards.
 		if sub.Where != a.Actions[0].Where {
@@ -569,7 +585,10 @@ func resolveToPile(t *Table, who actor, a Action) (Action, error) {
 // toDeckID) and that this deck takes it (see checkTakes). Only its owner puts
 // a player's card into a deck: the encounter deck is anyone's to use, a
 // player's card in it is not (see takesForeignCard). A shuffle into it is
-// resolved here.
+// resolved here. A toDeck that takes the top card of a deck (Action.From)
+// already names that card (see resolveOnTable): it goes as any card of that
+// deck would, Elektra's Ninja card onto the encounter deck as an encounter
+// card.
 func resolveToDeck(t *Table, who actor, a Action, rng *rand.Rand) (Action, error) {
 	c, err := usableCard(t, who, a.Card)
 	if err != nil {
@@ -596,6 +615,40 @@ func resolveToDeck(t *Table, who actor, a Action, rng *rand.Rand) (Action, error
 		return a, invalid("unknown position %q", a.Where)
 	}
 	return a, nil
+}
+
+// fromDeckTop returns the card a toDeck naming the deck it takes the top card
+// of (Action.From) moves: that deck's top card (see deckTop). The card goes on
+// top of another deck, which a names: a shuffle would be resolved again by a
+// rebuild (see replayEvent), which could pick another card, and the card's own
+// deck, or its home when a names no deck, could leave it where it was.
+func fromDeckTop(t *Table, who actor, a Action) (string, error) {
+	if a.Where != whereTop {
+		return "", invalid("the top card of pile %q goes on top of a deck, not %q", a.From, a.Where)
+	}
+	if a.Pile == "" || a.Pile == a.From {
+		return "", invalid("the top card of pile %q goes on top of another deck", a.From)
+	}
+	return deckTop(t, who, a.From)
+}
+
+// deckTop returns the top card of the deck id names, one of who's (see
+// ownPile), for an action that takes it by naming the deck: the client does
+// not know the card. A card revealed on the deck is its top card (see
+// deckCards).
+func deckTop(t *Table, who actor, id string) (string, error) {
+	deck, err := ownPile(t, who, id)
+	if err != nil {
+		return "", err
+	}
+	if deck.Kind.public() {
+		return "", invalid("pile %q is not a deck", deck.ID)
+	}
+	cards := t.deckCards(deck)
+	if len(cards) == 0 {
+		return "", invalid("pile %q is empty", deck.ID)
+	}
+	return topOf(cards, 1)[0], nil
 }
 
 // resolveDraw records whose hand the cards go to and which cards they are. A
@@ -653,18 +706,14 @@ func resolveReveal(t *Table, who actor, a Action) (Action, error) {
 // deck is dealt from instead (see resolveDeal).
 func resolvePlay(t *Table, who actor, a Action) (Action, error) {
 	if a.Pile != "" {
-		deck, err := ownPile(t, who, a.Pile)
+		top, err := deckTop(t, who, a.Pile)
 		if err != nil {
 			return a, err
 		}
-		if deck.Kind != KindDeck && deck.Kind != KindSideDeck && deck.Kind != KindScenarioDeck {
-			return a, invalid("only a deck's top card is played from its pile, not %q's", deck.ID)
+		if kind := t.Piles[a.Pile].Kind; kind != KindDeck && kind != KindSideDeck && kind != KindScenarioDeck {
+			return a, invalid("only a deck's top card is played from its pile, not %q's", a.Pile)
 		}
-		cards := t.deckCards(deck)
-		if len(cards) == 0 {
-			return a, invalid("pile %q is empty", deck.ID)
-		}
-		a.Card = topOf(cards, 1)[0]
+		a.Card = top
 	}
 	return a, checkCards(t, who, a.Card, a.Target)
 }

@@ -174,6 +174,11 @@ export interface PileView {
   label?: string;
   /** A side deck whose top card everyone sees. */
   topFaceUp?: boolean;
+  /**
+   * A side deck of encounter cards, owned by nobody (Elektra's Ninja deck): its top card goes onto
+   * the encounter deck.
+   */
+  encounter?: boolean;
   /** A compact scenario deck or discard pile, drawn smaller (80 x 112 instead of 112 x 157). */
   compact?: boolean;
   /**
@@ -401,6 +406,11 @@ export interface Action {
    * deck (Mysterio), without it the card's home deck.
    */
   pile?: string;
+  /**
+   * For toDeck, the deck whose top card goes, unknown to the client: the server takes that card
+   * (Elektra's Ninja deck's top card onto the encounter deck), and no `card` is sent.
+   */
+  from?: string;
   area?: Area; // whose hand (handOrder), or who is dealt a card (deal)
   x?: number;
   y?: number;
