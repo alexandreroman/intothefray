@@ -887,6 +887,23 @@ describe('CardBox', () => {
       expect(zooms()).toHaveLength(1);
     });
 
+    it('fades the ring of a card going as it shrinks back, at once under reduced motion', () => {
+      // Its classes stay as they were: the ring, hover or stage face, fades by its opacity.
+      const leaving = boxRule(
+        '.tile-zoom:global(.leaving) > .shade,\n  .tile-zoom:global(.leaving) .img::before',
+      );
+      expect(leaving).toContain('opacity: 0;');
+      // Over the shrink's 0.18 s, the ring's own changes kept as on the tile.
+      const ring = boxRule('.tile-zoom .img::before');
+      expect(ring).toMatch(/transition:\s*box-shadow 0\.12s,\s*opacity 0\.18s;/);
+      expect(ring).not.toMatch(/filter/);
+      // The zoomed card's reduced-motion rule closes the style block.
+      const reduced = boxSource.slice(
+        boxSource.lastIndexOf('@media (prefers-reduced-motion: reduce)'),
+      );
+      expect(reduced).toMatch(/\.tile-zoom \.img::before \{\s*transition: none;/);
+    });
+
     it('pops on scale alone, takes no pointer and casts its shadow from a shade', () => {
       const rule = boxRule('.tile-zoom');
       expect(rule).toContain('pointer-events: none;');

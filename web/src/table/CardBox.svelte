@@ -1316,9 +1316,10 @@
     middle, to --zoom-scale (HOVER_POP_SCALE), on the same timing, from its tile's size
     (@starting-style). A copy over the tile at rest, out of the grid, which would clip it; the
     pointer goes through it to that tile. It casts a held card's shadow (.shade, tokens.css) with
-    the tile's corners. A card going shrinks back to its tile's size and lets its shadow fade,
-    under the card zooming in its place whatever their order in the page (.leaving, set by
-    shrinkOut). Over the grid, the header and the footer, under the reorder ghost and the tile menu.
+    the tile's corners. A card going shrinks back to its tile's size and lets its shadow and its
+    ring fade, under the card zooming in its place whatever their order in the page (.leaving, set
+    by shrinkOut). Over the grid, the header and the footer, under the reorder ghost and the tile
+    menu.
   */
   .tile-zoom {
     --shade-shadow: var(--held-card-shadow);
@@ -1336,6 +1337,13 @@
     transition: opacity 0.18s;
   }
 
+  /* Its ring, hover or stage face, still changes as its tile's does (.img::before). */
+  .tile-zoom .img::before {
+    transition:
+      box-shadow 0.12s,
+      opacity 0.18s;
+  }
+
   @starting-style {
     .tile-zoom {
       scale: 1;
@@ -1351,13 +1359,19 @@
     scale: 1;
   }
 
-  .tile-zoom:global(.leaving) > .shade {
+  /*
+    A card going keeps the classes it had (Svelte freezes it as it goes): its ring fades by its
+    opacity, the hover's and the stage face's alike.
+  */
+  .tile-zoom:global(.leaving) > .shade,
+  .tile-zoom:global(.leaving) .img::before {
     opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .tile-zoom,
-    .tile-zoom > .shade {
+    .tile-zoom > .shade,
+    .tile-zoom .img::before {
       transition: none;
     }
   }
