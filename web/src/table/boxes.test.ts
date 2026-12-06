@@ -1,4 +1,13 @@
-import { boxGrid, boxRows, canShuffleIn, pileTitle, tileActions, type TileContext } from './boxes';
+import {
+  boxGrid,
+  boxRows,
+  canShuffleIn,
+  pileTitle,
+  tileActions,
+  zoomRoom,
+  zoomShift,
+  type TileContext,
+} from './boxes';
 import type { CardView, PileView, View } from '../lib/types';
 import { card, pile, playingView, seated } from './fixtures.testing';
 import { cssRule, tokensRule } from '../styles/tokens.testing';
@@ -354,7 +363,7 @@ describe('boxGrid', () => {
   const FRAME = 2 * 16 + 2 * 1;
 
   it('fits as many tiles of the raised card as the box has room for', () => {
-    // A small window's raised card, under 160 px: 3 × 150 and two 14 px gaps in the 494 px inside.
+    // A small window's raised card, under 180 px: 3 × 150 and two 14 px gaps in the 494 px inside.
     expect(boxGrid(150, 560, 0)).toEqual({
       columns: 3,
       tile: 150,
@@ -362,13 +371,19 @@ describe('boxGrid', () => {
     });
   });
 
-  it('keeps its tiles at 160 px at most on a large screen', () => {
-    // 1200 px at most: 6 × 160 and five 14 px gaps fill 1030 px of the 1166 px inside.
+  it('keeps its tiles at 180 px at most on a large screen', () => {
+    // 1200 px at most: 6 × 180 and five 14 px gaps fill 1150 px of the 1166 px inside.
     expect(boxGrid(286, 1440, 0)).toEqual({
       columns: 6,
-      tile: 160,
-      width: 6 * 160 + 5 * 14 + FRAME,
+      tile: 180,
+      width: 6 * 180 + 5 * 14 + FRAME,
     });
+  });
+
+  it('keeps six columns in the widest box with a scrollbar gutter of 16 px at most', () => {
+    // 1166 px inside, less the gutter: six 180 px tiles and their gaps take 1150 px.
+    expect(boxGrid(180, 1440, 16).columns).toBe(6);
+    expect(boxGrid(180, 1440, 17).columns).toBe(5);
   });
 
   it('never grows past 1200 px', () => {
@@ -376,33 +391,35 @@ describe('boxGrid', () => {
   });
 
   it('keeps the backdrop padding off a smaller window', () => {
-    // 1000 px less the backdrop's 16 px on each side: 934 px inside.
+    // 1000 px less the backdrop's 16 px on each side: 934 px inside, room for 4 × 180 and three
+    // 14 px gaps (762 px), short of five (956 px).
     expect(boxGrid(227, 1000, 0)).toEqual({
-      columns: 5,
-      tile: 160,
-      width: 5 * 160 + 4 * 14 + FRAME,
+      columns: 4,
+      tile: 180,
+      width: 4 * 180 + 3 * 14 + FRAME,
     });
-    // A tablet's raised card, 233 px wide, at 1180 px; 226 px upright, at 820 px.
+    // A tablet's raised card, 233 px wide, at 1180 px: 1114 px inside, five columns (956 px), short
+    // of six (1150 px). Upright, 226 px at 820 px: 754 px inside, three columns (568 px).
     expect(boxGrid(233, 1180, 0)).toEqual({
-      columns: 6,
-      tile: 160,
-      width: 6 * 160 + 5 * 14 + FRAME,
+      columns: 5,
+      tile: 180,
+      width: 5 * 180 + 4 * 14 + FRAME,
     });
     expect(boxGrid(226, 820, 0)).toEqual({
-      columns: 4,
-      tile: 160,
-      width: 4 * 160 + 3 * 14 + FRAME,
+      columns: 3,
+      tile: 180,
+      width: 3 * 180 + 2 * 14 + FRAME,
     });
   });
 
   it('counts the scrollbar gutter, which the box widens by', () => {
-    // 864 px inside, room for 5 × 160 and four 14 px gaps (856 px).
-    expect(boxGrid(160, 930, 0).columns).toBe(5);
+    // 964 px inside, room for 5 × 180 and four 14 px gaps (956 px).
+    expect(boxGrid(180, 1030, 0).columns).toBe(5);
     // 15 px less room inside: one column fewer.
-    expect(boxGrid(160, 930, 15)).toEqual({
+    expect(boxGrid(180, 1030, 15)).toEqual({
       columns: 4,
-      tile: 160,
-      width: 4 * 160 + 3 * 14 + FRAME + 15,
+      tile: 180,
+      width: 4 * 180 + 3 * 14 + FRAME + 15,
     });
   });
 
@@ -427,19 +444,19 @@ describe('boxGrid', () => {
 });
 
 describe('boxRows', () => {
-  // A box three rows of 160 px tiles high: its 1 px borders, its header (14 px padding, 1 px border
-  // and a 35.6 px filter), three 224 px rows with their two 14 px gaps and 14 px padding, and its
-  // footer (12 px padding, 1 px border and 40 px buttons): 859.6 px, 88 % of a 976.8 px window.
+  // A box three rows of 180 px tiles high: its 1 px borders, its header (14 px padding, 1 px border
+  // and a 35.6 px filter), three 252 px rows with their two 14 px gaps and 14 px padding, and its
+  // footer (12 px padding, 1 px border and 40 px buttons): 943.6 px, 88 % of a 1072.3 px window.
   it('opens three rows from a window whose column holds them', () => {
-    expect(boxRows(160, 977, false)).toBe(3);
-    expect(boxRows(160, 1440, false)).toBe(3);
+    expect(boxRows(180, 1073, false)).toBe(3);
+    expect(boxRows(180, 1440, false)).toBe(3);
   });
 
   it('opens two rows on a window just short of three', () => {
-    expect(boxRows(160, 976, false)).toBe(2);
+    expect(boxRows(180, 1072, false)).toBe(2);
     // A tablet on its side, a laptop.
-    expect(boxRows(160, 820, false)).toBe(2);
-    expect(boxRows(160, 768, false)).toBe(2);
+    expect(boxRows(180, 820, false)).toBe(2);
+    expect(boxRows(180, 768, false)).toBe(2);
   });
 
   it('follows the tiles: smaller ones take three rows on a shorter window', () => {
@@ -449,19 +466,19 @@ describe('boxRows', () => {
   });
 
   it("counts a tablet's 44 px filter and footer buttons", () => {
-    // 8 px taller than on a desktop: a 872 px box, 88 % of a 990.9 px window.
-    expect(boxRows(160, 977, true)).toBe(2);
-    expect(boxRows(160, 990, true)).toBe(2);
-    expect(boxRows(160, 991, true)).toBe(3);
+    // 12.4 px taller than on a desktop: a 956 px box, 88 % of a 1086.4 px window.
+    expect(boxRows(180, 1073, true)).toBe(2);
+    expect(boxRows(180, 1086, true)).toBe(2);
+    expect(boxRows(180, 1087, true)).toBe(3);
     // A tablet on its side and upright (1180 × 820, 820 × 1180).
-    expect(boxRows(160, 820, true)).toBe(2);
-    expect(boxRows(160, 1180, true)).toBe(3);
+    expect(boxRows(180, 820, true)).toBe(2);
+    expect(boxRows(180, 1180, true)).toBe(3);
   });
 
   it('never opens fewer than two rows', () => {
-    expect(boxRows(160, 300, false)).toBe(2);
-    expect(boxRows(160, 0, false)).toBe(2);
-    expect(boxRows(160, 0, true)).toBe(2);
+    expect(boxRows(180, 300, false)).toBe(2);
+    expect(boxRows(180, 0, false)).toBe(2);
+    expect(boxRows(180, 0, true)).toBe(2);
   });
 
   it('mirrors the sizes of the stylesheets it computes with', () => {
@@ -487,5 +504,74 @@ describe('boxRows', () => {
     // TABLET_TARGET (CardBox.svelte): the tablet's filter and footer buttons.
     expect(cssRule(boxSource, ':global(.app.tablet) .mhead .filter')).toContain('height: 44px;');
     expect(cssRule(boxSource, ':global(.app.tablet) .mfoot button')).toContain('height: 44px;');
+  });
+});
+
+describe('the zoomed tile', () => {
+  // Six columns of 180 px tiles three rows high, in the widest box: a 1182 px wide grid inside the
+  // box's border, 812 px high, whose tiles start at 16 + 194 n across and 14 + 266 n down.
+  const GRID = { clientWidth: 1182, clientHeight: 812, scrollTop: 0 };
+  const NO_FADE = { top: false, bottom: false };
+  const SCALE = 1.3;
+
+  function tileAt(column: number, row: number) {
+    return { left: 16 + 194 * column, top: 14 + 266 * row, width: 180, height: 252 };
+  }
+
+  it('keeps within the part of the grid that shows, 6 px off its edges', () => {
+    expect(zoomRoom(GRID, NO_FADE)).toEqual({ left: 6, top: 6, right: 1176, bottom: 806 });
+  });
+
+  it('keeps off the faded edges of a scrolled grid', () => {
+    const scrolled = { ...GRID, scrollTop: 100 };
+    expect(zoomRoom(scrolled, { top: true, bottom: true })).toEqual({
+      left: 6,
+      top: 100 + 32 + 6,
+      right: 1176,
+      bottom: 100 + 812 - 32 - 6,
+    });
+    expect(zoomRoom(scrolled, { top: false, bottom: true }).top).toBe(106);
+    expect(zoomRoom(scrolled, { top: true, bottom: false }).bottom).toBe(906);
+  });
+
+  it('mirrors the depth of the faded edges of the stylesheet', () => {
+    // SCROLL_FADE (tokens.css).
+    expect(tokensRule("[data-scroll-fade~='top']")).toContain('--scroll-fade-top: 32px;');
+    expect(tokensRule("[data-scroll-fade~='bottom']")).toContain('--scroll-fade-bottom: 32px;');
+  });
+
+  it('zooms a tile in the middle where it is', () => {
+    expect(zoomShift(tileAt(2, 1), SCALE, zoomRoom(GRID, NO_FADE))).toEqual({ x: 0, y: 0 });
+  });
+
+  it('moves a tile at an edge in just as far as it takes', () => {
+    const room = zoomRoom(GRID, NO_FADE);
+    // Zoomed, a tile reaches 27 px past its sides and 37.8 px past its top and bottom.
+    expect(zoomShift(tileAt(0, 1), SCALE, room)).toEqual({ x: 6 - (16 - 27), y: 0 });
+    expect(zoomShift(tileAt(5, 1), SCALE, room)).toEqual({ x: 1176 - (986 + 180 + 27), y: 0 });
+    const top = zoomShift(tileAt(2, 0), SCALE, room);
+    expect(top.x).toBe(0);
+    expect(top.y).toBeCloseTo(6 - (14 - 37.8));
+    const bottom = zoomShift(tileAt(2, 2), SCALE, room);
+    expect(bottom.y).toBeCloseTo(806 - (546 + 252 + 37.8));
+    // A corner tile moves on both axes.
+    const corner = zoomShift(tileAt(5, 2), SCALE, room);
+    expect(corner.x).toBeCloseTo(-17);
+    expect(corner.y).toBeCloseTo(-29.8);
+  });
+
+  it('brings a tile partly scrolled out of view back into it, off the faded edge', () => {
+    // Scrolled 100 px down: the first row's tiles show from 86 px down their 252.
+    const room = zoomRoom({ ...GRID, scrollTop: 100 }, { top: true, bottom: true });
+    const shift = zoomShift(tileAt(1, 0), SCALE, room);
+    expect(shift.x).toBe(0);
+    expect(shift.y).toBeCloseTo(138 - (14 - 37.8));
+  });
+
+  it('centres a tile on a room smaller than it is zoomed', () => {
+    // A short window's grid: 300 px high, a room of 288 px for a 327.6 px high zoomed tile.
+    const room = zoomRoom({ ...GRID, clientHeight: 300 }, NO_FADE);
+    // The room's middle lies 150 px down, the first row's tiles' 140 px down.
+    expect(zoomShift(tileAt(2, 0), SCALE, room)).toEqual({ x: 0, y: 10 });
   });
 });
