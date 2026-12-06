@@ -1,6 +1,6 @@
 ---
 name: "Hand card sizes"
-description: "Raised hand cards are 80 % of the preview's card (65 % on a tablet), card box cards too, at most 160 px; the resting hand shows the base card at 82 %"
+description: "Raised hand cards are 80 % of the preview's card (65 % on a tablet), card box cards too, at most 180 px, the hovered one zoomed; the resting hand shows the base card at 82 %"
 type: project
 ---
 
@@ -52,22 +52,38 @@ type: project
   width.
 - A card box (search, look at the top, browse, stage choice) shows its
   cards as wide as the raised hand's card (`raisedHandCard`, the tablet
-  share included), at most 160 px (`BOX_TILE_MAX`), in fixed columns, as
-  many as fit in its 1200 px: six on a large screen and on a tablet on its
-  side (1180 × 820), four on a tablet upright (820 px wide). The box is as
-  wide as its columns, so the grid lines up with its header (`tileWidth`
-  of `CardBox.svelte`, `boxGrid` in `web/src/table/boxes.ts`). A landscape
-  card lies across its 5:7 tile. The box takes that card before a crowded
-  fan shrinks it (`filledHandCard`), so its size never follows the hand's
-  count.
+  share included), at most 180 px (`BOX_TILE_MAX`), in fixed columns, as
+  many as fit in its 1200 px: six on a large screen (from a 1216 px wide
+  window; the 1200 px box holds six beside a classic scrollbar up to 16 px
+  wide), five on a tablet on its side (1180 × 820), three on a tablet
+  upright (820 px wide). The box is as wide as its columns, so the grid
+  lines up with its header (`tileWidth` of `CardBox.svelte`, `boxGrid` in
+  `web/src/table/boxes.ts`). A landscape card lies across its 5:7 tile.
+  The box takes that card before a crowded fan shrinks it
+  (`filledHandCard`), so its size never follows the hand's count.
 - A card box opens three rows of tiles high when three full rows, its
   one-line header and its footer fit in the dialog's column
   (`min(88vh, 100vh - 32px)`), two rows otherwise, the rest scrolling
   (`boxRows` in `web/src/table/boxes.ts`). The rows follow the tile width,
   the window's height (`innerHeight`, never the part an on-screen keyboard
   leaves) and the tablet's 44 px targets only, so every box of a window
-  opens at the same size whatever it holds. With 160 px tiles, three rows
-  show from a 977 px high window (991 px on a tablet).
+  opens at the same size whatever it holds. With 180 px tiles, three rows
+  show from a 1073 px high window (1087 px on a tablet).
+- Under a mouse or a pen, the hovered card box tile's card zooms as a
+  hovered hand card pops: `HOVER_POP_SCALE` (1.3), the same timing, a held
+  card's shade, on `scale` only. It zooms about the card's own middle,
+  edge tiles included: a copy drawn over the box (`.tile-zoom` in
+  `CardBox.svelte`), out of the scrolling grid that would clip it, free
+  to reach over the header, the footer and the box's border. The tile at
+  rest under it keeps the pointer, as the hand's slots do. Moving from one
+  card to another, the card zooming in always lies over the one shrinking
+  back (`.leaving`, a lower z-index), whatever their order in the grid,
+  and its ring fades out over the shrink. A tile whose card the grid cuts
+  takes no hover, ring or zoom (`shownWhole` in `web/src/table/boxes.ts`;
+  a card under a faded edge counts as shown in full); a click still opens
+  its menu. A wheel or a scroll over the grid puts the box at rest at
+  once, the zoomed copy gone without its shrink, until the pointer really
+  moves again. A finger zooms nothing; dock mode has no zoom.
 - In dock mode the hand is not drawn as a fan: it opens from the dock as
   a carousel sheet (see [[project_touch_phone_table]]), and card boxes
   fill the screen with tiles 104 px wide at least, filling the row. These
@@ -83,10 +99,14 @@ screens. On a narrow screen, room matters more than size: the user wants
 the raised hand to use the screen's width and accepts smaller cards to keep
 each one readable. Card boxes are read like the raised hand, so wherever
 the hand is a fan their cards take its size on a small screen; elsewhere
-they stay at most 160 px wide, six to a row on a large screen, rather than
-growing with the hand: larger cards were far too big on a tablet (user
-decision). A tall window shows a third row of tiles rather than larger
-ones, so that more cards show at once (user decision).
+they stay at most 180 px wide, six to a row on a large screen, rather than
+growing with the hand (user decision). Tiles under a mouse or a pen zoom
+on hover so that a card reads without opening anything, as the hand's
+hovered card does, centred on the card, the card zooming in always on top,
+its ring fading out; a cut card takes no hover, and a scroll leaves no card
+hovered (user decisions). A tall window shows a third row of
+tiles rather than larger ones, so that more cards show at once (user
+decision).
 
 **How to apply:** `previewCardWidth` mirrors `.peek`'s CSS; change both
 together, and size hand changes through the base and raised cards.

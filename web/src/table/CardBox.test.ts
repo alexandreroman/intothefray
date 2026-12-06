@@ -7,6 +7,7 @@ import { DOCK_MODE_KEY } from './dockMode';
 import { compareCardNumbers, pileTitle, tileActions, type TileAction } from './boxes';
 import { DRAG_THRESHOLD } from './drag';
 import { interaction, LONG_PRESS_MS } from './interaction.svelte';
+import { HOVER_POP_SCALE } from './layout';
 import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Lang } from '../lib/lang';
 import { mockScreen, PHONE } from '../lib/screen.testing';
@@ -213,15 +214,32 @@ function menuItem(label: string): HTMLElement {
 const SEARCH: PrivateView = { pile: 'deck:p0', mode: 'search', cards: DECK_TOP };
 const LOOK: PrivateView = { pile: 'deck:p0', mode: 'top', cards: DECK_TOP };
 
-/** Lays the tiles out on one row, 150 apart: the n-th tile of the grid spans 150 n to 150 n + 132. */
-function layOutTiles(): void {
+/**
+ * Lays the tiles out on one row, 150 apart: the n-th tile of the grid spans 150 n to 150 n + 132,
+ * from 100 to 285 px down. The grid shows `shown` of the screen, which holds them all by default.
+ */
+function layOutTiles(shown = new DOMRect(0, 0, 1000, 400)): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     const tileOf = this.closest('.tile');
     if (tileOf && this.classList.contains('img')) {
       const index = [...document.querySelectorAll('.mgrid .tile')].indexOf(tileOf);
       return new DOMRect(index * 150, 100, 132, 185);
     }
+    if (this.classList.contains('mgrid')) {
+      return shown;
+    }
     return new DOMRect(0, 0, 0, 0);
+  });
+  const isGrid = (element: HTMLElement) => element.classList.contains('mgrid');
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return isGrid(this) ? shown.width : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return isGrid(this) ? shown.height : 0;
   });
 }
 
@@ -300,17 +318,17 @@ describe('CardBox', () => {
     expect(filter.hasAttribute('autosave')).toBe(false);
   });
 
-  it('shows its cards as large as the raised hand fan, at most 160 px, which a box keeps hidden', async () => {
+  it('shows its cards as large as the raised hand fan, at most 180 px, which a box keeps hidden', async () => {
     await renderTable(makeView({ private: SEARCH }));
 
     // jsdom's 1024 px window, less the backdrop's 16 px padding on each side: 992 px for the box,
-    // 958 inside its grid's padding and its border, room for five 160 px tiles (the raised card,
-    // the 185 px base card while the table is not laid out, capped at 160 px) and their 14 px gaps.
+    // 958 inside its grid's padding and its border, room for five 180 px tiles (the raised card,
+    // the 185 px base card while the table is not laid out, capped at 180 px) and their 14 px gaps.
     // Never past the backdrop either, should the window's width count a scrollbar of the page.
-    expect(box().style.width).toBe(`min(${5 * 160 + 4 * 14 + 2 * 16 + 2}px, 100%)`);
+    expect(box().style.width).toBe(`min(${5 * 180 + 4 * 14 + 2 * 16 + 2}px, 100%)`);
     const grid = box().querySelector<HTMLElement>('.mgrid')!;
     expect(grid.classList).toContain('fixed');
-    expect(grid.style.getPropertyValue('--tile')).toBe('160px');
+    expect(grid.style.getPropertyValue('--tile')).toBe('180px');
     expect(grid.style.getPropertyValue('--columns')).toBe('5');
     // Fixed columns, which a classic scrollbar showing never drops one of.
     const fixed = boxRule('.mgrid.fixed');
@@ -649,9 +667,267 @@ describe('CardBox', () => {
     expect(tile('c3').classList).toContain('hovered');
   });
 
+  describe('zooming the hovered tile', () => {
+    /** The zoomed cards drawn over the box, the newest last. */
+    function zooms(): HTMLElement[] {
+      return [...box().querySelectorAll<HTMLElement>('.tile-zoom')];
+    }
+
+    /** Svelte's transitions play on Web Animations, which jsdom lacks: these never end. */
+    function holdTransitions(): void {
+      const never = { onfinish: null, cancel: () => {}, effect: null, currentTime: 0 };
+      Object.defineProperty(Element.prototype, 'animate', {
+        configurable: true,
+        value: () => ({ ...never }),
+      });
+      onTestFinished(() => {
+        delete (Element.prototype as Partial<Element>).animate;
+      });
+    }
+
+    it('draws the card a mouse hovers over its tile, until the pointer leaves', async () => {
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      // One copy, at the tile's card's box, to be scaled about its middle.
+      const [zoomed] = zooms();
+      expect(zooms()).toHaveLength(1);
+      expect(zoomed!.style.translate).toBe('150px 100px');
+      expect(zoomed!.style.width).toBe('132px');
+      expect(zoomed!.style.height).toBe('185px');
+      expect(zoomed!.style.getPropertyValue('--zoom-scale')).toBe(`${HOVER_POP_SCALE}`);
+      expect(zoomed!.querySelector('img')?.getAttribute('alt')).toBe('Swinging Web Kick');
+      // Ringed as its tile, which keeps the pointer: the copy is not read either.
+      expect(zoomed!.classList).toContain('hovered');
+      expect(zoomed!.getAttribute('aria-hidden')).toBe('true');
+      expect(zoomed!.firstElementChild?.classList).toContain('shade');
+
+      await fireEvent.pointerLeave(tile('c2'));
+      expect(zooms()).toHaveLength(0);
+    });
+
+    it('zooms under a pen, never under a finger', async () => {
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      await fireEvent.pointerEnter(tile('c1'), { clientX: 50, clientY: 150, pointerType: 'pen' });
+      expect(zooms()).toHaveLength(1);
+      await fireEvent.pointerLeave(tile('c1'));
+
+      await fireEvent.pointerEnter(tile('c3'), {
+        clientX: 350,
+        clientY: 150,
+        pointerType: 'touch',
+      });
+      expect(zooms()).toHaveLength(0);
+    });
+
+    it('lets the zoomed card go as the grid scrolls', async () => {
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(zooms()).toHaveLength(1);
+      await fireEvent.scroll(box().querySelector('.mgrid')!);
+      expect(zooms()).toHaveLength(0);
+      expect(tile('c2').classList).not.toContain('hovered');
+    });
+
+    it('places the zoomed card again as the view changes, and lets it go once it leaves', async () => {
+      const { rerender } = await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+
+      // Another player draws the first card: the zoomed one takes its place, and stays zoomed.
+      await rerender(makeView({ private: { ...SEARCH, cards: ['c2', 'c3'] } }));
+      expect(zooms()).toHaveLength(1);
+      expect(zooms()[0]!.style.translate).toBe('0px 100px');
+
+      await rerender(makeView({ private: { ...SEARCH, cards: ['c3'] } }));
+      expect(zooms()).toHaveLength(0);
+    });
+
+    it('draws the newly zoomed card over the one shrinking back, whatever their order', async () => {
+      holdTransitions();
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      // From the last tile to the one before it: the card going comes after in the grid.
+      await fireEvent.pointerEnter(tile('c3'), {
+        clientX: 350,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      await fireEvent.pointerLeave(tile('c3'));
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+
+      const coming = zooms().find((zoomed) => !zoomed.classList.contains('leaving'));
+      const going = zooms().find((zoomed) => zoomed.classList.contains('leaving'));
+      expect(coming?.querySelector('img')?.getAttribute('alt')).toBe('Swinging Web Kick');
+      expect(going?.querySelector('img')?.getAttribute('alt')).toBe('Backflip');
+      // The card going lies under the one coming, and shrinks back to its tile's size.
+      const zIndex = (rule: string) => Number(/z-index: (\d+);/.exec(rule)?.[1]);
+      expect(zIndex(boxRule('.tile-zoom:global(.leaving)'))).toBeLessThan(
+        zIndex(boxRule('.tile-zoom')),
+      );
+      expect(boxRule('.tile-zoom:global(.leaving)')).toContain('scale: 1;');
+    });
+
+    it('rests the box at once on a wheel over the grid, until the pointer moves', async () => {
+      holdTransitions();
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+      const grid = box().querySelector<HTMLElement>('.mgrid')!;
+
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(zooms()).toHaveLength(1);
+      await fireEvent.wheel(grid, { clientX: 200, clientY: 150, deltaY: 120 });
+      // No ring, and no zoomed card left shrinking where its tile no longer lies.
+      expect(tile('c2').classList).not.toContain('hovered');
+      expect(zooms()).toHaveLength(0);
+
+      // The browser's own hover update after the scroll, at the pointer's resting place.
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(tile('c2').classList).not.toContain('hovered');
+      expect(zooms()).toHaveLength(0);
+
+      // A real move over the tile, which the pointer never left: no enter, the move hovers it.
+      await fireEvent.pointerMove(tile('c2'), { clientX: 203, clientY: 150, pointerType: 'mouse' });
+      expect(tile('c2').classList).toContain('hovered');
+      expect(zooms()).toHaveLength(1);
+    });
+
+    it('rests the box at once as the grid scrolls, ignoring an enter where the pointer rests', async () => {
+      holdTransitions();
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      await fireEvent.pointerMove(window, { clientX: 200, clientY: 150 });
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(zooms()).toHaveLength(1);
+      await fireEvent.scroll(box().querySelector('.mgrid')!);
+      expect(tile('c2').classList).not.toContain('hovered');
+      expect(zooms()).toHaveLength(0);
+
+      await fireEvent.pointerEnter(tile('c3'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(tile('c3').classList).not.toContain('hovered');
+      expect(zooms()).toHaveLength(0);
+    });
+
+    it('shrinks a card back as the pointer leaves its tile', async () => {
+      holdTransitions();
+      await renderTable(makeView({ private: SEARCH }));
+      layOutTiles();
+
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      await fireEvent.pointerLeave(tile('c2'));
+      expect(zooms()).toHaveLength(1);
+      expect(zooms()[0]!.classList).toContain('leaving');
+    });
+
+    it('takes no hover on a tile the grid cuts, until it shows in full', async () => {
+      await renderTable(makeView({ private: SEARCH }));
+      // The grid shows from 120 px down: the cards, from 100 px down, are cut at their top.
+      layOutTiles(new DOMRect(0, 120, 1000, 400));
+
+      await fireEvent.pointerEnter(tile('c2'), {
+        clientX: 200,
+        clientY: 150,
+        pointerType: 'mouse',
+      });
+      expect(tile('c2').classList).not.toContain('hovered');
+      expect(zooms()).toHaveLength(0);
+      // Cut, it still opens its menu.
+      await clickTile('c2', 200, 150);
+      expect(contextMenu()).not.toBeNull();
+      await fireEvent.keyDown(contextMenu()!, { key: 'Escape' });
+      expect(contextMenu()).toBeNull();
+
+      // Scrolled into full view under the resting pointer: the next move hovers it.
+      layOutTiles(new DOMRect(0, 90, 1000, 400));
+      await fireEvent.pointerMove(tile('c2'), { clientX: 201, clientY: 150, pointerType: 'mouse' });
+      expect(tile('c2').classList).toContain('hovered');
+      expect(zooms()).toHaveLength(1);
+    });
+
+    it('fades the ring of a card going as it shrinks back, at once under reduced motion', () => {
+      // Its classes stay as they were: the ring, hover or stage face, fades by its opacity.
+      const leaving = boxRule(
+        '.tile-zoom:global(.leaving) > .shade,\n  .tile-zoom:global(.leaving) .img::before',
+      );
+      expect(leaving).toContain('opacity: 0;');
+      // Over the shrink's 0.18 s, the ring's own changes kept as on the tile.
+      const ring = boxRule('.tile-zoom .img::before');
+      expect(ring).toMatch(/transition:\s*box-shadow 0\.12s,\s*opacity 0\.18s;/);
+      expect(ring).not.toMatch(/filter/);
+      // The zoomed card's reduced-motion rule closes the style block.
+      const reduced = boxSource.slice(
+        boxSource.lastIndexOf('@media (prefers-reduced-motion: reduce)'),
+      );
+      expect(reduced).toMatch(/\.tile-zoom \.img::before \{\s*transition: none;/);
+    });
+
+    it('pops on scale alone, takes no pointer and casts its shadow from a shade', () => {
+      const rule = boxRule('.tile-zoom');
+      expect(rule).toContain('pointer-events: none;');
+      expect(rule).toContain('scale: var(--zoom-scale);');
+      // The hand's pop timing, from the tile's size.
+      expect(rule).toContain('transition: scale 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);');
+      expect(boxSource).toMatch(/@starting-style \{\n {4}\.tile-zoom \{\n {6}scale: 1;/);
+      expect(rule).toContain('--shade-shadow: var(--held-card-shadow);');
+      // Over the grid, under the reorder ghost (z-index 6).
+      expect(rule).toContain('z-index: 4;');
+      expect(boxRule('.tile-ghost')).toContain('z-index: 6;');
+      for (const zoomRule of [rule, boxRule('.tile-zoom:global(.leaving)')]) {
+        expect(zoomRule).not.toMatch(/filter/);
+      }
+    });
+  });
+
   it('rings a pressed tile as a hovered one, but a disabled stage or a tile being moved', () => {
     // A tap's feedback, with no hover on a touch screen: the hover's ring, a shadow (no filter on a card).
-    const ring = /\n {2}\.tile\.hovered \.img::before,\n {2}([^{]*) \{([^}]*)\}/.exec(boxSource);
+    // The hovered tile's zoomed card is ringed as its tile.
+    const ring =
+      /\n {2}\.tile\.hovered \.img::before,\n {2}\.tile-zoom\.hovered \.img::before,\n {2}([^{]*) \{([^}]*)\}/.exec(
+        boxSource,
+      );
     expect(ring?.[1]).toBe('.tile:not(.lifting) .img:active:not(:disabled)::before');
     expect(ring?.[2]).toContain('box-shadow:');
   });
@@ -1151,8 +1427,8 @@ describe('CardBox in dock mode', () => {
     const dialog = renderBox('deck:p0', 'search', false, makeView({ private: SEARCH }));
 
     expect(dialog.classList).not.toContain('fill');
-    // Five columns of the 185 px card, capped at 160 px, in jsdom's 1024 px window.
-    expect(dialog.style.width).toBe('min(890px, 100%)');
+    // Five columns of the 185 px card, capped at 180 px, in jsdom's 1024 px window.
+    expect(dialog.style.width).toBe('min(990px, 100%)');
   });
 
   it("widens by the grid's scrollbar gutter, measured again as the window resizes", async () => {
@@ -1165,14 +1441,16 @@ describe('CardBox in dock mode', () => {
     });
     const dialog = renderBox('deck:p0', 'search', false, makeView({ private: SEARCH }));
     await tick();
-    expect(dialog.style.width).toBe(`min(${890 + 15}px, 100%)`);
+    // 15 px less room inside the grid, 943 px: four columns of 180 px, short of five (956 px).
+    const fourColumns = 4 * 180 + 3 * 14 + 2 * 16 + 2;
+    expect(dialog.style.width).toBe(`min(${fourColumns + 15}px, 100%)`);
 
     // A page zoom changes both the window's width in CSS px and the scrollbar's.
     gutter = 16;
     vi.stubGlobal('innerWidth', 1000);
     window.dispatchEvent(new Event('resize'));
     await tick();
-    expect(dialog.style.width).toBe(`min(${890 + 16}px, 100%)`);
+    expect(dialog.style.width).toBe(`min(${fourColumns + 16}px, 100%)`);
   });
 
   /** Lays the grid out as the stylesheet says: it has room for its tiles inside its padding. */
@@ -1204,9 +1482,9 @@ describe('CardBox in dock mode', () => {
     });
   }
 
-  // Five 160 px columns in jsdom's 1024 px window: rows of 5:7 tiles, their gaps and padding.
-  const TWO_ROWS = `${2 * 160 * 1.4 + 14 + 2 * 14}px`;
-  const THREE_ROWS = `${3 * 160 * 1.4 + 2 * 14 + 2 * 14}px`;
+  // Five 180 px columns in jsdom's 1024 px window: rows of 5:7 tiles, their gaps and padding.
+  const TWO_ROWS = `${2 * 180 * 1.4 + 14 + 2 * 14}px`;
+  const THREE_ROWS = `${3 * 180 * 1.4 + 2 * 14 + 2 * 14}px`;
 
   it('opens its grid two rows high on a short window, which the box shrinks to the room left', async () => {
     vi.stubGlobal('innerHeight', 300);
@@ -1221,7 +1499,7 @@ describe('CardBox in dock mode', () => {
   });
 
   it('opens its grid three rows high on a window tall enough for them', async () => {
-    vi.stubGlobal('innerHeight', 1000);
+    vi.stubGlobal('innerHeight', 1100);
     layOutGrid();
     const dialog = renderBox('deck:p0', 'search', false, makeView({ private: SEARCH }));
     await tick();
@@ -1232,7 +1510,7 @@ describe('CardBox in dock mode', () => {
   });
 
   it("drops to two rows as the window's height alone shrinks", async () => {
-    vi.stubGlobal('innerHeight', 1000);
+    vi.stubGlobal('innerHeight', 1100);
     layOutGrid();
     const dialog = renderBox('deck:p0', 'search', false, makeView({ private: SEARCH }));
     await tick();
