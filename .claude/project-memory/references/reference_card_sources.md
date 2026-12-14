@@ -55,8 +55,11 @@ type: reference
   the scans of bluefireF5ran in the fan-made digital game repository
   `quincarter/marvel-champions-digital-game` (PR #1015, pinned commit
   `93daffc7`, `incoming/assets/card-art/bundles/cards/<code>.png`, WebP
-  628×900 despite the extension). They are the only source of 63028 and
-  sharper than mc4db's. Spanish scans sit next to them (`card-art-locales/es`).
+  628×900 despite the extension), sharper than mc4db's and the record
+  image behind Cerebro's. Spanish scans sit next to them
+  (`card-art-locales/es`). Cerebro holds every Elektra and Iron Fist
+  face; it files Elektra's Sai (63012, two printings) as `63012A`, which
+  a `cerebro` override names.
 - Hand-written records (`packs/curated/records/<pack>.json`) describe
   official cards neither marvelcdb nor mc4db holds: the pack, its sets and
   each card's type, quantity, stage and faces, with an image URL template.
@@ -77,8 +80,10 @@ type: reference
   Elektra and Iron Fist (404) or Shadowland, and covers no face that the
   OCTGN FR packs lack. French scans come from the
   OCTGN FR packs (see [[project_image_cdn]]).
-- Cerebro is not a card-list source: it holds no official card that both
-  marvelcdb and mc4db lack.
+- Cerebro is not a card-list source: packgen reads its card ids for
+  images and its sets' recommended modular sets, nothing else. Its card
+  ids are upper-case face codes (`65001A`); its pack and set ids are
+  UUIDs, given per card under `Printings`.
 - mc4db answers 429 to Go's default User-Agent; the generator sends
   `intothefray-packgen (+https://github.com/alexandreroman/intothefray)`.
 - Cerebro has no French images.

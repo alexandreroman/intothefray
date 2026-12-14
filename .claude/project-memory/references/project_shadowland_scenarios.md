@@ -16,7 +16,11 @@ type: project
   starting threat or OCTGN id.
 - Card names stay English: no French names exist for the pack.
 - The three scenarios recommend Ninja Swarm through the scenario file's
-  `recommended`, which replaces Cerebro's list (Cerebro lacks the pack).
+  `recommended`; Cerebro's sets recommend the same, and require the same
+  sets as the curated scenarios.
+- Cerebro holds the images of 65001–65027 (Shadows in the Night, Dark
+  Protégé), which lead the image pipeline; 65028–65078 take the scans
+  of the hand-written records until Cerebro adds them.
 - Shadows in the Night `covers` Dark Protégé: its villain stage holds
   the six Dark Protégé villains (65012–65017), starting on 65012; the
   players pick the random villain with "Change card…" and shuffle its
