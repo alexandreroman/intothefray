@@ -15,9 +15,9 @@ type: project
   `deadly_contraptions`, `ninja_swarm`). The records hold no card text,
   starting threat or OCTGN id.
 - Card names stay English: no French names exist for the pack.
-- The three scenarios recommend Ninja Swarm through the scenario file's
-  `recommended`; Cerebro's sets recommend the same, and require the same
-  sets as the curated scenarios.
+- The three scenarios take their recommended modular set, Ninja Swarm,
+  from Cerebro, like every scenario but The Hood; Cerebro's sets require
+  the same sets as the curated scenarios.
 - Cerebro holds the images of 65001–65027 (Shadows in the Night, Dark
   Protégé), which lead the image pipeline; 65028–65078 take the scans
   of the hand-written records until Cerebro adds them.

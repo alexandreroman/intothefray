@@ -98,9 +98,8 @@ func buildScenarios(
 			ref.SelfContained = def.SelfContained
 			ref.MainSchemes = def.MainSchemes
 			ref.Sets = scenarioSets(def, cardsByCode)
-			// Cerebro does not know every scenario, nor recommend sets for
-			// each. The clone keeps the deletion below from writing into the
-			// definition.
+			// Cerebro does not recommend sets for every scenario. The clone
+			// keeps the deletion below from writing into the definition.
 			if def.Recommended != nil {
 				ref.Recommended = slices.Clone(def.Recommended)
 			}

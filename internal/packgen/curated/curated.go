@@ -24,8 +24,9 @@ type CardOverride struct {
 	// It is only valid on the code of a face.
 	Size pack.Size `json:"size,omitempty"`
 	// Cerebro is the Cerebro image id to use for the face instead of the one
-	// matching its code, for cards whose Cerebro images are swapped. It is
-	// only valid on the code of a face.
+	// matching its code, for cards whose Cerebro images are swapped or that
+	// Cerebro files under another id, as one id for several printings
+	// (Elektra's Sai). It is only valid on the code of a face.
 	Cerebro string `json:"cerebro,omitempty"`
 	// Octgn is the OCTGN image file stem to use for the face instead of the
 	// one derived from its octgn_id, for cards whose source records carry a
@@ -83,7 +84,7 @@ type ScenarioDef struct {
 	Areas []pack.ScenarioArea `json:"areas,omitempty"`
 	// Recommended lists the modular sets the scenario recommends. When
 	// present, even empty, it replaces Cerebro's list, for scenarios Cerebro
-	// does not know (Shadowland) or recommends nothing for (The Hood).
+	// recommends nothing for (The Hood).
 	Recommended []string `json:"recommended,omitempty"`
 }
 

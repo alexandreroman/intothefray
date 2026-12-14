@@ -48,8 +48,5 @@
         }
       }
     }
-  },
-  "recommended": [
-    "ninja_swarm"
-  ]
+  }
 }
