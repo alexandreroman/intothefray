@@ -12,7 +12,7 @@
           "stage": "1A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65001a.7a2c39609830.avif"
+            "https://img.intothefray.xyz/cards/en/65001a.885b649ff964.avif"
           ]
         },
         {
@@ -21,7 +21,7 @@
           "stage": "1B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65001b.6b5487f60d6a.avif"
+            "https://img.intothefray.xyz/cards/en/65001b.8718b472343d.avif"
           ]
         }
       ],
@@ -42,7 +42,7 @@
           "stage": "2A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65002a.85c97ecacf0f.avif"
+            "https://img.intothefray.xyz/cards/en/65002a.a728c437db97.avif"
           ]
         },
         {
@@ -51,7 +51,7 @@
           "stage": "2B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65002b.fff02e1afe69.avif"
+            "https://img.intothefray.xyz/cards/en/65002b.0ac004195e5f.avif"
           ]
         }
       ],
@@ -71,7 +71,7 @@
           "type": "environment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65003a.2aeed0faf6a4.avif"
+            "https://img.intothefray.xyz/cards/en/65003a.8746d71fcc31.avif"
           ]
         },
         {
@@ -79,7 +79,7 @@
           "type": "environment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65003b.0a877fb6d486.avif"
+            "https://img.intothefray.xyz/cards/en/65003b.4aae2039bb84.avif"
           ]
         }
       ],
@@ -99,7 +99,7 @@
           "type": "environment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65004a.1f85c52c4257.avif"
+            "https://img.intothefray.xyz/cards/en/65004a.620b3397559c.avif"
           ]
         },
         {
@@ -107,7 +107,7 @@
           "type": "environment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65004b.d19252c685f5.avif"
+            "https://img.intothefray.xyz/cards/en/65004b.5e9289e1b5bc.avif"
           ]
         }
       ],
@@ -127,7 +127,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65005.c882f3cc62af.avif"
+            "https://img.intothefray.xyz/cards/en/65005.283b30377b0c.avif"
           ]
         }
       ],
@@ -143,7 +143,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65006.aa36207d062c.avif"
+            "https://img.intothefray.xyz/cards/en/65006.e978765659b5.avif"
           ]
         }
       ],
@@ -159,7 +159,7 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65007.c9fcb75d722d.avif"
+            "https://img.intothefray.xyz/cards/en/65007.a081a2585489.avif"
           ]
         }
       ],
@@ -175,7 +175,7 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65008.994abd4f847e.avif"
+            "https://img.intothefray.xyz/cards/en/65008.47fdea29d530.avif"
           ]
         }
       ],
@@ -191,7 +191,7 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65009.d869e85377a3.avif"
+            "https://img.intothefray.xyz/cards/en/65009.950d797cdefb.avif"
           ]
         }
       ],
@@ -207,7 +207,7 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65010.fbc63406dfcf.avif"
+            "https://img.intothefray.xyz/cards/en/65010.ad2fccd242a2.avif"
           ]
         }
       ],
@@ -223,7 +223,7 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65011.5f6632fb4185.avif"
+            "https://img.intothefray.xyz/cards/en/65011.d874d409649d.avif"
           ]
         }
       ],
@@ -240,7 +240,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65012a.1ccdad37e387.avif"
+            "https://img.intothefray.xyz/cards/en/65012a.1a891724b6aa.avif"
           ]
         },
         {
@@ -249,7 +249,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65012b.0e3b3b3015fc.avif"
+            "https://img.intothefray.xyz/cards/en/65012b.2b4dc5413e6d.avif"
           ]
         }
       ],
@@ -270,7 +270,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65013a.87ca94089962.avif"
+            "https://img.intothefray.xyz/cards/en/65013a.744dbb6722d9.avif"
           ]
         },
         {
@@ -279,7 +279,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65013b.b1868192e241.avif"
+            "https://img.intothefray.xyz/cards/en/65013b.c298fa8fb235.avif"
           ]
         }
       ],
@@ -300,7 +300,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65014a.7e011c0a4946.avif"
+            "https://img.intothefray.xyz/cards/en/65014a.049c3c48569b.avif"
           ]
         },
         {
@@ -309,7 +309,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65014b.582e115e9769.avif"
+            "https://img.intothefray.xyz/cards/en/65014b.38942472f6d0.avif"
           ]
         }
       ],
@@ -330,7 +330,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65015a.a3f49c2c8878.avif"
+            "https://img.intothefray.xyz/cards/en/65015a.ca5749595122.avif"
           ]
         },
         {
@@ -339,7 +339,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65015b.a7c148be952c.avif"
+            "https://img.intothefray.xyz/cards/en/65015b.b02ce17afbb5.avif"
           ]
         }
       ],
@@ -360,7 +360,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65016a.c3f110979f81.avif"
+            "https://img.intothefray.xyz/cards/en/65016a.3fc406048f74.avif"
           ]
         },
         {
@@ -369,7 +369,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65016b.9316f0999cd9.avif"
+            "https://img.intothefray.xyz/cards/en/65016b.7d4791346db9.avif"
           ]
         }
       ],
@@ -390,7 +390,7 @@
           "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65017a.cf696908e6e5.avif"
+            "https://img.intothefray.xyz/cards/en/65017a.aa0372d6855d.avif"
           ]
         },
         {
@@ -399,7 +399,7 @@
           "stage": "B",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65017b.eb4e4ac99e9d.avif"
+            "https://img.intothefray.xyz/cards/en/65017b.d1e670b40081.avif"
           ]
         }
       ],
@@ -419,7 +419,7 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65018.c72edef8df8d.avif"
+            "https://img.intothefray.xyz/cards/en/65018.6f72794fd35f.avif"
           ]
         }
       ],
@@ -435,7 +435,7 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65019.910cac8dbb40.avif"
+            "https://img.intothefray.xyz/cards/en/65019.f4b09b5c6cb5.avif"
           ]
         }
       ],
@@ -451,7 +451,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65020.255001dfaf5d.avif"
+            "https://img.intothefray.xyz/cards/en/65020.dadcfde0ccf8.avif"
           ]
         }
       ],
@@ -467,7 +467,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65021.9cba3082c705.avif"
+            "https://img.intothefray.xyz/cards/en/65021.8ad88923c228.avif"
           ]
         }
       ],
@@ -483,7 +483,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65022.bed9457ac0e4.avif"
+            "https://img.intothefray.xyz/cards/en/65022.1293d9775391.avif"
           ]
         }
       ],
@@ -499,7 +499,7 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65023.b24fe996f836.avif"
+            "https://img.intothefray.xyz/cards/en/65023.af0cb3b651bd.avif"
           ]
         }
       ],
@@ -515,7 +515,7 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65024.3bbb09cf54b1.avif"
+            "https://img.intothefray.xyz/cards/en/65024.bcde67d0f807.avif"
           ]
         }
       ],
@@ -531,7 +531,7 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65025.e973b9312ab8.avif"
+            "https://img.intothefray.xyz/cards/en/65025.e8894d74eb72.avif"
           ]
         }
       ],
@@ -547,7 +547,7 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65026.48442e7a308e.avif"
+            "https://img.intothefray.xyz/cards/en/65026.e27e2239ae03.avif"
           ]
         }
       ],
@@ -563,7 +563,7 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65027.8bb2f00a92b2.avif"
+            "https://img.intothefray.xyz/cards/en/65027.313fa90e8387.avif"
           ]
         }
       ],
