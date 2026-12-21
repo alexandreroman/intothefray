@@ -125,6 +125,73 @@ func TestWithFallbackPacksAndReport(t *testing.T) {
 	}
 }
 
+func TestWithFallbackNumbersAddedPacksAfterMarvelcdb(t *testing.T) {
+	mcPacks := []marvelcdb.Pack{
+		{Code: "core", Name: "Core Set", Position: 1},
+		{Code: "iron_fist", Name: "Iron Fist", Position: 65},
+		{Code: "elektra", Name: "Elektra", Position: 64},
+	}
+	// mc4db numbers its packs its own way: Shadowland takes marvelcdb's
+	// position of Iron Fist.
+	mc4dbPacks := []marvelcdb.Pack{
+		{Code: "iron_fist_by_ffg", Name: "Iron Fist", Position: 64},
+		{Code: "zeta_by_ffg", Name: "Zeta", Position: 70},
+		{Code: "shadowland_by_ffg", Name: "Shadowland", Position: 65},
+	}
+	mc4dbCard := func(code, packCode string) mc4db.Card {
+		return mc4db.Card{
+			Card:        marvelcdb.Card{Code: code, TypeCode: "minion", PackCode: packCode, SetCode: packCode},
+			PackCreator: mc4db.OfficialCreator,
+		}
+	}
+	// The first card met is of the pack mc4db puts last.
+	mc4dbCards := []mc4db.Card{
+		mc4dbCard("70001", "zeta_by_ffg"),
+		mc4dbCard("65001", "shadowland_by_ffg"),
+		mc4dbCard("64040", "iron_fist_by_ffg"),
+		mc4dbCard("70002", "zeta_by_ffg"),
+	}
+
+	_, packs, _, _ := withFallback(nil, mcPacks, mc4dbCards, mc4dbPacks)
+
+	want := append(slices.Clone(mcPacks),
+		marvelcdb.Pack{Code: "shadowland", Name: "Shadowland", Position: 66},
+		marvelcdb.Pack{Code: "zeta", Name: "Zeta", Position: 67},
+	)
+	if !reflect.DeepEqual(packs, want) {
+		t.Errorf("got packs %+v, want %+v", packs, want)
+	}
+}
+
+func TestWithFallbackOrdersAddedPacksOfOnePositionByCode(t *testing.T) {
+	mcPacks := []marvelcdb.Pack{{Code: "core", Name: "Core Set", Position: 1}}
+	mc4dbPacks := []marvelcdb.Pack{
+		{Code: "beta_by_ffg", Name: "Beta", Position: 70},
+		{Code: "alpha_by_ffg", Name: "Alpha", Position: 70},
+	}
+	mc4dbCard := func(code, packCode string) mc4db.Card {
+		return mc4db.Card{
+			Card:        marvelcdb.Card{Code: code, TypeCode: "minion", PackCode: packCode, SetCode: packCode},
+			PackCreator: mc4db.OfficialCreator,
+		}
+	}
+	// The packs are met in reverse code order.
+	mc4dbCards := []mc4db.Card{
+		mc4dbCard("71001", "beta_by_ffg"),
+		mc4dbCard("70001", "alpha_by_ffg"),
+	}
+
+	_, packs, _, _ := withFallback(nil, mcPacks, mc4dbCards, mc4dbPacks)
+
+	want := append(slices.Clone(mcPacks),
+		marvelcdb.Pack{Code: "alpha", Name: "Alpha", Position: 2},
+		marvelcdb.Pack{Code: "beta", Name: "Beta", Position: 3},
+	)
+	if !reflect.DeepEqual(packs, want) {
+		t.Errorf("got packs %+v, want %+v", packs, want)
+	}
+}
+
 func TestWithFallbackBorrowsImages(t *testing.T) {
 	mcCard := func(code, imageSrc string) marvelcdb.Card {
 		return marvelcdb.Card{

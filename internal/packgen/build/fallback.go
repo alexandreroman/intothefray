@@ -38,6 +38,10 @@ func marvelcdbCode(mc4dbCode string) string {
 // image) is left out and reported: the marvelcdb schema has one image per
 // record, so its back would be lost.
 //
+// A pack added from mc4db takes a position after every marvelcdb pack, the
+// added packs keeping their mc4db order: mc4db numbers its packs its own way,
+// e.g. Shadowland at 65, marvelcdb's position of Iron Fist.
+//
 // A marvelcdb record that has no image, e.g. those of the Elektra pack, keeps
 // its data and borrows only the image path, relative to the mc4db host, of the
 // official mc4db record of exactly its code. A record with an image keeps it.
@@ -85,18 +89,25 @@ func withFallback(
 		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
 	})
 	slices.SortFunc(unsupported, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
-	return cards, mapper.packs, added, unsupported
+	return cards, mapper.allPacks(), added, unsupported
 }
 
-// borrowImages gives each record without an image the image of the official
-// mc4db record of the same code, when that record has one.
-func borrowImages(cards []marvelcdb.Card, mc4dbCards []mc4db.Card) {
+// officialImages maps the code of each official mc4db record that has an
+// image to its image path, relative to the mc4db host.
+func officialImages(mc4dbCards []mc4db.Card) map[string]string {
 	images := make(map[string]string)
 	for _, card := range mc4dbCards {
 		if card.PackCreator == mc4db.OfficialCreator && card.ImageSrc != "" {
 			images[card.Code] = card.ImageSrc
 		}
 	}
+	return images
+}
+
+// borrowImages gives each record without an image the image of the official
+// mc4db record of the same code, when that record has one.
+func borrowImages(cards []marvelcdb.Card, mc4dbCards []mc4db.Card) {
+	images := officialImages(mc4dbCards)
 	for i := range cards {
 		image, found := images[cards[i].Code]
 		if cards[i].ImageSrc != "" || !found {
@@ -107,11 +118,12 @@ func borrowImages(cards []marvelcdb.Card, mc4dbCards []mc4db.Card) {
 	}
 }
 
-// packMapper maps mc4db pack codes to marvelcdb pack codes, adding to its
-// packs the ones marvelcdb lacks as they are needed.
+// packMapper maps mc4db pack codes to marvelcdb pack codes, adding the packs
+// marvelcdb lacks as they are needed.
 type packMapper struct {
-	packs      []marvelcdb.Pack
-	codes      map[string]bool           // marvelcdb pack codes
+	mcPacks    []marvelcdb.Pack
+	added      []marvelcdb.Pack          // the packs marvelcdb lacks, with their mc4db positions
+	codes      map[string]bool           // marvelcdb pack codes, added ones included
 	byName     map[string]string         // marvelcdb pack code by lower-case name
 	mc4dbPacks map[string]marvelcdb.Pack // by mc4db code
 }
@@ -123,16 +135,17 @@ func newPackMapper(mcPacks, mc4dbPacks []marvelcdb.Pack) *packMapper {
 		mc4dbPacks: make(map[string]marvelcdb.Pack, len(mc4dbPacks)),
 	}
 	for _, mcPack := range mcPacks {
-		mapper.add(mcPack)
+		mapper.register(mcPack)
 	}
+	mapper.mcPacks = slices.Clone(mcPacks)
 	for _, mc4dbPack := range mc4dbPacks {
 		mapper.mc4dbPacks[mc4dbPack.Code] = mc4dbPack
 	}
 	return mapper
 }
 
-func (m *packMapper) add(mcPack marvelcdb.Pack) {
-	m.packs = append(m.packs, mcPack)
+// register makes a pack found by its code and name.
+func (m *packMapper) register(mcPack marvelcdb.Pack) {
 	m.codes[mcPack.Code] = true
 	m.byName[strings.ToLower(mcPack.Name)] = mcPack.Code
 }
@@ -160,6 +173,25 @@ func (m *packMapper) packCodeOf(mc4dbCode string) (string, bool) {
 		return code, true
 	}
 	added := marvelcdb.Pack{Code: code, Name: source.Name, Position: source.Position}
-	m.add(added)
+	m.register(added)
+	m.added = append(m.added, added)
 	return added.Code, true
+}
+
+// allPacks returns the marvelcdb packs, then the added ones, sorted by mc4db
+// position, then code, and numbered from the position after the last
+// marvelcdb pack.
+func (m *packMapper) allPacks() []marvelcdb.Pack {
+	last := 0
+	for _, mcPack := range m.mcPacks {
+		last = max(last, mcPack.Position)
+	}
+	added := slices.Clone(m.added)
+	slices.SortFunc(added, func(a, b marvelcdb.Pack) int {
+		return cmp.Or(cmp.Compare(a.Position, b.Position), cmp.Compare(a.Code, b.Code))
+	})
+	for i := range added {
+		added[i].Position = last + 1 + i
+	}
+	return append(slices.Clone(m.mcPacks), added...)
 }
