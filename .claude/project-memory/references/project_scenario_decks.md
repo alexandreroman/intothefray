@@ -34,13 +34,15 @@ type: project
   automatically: the rotation stays manual.
 - A scenario's `start.<difficulty>.decks` gives, per deck key, the face
   its cards enter the table on through a play, a reveal or a deal
-  (`face`), and how many top cards setup puts in play on that face,
-  right after the deck (`inPlay`): Mansion Attack's villain deck starts
-  one villain in play, on side B in Expert (see
+  (`face`): Mansion Attack's villains enter on side B in Expert (see
   [[project_mutant_genesis_scenarios]]). The deck pile records the face
-  (`Pile.Face`). Packgen checks both against the cards the deck really
+  (`Pile.Face`). Packgen checks it against the cards the deck really
   holds and refuses a face on an encounter deck, whose face-down deals
   would show it.
+- A stage's `under` lists cards setup stacks face down, shuffled, under
+  the stage's start card (Mansion Attack's 2A rooms under 1A). They
+  follow the stack rules of [[project_stack_moves]]; packgen refuses a
+  code the scenario also places elsewhere.
 - The cards a scenario deck takes (its sets' cards and its listed cards)
   stay out of the classic encounter deck, so a villain-set card a deck
   lists exists once, in that deck.

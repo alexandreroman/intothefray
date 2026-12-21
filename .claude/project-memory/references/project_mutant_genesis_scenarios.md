@@ -23,14 +23,15 @@ type: project
 - Set aside: the four Captive allies (Project Wideawake), Orbital Decay
   (Magneto).
 - Mansion Attack has no villain stage. Its four villains form the
-  shuffled "Villain deck" (`discard: "none"`, villain backs), whose top
-  card starts in play; its four 2A rooms form the shuffled "Main scheme
-  deck" laid out with the 1A/1B stage. In Expert every villain enters
-  the table on side B, through `start.expert.decks` (see
-  [[project_scenario_decks]]). Players play the next villain and the
-  next room, flip a room to 2B, and move defeated villains and
-  completed rooms to the victory display by hand; 1B stays on the table
-  as the stage card.
+  shuffled "Villain deck" (`discard: "none"`, villain backs); setup puts
+  none in play: players reveal the first one. In Expert every villain
+  enters the table on side B, through `start.expert.decks` (see
+  [[project_scenario_decks]]). The four 2A rooms (their common 2A side
+  is "Attack on Xavier's") lie face down, shuffled, under the 1A card
+  (`under` on the main scheme stage). Players take the first room off
+  the stack, turn it face up, flip it to 2B, and move defeated villains
+  and completed rooms to the victory display by hand; 1B stays on the
+  table as the stage card.
 - Manual: the 1B and villain When Revealed effects (Abduction
   Protocols, Sentinel minions), magnet counters, Operation Zero
   Tolerance's facedown cards, the flip sides (Protect the Senator,
@@ -40,14 +41,17 @@ type: project
 
 **Why:** user decisions: Mansion Attack's villains leave play for the
 victory display, so they come from a deck, as the Sinister Six's do
-([[project_sinister_motives_scenarios]]); setup reveals the first one
-and the deck deals the Expert side, so no villain needs a manual flip;
-the rooms deck keeps their order hidden and lets completed rooms reach
-the victory display. The rest follows
+([[project_sinister_motives_scenarios]]); the players reveal every
+villain themselves, and the deck deals the Expert side, so no villain
+needs a manual flip. The rooms sit under the scheme as the 1A Setup
+stacks them; face down, their order stays hidden from every view
+(see [[project_constraints]]), and completed rooms can reach the
+victory display. The rest follows
 [[project_mad_titans_shadow_scenarios]]: printed setup cards placed,
 attachments and control changes by hand.
 
 **How to apply:** curate later boxes the same way; a deck whose cards
-enter play on another side per difficulty, or whose top card starts in
-play, uses `start.<difficulty>.decks`. See [[project_setup_scope]] and
+enter play on another side per difficulty uses
+`start.<difficulty>.decks`, cards a setup stacks under a stage card use
+the stage's `under`. See [[project_setup_scope]] and
 [[project_scenario_required_sets]].
