@@ -111,7 +111,10 @@ func TestWriteSourcesSorted(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "images", "sources.json")
 	faces := []SourceFace{
 		{Code: "12001b", Cerebro: "https://example.test/12001B.jpg", Octgn: "b768.b"},
-		{Code: "01004", Landscape: true, Record: "https://marvelcdb.com/bundles/cards/01004.png?a=1&b=2"},
+		{
+			Code: "01004", Landscape: true, Record: "https://marvelcdb.com/bundles/cards/01004.png?a=1&b=2",
+			RecordFr: "https://example.test/FR/01004.webp",
+		},
 		{Code: "12001a", Cerebro: "https://example.test/12001A.jpg", Octgn: "b768"},
 	}
 
@@ -129,7 +132,8 @@ func TestWriteSourcesSorted(t *testing.T) {
     {
       "code": "01004",
       "landscape": true,
-      "record": "https://marvelcdb.com/bundles/cards/01004.png?a=1&b=2"
+      "record": "https://marvelcdb.com/bundles/cards/01004.png?a=1&b=2",
+      "recordFr": "https://example.test/FR/01004.webp"
     },
     {
       "code": "12001a",
