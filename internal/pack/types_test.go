@@ -200,7 +200,7 @@ func TestStartDecksRoundTrip(t *testing.T) {
 		Top: map[string]FaceRef{"villain": {Card: "01094"}},
 		Decks: map[string]DeckStart{
 			"villains": {Face: 1},
-			"rooms":    {},
+			"threats":  {},
 		},
 	}
 
@@ -209,7 +209,7 @@ func TestStartDecksRoundTrip(t *testing.T) {
 		t.Fatalf("marshal: %v", err)
 	}
 	// A deck starting as the zero value has an empty entry.
-	if fragment := `"decks":{"rooms":{},"villains":{"face":1}}`; !strings.Contains(string(data), fragment) {
+	if fragment := `"decks":{"threats":{},"villains":{"face":1}}`; !strings.Contains(string(data), fragment) {
 		t.Errorf("JSON %s does not contain %s", data, fragment)
 	}
 

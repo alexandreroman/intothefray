@@ -307,9 +307,9 @@ func checkScenarioDef(def ScenarioDef) error {
 }
 
 // checkUnder rejects a card a stage stacks under its start card (see
-// pack.Pile.Under) that the scenario also places elsewhere, in a stage, in
-// play, set aside or in a scenario deck: setup keeps every card it places
-// itself out of the decks, and would place that one twice.
+// pack.Pile.Under) that the scenario also places elsewhere, in a stage, under
+// another stage, in play, set aside or in a scenario deck: setup keeps every
+// card it places itself out of the decks, and would place that one twice.
 func checkUnder(def ScenarioDef) error {
 	placed := make(map[string]string)
 	for _, pile := range def.Piles {
@@ -334,11 +334,18 @@ func checkUnder(def ScenarioDef) error {
 			placed[code] = fmt.Sprintf("deck %q", deck.Key)
 		}
 	}
+	// A stage may stack several copies of a card under its start card, but
+	// two stages may not stack the same card.
+	underStage := make(map[string]string)
 	for _, pile := range def.Piles {
 		for _, code := range pile.Under {
 			if where, found := placed[code]; found {
 				return fmt.Errorf("card %s under stage %q is also in %s", code, pile.Key, where)
 			}
+			if other, found := underStage[code]; found && other != pile.Key {
+				return fmt.Errorf("card %s under stage %q is also under stage %q", code, pile.Key, other)
+			}
+			underStage[code] = pile.Key
 		}
 	}
 	return nil

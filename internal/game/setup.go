@@ -872,7 +872,7 @@ func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef,
 	if current == nil {
 		return nil, invalid("stage %q has no card %s", pile.Key, top.Card)
 	}
-	if err := b.tuckUnderStart(pile.Under, home, current, apart); err != nil {
+	if err := b.tuckUnderStart(pile.Under, home, current); err != nil {
 		return nil, err
 	}
 	b.table.Stages = append(b.table.Stages, stage)
@@ -883,17 +883,16 @@ func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef,
 // home in home, and stacks them face down under start, a stage's start card,
 // in an order the builder's rng draws, as Mansion Attack's rooms lie shuffled
 // under its 1A. Face down, they hide their codes, and so that order, from
-// every viewer; their ids, drawn before the shuffle, tell nothing of it. Their
-// codes join apart. A stage without such cards draws no random number, so the
-// card ids of the other scenarios stay the same for a seed.
-func (b *tableBuilder) tuckUnderStart(under []string, home string, start *Card, apart map[string]bool) error {
+// every viewer; their ids, drawn before the shuffle, tell nothing of it. A
+// stage without such cards draws no random number, so the card ids of the
+// other scenarios stay the same for a seed.
+func (b *tableBuilder) tuckUnderStart(under []string, home string, start *Card) error {
 	cards := make([]*Card, 0, len(under))
 	for _, code := range under {
 		c, _, err := b.newCard(code, NoOwner, home)
 		if err != nil {
 			return err
 		}
-		apart[c.Code] = true
 		cards = append(cards, c)
 	}
 	b.rng.Shuffle(len(cards), func(i, j int) { cards[i], cards[j] = cards[j], cards[i] })

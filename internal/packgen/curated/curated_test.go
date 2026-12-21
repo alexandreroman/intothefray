@@ -435,6 +435,15 @@ func TestLoadRejectsUnderCardsPlacedElsewhere(t *testing.T) {
 			underV(`"decks":[{"key":"a","label":"A","cards":["3"]}],`, ""),
 			`card 3 under stage "v" is also in deck "a"`,
 		},
+		{
+			"card under another stage",
+			`{"id":"x","villainSet":"x","piles":[` +
+				`{"key":"v","label":"V","cards":["1","2"],"under":["3"]},` +
+				`{"key":"w","label":"W","cards":["4","5"],"under":["3"]}],` +
+				`"start":{"standard":{"top":{"v":{"card":"1","face":0},"w":{"card":"4","face":0}}},` +
+				`"expert":{"top":{"v":{"card":"2","face":0},"w":{"card":"5","face":0}}}}}`,
+			`card 3 under stage "w" is also under stage "v"`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
