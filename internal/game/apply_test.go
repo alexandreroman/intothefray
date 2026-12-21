@@ -1327,7 +1327,15 @@ func TestStageCurrentCardStaysOnTheTable(t *testing.T) {
 		a       Action
 	}{
 		{"discard", nil, Action{Kind: ActDiscard, Card: "c20"}},
-		{"to victory", nil, Action{Kind: ActToPile, Card: "c20", Target: PileVictory}},
+		{
+			"to victory as the stage's last card",
+			func(_ *testing.T, table *Table) {
+				delete(table.Cards, "c22")
+				table.Stages[0].Cards = []string{"c20"}
+			},
+			Action{Kind: ActToPile, Card: "c20", Target: PileVictory},
+		},
+		{"to the scenario's set-aside cards", nil, Action{Kind: ActToPile, Card: "c20", Target: PileScenarioAside}},
 		{"to deck top", nil, Action{Kind: ActToDeck, Card: "c20", Where: whereTop}},
 		{"to hand", nil, Action{Kind: ActToHand, Card: "c20"}},
 		{"shuffled into deck", nil, shuffleTo(Action{Kind: ActToDeck, Card: "c20", Where: whereShuffle}, "c8", "c20")},

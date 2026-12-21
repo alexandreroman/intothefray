@@ -345,6 +345,10 @@ func resolveGroup(g *Game, who actor, a Action, rng *rand.Rand) (Action, error) 
 		if sub.Where != a.Actions[0].Where {
 			return a, invalid("a group mixes %q and %q places", a.Actions[0].Where, sub.Where)
 		}
+		// Its line would not tell what the stage shows next.
+		if t.victoryStage(sub) != nil {
+			return a, invalid("card %q, shown by a stage, goes to the victory display alone", sub.Card)
+		}
 		if sub.Card == "" || cards[sub.Card] {
 			return a, invalid("each action of a group needs a card of its own")
 		}

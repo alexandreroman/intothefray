@@ -2326,6 +2326,31 @@ describe('diffViews', () => {
       expect(diffViews(prev, next)).toEqual([{ kind: 'fly', id: 'c', toPile: 'vic' }]);
     });
 
+    it('a stage card sent to the victory display flies there as the next card turns in', () => {
+      const prev = view({
+        cards: [card('v1', { code: '01094', owner: -1 }), card('v2', { owner: -1, zone: 'stage' })],
+        piles: [deck(10), victory([])],
+      });
+      const next = view({
+        cards: [onPile('v1', { owner: -1 }), card('v2', { owner: -1 })],
+        piles: [deck(10), victory(['v1'])],
+        current: 'v2',
+        log: [
+          OLD_LINE,
+          line(
+            'moved Rhino (stage I) to the victory display and advanced the villain to Rhino (stage II)',
+          ),
+        ],
+      });
+      next.table!.stages[0]!.cards = ['v2'];
+
+      expect(diffViews(prev, next)).toEqual([
+        { kind: 'fly', id: 'v1', toPile: 'vic' },
+        { kind: 'turnIn', id: 'v2' },
+        { kind: 'glow', id: 'v2', color: 1 },
+      ]);
+    });
+
     it('a table card sent to a scenario area flies there, as to the victory display', () => {
       const area = (cards: string[]) =>
         seatPile('area:collection', {

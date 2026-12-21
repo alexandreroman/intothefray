@@ -268,6 +268,9 @@ func (n narrator) describe(a Action) (logLine, bool) {
 	case ActDiscard:
 		return n.discardEvent(a), true
 	case ActToPile:
+		if stage := n.before.victoryStage(a); stage != nil {
+			return n.stageToVictoryEvent(a, stage), true
+		}
 		text := join(words("moved "), n.name(a.Card), words(" to "), n.pile(a.Target))
 		return logLine{text: text, cards: n.visibleCards(a.Card)}, true
 	case ActDetach:
@@ -662,6 +665,17 @@ func (n narrator) stageEvent(a Action) logLine {
 		text:  join(words("replaced "+label+" "), n.stageName(previous), words(" with "), n.stageName(chosen)),
 		cards: n.visibleCards(previous.ID, chosen.ID),
 	}
+}
+
+// stageToVictoryEvent writes the line of a toPile that sends the card stage
+// shows to the victory display, the stage showing the next card instead (see
+// stageCardToVictory): "moved Rhino (stage I) to the victory display and
+// advanced the villain to Rhino (stage II)".
+func (n narrator) stageToVictoryEvent(a Action, stage *Stage) logLine {
+	next := n.after.Cards[n.after.stage(stage.Key).Current]
+	text := join(words("moved "), n.stageName(n.before.Cards[a.Card]), words(" to "), n.pile(a.Target),
+		words(" and advanced the "+strings.ToLower(stage.Label)+" to "), n.stageName(next))
+	return logLine{text: text, cards: n.visibleCards(a.Card, next.ID)}
 }
 
 // areaName names the deck at the seat of area (see seatName).
