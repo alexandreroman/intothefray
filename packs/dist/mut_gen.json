@@ -5535,5 +5535,377 @@
       "obligation": "32055",
       "nemesis": "shadowcat_nemesis"
     }
+  ],
+  "scenarios": [
+    {
+      "id": "sabretooth",
+      "name": "Sabretooth",
+      "pack": "mut_gen",
+      "villainSet": "sabretooth",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "32060",
+            "32061",
+            "32062"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "32063",
+            "32064"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "32063",
+              "face": 0
+            },
+            "villain": {
+              "card": "32061",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32065",
+              "face": 0
+            },
+            {
+              "card": "32066",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "32063",
+              "face": 0
+            },
+            "villain": {
+              "card": "32060",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32065",
+              "face": 0
+            },
+            {
+              "card": "32066",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "brotherhood",
+        "mystique"
+      ]
+    },
+    {
+      "id": "project_wideawake",
+      "name": "Project Wideawake",
+      "pack": "mut_gen",
+      "villainSet": "project_wideawake",
+      "sets": [
+        "zero_tolerance"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "32084",
+            "32085",
+            "32086"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "32087"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "32087",
+              "face": 0
+            },
+            "villain": {
+              "card": "32085",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32104",
+              "face": 0
+            },
+            {
+              "card": "32088",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "32087",
+              "face": 0
+            },
+            "villain": {
+              "card": "32084",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32104",
+              "face": 0
+            },
+            {
+              "card": "32088",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "setAside": [
+        "32089",
+        "32090",
+        "32091",
+        "32092"
+      ],
+      "recommended": [
+        "sentinels"
+      ]
+    },
+    {
+      "id": "master_mold",
+      "name": "Master Mold",
+      "pack": "mut_gen",
+      "villainSet": "master_mold",
+      "sets": [
+        "sentinels"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "32109",
+            "32110",
+            "32111"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "32112",
+            "32113"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "32112",
+              "face": 0
+            },
+            "villain": {
+              "card": "32110",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32172",
+              "face": 1
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "32112",
+              "face": 0
+            },
+            "villain": {
+              "card": "32109",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32172",
+              "face": 1
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "zero_tolerance"
+      ]
+    },
+    {
+      "id": "mansion_attack",
+      "name": "Mansion Attack",
+      "pack": "mut_gen",
+      "villainSet": "mansion_attack",
+      "sets": [
+        "brotherhood"
+      ],
+      "piles": [
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "32125",
+            "32126",
+            "32127",
+            "32128",
+            "32129"
+          ],
+          "shuffle": true
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "32125",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32130",
+              "face": 0
+            }
+          ],
+          "decks": {
+            "villains": {
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "32125",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32130",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "mystique"
+      ],
+      "decks": [
+        {
+          "key": "villains",
+          "label": "Villain deck",
+          "cards": [
+            "32121",
+            "32122",
+            "32123",
+            "32124"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "magneto_villain",
+      "name": "Magneto",
+      "pack": "mut_gen",
+      "villainSet": "magneto_villain",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "32138",
+            "32139",
+            "32140"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "32141",
+            "32142",
+            "32143"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "32141",
+              "face": 0
+            },
+            "villain": {
+              "card": "32139",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32144",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "32141",
+              "face": 0
+            },
+            "villain": {
+              "card": "32138",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "32144",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "setAside": [
+        "32145"
+      ],
+      "recommended": [
+        "acolytes"
+      ]
+    }
   ]
 }

@@ -52,8 +52,10 @@ no gain.
 the Draw… and token actions cover them, and the cards' `handSize` and
 `startingThreat` data is informational. A curated scenario starts its
 scheme on face 0 and lists in `start.inPlay` only environments, side
-schemes, minions its printed setup reveals (Hela's Garm), and attachments
+schemes, minions its printed setup reveals (Hela's Garm), attachments
 or allies laid out `with` a stage for the players to attach (Ronan's
-Universal Weapon, Hela's captive Odin); `packs/packs_test.go` checks
+Universal Weapon, Hela's captive Odin), and allies its printed setup
+puts into play, which players attach or hand to a player (Sabretooth's
+Robert Kelly, Master Mold's Magneto); `packs/packs_test.go` checks
 both. See
 [[project_scenario_decks]].

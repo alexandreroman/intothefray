@@ -195,6 +195,42 @@ func TestPackFileRoundTrip(t *testing.T) {
 	}
 }
 
+func TestStartDecksRoundTrip(t *testing.T) {
+	want := Start{
+		Top: map[string]FaceRef{"villain": {Card: "01094"}},
+		Decks: map[string]DeckStart{
+			"villains": {Face: 1},
+			"threats":  {},
+		},
+	}
+
+	data, err := json.Marshal(want)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	// A deck starting as the zero value has an empty entry.
+	if fragment := `"decks":{"threats":{},"villains":{"face":1}}`; !strings.Contains(string(data), fragment) {
+		t.Errorf("JSON %s does not contain %s", data, fragment)
+	}
+
+	var got Start
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if !reflect.DeepEqual(want, got) {
+		t.Errorf("round trip mismatch:\nwant %+v\ngot  %+v", want, got)
+	}
+
+	// A start without deck entries keeps its original shape.
+	data, err = json.Marshal(Start{Top: map[string]FaceRef{}})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if strings.Contains(string(data), "decks") {
+		t.Errorf("JSON %s has decks, want none", data)
+	}
+}
+
 func TestIndexRoundTrip(t *testing.T) {
 	french := map[string]Localized{"fr": {Name: "Boîte de base"}}
 	want := Index{
@@ -278,5 +314,34 @@ func TestLocalizedIsZero(t *testing.T) {
 				t.Errorf("IsZero() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestPileShuffleRoundTrip(t *testing.T) {
+	want := Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1", "2", "3"}, Shuffle: true}
+
+	data, err := json.Marshal(want)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if fragment := `"shuffle":true`; !strings.Contains(string(data), fragment) {
+		t.Errorf("JSON %s does not contain %s", data, fragment)
+	}
+
+	var got Pile
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if !reflect.DeepEqual(want, got) {
+		t.Errorf("round trip mismatch:\nwant %+v\ngot  %+v", want, got)
+	}
+
+	// A pile kept in its listed order keeps its original shape.
+	data, err = json.Marshal(Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1"}})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if strings.Contains(string(data), "shuffle") {
+		t.Errorf("JSON %s has shuffle, want none", data)
 	}
 }

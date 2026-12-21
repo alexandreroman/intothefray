@@ -52,9 +52,11 @@ func buildScenarios(
 		}
 	}
 	setKinds := make(map[string]string)
+	setCards := make(map[string][]string)
 	for _, packSets := range sets {
 		for _, set := range packSets {
 			setKinds[set.Code] = set.Kind
+			setCards[set.Code] = set.Cards
 		}
 	}
 	villains := villainSetsOf(sets, cardsByCode)
@@ -147,7 +149,17 @@ func buildScenarios(
 					Reason: fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code),
 				})
 			}
-			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 {
+			badStarts := badDeckStarts(def, cardsByCode, setCards)
+			for _, bad := range badStarts {
+				problems = append(problems, Unsupported{
+					Code:   bad.code,
+					Name:   villain.set.Name,
+					Pack:   villain.pack,
+					Reason: bad.reason,
+				})
+			}
+			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 &&
+				len(badStarts) == 0 {
 				ref.Supported = true
 				scenarios[villain.pack] = append(scenarios[villain.pack], pack.Scenario{
 					ID:            def.ID,
@@ -334,6 +346,82 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 		_, found := cardsByCode[code]
 		return found
 	})
+}
+
+// deckStartProblem is a start of a scenario deck that setup could not follow:
+// the code of the card at fault, and why.
+type deckStartProblem struct {
+	code   string
+	reason string
+}
+
+// badDeckStarts returns the deck starts of the definition, difficulties and
+// deck keys sorted, that name a face a card of the deck lacks, the first such
+// card reported. The deck holds the cards of its sets, then those it lists,
+// but those the scenario places itself at that difficulty (see placedCodes),
+// which setup leaves out of it; missingCards and missingSetCodes report the
+// unknown cards, left out here. setCards maps a set code to the codes of its
+// cards. Load has rejected the starts of unknown decks and the negative faces.
+func badDeckStarts(
+	def curated.ScenarioDef,
+	cardsByCode map[string]pack.Card,
+	setCards map[string][]string,
+) []deckStartProblem {
+	var bad []deckStartProblem
+	for _, difficulty := range slices.Sorted(maps.Keys(def.Start)) {
+		starts := def.Start[difficulty].Decks
+		placed := placedCodes(def, difficulty)
+		for _, deck := range def.Decks {
+			start, found := starts[deck.Key]
+			if !found {
+				continue
+			}
+			var codes []string
+			for _, setCode := range deck.Sets {
+				codes = append(codes, setCards[setCode]...)
+			}
+			codes = append(codes, deck.Cards...)
+			for _, code := range codes {
+				card, found := cardsByCode[code]
+				if !found || placed[code] || start.Face < len(card.Faces) {
+					continue
+				}
+				bad = append(bad, deckStartProblem{
+					code: code,
+					reason: fmt.Sprintf("scenario %s deck %s starts on face %d in %s, which card %s does not have",
+						def.ID, deck.Key, start.Face, difficulty, code),
+				})
+				break
+			}
+		}
+	}
+	return bad
+}
+
+// placedCodes returns the codes of the cards the scenario places itself at the
+// given difficulty, which setup leaves out of every set and scenario deck: the
+// cards of its stages, those it starts in play at that difficulty, and those it
+// sets aside, at every difficulty, since a card another difficulty sets aside,
+// and this one does not, is out of the game.
+func placedCodes(def curated.ScenarioDef, difficulty pack.Difficulty) map[string]bool {
+	placed := make(map[string]bool)
+	for _, pile := range def.Piles {
+		for _, code := range pile.Cards {
+			placed[code] = true
+		}
+	}
+	for _, ref := range def.Start[difficulty].InPlay {
+		placed[ref.Card] = true
+	}
+	for _, code := range def.SetAside {
+		placed[code] = true
+	}
+	for _, start := range def.Start {
+		for _, code := range start.SetAside {
+			placed[code] = true
+		}
+	}
+	return placed
 }
 
 // missingSetCodes returns the sorted set codes the definition names, as its

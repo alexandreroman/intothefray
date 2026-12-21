@@ -390,6 +390,82 @@ func TestLoadRejectsBadStarts(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsBadDeckStarts(t *testing.T) {
+	// decksStart is a scenario with deck a whose Expert setup starts its decks as given.
+	decksStart := func(decks string) string {
+		return `{"id":"x","villainSet":"x","decks":[` + deckA + `],` +
+			`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":` + decks + `}}}`
+	}
+	tests := []struct{ name, content, want string }{
+		{"unknown deck", decksStart(`{"b":{"face":1}}`), `expert setup starts unknown deck "b"`},
+		{"negative face", decksStart(`{"a":{"face":-1}}`), `expert setup starts deck "a" on face -1`},
+		{
+			"encounter deck on another face",
+			`{"id":"x","villainSet":"x","selfContained":true,` +
+				`"decks":[{"key":"a","label":"A","sets":["s"],"encounter":true,"discard":"own"}],` +
+				`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1}}}}}`,
+			`expert setup starts encounter deck "a" on face 1`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
+	}
+}
+
+func TestLoadRejectsShuffleOfTooFewCards(t *testing.T) {
+	// Stage v of startV holds cards 1 and 2: shuffling after the first card
+	// would leave card 2 in place.
+	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"shuffle":true}],` +
+		startV + `}`
+	wantScenarioError(t, content, `stage "v" shuffles 2 cards, want at least 3`)
+}
+
+func TestLoadReadsShuffle(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2","3"],"shuffle":true}],` +
+		startV + `}`
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !loaded.Scenarios[0].Piles[0].Shuffle {
+		t.Error("stage v does not shuffle, want it shuffled")
+	}
+}
+
+func TestLoadReadsDeckStarts(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","decks":[` + deckA + `],` +
+		`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1}}}}}`
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	start := loaded.Scenarios[0].Start
+	if got, want := start[pack.Expert].Decks["a"], (pack.DeckStart{Face: 1}); got != want {
+		t.Errorf("expert start of deck a = %+v, want %+v", got, want)
+	}
+	if start[pack.Standard].Decks != nil {
+		t.Errorf("standard deck starts = %v, want none", start[pack.Standard].Decks)
+	}
+}
+
 func TestLoadReadsMainSchemes(t *testing.T) {
 	dir := t.TempDir()
 	scenarios := filepath.Join(dir, "scenarios")

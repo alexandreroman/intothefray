@@ -261,8 +261,9 @@ type tableBuilder struct {
 	inPlayRight int
 	// lastPile tells that the last thing put in the villain's row is a pile.
 	lastPile bool
-	// apart holds the codes of the villain set's cards the scenario places
-	// apart; the scenario decks leave them out.
+	// apart holds the codes of the cards the scenario places apart: its
+	// stage cards, its cards in play and its set-aside cards. The scenario
+	// decks and the piles of the encounter sets leave them out.
 	apart map[string]bool
 	// selfContained tells that the scenario uses only its own cards: heroes
 	// bring no obligation and no nemesis set.
@@ -395,8 +396,12 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		return pack.Scenario{}, invalid("no main scheme set is chosen")
 	}
 
-	// Cards that are set up by hand and so stay out of the encounter deck.
-	apart := map[string]bool{}
+	// Cards the scenario places itself and so stay out of the encounter deck
+	// and the scenario decks.
+	apart, err := b.placedApart(scenario, start)
+	if err != nil {
+		return pack.Scenario{}, err
+	}
 	b.apart = apart
 	b.selfContained = scenario.SelfContained
 	b.noObligations = scenario.NoObligations
@@ -424,7 +429,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	// Decks no stage names come first, then each stage with its own deck.
 	for _, deck := range scenario.Decks {
 		if !slices.ContainsFunc(scenario.Piles, func(p pack.Pile) bool { return p.Deck == deck.Key }) {
-			b.addDeckGroup(deck)
+			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 		}
 	}
 	inPlay := make([]bool, len(start.InPlay))
@@ -438,7 +443,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 				return pack.Scenario{}, invalid("stage %q has no deck %q", pile.Key, pile.Deck)
 			}
 			deck := scenario.Decks[i]
-			b.addDeckGroup(deck)
+			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 			home, _ = scenarioDeckIDs(deck.Key, deck.Encounter)
 		}
 		stageCard, err := b.setupStage(pile, home, start.Top[pile.Key], apart)
@@ -455,11 +460,9 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			if ref.With != pile.Key {
 				continue
 			}
-			c, err := b.putInPlay(ref, home)
-			if err != nil {
+			if _, err := b.putInPlay(ref, home); err != nil {
 				return pack.Scenario{}, err
 			}
-			apart[c.Code] = true
 			inPlay[i] = true
 		}
 	}
@@ -484,11 +487,9 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		if ref.With != "" {
 			return pack.Scenario{}, invalid("card %s is with no stage %q", ref.Card, ref.With)
 		}
-		c, err := b.putInPlay(ref, PileEncounter)
-		if err != nil {
+		if _, err := b.putInPlay(ref, PileEncounter); err != nil {
 			return pack.Scenario{}, err
 		}
-		apart[c.Code] = true
 	}
 	// The cards set aside at this difficulty only come after the scenario's
 	// own, so a scenario without any draws the same card ids for a seed.
@@ -499,18 +500,6 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			return pack.Scenario{}, err
 		}
 		b.pushToPile(PileScenarioAside, c)
-		apart[c.Code] = true
-	}
-	// A villain-set card another difficulty sets aside, and this one does not,
-	// is out of the game: Standard Kang's later versions in an Expert game.
-	for _, other := range scenario.Start {
-		for _, code := range other.SetAside {
-			canonical, err := b.canonical(code)
-			if err != nil {
-				return pack.Scenario{}, err
-			}
-			apart[canonical] = true
-		}
 	}
 
 	// The sets the scenario requires come right after the villain set, so a
@@ -538,10 +527,12 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	}
 
 	// Cards each set leaves out of its pile, the encounter deck or its own
-	// set-aside pile, by set code: the cards the scenario setup takes from the
-	// villain set, the main schemes it takes from the main scheme set, and
-	// the cards each set starts in play or sets aside itself.
-	skips := map[string]map[string]bool{scenario.VillainSet: apart}
+	// set-aside pile, by set code, besides the cards the scenario places
+	// apart, which every set leaves out (Operation Zero Tolerance, in play,
+	// stays out of the deck with the rest of its required set): the main
+	// schemes setup takes from the main scheme set, and the cards each set
+	// starts in play or sets aside itself.
+	skips := map[string]map[string]bool{}
 	for _, setCode := range encounterSets[1:] {
 		set, ok := b.cat.Set(setCode)
 		if !ok {
@@ -574,6 +565,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	}
 	for _, setCode := range encounterSets {
 		skip := map[string]bool{}
+		maps.Copy(skip, apart)
 		maps.Copy(skip, skips[setCode])
 		maps.Copy(skip, taken)
 		pileID := PileEncounter
@@ -588,6 +580,37 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		}
 	}
 	return scenario, nil
+}
+
+// placedApart returns the canonical codes of the cards the scenario places
+// itself at the difficulty of start, which stay out of the pile of every set
+// and of every scenario deck: the cards of its stages, those start puts in
+// play, and those it sets aside at every difficulty. A card another difficulty
+// sets aside, and this one does not, is out of the game: Standard Kang's later
+// versions in an Expert game. Packgen checks the deck starts against the same
+// cards.
+func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (map[string]bool, error) {
+	var codes []string
+	for _, pile := range scenario.Piles {
+		codes = append(codes, pile.Cards...)
+	}
+	for _, ref := range start.InPlay {
+		codes = append(codes, ref.Card)
+	}
+	codes = append(codes, scenario.SetAside...)
+	for _, other := range scenario.Start {
+		codes = append(codes, other.SetAside...)
+	}
+
+	apart := map[string]bool{}
+	for _, code := range codes {
+		canonical, err := b.canonical(code)
+		if err != nil {
+			return nil, err
+		}
+		apart[canonical] = true
+	}
+	return apart, nil
 }
 
 // addModularAsidePile lays out the set-aside pile of the modular set with code
@@ -702,8 +725,9 @@ func (b *tableBuilder) requireNoVillainLeftover(setCode string) error {
 // where its cards are discarded (see Pile.Discard): to its own discard pile,
 // else to the encounter discard pile, its owner's, unless its rule is "none"
 // or the scenario has no classic encounter deck (setupScenario then removes
-// that pile before laying out the decks).
-func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck) {
+// that pile before laying out the decks). The deck also records face, the
+// face its cards enter the table on at this difficulty (see Pile.Face).
+func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, face int) {
 	deckID, discardID := scenarioDeckIDs(deck.Key, deck.Encounter)
 	deckKind, discardKind := KindScenarioDeck, KindScenarioDiscard
 	if deck.Encounter {
@@ -729,6 +753,7 @@ func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck) {
 		}
 	}
 	b.lastPile = true
+	pile.Face = face
 }
 
 // slot returns the x of the next thing of width w in the villain's row: gap
@@ -804,8 +829,12 @@ func (b *tableBuilder) placeSetCards(set pack.Set, inPlay []pack.FaceRef) (map[s
 }
 
 // setupStage creates the cards of one stage pile. The card named by top goes
-// to the table on its start face; the others wait in the stage zone.
-// Its cards have home as their home. It returns the card on the table.
+// to the table on its start face; the others wait in the stage zone. A stage
+// that shuffles (see pack.Pile.Shuffle) is marked Shuffled and has its cards
+// after the first in an order the builder's rng draws; one that does not draws
+// no random number for it, so the card ids of the other scenarios stay the
+// same for a seed. Its cards have home as their home, and their codes join
+// apart. It returns the card on the table.
 func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef, apart map[string]bool) (*Card, error) {
 	topCode, err := b.canonical(top.Card)
 	if err != nil {
@@ -841,6 +870,11 @@ func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef,
 	}
 	if current == nil {
 		return nil, invalid("stage %q has no card %s", pile.Key, top.Card)
+	}
+	if pile.Shuffle {
+		stage.Shuffled = true
+		rest := stage.Cards[1:]
+		b.rng.Shuffle(len(rest), func(i, j int) { rest[i], rest[j] = rest[j], rest[i] })
 	}
 	b.table.Stages = append(b.table.Stages, stage)
 	return current, nil

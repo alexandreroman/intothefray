@@ -9,7 +9,9 @@ import (
 // generating the packs, the records taken from fallback sources and
 // hand-written files, and how much of the packs is localized.
 
-// Unsupported is a card left out of the generated packs, with the reason why.
+// Unsupported is what the generated packs leave out, a card, a hero, a scenario
+// or a part of one, with the reason why. Code is the code of the card or set at
+// fault, or the scenario's ID when its definition is at fault as a whole.
 type Unsupported struct {
 	Code   string
 	Name   string

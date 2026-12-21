@@ -726,6 +726,36 @@ describe('actionsFor', () => {
     expect(item(items, 'moveTo')).toMatchObject({ disabled: true, reason });
   });
 
+  it('a stage top card goes only to the victory display while its stage has another card', () => {
+    const items = itemsFor({ kind: 'card', id: 'v2' }, villainStages('v2'));
+    const reason = 'The villain card leaves the table only for the victory display';
+
+    expect(item(items, 'discard')).toMatchObject({ disabled: true, reason });
+    expect(item(items, 'moveTo').disabled).toBeFalsy();
+    const move = menuOf(items, 'moveTo');
+    expect(move.map((it) => it.id)).toEqual(['victory']);
+    expect(actionOf(item(move, 'victory'))).toEqual({ kind: 'toPile', card: 'v2', target: 'vic' });
+  });
+
+  it("a stage's last card cannot go to the victory display", () => {
+    const view = villainStages('v1');
+    view.table!.stages[0]!.cards = ['v1'];
+    const items = itemsFor({ kind: 'card', id: 'v1' }, view);
+    const reason = 'The villain card stays on the table: choose another card to show';
+
+    expect(item(items, 'moveTo')).toMatchObject({ disabled: true, reason });
+  });
+
+  it('a card holding a stage top card stays on the table, even when the stage has another card', () => {
+    const view = villainStages('v1');
+    const table = view.table!;
+    table.cards = [...table.cards, card('mine')];
+    table.cards.find((c) => c.id === 'v1')!.parent = 'mine';
+    const items = itemsFor({ kind: 'card', id: 'mine' }, view);
+
+    expect(item(items, 'moveTo').disabled).toBe(true);
+  });
+
   it('an identity card cannot leave the table', () => {
     const view = makeView({ cards: [card('mine', { identity: true })] });
     const items = itemsFor({ kind: 'card', id: 'mine' }, view);
@@ -1839,6 +1869,20 @@ describe('a selected group', () => {
     const reason = 'The identity card stays on the table';
     expect(item(items, 'discard')).toMatchObject({ disabled: true, reason });
     expect(item(items, 'moveTo')).toMatchObject({ disabled: true, reason });
+  });
+
+  it('a stage top card in a group disables Discard and Move to: it goes to the victory display alone', () => {
+    const view = villainStages('v1');
+    const table = view.table!;
+    table.cards = [...table.cards, card('c1')];
+    const result = actionsFor({ kind: 'card', id: 'v1' }, view, 'en', new Set(['v1', 'c1']));
+    if (!Array.isArray(result)) {
+      throw new Error(`expected items, got the text "${result.text}"`);
+    }
+    expect(item(result, 'moveTo')).toMatchObject({
+      disabled: true,
+      reason: 'The villain card stays on the table: choose another card to show',
+    });
   });
 
   it('more units than the server takes in one group disable Discard and Move to', () => {

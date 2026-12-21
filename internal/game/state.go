@@ -272,6 +272,10 @@ type Pile struct {
 	// without one (see ownerDiscardOf). The other decks always discard to the
 	// same pile (see discardOf).
 	Discard string `json:"discard,omitempty"`
+	// Face is the face a card of this scenario deck enters the table on, set
+	// at setup from the difficulty's pack.DeckStart: Mansion Attack's
+	// villains, on their side B in Expert (see entryFace).
+	Face int `json:"face,omitempty"`
 }
 
 // Stage is a scheme or villain stage track.
@@ -285,6 +289,10 @@ type Stage struct {
 	// setup, it decides what carries over on a stage change (see
 	// carryStageCounters).
 	Villain bool `json:"villain,omitempty"`
+	// Shuffled tells that the stage's cards after the first are in the random
+	// order setup drew (see pack.Pile.Shuffle), which the stage box keeps: the
+	// order players advance in, as Mansion Attack's rooms.
+	Shuffled bool `json:"shuffled,omitempty"`
 }
 
 // Arrow points from one card to another, drawn by the player at Seat.

@@ -469,6 +469,89 @@ func TestScenarioWithUnknownDeckCardIsUnsupported(t *testing.T) {
 	}
 }
 
+// deckStartDef is rhinoDef with deck d of the given sets and cards, whose
+// Expert setup starts it as start.
+func deckStartDef(sets, cards []string, start pack.DeckStart) curated.ScenarioDef {
+	def := rhinoDef()
+	def.Decks = []pack.ScenarioDeck{{Key: "d", Label: "D", Sets: sets, Cards: cards}}
+	expert := def.Start[pack.Expert]
+	expert.Decks = map[string]pack.DeckStart{"d": start}
+	def.Start[pack.Expert] = expert
+	return def
+}
+
+func TestScenarioCopiesDeckStarts(t *testing.T) {
+	f := newScenarioFixture(t)
+	// Spider-Man 01001 is the one card of the fixture with two faces.
+	def := deckStartDef(nil, []string{"01001"}, pack.DeckStart{Face: 1})
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
+		t.Fatalf("got problems %+v, want rhino supported", problems)
+	}
+	got := scenarios["core"][0].Start[pack.Expert].Decks
+	if want := map[string]pack.DeckStart{"d": {Face: 1}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got expert deck starts %+v, want %+v", got, want)
+	}
+}
+
+// TestScenarioDeckStartSkipsPlacedCards checks that the cards the scenario
+// places itself, which setup leaves out of the deck, need not have the deck's
+// start face: stage card 01094, set-aside 01097 and Expert in-play 01107 have
+// a single face, the one card the deck holds, Spider-Man 01001, has two.
+func TestScenarioDeckStartSkipsPlacedCards(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{Face: 1})
+
+	_, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
+		t.Errorf("got problems %+v, want rhino supported", problems)
+	}
+}
+
+func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
+	tests := []struct {
+		name     string
+		def      curated.ScenarioDef
+		wantCode string
+		want     string
+	}{
+		{
+			// The cards of the rhino set have a single face; 01099 is the
+			// first one the scenario does not place itself.
+			name:     "face a card of a deck set lacks",
+			def:      deckStartDef([]string{"rhino"}, nil, pack.DeckStart{Face: 1}),
+			wantCode: "01099",
+			want:     "deck d starts on face 1 in expert, which card 01099 does not have",
+		},
+		{
+			name:     "face a listed card lacks",
+			def:      deckStartDef(nil, []string{"01001", "01102"}, pack.DeckStart{Face: 1}),
+			wantCode: "01102",
+			want:     "deck d starts on face 1 in expert, which card 01102 does not have",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newScenarioFixture(t)
+
+			scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{tt.def}, nil, f.cards, f.sets, f.cb)
+
+			if findRef(t, refs, "rhino").Supported {
+				t.Error("rhino is supported despite a bad deck start")
+			}
+			if len(scenarios) != 0 {
+				t.Errorf("got scenarios %v, want none", scenarios)
+			}
+			if len(problems) == 0 || problems[0].Code != tt.wantCode || !strings.Contains(problems[0].Reason, tt.want) {
+				t.Errorf("got problems %+v, want the first one about %s: %q", problems, tt.wantCode, tt.want)
+			}
+		})
+	}
+}
+
 func TestScenarioWithUnknownDeckSetIsUnsupported(t *testing.T) {
 	f := newScenarioFixture(t)
 	def := rhinoDef()

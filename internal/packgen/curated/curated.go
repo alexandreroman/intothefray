@@ -226,6 +226,7 @@ func Load(dir string) (Curated, error) {
 // could not lay out.
 func checkScenarioDef(def ScenarioDef) error {
 	decks := make(map[string]bool, len(def.Decks))
+	encounterDecks := make(map[string]bool)
 	encounter := false
 	for _, deck := range def.Decks {
 		switch {
@@ -243,6 +244,7 @@ func checkScenarioDef(def ScenarioDef) error {
 			return fmt.Errorf("deck %q: the discard rule %q is for side decks only", deck.Key, deck.Discard)
 		}
 		decks[deck.Key] = true
+		encounterDecks[deck.Key] = deck.Encounter
 		encounter = encounter || deck.Encounter
 	}
 	if encounter && !def.SelfContained {
@@ -280,6 +282,10 @@ func checkScenarioDef(def ScenarioDef) error {
 		if _, taken := stages[pile.Key]; taken {
 			return fmt.Errorf("duplicate stage key %q", pile.Key)
 		}
+		// The first card stays first: two cards leave nothing to shuffle.
+		if pile.Shuffle && len(pile.Cards) < 3 {
+			return fmt.Errorf("stage %q shuffles %d cards, want at least 3", pile.Key, len(pile.Cards))
+		}
 		stages[pile.Key] = pile
 	}
 	linked := make(map[string]string)
@@ -298,7 +304,7 @@ func checkScenarioDef(def ScenarioDef) error {
 	if _, found := stages[def.Active]; def.Active != "" && !found {
 		return fmt.Errorf("active names unknown stage %q", def.Active)
 	}
-	return checkStarts(def.Start, def.Piles, stages)
+	return checkStarts(def.Start, def.Piles, stages, decks, encounterDecks)
 }
 
 // checkSets rejects the encounter sets listed twice or naming the villain set,
@@ -392,9 +398,21 @@ func checkDifficulties[V any](byDifficulty map[pack.Difficulty]V) error {
 
 // checkStarts makes sure the scenario has a Standard and an Expert setup and
 // nothing else, the only difficulties the lobby offers, and that each setup
-// starts every stage on one of its own cards and puts in-play cards with
-// existing stages.
-func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stages map[string]pack.Pile) error {
+// starts every stage on one of its own cards, puts in-play cards with
+// existing stages, and starts existing decks on a face that is not negative,
+// an encounter deck on face 0 only: a card dealt face down from it that
+// lacked the start face would enter the table on face 0, and stand out among
+// the others in the views. decks holds the keys of the scenario decks,
+// encounterDecks whether each is an encounter deck. Whether every card of a
+// deck has its start face is checked at build time, against the generated
+// catalog.
+func checkStarts(
+	starts map[pack.Difficulty]pack.Start,
+	piles []pack.Pile,
+	stages map[string]pack.Pile,
+	decks map[string]bool,
+	encounterDecks map[string]bool,
+) error {
 	if err := checkDifficulties(starts); err != nil {
 		return err
 	}
@@ -421,6 +439,17 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 		for _, ref := range start.InPlay {
 			if _, found := stages[ref.With]; ref.With != "" && !found {
 				return fmt.Errorf("in-play card %q (%s) is with unknown stage %q", ref.Card, difficulty, ref.With)
+			}
+		}
+		for _, key := range slices.Sorted(maps.Keys(start.Decks)) {
+			deck := start.Decks[key]
+			switch {
+			case !decks[key]:
+				return fmt.Errorf("%s setup starts unknown deck %q", difficulty, key)
+			case deck.Face < 0:
+				return fmt.Errorf("%s setup starts deck %q on face %d", difficulty, key, deck.Face)
+			case deck.Face != 0 && encounterDecks[key]:
+				return fmt.Errorf("%s setup starts encounter deck %q on face %d, not 0", difficulty, key, deck.Face)
 			}
 		}
 	}

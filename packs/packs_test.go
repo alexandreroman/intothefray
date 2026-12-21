@@ -150,8 +150,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 37 {
-			t.Errorf("supported scenarios = %d, want 37", supported)
+		if supported != 42 {
+			t.Errorf("supported scenarios = %d, want 42", supported)
 		}
 	})
 }
@@ -1724,10 +1724,331 @@ func checkSetAsideVillains(t *testing.T, cat *pack.Catalog, table *game.Table, d
 	}
 }
 
-// samePile tells whether two stages have the same key, label, cards and
-// linked deck.
+// samePile tells whether two stages have the same key, label, cards, linked
+// deck and shuffle flag.
 func samePile(a, b pack.Pile) bool {
-	return a.Key == b.Key && a.Label == b.Label && a.Deck == b.Deck && slices.Equal(a.Cards, b.Cards)
+	return a.Key == b.Key && a.Label == b.Label && a.Deck == b.Deck && slices.Equal(a.Cards, b.Cards) &&
+		a.Shuffle == b.Shuffle
+}
+
+// TestEmbeddedMutantGenesis checks the five scenarios of Mutant Genesis,
+// played without modular sets: Robert Kelly laid out after Find the Senator
+// for the players to attach, Operation Zero Tolerance in play rather than in
+// the encounter deck with the Zero Tolerance set Project Wideawake requires,
+// the Magneto ally of the campaign set in play on its side B, Mansion
+// Attack's villain deck, entering its cards on side A in Standard and side B
+// in Expert, and its rooms shuffled after 1A in the main scheme stage, and
+// Magneto's Orbital Decay set aside.
+func TestEmbeddedMutantGenesis(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	tests := []struct {
+		scenario    string
+		recommended []string
+		// stages are the scenario's stages, in layout order.
+		stages []pack.Pile
+		// standard and expert are the cards each stage starts on, by stage
+		// key, at each difficulty.
+		standard map[string]pack.FaceRef
+		expert   map[string]pack.FaceRef
+		inPlay   []pack.FaceRef
+		setAside []string
+		sets     []string
+		// decks are the scenario decks, standardDecks and expertDecks their
+		// start at each difficulty.
+		decks         []pack.ScenarioDeck
+		standardDecks map[string]pack.DeckStart
+		expertDecks   map[string]pack.DeckStart
+	}{
+		{
+			// Robert Kelly lies right after Find the Senator, for the players
+			// to attach; no card is set aside.
+			scenario:    "sabretooth",
+			recommended: []string{"brotherhood", "mystique"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"32060", "32061", "32062"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"32063", "32064"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "32060"}, "scheme": {Card: "32063"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "32061"}, "scheme": {Card: "32063"}},
+			inPlay:   []pack.FaceRef{{Card: "32065", Face: 0}, {Card: "32066", Face: 0}},
+		},
+		{
+			// The Captive allies wait aside; the Abduction Protocols stay in
+			// the encounter deck, for Sentinel's search.
+			scenario:    "project_wideawake",
+			recommended: []string{"sentinels"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"32084", "32085", "32086"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"32087"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "32084"}, "scheme": {Card: "32087"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "32085"}, "scheme": {Card: "32087"}},
+			inPlay:   []pack.FaceRef{{Card: "32104", Face: 0}, {Card: "32088", Face: 0}},
+			setAside: []string{"32089", "32090", "32091", "32092"},
+			sets:     []string{"zero_tolerance"},
+		},
+		{
+			// The Magneto ally lies in the villain row; players hand it to
+			// the first player.
+			scenario:    "master_mold",
+			recommended: []string{"zero_tolerance"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"32109", "32110", "32111"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"32112", "32113"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "32109"}, "scheme": {Card: "32112"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "32110"}, "scheme": {Card: "32112"}},
+			inPlay:   []pack.FaceRef{{Card: "32172", Face: 1}},
+			sets:     []string{"sentinels"},
+		},
+		{
+			// No villain stage: the villains wait in a shuffled deck, for the
+			// players to reveal the first one, and the rooms wait in the main
+			// scheme stage after 1A, in random order.
+			scenario:    "mansion_attack",
+			recommended: []string{"mystique"},
+			stages: []pack.Pile{{
+				Key: "scheme", Label: "Main scheme", Cards: []string{"32125", "32126", "32127", "32128", "32129"},
+				Shuffle: true,
+			}},
+			standard: map[string]pack.FaceRef{"scheme": {Card: "32125"}},
+			expert:   map[string]pack.FaceRef{"scheme": {Card: "32125"}},
+			inPlay:   []pack.FaceRef{{Card: "32130", Face: 0}},
+			sets:     []string{"brotherhood"},
+			decks: []pack.ScenarioDeck{
+				{
+					Key: "villains", Label: "Villain deck", Cards: []string{"32121", "32122", "32123", "32124"},
+					Discard: pack.DiscardNone,
+				},
+			},
+			expertDecks: map[string]pack.DeckStart{"villains": {Face: 1}},
+		},
+		{
+			scenario:    "magneto_villain",
+			recommended: []string{"acolytes"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"32138", "32139", "32140"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"32141", "32142", "32143"}},
+			},
+			standard: map[string]pack.FaceRef{"villain": {Card: "32138"}, "scheme": {Card: "32141"}},
+			expert:   map[string]pack.FaceRef{"villain": {Card: "32139"}, "scheme": {Card: "32141"}},
+			inPlay:   []pack.FaceRef{{Card: "32144", Face: 0}},
+			setAside: []string{"32145"},
+		},
+	}
+
+	t.Run("index", func(t *testing.T) {
+		for _, tt := range tests {
+			ref := scenarioRef(t, cat, tt.scenario)
+			if !ref.Supported || ref.SelfContained || ref.Pack != "mut_gen" || !slices.Equal(ref.Sets, tt.sets) ||
+				!slices.Equal(ref.Recommended, tt.recommended) {
+				t.Errorf("%s ref = %+v, want supported, not self-contained, in pack mut_gen, with sets %v "+
+					"and %v recommended", tt.scenario, ref, tt.sets, tt.recommended)
+			}
+		}
+	})
+
+	for _, tt := range tests {
+		t.Run(tt.scenario+"/starts", func(t *testing.T) {
+			scenario, ok := cat.Scenario(tt.scenario)
+			if !ok {
+				t.Fatalf("scenario %s not found", tt.scenario)
+			}
+			if !slices.EqualFunc(scenario.Piles, tt.stages, samePile) {
+				t.Errorf("stages = %+v, want %+v", scenario.Piles, tt.stages)
+			}
+			if !slices.EqualFunc(scenario.Decks, tt.decks, sameScenarioDeck) {
+				t.Errorf("decks = %+v, want %+v", scenario.Decks, tt.decks)
+			}
+			tops := map[pack.Difficulty]map[string]pack.FaceRef{pack.Standard: tt.standard, pack.Expert: tt.expert}
+			deckStarts := map[pack.Difficulty]map[string]pack.DeckStart{
+				pack.Standard: tt.standardDecks,
+				pack.Expert:   tt.expertDecks,
+			}
+			for difficulty, top := range tops {
+				start := scenario.Start[difficulty]
+				if !maps.Equal(start.Top, top) {
+					t.Errorf("%s tops = %v, want %v", difficulty, start.Top, top)
+				}
+				if !slices.Equal(start.InPlay, tt.inPlay) {
+					t.Errorf("%s in play = %v, want %v", difficulty, start.InPlay, tt.inPlay)
+				}
+				if !maps.Equal(start.Decks, deckStarts[difficulty]) {
+					t.Errorf("%s deck starts = %v, want %v", difficulty, start.Decks, deckStarts[difficulty])
+				}
+				if len(start.SetAside) != 0 {
+					t.Errorf("%s sets aside %v, want nothing beyond the scenario's", difficulty, start.SetAside)
+				}
+			}
+			if !slices.Equal(scenario.SetAside, tt.setAside) {
+				t.Errorf("set aside = %v, want %v", scenario.SetAside, tt.setAside)
+			}
+			if !slices.Equal(scenario.Sets, tt.sets) {
+				t.Errorf("sets = %v, want %v", scenario.Sets, tt.sets)
+			}
+		})
+
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty), func(t *testing.T) {
+				cfg := game.LobbyConfig{Scenario: tt.scenario, Difficulty: difficulty, Modulars: []string{}}
+				table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+				tops, deckStarts := tt.standard, tt.standardDecks
+				if difficulty == pack.Expert {
+					tops, deckStarts = tt.expert, tt.expertDecks
+				}
+				if len(table.Stages) != len(tops) {
+					t.Errorf("%d stages, want %d", len(table.Stages), len(tops))
+				}
+				for key, top := range tops {
+					i := slices.IndexFunc(table.Stages, func(s *game.Stage) bool { return s.Key == key })
+					if i < 0 {
+						t.Errorf("no stage %s", key)
+						continue
+					}
+					current := table.Cards[table.Stages[i].Current]
+					if current.Code != top.Card || current.Face != top.Face {
+						t.Errorf("stage %s shows %s face %d, want %s face %d",
+							key, current.Code, current.Face, top.Card, top.Face)
+					}
+				}
+
+				// The in-play cards lie on their printed face, without
+				// tokens: players place the threat and counters by hand.
+				for _, c := range table.Cards {
+					i := slices.IndexFunc(tt.inPlay, func(ref pack.FaceRef) bool { return ref.Card == c.Code })
+					if i < 0 {
+						continue
+					}
+					if c.Face != tt.inPlay[i].Face || len(c.Tokens) != 0 {
+						t.Errorf("%s = face %d, tokens %v, want face %d and no tokens",
+							c.Code, c.Face, c.Tokens, tt.inPlay[i].Face)
+					}
+				}
+
+				for _, stage := range tt.stages {
+					checkStageCards(t, table, stage)
+				}
+				for _, deck := range tt.decks {
+					checkMutantGenesisDeck(t, table, deck, deckStarts[deck.Key])
+				}
+
+				// Each card lies in one place only: a card in play (the one
+				// Operation Zero Tolerance among them) or set aside is out of
+				// the encounter deck. The stage and deck cards are checked
+				// above.
+				scenario, _ := cat.Scenario(tt.scenario)
+				want := encounterPlaces(t, cat, append([]string{scenario.VillainSet}, tt.sets...))
+				for _, stage := range tt.stages {
+					for _, code := range stage.Cards {
+						delete(want, code)
+					}
+				}
+				for _, deck := range tt.decks {
+					for _, code := range deck.Cards {
+						delete(want, code)
+					}
+				}
+				for _, ref := range tt.inPlay {
+					want[ref.Card] = []string{"table"}
+				}
+				for _, code := range tt.setAside {
+					want[code] = []string{game.PileScenarioAside}
+				}
+				for code, places := range want {
+					if got := placesOf(table, code); !slices.Equal(got, places) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, places)
+					}
+				}
+			})
+		}
+	}
+
+	// With the sets a lobby would bring, every card of the encounter sets
+	// exists exactly as many times as printed.
+	for _, tt := range tests {
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run(tt.scenario+"/"+string(difficulty)+"/copies", func(t *testing.T) {
+				checkLobbyCopies(t, cat, tt.scenario, difficulty)
+			})
+		}
+	}
+}
+
+// checkMutantGenesisDeck verifies a scenario deck of Mansion Attack: a
+// face-down scenario deck that never discards its cards, enters them on the
+// face of its start, and holds every one of them, none in play.
+func checkMutantGenesisDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
+	t.Helper()
+	id := "sdeck:" + deck.Key
+	pile := table.Piles[id]
+	if pile == nil {
+		t.Fatalf("no pile %s", id)
+	}
+	if pile.Kind != game.KindScenarioDeck || pile.TopFaceUp || pile.Discard != "" || pile.Face != start.Face {
+		t.Errorf("%s = kind %s, top face up %v, discard %q, face %d, want a face-down scenario deck "+
+			"discarded nowhere, entering its cards on face %d",
+			id, pile.Kind, pile.TopFaceUp, pile.Discard, pile.Face, start.Face)
+	}
+	if len(pile.Cards) != len(deck.Cards) {
+		t.Errorf("%s holds %d cards, want %d", id, len(pile.Cards), len(deck.Cards))
+	}
+	for _, code := range deck.Cards {
+		if places := placesOf(table, code); !slices.Equal(places, []string{id}) {
+			t.Errorf("copies of %s lie in %v, want one in %s", code, places, id)
+		}
+	}
+}
+
+// checkStageCards verifies the cards of stage on the table: the stage holds
+// them in the listed order, or with the first one first and the others in any
+// order when the stage shuffles them; every card but the one the stage shows
+// waits in the stage zone, and no card lies under the one it shows.
+func checkStageCards(t *testing.T, table *game.Table, stage pack.Pile) {
+	t.Helper()
+	i := slices.IndexFunc(table.Stages, func(s *game.Stage) bool { return s.Key == stage.Key })
+	if i < 0 {
+		t.Fatalf("no stage %s", stage.Key)
+	}
+	current := table.Stages[i].Current
+	var codes []string
+	for _, id := range table.Stages[i].Cards {
+		c := table.Cards[id]
+		codes = append(codes, c.Code)
+		if id != current && c.Zone != game.ZoneStage {
+			t.Errorf("%s of stage %s lies in zone %s, want the stage zone", c.Code, stage.Key, c.Zone)
+		}
+	}
+	switch {
+	case !stage.Shuffle && !slices.Equal(codes, stage.Cards):
+		t.Errorf("stage %s holds %v, want %v", stage.Key, codes, stage.Cards)
+	case stage.Shuffle && (len(codes) == 0 || codes[0] != stage.Cards[0] ||
+		!slices.Equal(slices.Sorted(slices.Values(codes)), slices.Sorted(slices.Values(stage.Cards)))):
+		t.Errorf("stage %s holds %v, want %s first, then the others of %v in any order",
+			stage.Key, codes, stage.Cards[0], stage.Cards)
+	}
+	if under := tuckedUnder(table, current); under != nil {
+		t.Errorf("%s lies under stage %s, want no card", under.Code, stage.Key)
+	}
+}
+
+// tuckedUnder returns the table card tucked directly under the card with the
+// given id, or nil.
+func tuckedUnder(table *game.Table, id string) *game.Card {
+	for _, c := range table.Cards {
+		if c.Parent == id {
+			return c
+		}
+	}
+	return nil
+}
+
+// sameScenarioDeck tells whether two scenario decks have the same key, label,
+// cards, sets and rules.
+func sameScenarioDeck(a, b pack.ScenarioDeck) bool {
+	return a.Key == b.Key && a.Label == b.Label && slices.Equal(a.Cards, b.Cards) && slices.Equal(a.Sets, b.Sets) &&
+		a.Discard == b.Discard && a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
 }
 
 // TestEmbeddedSpectrumEnergyForms checks Monica Rambeau's "Setup: Put all 3
@@ -2050,11 +2371,13 @@ func TestEmbeddedDataInvariants(t *testing.T) {
 	// The only cards placed in play are the cards a scenario's printed setup
 	// puts in play: environments and side schemes (Criminal Enterprise, Ultron
 	// Drones, Public Support, Day of Reckoning), the minions it reveals (Hela's
-	// Garm), and the cards it attaches to a stage, attachments or allies, laid
-	// out with that stage for the players to attach (Ronan's Universal Weapon,
-	// Tower Defense's Focused Defense, Hela's captive Odin). Any other card
-	// stays in the encounter deck for the players.
-	t.Run("scenario in-play cards are environments, side schemes, minions or stage attachments", func(t *testing.T) {
+	// Garm), the allies it puts in play (Sabretooth's Robert Kelly, Master
+	// Mold's Magneto), which players attach or hand to the first player by
+	// hand, and the attachments it attaches to a stage, laid out with that
+	// stage for the players to attach (Ronan's Universal Weapon, Tower
+	// Defense's Focused Defense, Hela's captive Odin). Any other card stays in
+	// the encounter deck for the players.
+	t.Run("scenario in-play cards: environments, side schemes, minions, allies or stage attachments", func(t *testing.T) {
 		for _, file := range files {
 			for _, scenario := range file.Scenarios {
 				for difficulty, start := range scenario.Start {
@@ -2064,11 +2387,11 @@ func TestEmbeddedDataInvariants(t *testing.T) {
 							continue // reported by "scenarios resolve"
 						}
 						switch got := card.Faces[ref.Face].Type; {
-						case got == "environment" || got == "side_scheme" || got == "minion":
-						case (got == "attachment" || got == "ally") && ref.With != "":
+						case got == "environment" || got == "side_scheme" || got == "minion" || got == "ally":
+						case got == "attachment" && ref.With != "":
 						default:
 							t.Errorf("scenario %s %s starts %s face %d in play, a %s, want an environment, "+
-								"a side scheme, a minion, or an attachment or an ally with a stage",
+								"a side scheme, a minion, an ally, or an attachment with a stage",
 								scenario.ID, difficulty, ref.Card, ref.Face, got)
 						}
 					}

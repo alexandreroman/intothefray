@@ -1343,6 +1343,28 @@ describe('CardBox', () => {
     ]);
   });
 
+  it('shuffled stage box keeps the order setup drew, each face A before B', async () => {
+    const view = makeView();
+    view.table!.cards.push(
+      card('s2', { code: '01098', owner: -1, back: 'encounter', zone: 'stage' }),
+    );
+    view.table!.stages = [
+      { key: 'villain', label: 'Villain', current: 'v', cards: ['v', 'v2'] },
+      { key: 'main', label: 'Main scheme', current: 's', cards: ['s2', 's'], shuffled: true },
+    ];
+    await renderTable(view);
+
+    await clickPlaced('s');
+    await fireEvent.click(menuItem('Change card…'));
+    // Out of card number order, to tell the stage's order from the sort.
+    expect(tileNames()).toEqual([
+      'Crime Wave (2A)',
+      'Crime Wave (2B)',
+      'The Break-In! (1A)',
+      'The Break-In! (1B)',
+    ]);
+  });
+
   it('an empty encounter deck has no menu: its frame still opens the victory display', async () => {
     const view = makeView();
     view.table!.piles = view.table!.piles.map((p) => (p.id === 'enc' ? { ...p, count: 0 } : p));

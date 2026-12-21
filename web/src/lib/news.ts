@@ -14,6 +14,7 @@ import sinisterMotives from '../assets/news/2026-12-04-sinister-motives.webp';
 import onceAndFutureKang from '../assets/news/2026-12-04-the-once-and-future-kang.webp';
 import theHood from '../assets/news/2026-12-05-the-hood.webp';
 import frenchShadowland from '../assets/news/2026-12-21-french-shadowland.webp';
+import mutantGenesis from '../assets/news/2026-12-21-mutant-genesis.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -32,6 +33,15 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-21-mutant-genesis',
+    title: 'The Mutant Genesis scenarios',
+    text:
+      'The Brotherhood and the Sentinels hunt mutants: save Senator Kelly from Sabretooth, free the young mutants ' +
+      'of Project Wideawake, shut down Master Mold, hold the mansion as villains attack one after another, then ' +
+      'face Magneto on Asteroid M.',
+    image: { src: mutantGenesis, alt: 'The Magneto villain card on the table' },
+  },
   {
     id: '2026-12-21-french-shadowland',
     title: 'Elektra, Iron Fist and Shadowland in French',

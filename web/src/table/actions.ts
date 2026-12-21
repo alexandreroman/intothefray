@@ -656,7 +656,9 @@ function modifierMenu(card: CardView): ActionItem {
  * drop does (selection.ts, groupAction), and show only when every unit could
  * take them alone. A card of a side deck without a discard pile has no
  * Discard. Disabled while a unit is, or holds, a card that stays on the
- * table, or for more units than one group takes.
+ * table, or for more units than one group takes. The card a stage shows,
+ * alone, goes to the victory display while its stage has another card to
+ * show (victoryStageOf): its Move to offers only that.
  */
 function leaveItems(units: readonly CardView[], context: Context): ActionItem[] {
   const discard: ActionItem = {
@@ -676,6 +678,19 @@ function leaveItems(units: readonly CardView[], context: Context): ActionItem[] 
 
   const discardable = units.every((unit) => discardPileOf(unit, context.table.piles) !== null);
   const items = discardable ? [discard, moveTo] : [moveTo];
+  const [single] = units;
+  const stage =
+    units.length === 1 && single && hasPile(context.table, PILE_VICTORY)
+      ? victoryStageOf(single, context.table)
+      : undefined;
+  if (stage) {
+    const reason = `The ${stage.label.toLowerCase()} card leaves the table only for the victory display`;
+    return items.map((item) =>
+      item === moveTo
+        ? { ...moveTo, menu: [victoryItem(units)] }
+        : { ...item, disabled: true, reason },
+    );
+  }
   const reason = leaveRefusal(units, context.table);
   if (reason) {
     return items.map((item) => ({ ...item, disabled: true, reason }));
@@ -715,6 +730,25 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
     return 'The identity card stays on the table';
   }
   return undefined;
+}
+
+/**
+ * The stage whose shown card goes to the victory display, or undefined: the one way the card a
+ * stage shows leaves the table, while the stage holds another card to show instead. It mirrors
+ * victoryStage in internal/game/apply.go.
+ */
+export function victoryStageOf(card: CardView, table: TableView): Stage | undefined {
+  return table.stages.find((stage) => stage.current === card.id && stage.cards.length > 1);
+}
+
+/** The Move to entry that sends every unit to the victory display. */
+function victoryItem(units: readonly CardView[]): ActionItem {
+  return {
+    id: 'victory',
+    label: 'Victory display',
+    group: 0,
+    run: () => actionOver(units, (unit) => toPile(unit, PILE_VICTORY)),
+  };
 }
 
 /**
@@ -764,12 +798,7 @@ function moveMenu(units: readonly CardView[], context: Context): ActionItem[] {
     });
   }
   if (hasPile(context.table, PILE_VICTORY)) {
-    outOfPlay.push({
-      id: 'victory',
-      label: 'Victory display',
-      group: 0,
-      run: () => actionOver(units, (unit) => toPile(unit, PILE_VICTORY)),
-    });
+    outOfPlay.push(victoryItem(units));
   }
   const asides = units.every((unit) => hasPile(context.table, asidePileOf(unit, context.seats)));
   if (asides) {

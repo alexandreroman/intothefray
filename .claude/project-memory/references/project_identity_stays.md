@@ -13,6 +13,10 @@ type: project
 - The engine marks it at setup (`Card.Identity`); one leave check covers
   identities and stage cards, and the client mirrors it with one helper
   for the menu, the keys and the drag targets.
+- The card a stage shows stays on the table too, with one exception:
+  "Move to" sends it to the victory display when its stage holds another
+  card, and the stage shows its next card (see
+  [[project_stage_carry_over]]). Groups and drags never take it away.
 - A hero's other identity versions (set-aside cards of an identity type,
   such as Ironheart's) are marked at setup; putting one on the table
   makes it the seat's identity and frees the previous one, which becomes

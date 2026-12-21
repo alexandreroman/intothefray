@@ -113,6 +113,10 @@ func (t *Table) renamedOnTheWay(a Action) []string {
 		}
 		return nil
 	case ActToPile:
+		// The cards a stage card carries follow the card shown next.
+		if t.victoryStage(a) != nil {
+			return nil
+		}
 	default:
 		return nil
 	}

@@ -16,6 +16,10 @@ type: project
   set, is excluded the same way: the index lists it in the scenario's
   `sets` after the required sets (Escape the Museum: Ship Command), while
   setup adds only the required sets to the encounter deck.
+- A card of a required set that the scenario places itself (in play or
+  set aside) stays out of that set's pile: Project Wideawake's
+  Operation Zero Tolerance starts in play and is not in the encounter
+  deck with the rest of Zero Tolerance.
 - The modular sets the "Contents" line names come from the Cerebro
   recommendations, which the lobby preselects.
 

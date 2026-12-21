@@ -471,8 +471,9 @@ func (t *Table) checkLeave(c *Card) error {
 }
 
 // checkStaysOnTable refuses to take away a card that never leaves the table:
-// a player's identity, or the card a stage shows. It may still move on the
-// table, change state and have cards tucked under it.
+// a player's identity, or the card a stage shows, but to the victory display
+// while its stage has another card to show (see victoryStage). It may still
+// move on the table, change state and have cards tucked under it.
 func (t *Table) checkStaysOnTable(c *Card) error {
 	if c.Identity {
 		return invalid("the identity card stays on the table")
@@ -901,11 +902,51 @@ func applyToPile(t *Table, a Action) error {
 	if !ok {
 		return invalid("unknown pile %q", a.Target)
 	}
+	if stage := t.victoryStage(a); stage != nil {
+		return t.stageCardToVictory(stage, c, pile)
+	}
 	if err := t.checkLeave(c); err != nil {
 		return err
 	}
 
 	t.putOnPile(pile, c)
+	return nil
+}
+
+// victoryStage returns the stage whose card a sends to the victory display,
+// or nil: the one exception to the stage card staying on the table (see
+// checkStaysOnTable), a toPile of the card a stage shows to the victory
+// display while the stage holds another card to show instead, as a defeated
+// villain or a completed main scheme stage goes there (Mansion Attack's
+// rooms).
+func (t *Table) victoryStage(a Action) *Stage {
+	if a.Kind != ActToPile || a.Target != PileVictory {
+		return nil
+	}
+	stage := t.stageShowing(a.Card)
+	if stage == nil || len(stage.Cards) < 2 {
+		return nil
+	}
+	return stage
+}
+
+// stageCardToVictory sends previous, the card stage shows, to pile, the
+// victory display: it leaves the stage, which shows on face 0 the card that
+// follows it in the stage's order (the first one when previous was last), as
+// a chooseStage to that card would (see showStageCard).
+func (t *Table) stageCardToVictory(stage *Stage, previous *Card, pile *Pile) error {
+	i := slices.Index(stage.Cards, previous.ID)
+	next, err := t.card(stage.Cards[(i+1)%len(stage.Cards)])
+	if err != nil {
+		return err
+	}
+	if next.Zone != ZoneStage {
+		return invalid("card %q is not waiting in the stage zone", next.ID)
+	}
+
+	t.showStageCard(stage, previous, next, 0)
+	stage.Cards = slices.Delete(stage.Cards, i, i+1)
+	t.putOnPile(pile, previous)
 	return nil
 }
 
@@ -987,13 +1028,30 @@ func applyPlay(t *Table, a Action) error {
 	}
 
 	faceDown := !a.FaceUp && t.playedFaceDown(c)
+	face := t.entryFace(c)
 	t.leave(c)
 	if c.IdentityVersion {
 		t.takeOverIdentity(c)
 	}
 	c.FaceDown = faceDown && !c.Identity
+	c.Face = face
 	t.enterTable(c, target, snap(a.X), snap(a.Y))
 	return nil
+}
+
+// entryFace returns the face c, about to leave its hand or its pile for the
+// table, enters it on: the face of its pile (see Pile.Face), 0 out of a hand.
+// A card a scenario deck took from elsewhere may lack that face: it enters on
+// face 0.
+func (t *Table) entryFace(c *Card) int {
+	if c.Zone != ZonePile {
+		return 0
+	}
+	face := t.Piles[c.Pile].Face
+	if face >= faceCount(c) {
+		return 0
+	}
+	return face
 }
 
 // enterTable puts c, which has just left its hand or its pile, on the table:
@@ -1189,26 +1247,35 @@ func applyChooseStage(t *Table, a Action) error {
 		return invalid("card %q is not waiting in the stage zone", chosen.ID)
 	}
 
-	// The chosen card takes the place of the previous one in its stack.
+	t.showStageCard(stage, previous, chosen, a.Face)
+	previous.Zone = ZoneStage
+	previous.X, previous.Y, previous.Z = 0, 0, 0
+	previous.Exhausted = false
+	return nil
+}
+
+// showStageCard makes stage show chosen, waiting in the stage zone, on face,
+// instead of previous, the card it shows: chosen takes the place of previous
+// on the table and in its stack, the cards tucked under previous follow it,
+// and it gets the counters the stage carries over (see carryStageCounters).
+// previous is left tucked under nothing, without counters or arrows, for the
+// caller to put away.
+func (t *Table) showStageCard(stage *Stage, previous, chosen *Card, face int) {
 	if next := t.tuckedUnder(previous.ID); next != nil {
 		next.Parent = chosen.ID
 	}
 	chosen.Zone = ZoneTable
 	chosen.X, chosen.Y, chosen.Z = previous.X, previous.Y, previous.Z
 	chosen.Parent = previous.Parent
-	chosen.Face = a.Face
+	chosen.Face = face
 	carryStageCounters(stage, previous, chosen)
 
 	t.removeArrows(previous.ID)
-	previous.Zone = ZoneStage
-	previous.X, previous.Y, previous.Z = 0, 0, 0
 	previous.Parent = ""
-	previous.Exhausted = false
 	stage.Current = chosen.ID
 	// The chosen card may not have the box of the previous one, or not be a
 	// scheme when it was, or the other way round.
 	t.placeStack(t.mainCard(chosen))
-	return nil
 }
 
 // carryStageCounters moves to chosen the counters of previous that survive a
@@ -1367,7 +1434,9 @@ func applyReveal(t *Table, a Action) error {
 	}
 
 	c := t.Cards[a.Cards[0]]
+	face := t.entryFace(c)
 	t.leave(c)
+	c.Face = face
 	t.placeOnTable(c, deck.X, deck.Y)
 	c.OnPile = deck.ID
 	return nil
@@ -1531,8 +1600,10 @@ func applyDeal(t *Table, a Action) error {
 	}
 
 	c := t.Cards[a.Cards[0]]
+	face := t.entryFace(c)
 	t.leave(c)
 	c.FaceDown = true
+	c.Face = face
 	t.enterTable(c, target, snap(a.X), snap(a.Y))
 	return nil
 }
