@@ -282,6 +282,10 @@ func checkScenarioDef(def ScenarioDef) error {
 		if _, taken := stages[pile.Key]; taken {
 			return fmt.Errorf("duplicate stage key %q", pile.Key)
 		}
+		// The first card stays first: two cards leave nothing to shuffle.
+		if pile.Shuffle && len(pile.Cards) < 3 {
+			return fmt.Errorf("stage %q shuffles %d cards, want at least 3", pile.Key, len(pile.Cards))
+		}
 		stages[pile.Key] = pile
 	}
 	linked := make(map[string]string)
@@ -300,55 +304,7 @@ func checkScenarioDef(def ScenarioDef) error {
 	if _, found := stages[def.Active]; def.Active != "" && !found {
 		return fmt.Errorf("active names unknown stage %q", def.Active)
 	}
-	if err := checkUnder(def); err != nil {
-		return err
-	}
 	return checkStarts(def.Start, def.Piles, stages, decks, encounterDecks)
-}
-
-// checkUnder rejects a card a stage stacks under its start card (see
-// pack.Pile.Under) that the scenario also places elsewhere, in a stage, under
-// another stage, in play, set aside or in a scenario deck: setup keeps every
-// card it places itself out of the decks, and would place that one twice.
-func checkUnder(def ScenarioDef) error {
-	placed := make(map[string]string)
-	for _, pile := range def.Piles {
-		for _, code := range pile.Cards {
-			placed[code] = fmt.Sprintf("stage %q", pile.Key)
-		}
-	}
-	for _, difficulty := range slices.Sorted(maps.Keys(def.Start)) {
-		start := def.Start[difficulty]
-		for _, ref := range start.InPlay {
-			placed[ref.Card] = fmt.Sprintf("the %s in-play cards", difficulty)
-		}
-		for _, code := range start.SetAside {
-			placed[code] = fmt.Sprintf("the %s set-aside cards", difficulty)
-		}
-	}
-	for _, code := range def.SetAside {
-		placed[code] = "the set-aside cards"
-	}
-	for _, deck := range def.Decks {
-		for _, code := range deck.Cards {
-			placed[code] = fmt.Sprintf("deck %q", deck.Key)
-		}
-	}
-	// A stage may stack several copies of a card under its start card, but
-	// two stages may not stack the same card.
-	underStage := make(map[string]string)
-	for _, pile := range def.Piles {
-		for _, code := range pile.Under {
-			if where, found := placed[code]; found {
-				return fmt.Errorf("card %s under stage %q is also in %s", code, pile.Key, where)
-			}
-			if other, found := underStage[code]; found && other != pile.Key {
-				return fmt.Errorf("card %s under stage %q is also under stage %q", code, pile.Key, other)
-			}
-			underStage[code] = pile.Key
-		}
-	}
-	return nil
 }
 
 // checkSets rejects the encounter sets listed twice or naming the villain set,

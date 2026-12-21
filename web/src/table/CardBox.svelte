@@ -140,8 +140,12 @@
     if (shown.kind === 'stage') {
       const stage = shown.stage;
       const cards = stage.cards.flatMap((id) => cardsById.get(id) ?? []);
-      // Each card's faces follow it in their own order, A before B.
-      return cards.sort(compareCardNumbers).flatMap((card) =>
+      // A stage's order tells nothing, so its tiles go by card number, but for a shuffled stage (Mansion Attack's
+      // rooms): there, the order setup drew is the one players advance in. Each card's faces follow it, A before B.
+      if (!stage.shuffled) {
+        cards.sort(compareCardNumbers);
+      }
+      return cards.flatMap((card) =>
         facesOf(card).map((face, index) => {
           const onTable = card.id === stage.current && card.face === index;
           const name = stageFaceName(face, index);

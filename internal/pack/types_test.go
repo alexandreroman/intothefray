@@ -317,14 +317,14 @@ func TestLocalizedIsZero(t *testing.T) {
 	}
 }
 
-func TestPileUnderRoundTrip(t *testing.T) {
-	want := Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1"}, Under: []string{"2", "3", "3"}}
+func TestPileShuffleRoundTrip(t *testing.T) {
+	want := Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1", "2", "3"}, Shuffle: true}
 
 	data, err := json.Marshal(want)
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if fragment := `"under":["2","3","3"]`; !strings.Contains(string(data), fragment) {
+	if fragment := `"shuffle":true`; !strings.Contains(string(data), fragment) {
 		t.Errorf("JSON %s does not contain %s", data, fragment)
 	}
 
@@ -336,12 +336,12 @@ func TestPileUnderRoundTrip(t *testing.T) {
 		t.Errorf("round trip mismatch:\nwant %+v\ngot  %+v", want, got)
 	}
 
-	// A pile without cards under it keeps its original shape.
+	// A pile kept in its listed order keeps its original shape.
 	data, err = json.Marshal(Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1"}})
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	if strings.Contains(string(data), "under") {
-		t.Errorf("JSON %s has under, want none", data)
+	if strings.Contains(string(data), "shuffle") {
+		t.Errorf("JSON %s has shuffle, want none", data)
 	}
 }

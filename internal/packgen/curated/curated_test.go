@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 
@@ -413,50 +412,20 @@ func TestLoadRejectsBadDeckStarts(t *testing.T) {
 	}
 }
 
-func TestLoadRejectsUnderCardsPlacedElsewhere(t *testing.T) {
-	// underV is a scenario with stage v, which stacks card 3 under its start
-	// card, the given fields and Standard start fields placing card 3 elsewhere.
-	underV := func(fields, start string) string {
-		return `{"id":"x","villainSet":"x",` + fields + `"piles":[{"key":"v","label":"V","cards":["1","2"],"under":["3"]}],` +
-			`"start":{"standard":{"top":{"v":{"card":"1","face":0}}` + start + `},` +
-			`"expert":{"top":{"v":{"card":"2","face":0}}}}}`
-	}
-	tests := []struct{ name, content, want string }{
-		{
-			"stage card",
-			`{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"under":["2"]}],` + startV + `}`,
-			`card 2 under stage "v" is also in stage "v"`,
-		},
-		{"in-play card", underV("", `,"inPlay":[{"card":"3","face":0}]`), `card 3 under stage "v" is also in`},
-		{"set-aside card", underV(`"setAside":["3"],`, ""), `card 3 under stage "v" is also in`},
-		{"difficulty set-aside card", underV("", `,"setAside":["3"]`), `card 3 under stage "v" is also in`},
-		{
-			"deck card",
-			underV(`"decks":[{"key":"a","label":"A","cards":["3"]}],`, ""),
-			`card 3 under stage "v" is also in deck "a"`,
-		},
-		{
-			"card under another stage",
-			`{"id":"x","villainSet":"x","piles":[` +
-				`{"key":"v","label":"V","cards":["1","2"],"under":["3"]},` +
-				`{"key":"w","label":"W","cards":["4","5"],"under":["3"]}],` +
-				`"start":{"standard":{"top":{"v":{"card":"1","face":0},"w":{"card":"4","face":0}}},` +
-				`"expert":{"top":{"v":{"card":"2","face":0},"w":{"card":"5","face":0}}}}}`,
-			`card 3 under stage "w" is also under stage "v"`,
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
-	}
+func TestLoadRejectsShuffleOfTooFewCards(t *testing.T) {
+	// Stage v of startV holds cards 1 and 2: shuffling after the first card
+	// would leave card 2 in place.
+	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"shuffle":true}],` +
+		startV + `}`
+	wantScenarioError(t, content, `stage "v" shuffles 2 cards, want at least 3`)
 }
 
-func TestLoadReadsUnder(t *testing.T) {
+func TestLoadReadsShuffle(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	// Card 3 listed twice stacks two copies.
-	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"under":["3","3"]}],` +
+	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2","3"],"shuffle":true}],` +
 		startV + `}`
 	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
 		t.Fatal(err)
@@ -467,8 +436,8 @@ func TestLoadReadsUnder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, want := loaded.Scenarios[0].Piles[0].Under, []string{"3", "3"}; !slices.Equal(got, want) {
-		t.Errorf("cards under stage v = %v, want %v", got, want)
+	if !loaded.Scenarios[0].Piles[0].Shuffle {
+		t.Error("stage v does not shuffle, want it shuffled")
 	}
 }
 

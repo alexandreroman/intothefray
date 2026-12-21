@@ -552,55 +552,6 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 	}
 }
 
-// TestScenarioDeckStartSkipsUnderCards checks that the cards a stage stacks
-// under its start card, which setup leaves out of the decks, need not have the
-// deck's start face: the first card of the rhino set the scenario does not
-// place itself is 01100 once 01099 lies under the encounter stage.
-func TestScenarioDeckStartSkipsUnderCards(t *testing.T) {
-	f := newScenarioFixture(t)
-	def := deckStartDef([]string{"rhino"}, nil, pack.DeckStart{Face: 1})
-	def.Piles[1].Under = []string{"01099"}
-
-	_, _, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
-
-	if len(problems) == 0 || problems[0].Code != "01100" {
-		t.Errorf("got problems %+v, want the first one about 01100", problems)
-	}
-}
-
-func TestScenarioCopiesUnder(t *testing.T) {
-	f := newScenarioFixture(t)
-	def := rhinoDef()
-	def.Piles[1].Under = []string{"01099", "01099"}
-
-	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
-
-	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
-		t.Fatalf("got problems %+v, want rhino supported", problems)
-	}
-	if got, want := scenarios["core"][0].Piles[1].Under, []string{"01099", "01099"}; !reflect.DeepEqual(got, want) {
-		t.Errorf("got cards under the encounter stage %v, want %v", got, want)
-	}
-}
-
-func TestScenarioWithUnknownUnderCardIsUnsupported(t *testing.T) {
-	f := newScenarioFixture(t)
-	def := rhinoDef()
-	def.Piles[1].Under = []string{"99999"}
-
-	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
-
-	if findRef(t, refs, "rhino").Supported {
-		t.Error("rhino is supported despite an unknown card under a stage")
-	}
-	if len(scenarios) != 0 {
-		t.Errorf("got scenarios %v, want none", scenarios)
-	}
-	if len(problems) != 1 || !strings.Contains(problems[0].Reason, "99999") {
-		t.Errorf("got problems %+v, want one mentioning 99999", problems)
-	}
-}
-
 func TestScenarioWithUnknownDeckSetIsUnsupported(t *testing.T) {
 	f := newScenarioFixture(t)
 	def := rhinoDef()

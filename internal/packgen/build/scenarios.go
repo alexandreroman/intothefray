@@ -325,7 +325,6 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 	var named []string
 	for _, pile := range def.Piles {
 		named = append(named, pile.Cards...)
-		named = append(named, pile.Under...)
 	}
 	for _, start := range def.Start {
 		for _, ref := range start.Top {
@@ -401,14 +400,13 @@ func badDeckStarts(
 
 // placedCodes returns the codes of the cards the scenario places itself at the
 // given difficulty, which setup leaves out of every set and scenario deck: the
-// cards of its stages and those they stack under their start card, those it
-// starts in play at that difficulty, and those it sets aside, at every
-// difficulty, since a card another difficulty sets aside, and this one does
-// not, is out of the game.
+// cards of its stages, those it starts in play at that difficulty, and those it
+// sets aside, at every difficulty, since a card another difficulty sets aside,
+// and this one does not, is out of the game.
 func placedCodes(def curated.ScenarioDef, difficulty pack.Difficulty) map[string]bool {
 	placed := make(map[string]bool)
 	for _, pile := range def.Piles {
-		for _, code := range slices.Concat(pile.Cards, pile.Under) {
+		for _, code := range pile.Cards {
 			placed[code] = true
 		}
 	}

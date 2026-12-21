@@ -289,6 +289,10 @@ type Stage struct {
 	// setup, it decides what carries over on a stage change (see
 	// carryStageCounters).
 	Villain bool `json:"villain,omitempty"`
+	// Shuffled tells that the stage's cards after the first are in the random
+	// order setup drew (see pack.Pile.Shuffle), which the stage box keeps: the
+	// order players advance in, as Mansion Attack's rooms.
+	Shuffled bool `json:"shuffled,omitempty"`
 }
 
 // Arrow points from one card to another, drawn by the player at Seat.

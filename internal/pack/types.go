@@ -257,11 +257,10 @@ type Pile struct {
 	Cards []string `json:"cards"`
 	// Deck is the key of the scenario deck laid out right before this stage.
 	Deck string `json:"deck,omitempty"`
-	// Under lists the cards setup stacks face down under the stage's start
-	// card, in random order, as Mansion Attack's 1A stacks its shuffled 2A
-	// rooms under it: one card per code listed, a code listed twice for two
-	// copies.
-	Under []string `json:"under,omitempty"`
+	// Shuffle makes setup shuffle the stage's cards after its first listed
+	// card, which stays first, as Mansion Attack's 1A has its 2A rooms
+	// shuffled under it.
+	Shuffle bool `json:"shuffle,omitempty"`
 }
 
 // ScenarioDeck is a named deck a scenario owns, apart from the classic

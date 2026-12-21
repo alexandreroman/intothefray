@@ -264,6 +264,8 @@ export interface Stage {
   current: string;
   cards: string[];
   villain?: boolean; // a villain's stage: decides what carries over on a stage change
+  /** Its cards after the first lie in the random order setup drew, the order players advance in. */
+  shuffled?: boolean;
 }
 
 export interface Arrow {
