@@ -5778,7 +5778,12 @@
           "cards": [
             "32125"
           ],
-          "deck": "rooms"
+          "under": [
+            "32126",
+            "32127",
+            "32128",
+            "32129"
+          ]
         }
       ],
       "start": {
@@ -5797,8 +5802,7 @@
           ],
           "decks": {
             "villains": {
-              "face": 1,
-              "inPlay": 1
+              "face": 1
             }
           }
         },
@@ -5814,12 +5818,7 @@
               "card": "32130",
               "face": 0
             }
-          ],
-          "decks": {
-            "villains": {
-              "inPlay": 1
-            }
-          }
+          ]
         }
       },
       "recommended": [
@@ -5834,17 +5833,6 @@
             "32122",
             "32123",
             "32124"
-          ],
-          "discard": "none"
-        },
-        {
-          "key": "rooms",
-          "label": "Main scheme deck",
-          "cards": [
-            "32126",
-            "32127",
-            "32128",
-            "32129"
           ],
           "discard": "none"
         }

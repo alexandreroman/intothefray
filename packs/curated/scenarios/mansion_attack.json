@@ -15,17 +15,6 @@
         "32124"
       ],
       "discard": "none"
-    },
-    {
-      "key": "rooms",
-      "label": "Main scheme deck",
-      "cards": [
-        "32126",
-        "32127",
-        "32128",
-        "32129"
-      ],
-      "discard": "none"
     }
   ],
   "piles": [
@@ -35,7 +24,12 @@
       "cards": [
         "32125"
       ],
-      "deck": "rooms"
+      "under": [
+        "32126",
+        "32127",
+        "32128",
+        "32129"
+      ]
     }
   ],
   "start": {
@@ -51,12 +45,7 @@
           "card": "32130",
           "face": 0
         }
-      ],
-      "decks": {
-        "villains": {
-          "inPlay": 1
-        }
-      }
+      ]
     },
     "expert": {
       "top": {
@@ -73,8 +62,7 @@
       ],
       "decks": {
         "villains": {
-          "face": 1,
-          "inPlay": 1
+          "face": 1
         }
       }
     }
