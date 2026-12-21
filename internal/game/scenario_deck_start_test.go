@@ -12,14 +12,15 @@ import (
 // villainsDeck is the id of the scenario deck of deckStartCatalog's scenarios.
 const villainsDeck = "sdeck:villains"
 
-// deckStartCatalog returns a catalog of three scenarios of a villain set whose
-// two-faced villains make a scenario deck with its own discard pile: "mansion",
-// whose Expert setup starts the deck on face 1 with its top card in play,
-// "mansion_linked", the same with the main scheme stage laid out with the deck,
-// "mansion_staged", the same with a deck that also lists the single-faced main
-// scheme, which its stage takes, and "mansion_short", whose Expert setup puts
-// more cards in play than the deck holds; and of "required_in_play", a classic scenario whose start puts
-// in play a card of the encounter set it requires.
+// deckStartCatalog returns a catalog of five scenarios. Four share a villain set
+// whose two-faced villains make a scenario deck with its own discard pile:
+// "mansion", whose Expert setup starts the deck on face 1 with its top card in
+// play, "mansion_linked", the same with the main scheme stage laid out with the
+// deck, "mansion_staged", the same with a deck that also lists the single-faced
+// main scheme, which its stage takes, and "mansion_short", whose Expert setup
+// puts more cards in play than the deck holds. The fifth, "required_in_play", is
+// a classic scenario whose start puts in play a card of the encounter set it
+// requires.
 func deckStartCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
 	card := func(code, kind string, size pack.Size, qty int) pack.Card {
