@@ -1725,10 +1725,10 @@ func checkSetAsideVillains(t *testing.T, cat *pack.Catalog, table *game.Table, d
 }
 
 // samePile tells whether two stages have the same key, label, cards, linked
-// deck and cards under the start card.
+// deck and shuffle flag.
 func samePile(a, b pack.Pile) bool {
 	return a.Key == b.Key && a.Label == b.Label && a.Deck == b.Deck && slices.Equal(a.Cards, b.Cards) &&
-		slices.Equal(a.Under, b.Under)
+		a.Shuffle == b.Shuffle
 }
 
 // TestEmbeddedMutantGenesis checks the five scenarios of Mutant Genesis,
@@ -1737,8 +1737,8 @@ func samePile(a, b pack.Pile) bool {
 // the encounter deck with the Zero Tolerance set Project Wideawake requires,
 // the Magneto ally of the campaign set in play on its side B, Mansion
 // Attack's villain deck, entering its cards on side A in Standard and side B
-// in Expert, and its rooms face down under the main scheme, and Magneto's
-// Orbital Decay set aside.
+// in Expert, and its rooms shuffled after 1A in the main scheme stage, and
+// Magneto's Orbital Decay set aside.
 func TestEmbeddedMutantGenesis(t *testing.T) {
 	cat := packstest.Catalog(t)
 
@@ -1804,13 +1804,13 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 		},
 		{
 			// No villain stage: the villains wait in a shuffled deck, for the
-			// players to reveal the first one, and the rooms lie face down
-			// under the main scheme, in random order.
+			// players to reveal the first one, and the rooms wait in the main
+			// scheme stage after 1A, in random order.
 			scenario:    "mansion_attack",
 			recommended: []string{"mystique"},
 			stages: []pack.Pile{{
-				Key: "scheme", Label: "Main scheme", Cards: []string{"32125"},
-				Under: []string{"32126", "32127", "32128", "32129"},
+				Key: "scheme", Label: "Main scheme", Cards: []string{"32125", "32126", "32127", "32128", "32129"},
+				Shuffle: true,
 			}},
 			standard: map[string]pack.FaceRef{"scheme": {Card: "32125"}},
 			expert:   map[string]pack.FaceRef{"scheme": {Card: "32125"}},
@@ -1928,7 +1928,7 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 				}
 
 				for _, stage := range tt.stages {
-					checkStageUnder(t, table, stage)
+					checkStageCards(t, table, stage)
 				}
 				for _, deck := range tt.decks {
 					checkMutantGenesisDeck(t, table, deck, deckStarts[deck.Key])
@@ -1948,11 +1948,6 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 				for _, deck := range tt.decks {
 					for _, code := range deck.Cards {
 						delete(want, code)
-					}
-				}
-				for _, stage := range tt.stages {
-					for _, code := range stage.Under {
-						want[code] = []string{"table"}
 					}
 				}
 				for _, ref := range tt.inPlay {
@@ -1996,6 +1991,9 @@ func checkMutantGenesisDeck(t *testing.T, table *game.Table, deck pack.ScenarioD
 			"discarded nowhere, entering its cards on face %d",
 			id, pile.Kind, pile.TopFaceUp, pile.Discard, pile.Face, start.Face)
 	}
+	if len(pile.Cards) != len(deck.Cards) {
+		t.Errorf("%s holds %d cards, want %d", id, len(pile.Cards), len(deck.Cards))
+	}
 	for _, code := range deck.Cards {
 		if places := placesOf(table, code); !slices.Equal(places, []string{id}) {
 			t.Errorf("copies of %s lie in %v, want one in %s", code, places, id)
@@ -2003,26 +2001,35 @@ func checkMutantGenesisDeck(t *testing.T, table *game.Table, deck pack.ScenarioD
 	}
 }
 
-// checkStageUnder verifies the cards stacked under the start card of stage
-// (see pack.Pile.Under): the stack of the card the stage shows holds them all,
-// face down, and nothing else.
-func checkStageUnder(t *testing.T, table *game.Table, stage pack.Pile) {
+// checkStageCards verifies the cards of stage on the table: the stage holds
+// them in the listed order, or with the first one first and the others in any
+// order when the stage shuffles them; every card but the one the stage shows
+// waits in the stage zone, and no card lies under the one it shows.
+func checkStageCards(t *testing.T, table *game.Table, stage pack.Pile) {
 	t.Helper()
 	i := slices.IndexFunc(table.Stages, func(s *game.Stage) bool { return s.Key == stage.Key })
 	if i < 0 {
 		t.Fatalf("no stage %s", stage.Key)
 	}
+	current := table.Stages[i].Current
 	var codes []string
-	for next := tuckedUnder(table, table.Stages[i].Current); next != nil; next = tuckedUnder(table, next.ID) {
-		codes = append(codes, next.Code)
-		if !next.FaceDown || next.Face != 0 {
-			t.Errorf("%s under stage %s lies on face %d, face down %v, want it face down on face 0",
-				next.Code, stage.Key, next.Face, next.FaceDown)
+	for _, id := range table.Stages[i].Cards {
+		c := table.Cards[id]
+		codes = append(codes, c.Code)
+		if id != current && c.Zone != game.ZoneStage {
+			t.Errorf("%s of stage %s lies in zone %s, want the stage zone", c.Code, stage.Key, c.Zone)
 		}
 	}
-	slices.Sort(codes)
-	if want := slices.Sorted(slices.Values(stage.Under)); !slices.Equal(codes, want) {
-		t.Errorf("cards under stage %s = %v, want %v", stage.Key, codes, want)
+	switch {
+	case !stage.Shuffle && !slices.Equal(codes, stage.Cards):
+		t.Errorf("stage %s holds %v, want %v", stage.Key, codes, stage.Cards)
+	case stage.Shuffle && (len(codes) == 0 || codes[0] != stage.Cards[0] ||
+		!slices.Equal(slices.Sorted(slices.Values(codes)), slices.Sorted(slices.Values(stage.Cards)))):
+		t.Errorf("stage %s holds %v, want %s first, then the others of %v in any order",
+			stage.Key, codes, stage.Cards[0], stage.Cards)
+	}
+	if under := tuckedUnder(table, current); under != nil {
+		t.Errorf("%s lies under stage %s, want no card", under.Code, stage.Key)
 	}
 }
 

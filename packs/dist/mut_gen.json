@@ -5776,14 +5776,13 @@
           "key": "scheme",
           "label": "Main scheme",
           "cards": [
-            "32125"
-          ],
-          "under": [
+            "32125",
             "32126",
             "32127",
             "32128",
             "32129"
-          ]
+          ],
+          "shuffle": true
         }
       ],
       "start": {
