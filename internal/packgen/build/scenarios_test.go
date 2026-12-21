@@ -496,6 +496,21 @@ func TestScenarioCopiesDeckStarts(t *testing.T) {
 	}
 }
 
+// TestScenarioDeckStartSkipsPlacedCards checks that the cards the scenario
+// places itself, which setup leaves out of the deck, need not have the deck's
+// start face: stage card 01094, set-aside 01097 and Expert in-play 01107 have
+// a single face, the one card the deck holds, Spider-Man 01001, has two.
+func TestScenarioDeckStartSkipsPlacedCards(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{Face: 1, InPlay: 1})
+
+	_, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
+		t.Errorf("got problems %+v, want rhino supported", problems)
+	}
+}
+
 func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -504,22 +519,31 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 		want     string
 	}{
 		{
-			// The villain cards of the rhino set have a single face.
+			// The cards of the rhino set have a single face; 01099 is the
+			// first one the scenario does not place itself.
 			name:     "face a card of a deck set lacks",
 			def:      deckStartDef([]string{"rhino"}, nil, pack.DeckStart{Face: 1}),
-			wantCode: "01094",
-			want:     "deck d starts on face 1 in expert, which card 01094 does not have",
+			wantCode: "01099",
+			want:     "deck d starts on face 1 in expert, which card 01099 does not have",
 		},
 		{
 			name:     "face a listed card lacks",
-			def:      deckStartDef(nil, []string{"01001", "01094"}, pack.DeckStart{Face: 1}),
-			wantCode: "01094",
-			want:     "deck d starts on face 1 in expert, which card 01094 does not have",
+			def:      deckStartDef(nil, []string{"01001", "01102"}, pack.DeckStart{Face: 1}),
+			wantCode: "01102",
+			want:     "deck d starts on face 1 in expert, which card 01102 does not have",
 		},
 		{
 			name:     "more cards in play than the deck holds",
-			def:      deckStartDef(nil, []string{"01097"}, pack.DeckStart{InPlay: 2}),
-			wantCode: "d",
+			def:      deckStartDef(nil, []string{"01102"}, pack.DeckStart{InPlay: 2}),
+			wantCode: "rhino",
+			want:     "puts 2 cards of deck d in play in expert, which holds 1",
+		},
+		{
+			// Setup leaves the cards the scenario places itself out of the
+			// deck: stage card 01094, set-aside 01097 and Expert in-play 01107.
+			name:     "cards the scenario places do not count",
+			def:      deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{InPlay: 2}),
+			wantCode: "rhino",
 			want:     "puts 2 cards of deck d in play in expert, which holds 1",
 		},
 	}

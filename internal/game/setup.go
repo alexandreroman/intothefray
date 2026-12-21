@@ -404,8 +404,13 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		return pack.Scenario{}, invalid("no main scheme set is chosen")
 	}
 
-	// Cards that are set up by hand and so stay out of the encounter deck.
-	apart := map[string]bool{}
+	// Cards the scenario places itself and so stay out of the encounter deck
+	// and the scenario decks, known before the decks are laid out: the places
+	// kept for their top cards depend on the cards they hold.
+	apart, err := b.placedApart(scenario, start)
+	if err != nil {
+		return pack.Scenario{}, err
+	}
 	b.apart = apart
 	b.selfContained = scenario.SelfContained
 	b.noObligations = scenario.NoObligations
@@ -468,11 +473,9 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			if ref.With != pile.Key {
 				continue
 			}
-			c, err := b.putInPlay(ref, home)
-			if err != nil {
+			if _, err := b.putInPlay(ref, home); err != nil {
 				return pack.Scenario{}, err
 			}
-			apart[c.Code] = true
 			inPlay[i] = true
 		}
 	}
@@ -497,11 +500,9 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		if ref.With != "" {
 			return pack.Scenario{}, invalid("card %s is with no stage %q", ref.Card, ref.With)
 		}
-		c, err := b.putInPlay(ref, PileEncounter)
-		if err != nil {
+		if _, err := b.putInPlay(ref, PileEncounter); err != nil {
 			return pack.Scenario{}, err
 		}
-		apart[c.Code] = true
 	}
 	// The cards set aside at this difficulty only come after the scenario's
 	// own, so a scenario without any draws the same card ids for a seed.
@@ -512,18 +513,6 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			return pack.Scenario{}, err
 		}
 		b.pushToPile(PileScenarioAside, c)
-		apart[c.Code] = true
-	}
-	// A villain-set card another difficulty sets aside, and this one does not,
-	// is out of the game: Standard Kang's later versions in an Expert game.
-	for _, other := range scenario.Start {
-		for _, code := range other.SetAside {
-			canonical, err := b.canonical(code)
-			if err != nil {
-				return pack.Scenario{}, err
-			}
-			apart[canonical] = true
-		}
 	}
 
 	// The sets the scenario requires come right after the villain set, so a
@@ -604,6 +593,37 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		}
 	}
 	return scenario, nil
+}
+
+// placedApart returns the canonical codes of the cards the scenario places
+// itself at the difficulty of start, which stay out of the pile of every set
+// and of every scenario deck: the cards of its stages, those start puts in
+// play, and those it sets aside at every difficulty. A card another difficulty
+// sets aside, and this one does not, is out of the game: Standard Kang's later
+// versions in an Expert game. Packgen checks the deck starts against the same
+// cards.
+func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (map[string]bool, error) {
+	var codes []string
+	for _, pile := range scenario.Piles {
+		codes = append(codes, pile.Cards...)
+	}
+	for _, ref := range start.InPlay {
+		codes = append(codes, ref.Card)
+	}
+	codes = append(codes, scenario.SetAside...)
+	for _, other := range scenario.Start {
+		codes = append(codes, other.SetAside...)
+	}
+
+	apart := map[string]bool{}
+	for _, code := range codes {
+		canonical, err := b.canonical(code)
+		if err != nil {
+			return nil, err
+		}
+		apart[canonical] = true
+	}
+	return apart, nil
 }
 
 // addModularAsidePile lays out the set-aside pile of the modular set with code
@@ -755,8 +775,10 @@ func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, start pack.DeckStart
 // keepDeckTopPlaces keeps the places of the top cards of deck that start puts
 // in play, in the villain's row at its cursor, as cards in play: the deck's
 // cards are not drawn yet (see setupScenarioDecks), so each place is as wide
-// as the widest card of the deck on the start face, which every card of the
-// deck must have.
+// as the widest card the deck will hold, those the scenario places apart left
+// out, on the start face. Packgen checks that every such card has the start
+// face, whether cards start in play or not; the check here only guards the
+// width of the places.
 func (b *tableBuilder) keepDeckTopPlaces(deck pack.ScenarioDeck, start pack.DeckStart) error {
 	if start.InPlay <= 0 {
 		return nil
@@ -774,6 +796,9 @@ func (b *tableBuilder) keepDeckTopPlaces(deck pack.ScenarioDeck, start pack.Deck
 		def, err := b.def(code)
 		if err != nil {
 			return err
+		}
+		if b.apart[def.Code] {
+			continue
 		}
 		if start.Face < 0 || start.Face >= len(def.Faces) {
 			return invalid("card %s of deck %q has no face %d", def.Code, deck.Key, start.Face)

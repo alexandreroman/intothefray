@@ -400,6 +400,13 @@ func TestLoadRejectsBadDeckStarts(t *testing.T) {
 		{"unknown deck", decksStart(`{"b":{"face":1}}`), `expert setup starts unknown deck "b"`},
 		{"negative face", decksStart(`{"a":{"face":-1}}`), `expert setup starts deck "a" on face -1`},
 		{"negative in-play count", decksStart(`{"a":{"inPlay":-1}}`), `expert setup puts -1 cards of deck "a" in play`},
+		{
+			"encounter deck on another face",
+			`{"id":"x","villainSet":"x","selfContained":true,` +
+				`"decks":[{"key":"a","label":"A","sets":["s"],"encounter":true,"discard":"own"}],` +
+				`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1}}}}}`,
+			`expert setup starts encounter deck "a" on face 1`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })

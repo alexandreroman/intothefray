@@ -16,8 +16,9 @@ const villainsDeck = "sdeck:villains"
 // two-faced villains make a scenario deck with its own discard pile: "mansion",
 // whose Expert setup starts the deck on face 1 with its top card in play,
 // "mansion_linked", the same with the main scheme stage laid out with the deck,
-// and "mansion_short", whose Expert setup puts more cards in play than the
-// deck holds; and of "required_in_play", a classic scenario whose start puts
+// "mansion_staged", the same with a deck that also lists the single-faced main
+// scheme, which its stage takes, and "mansion_short", whose Expert setup puts
+// more cards in play than the deck holds; and of "required_in_play", a classic scenario whose start puts
 // in play a card of the encounter set it requires.
 func deckStartCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
@@ -50,6 +51,11 @@ func deckStartCatalog(t *testing.T) *pack.Catalog {
 		}
 	}
 
+	staged := mansion("mansion_staged", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}})
+	stagedDeck := deck
+	stagedDeck.Cards = append([]string{"40001"}, villainCodes...)
+	staged.Decks = []pack.ScenarioDeck{stagedDeck}
+
 	file := pack.PackFile{
 		Code: "t",
 		Name: "Test",
@@ -73,6 +79,7 @@ func deckStartCatalog(t *testing.T) *pack.Catalog {
 		Scenarios: []pack.Scenario{
 			mansion("mansion", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}}),
 			mansion("mansion_linked", "villains", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}}),
+			staged,
 			mansion("mansion_short", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 4}}),
 			{
 				ID: "required_in_play", VillainSet: "vs_r", Sets: []string{"req_r"},
@@ -120,10 +127,11 @@ func villainsInPlay(table *Table) []*Card {
 // TestDeckStartPutsTopCardInPlay checks an Expert setup that starts the
 // villains deck on face 1 with one card in play: the deck's top card lies on
 // face 1 right after the deck and its discard pile, before the main scheme,
-// whether the scheme's stage is laid out with the deck or not; the deck holds
-// the other two cards and records its face.
+// whether the scheme's stage is laid out with the deck or not, and whether the
+// deck lists the main scheme, which lacks face 1, or not; the deck holds the
+// other two cards and records its face.
 func TestDeckStartPutsTopCardInPlay(t *testing.T) {
-	for _, id := range []string{"mansion", "mansion_linked"} {
+	for _, id := range []string{"mansion", "mansion_linked", "mansion_staged"} {
 		t.Run(id, func(t *testing.T) {
 			standard := deckStartTable(t, id, pack.Standard)
 			expert := deckStartTable(t, id, pack.Expert)

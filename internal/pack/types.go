@@ -295,8 +295,8 @@ type Start struct {
 	InPlay []FaceRef          `json:"inPlay,omitempty"`
 	// SetAside lists the cards set aside at this difficulty only, one card per
 	// code listed, after the scenario's own set-aside cards: Kang's later
-	// versions, Standard or Expert. A villain-set card another difficulty sets
-	// aside and this one does not is out of the game at this difficulty.
+	// versions, Standard or Expert. A card another difficulty sets aside and
+	// this one does not is out of the game at this difficulty.
 	SetAside []string `json:"setAside,omitempty"`
 	// Decks gives the start of the scenario decks at this difficulty, keyed by
 	// scenario deck key; a deck without an entry starts as DeckStart's zero
