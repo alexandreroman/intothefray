@@ -52,9 +52,11 @@ func buildScenarios(
 		}
 	}
 	setKinds := make(map[string]string)
+	setCards := make(map[string][]string)
 	for _, packSets := range sets {
 		for _, set := range packSets {
 			setKinds[set.Code] = set.Kind
+			setCards[set.Code] = set.Cards
 		}
 	}
 	villains := villainSetsOf(sets, cardsByCode)
@@ -147,7 +149,17 @@ func buildScenarios(
 					Reason: fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code),
 				})
 			}
-			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 {
+			badStarts := badDeckStarts(def, cardsByCode, setCards)
+			for _, bad := range badStarts {
+				problems = append(problems, Unsupported{
+					Code:   bad.code,
+					Name:   villain.set.Name,
+					Pack:   villain.pack,
+					Reason: bad.reason,
+				})
+			}
+			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 &&
+				len(badStarts) == 0 {
 				ref.Supported = true
 				scenarios[villain.pack] = append(scenarios[villain.pack], pack.Scenario{
 					ID:            def.ID,
@@ -334,6 +346,69 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 		_, found := cardsByCode[code]
 		return found
 	})
+}
+
+// deckStartProblem is a start of a scenario deck that setup could not follow:
+// the code of the card or the key of the deck at fault, and why.
+type deckStartProblem struct {
+	code   string
+	reason string
+}
+
+// badDeckStarts returns the deck starts of the definition, difficulties and
+// deck keys sorted, that name a face a card of the deck lacks, the first such
+// card reported, or put more cards in play than the deck holds, every copy of
+// its cards counted. The cards of the deck are those of its sets, then those
+// it lists; missingCards and missingSetCodes report the unknown ones, left out
+// here. setCards maps a set code to the codes of its cards. Load has rejected
+// the starts of unknown decks and the negative values.
+func badDeckStarts(
+	def curated.ScenarioDef,
+	cardsByCode map[string]pack.Card,
+	setCards map[string][]string,
+) []deckStartProblem {
+	var bad []deckStartProblem
+	for _, difficulty := range slices.Sorted(maps.Keys(def.Start)) {
+		starts := def.Start[difficulty].Decks
+		for _, deck := range def.Decks {
+			start, found := starts[deck.Key]
+			if !found {
+				continue
+			}
+			var codes []string
+			for _, setCode := range deck.Sets {
+				codes = append(codes, setCards[setCode]...)
+			}
+			codes = append(codes, deck.Cards...)
+			copies := 0
+			var lacking string
+			for _, code := range codes {
+				card, found := cardsByCode[code]
+				if !found {
+					continue
+				}
+				copies += card.Quantity
+				if lacking == "" && start.Face >= len(card.Faces) {
+					lacking = card.Code
+				}
+			}
+			if lacking != "" {
+				bad = append(bad, deckStartProblem{
+					code: lacking,
+					reason: fmt.Sprintf("scenario %s deck %s starts on face %d in %s, which card %s does not have",
+						def.ID, deck.Key, start.Face, difficulty, lacking),
+				})
+			}
+			if start.InPlay > copies {
+				bad = append(bad, deckStartProblem{
+					code: deck.Key,
+					reason: fmt.Sprintf("scenario %s puts %d cards of deck %s in play in %s, which holds %d",
+						def.ID, start.InPlay, deck.Key, difficulty, copies),
+				})
+			}
+		}
+	}
+	return bad
 }
 
 // missingSetCodes returns the sorted set codes the definition names, as its

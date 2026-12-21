@@ -298,7 +298,7 @@ func checkScenarioDef(def ScenarioDef) error {
 	if _, found := stages[def.Active]; def.Active != "" && !found {
 		return fmt.Errorf("active names unknown stage %q", def.Active)
 	}
-	return checkStarts(def.Start, def.Piles, stages)
+	return checkStarts(def.Start, def.Piles, stages, decks)
 }
 
 // checkSets rejects the encounter sets listed twice or naming the villain set,
@@ -392,9 +392,18 @@ func checkDifficulties[V any](byDifficulty map[pack.Difficulty]V) error {
 
 // checkStarts makes sure the scenario has a Standard and an Expert setup and
 // nothing else, the only difficulties the lobby offers, and that each setup
-// starts every stage on one of its own cards and puts in-play cards with
-// existing stages.
-func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stages map[string]pack.Pile) error {
+// starts every stage on one of its own cards, puts in-play cards with
+// existing stages, and starts existing decks on a face and with a number of
+// cards in play that are not negative. decks holds the keys of the scenario
+// decks. Whether every card of a deck has its start face, and whether the
+// deck holds the cards it puts in play, is checked at build time, against the
+// generated catalog.
+func checkStarts(
+	starts map[pack.Difficulty]pack.Start,
+	piles []pack.Pile,
+	stages map[string]pack.Pile,
+	decks map[string]bool,
+) error {
 	if err := checkDifficulties(starts); err != nil {
 		return err
 	}
@@ -421,6 +430,17 @@ func checkStarts(starts map[pack.Difficulty]pack.Start, piles []pack.Pile, stage
 		for _, ref := range start.InPlay {
 			if _, found := stages[ref.With]; ref.With != "" && !found {
 				return fmt.Errorf("in-play card %q (%s) is with unknown stage %q", ref.Card, difficulty, ref.With)
+			}
+		}
+		for _, key := range slices.Sorted(maps.Keys(start.Decks)) {
+			deck := start.Decks[key]
+			switch {
+			case !decks[key]:
+				return fmt.Errorf("%s setup starts unknown deck %q", difficulty, key)
+			case deck.Face < 0:
+				return fmt.Errorf("%s setup starts deck %q on face %d", difficulty, key, deck.Face)
+			case deck.InPlay < 0:
+				return fmt.Errorf("%s setup puts %d cards of deck %q in play", difficulty, deck.InPlay, key)
 			}
 		}
 	}

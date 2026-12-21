@@ -272,6 +272,10 @@ type Pile struct {
 	// without one (see ownerDiscardOf). The other decks always discard to the
 	// same pile (see discardOf).
 	Discard string `json:"discard,omitempty"`
+	// Face is the face a card of this scenario deck enters the table on, set
+	// at setup from the difficulty's pack.DeckStart: Mansion Attack's
+	// villains, on their side B in Expert (see entryFace).
+	Face int `json:"face,omitempty"`
 }
 
 // Stage is a scheme or villain stage track.

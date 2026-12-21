@@ -298,6 +298,21 @@ type Start struct {
 	// versions, Standard or Expert. A villain-set card another difficulty sets
 	// aside and this one does not is out of the game at this difficulty.
 	SetAside []string `json:"setAside,omitempty"`
+	// Decks gives the start of the scenario decks at this difficulty, keyed by
+	// scenario deck key; a deck without an entry starts as DeckStart's zero
+	// value: its cards enter the table on face 0, none of them in play.
+	Decks map[string]DeckStart `json:"decks,omitempty"`
+}
+
+// DeckStart is the start of a scenario deck at one difficulty: Mansion
+// Attack's villains enter play on their side B in Expert.
+type DeckStart struct {
+	// Face is the face the cards of the deck enter the table on, through a
+	// play or a reveal from the deck. Every card of the deck has it.
+	Face int `json:"face,omitempty"`
+	// InPlay is how many top cards of the deck setup puts in play, on Face,
+	// laid out in the villain's row right after the deck and its discard pile.
+	InPlay int `json:"inPlay,omitempty"`
 }
 
 // Scenario is a hand-curated scenario setup.

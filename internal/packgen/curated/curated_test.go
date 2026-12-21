@@ -390,6 +390,47 @@ func TestLoadRejectsBadStarts(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsBadDeckStarts(t *testing.T) {
+	// decksStart is a scenario with deck a whose Expert setup starts its decks as given.
+	decksStart := func(decks string) string {
+		return `{"id":"x","villainSet":"x","decks":[` + deckA + `],` +
+			`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":` + decks + `}}}`
+	}
+	tests := []struct{ name, content, want string }{
+		{"unknown deck", decksStart(`{"b":{"face":1}}`), `expert setup starts unknown deck "b"`},
+		{"negative face", decksStart(`{"a":{"face":-1}}`), `expert setup starts deck "a" on face -1`},
+		{"negative in-play count", decksStart(`{"a":{"inPlay":-1}}`), `expert setup puts -1 cards of deck "a" in play`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
+	}
+}
+
+func TestLoadReadsDeckStarts(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","decks":[` + deckA + `],` +
+		`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1,"inPlay":2}}}}}`
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	start := loaded.Scenarios[0].Start
+	if got, want := start[pack.Expert].Decks["a"], (pack.DeckStart{Face: 1, InPlay: 2}); got != want {
+		t.Errorf("expert start of deck a = %+v, want %+v", got, want)
+	}
+	if start[pack.Standard].Decks != nil {
+		t.Errorf("standard deck starts = %v, want none", start[pack.Standard].Decks)
+	}
+}
+
 func TestLoadReadsMainSchemes(t *testing.T) {
 	dir := t.TempDir()
 	scenarios := filepath.Join(dir, "scenarios")

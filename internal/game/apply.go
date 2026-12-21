@@ -987,13 +987,30 @@ func applyPlay(t *Table, a Action) error {
 	}
 
 	faceDown := !a.FaceUp && t.playedFaceDown(c)
+	face := t.entryFace(c)
 	t.leave(c)
 	if c.IdentityVersion {
 		t.takeOverIdentity(c)
 	}
 	c.FaceDown = faceDown && !c.Identity
+	c.Face = face
 	t.enterTable(c, target, snap(a.X), snap(a.Y))
 	return nil
+}
+
+// entryFace returns the face c, about to leave its hand or its pile for the
+// table, enters it on: the face of its pile (see Pile.Face), 0 out of a hand.
+// A card a scenario deck took from elsewhere may lack that face: it enters on
+// face 0.
+func (t *Table) entryFace(c *Card) int {
+	if c.Zone != ZonePile {
+		return 0
+	}
+	face := t.Piles[c.Pile].Face
+	if face >= faceCount(c) {
+		return 0
+	}
+	return face
 }
 
 // enterTable puts c, which has just left its hand or its pile, on the table:
@@ -1367,7 +1384,9 @@ func applyReveal(t *Table, a Action) error {
 	}
 
 	c := t.Cards[a.Cards[0]]
+	face := t.entryFace(c)
 	t.leave(c)
+	c.Face = face
 	t.placeOnTable(c, deck.X, deck.Y)
 	c.OnPile = deck.ID
 	return nil
@@ -1531,8 +1550,10 @@ func applyDeal(t *Table, a Action) error {
 	}
 
 	c := t.Cards[a.Cards[0]]
+	face := t.entryFace(c)
 	t.leave(c)
 	c.FaceDown = true
+	c.Face = face
 	t.enterTable(c, target, snap(a.X), snap(a.Y))
 	return nil
 }
