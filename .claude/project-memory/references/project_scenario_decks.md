@@ -39,10 +39,10 @@ type: project
   (`Pile.Face`). Packgen checks it against the cards the deck really
   holds and refuses a face on an encounter deck, whose face-down deals
   would show it.
-- A stage's `under` lists cards setup stacks face down, shuffled, under
-  the stage's start card (Mansion Attack's 2A rooms under 1A). They
-  follow the stack rules of [[project_stack_moves]]; packgen refuses a
-  code the scenario also places elsewhere.
+- A stage's `shuffle` has setup shuffle its cards after the first
+  listed one (Mansion Attack's 2A rooms after 1A; packgen wants 3 cards
+  or more). The stage is marked `Stage.Shuffled`, and its "Change
+  card…" box lists its cards in that order instead of by card number.
 - The cards a scenario deck takes (its sets' cards and its listed cards)
   stay out of the classic encounter deck, so a villain-set card a deck
   lists exists once, in that deck.

@@ -26,12 +26,13 @@ type: project
   shuffled "Villain deck" (`discard: "none"`, villain backs); setup puts
   none in play: players reveal the first one. In Expert every villain
   enters the table on side B, through `start.expert.decks` (see
-  [[project_scenario_decks]]). The four 2A rooms (their common 2A side
-  is "Attack on Xavier's") lie face down, shuffled, under the 1A card
-  (`under` on the main scheme stage). Players take the first room off
-  the stack, turn it face up, flip it to 2B, and move defeated villains
-  and completed rooms to the victory display by hand; 1B stays on the
-  table as the stage card.
+  [[project_scenario_decks]]). The "Main scheme" stage holds 1A/1B,
+  then the four 2A rooms (their common 2A side is "Attack on Xavier's")
+  in a random order (`shuffle` on the stage), which its "Change card…"
+  box keeps. Players advance to the next room there, flip it to 2B,
+  and move defeated villains to the victory display by hand; they count
+  the completed main schemes themselves, as stage cards stay on the
+  table.
 - Manual: the 1B and villain When Revealed effects (Abduction
   Protocols, Sentinel minions), magnet counters, Operation Zero
   Tolerance's facedown cards, the flip sides (Protect the Senator,
@@ -43,15 +44,14 @@ type: project
 victory display, so they come from a deck, as the Sinister Six's do
 ([[project_sinister_motives_scenarios]]); the players reveal every
 villain themselves, and the deck deals the Expert side, so no villain
-needs a manual flip. The rooms sit under the scheme as the 1A Setup
-stacks them; face down, their order stays hidden from every view
-(see [[project_constraints]]), and completed rooms can reach the
-victory display. The rest follows
+needs a manual flip. The rooms are the scheme stage's later cards, as
+in every scenario, only shuffled, as the 1A Setup asks: the simplest
+model. The rest follows
 [[project_mad_titans_shadow_scenarios]]: printed setup cards placed,
 attachments and control changes by hand.
 
 **How to apply:** curate later boxes the same way; a deck whose cards
 enter play on another side per difficulty uses
-`start.<difficulty>.decks`, cards a setup stacks under a stage card use
-the stage's `under`. See [[project_setup_scope]] and
+`start.<difficulty>.decks`; a stage whose later cards come in a random
+order sets `shuffle`. See [[project_setup_scope]] and
 [[project_scenario_required_sets]].
