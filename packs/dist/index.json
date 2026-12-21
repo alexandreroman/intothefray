@@ -969,7 +969,7 @@
       "name": "Sabretooth",
       "pack": "mut_gen",
       "image": "https://img.intothefray.xyz/cards/en/32060.e10af01b7e91.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "brotherhood",
         "mystique"
@@ -985,9 +985,12 @@
       "name": "Project Wideawake",
       "pack": "mut_gen",
       "image": "https://img.intothefray.xyz/cards/en/32084.dcb9529be6ea.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "sentinels"
+      ],
+      "sets": [
+        "zero_tolerance"
       ],
       "localized": {
         "fr": {
@@ -1000,9 +1003,12 @@
       "name": "Master Mold",
       "pack": "mut_gen",
       "image": "https://img.intothefray.xyz/cards/en/32109.6fd23e92ad5e.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "zero_tolerance"
+      ],
+      "sets": [
+        "sentinels"
       ],
       "localized": {
         "fr": {
@@ -1015,9 +1021,12 @@
       "name": "Mansion Attack",
       "pack": "mut_gen",
       "image": "https://img.intothefray.xyz/cards/en/32121a.4722f8d46746.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "mystique"
+      ],
+      "sets": [
+        "brotherhood"
       ],
       "localized": {
         "fr": {
@@ -1030,7 +1039,7 @@
       "name": "Magneto",
       "pack": "mut_gen",
       "image": "https://img.intothefray.xyz/cards/en/32138.3a88178c9338.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "acolytes"
       ],

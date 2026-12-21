@@ -1,0 +1,69 @@
+{
+  "id": "sabretooth",
+  "villainSet": "sabretooth",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "32060",
+        "32061",
+        "32062"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "32063",
+        "32064"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "32060",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32063",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32065",
+          "face": 0
+        },
+        {
+          "card": "32066",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "32061",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32063",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32065",
+          "face": 0
+        },
+        {
+          "card": "32066",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

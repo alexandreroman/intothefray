@@ -1,0 +1,82 @@
+{
+  "id": "mansion_attack",
+  "villainSet": "mansion_attack",
+  "sets": [
+    "brotherhood"
+  ],
+  "decks": [
+    {
+      "key": "villains",
+      "label": "Villain deck",
+      "cards": [
+        "32121",
+        "32122",
+        "32123",
+        "32124"
+      ],
+      "discard": "none"
+    },
+    {
+      "key": "rooms",
+      "label": "Main scheme deck",
+      "cards": [
+        "32126",
+        "32127",
+        "32128",
+        "32129"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "32125"
+      ],
+      "deck": "rooms"
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "scheme": {
+          "card": "32125",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32130",
+          "face": 0
+        }
+      ],
+      "decks": {
+        "villains": {
+          "inPlay": 1
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "scheme": {
+          "card": "32125",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32130",
+          "face": 0
+        }
+      ],
+      "decks": {
+        "villains": {
+          "face": 1,
+          "inPlay": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "magneto_villain",
+  "villainSet": "magneto_villain",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "32138",
+        "32139",
+        "32140"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "32141",
+        "32142",
+        "32143"
+      ]
+    }
+  ],
+  "setAside": [
+    "32145"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "32138",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32141",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32144",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "32139",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32141",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32144",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

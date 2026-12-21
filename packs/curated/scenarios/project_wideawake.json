@@ -1,0 +1,77 @@
+{
+  "id": "project_wideawake",
+  "villainSet": "project_wideawake",
+  "sets": [
+    "zero_tolerance"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "32084",
+        "32085",
+        "32086"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "32087"
+      ]
+    }
+  ],
+  "setAside": [
+    "32089",
+    "32090",
+    "32091",
+    "32092"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "32084",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32087",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32104",
+          "face": 0
+        },
+        {
+          "card": "32088",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "32085",
+          "face": 0
+        },
+        "scheme": {
+          "card": "32087",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "32104",
+          "face": 0
+        },
+        {
+          "card": "32088",
+          "face": 0
+        }
+      ]
+    }
+  }
+}
