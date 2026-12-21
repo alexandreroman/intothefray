@@ -483,7 +483,7 @@ func deckStartDef(sets, cards []string, start pack.DeckStart) curated.ScenarioDe
 func TestScenarioCopiesDeckStarts(t *testing.T) {
 	f := newScenarioFixture(t)
 	// Spider-Man 01001 is the one card of the fixture with two faces.
-	def := deckStartDef(nil, []string{"01001"}, pack.DeckStart{Face: 1, InPlay: 1})
+	def := deckStartDef(nil, []string{"01001"}, pack.DeckStart{Face: 1})
 
 	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
 
@@ -491,7 +491,7 @@ func TestScenarioCopiesDeckStarts(t *testing.T) {
 		t.Fatalf("got problems %+v, want rhino supported", problems)
 	}
 	got := scenarios["core"][0].Start[pack.Expert].Decks
-	if want := map[string]pack.DeckStart{"d": {Face: 1, InPlay: 1}}; !reflect.DeepEqual(got, want) {
+	if want := map[string]pack.DeckStart{"d": {Face: 1}}; !reflect.DeepEqual(got, want) {
 		t.Errorf("got expert deck starts %+v, want %+v", got, want)
 	}
 }
@@ -502,7 +502,7 @@ func TestScenarioCopiesDeckStarts(t *testing.T) {
 // a single face, the one card the deck holds, Spider-Man 01001, has two.
 func TestScenarioDeckStartSkipsPlacedCards(t *testing.T) {
 	f := newScenarioFixture(t)
-	def := deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{Face: 1, InPlay: 1})
+	def := deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{Face: 1})
 
 	_, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
 
@@ -532,20 +532,6 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 			wantCode: "01102",
 			want:     "deck d starts on face 1 in expert, which card 01102 does not have",
 		},
-		{
-			name:     "more cards in play than the deck holds",
-			def:      deckStartDef(nil, []string{"01102"}, pack.DeckStart{InPlay: 2}),
-			wantCode: "rhino",
-			want:     "puts 2 cards of deck d in play in expert, which holds 1",
-		},
-		{
-			// Setup leaves the cards the scenario places itself out of the
-			// deck: stage card 01094, set-aside 01097 and Expert in-play 01107.
-			name:     "cards the scenario places do not count",
-			def:      deckStartDef(nil, []string{"01001", "01094", "01097", "01107"}, pack.DeckStart{InPlay: 2}),
-			wantCode: "rhino",
-			want:     "puts 2 cards of deck d in play in expert, which holds 1",
-		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -563,6 +549,55 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 				t.Errorf("got problems %+v, want the first one about %s: %q", problems, tt.wantCode, tt.want)
 			}
 		})
+	}
+}
+
+// TestScenarioDeckStartSkipsUnderCards checks that the cards a stage stacks
+// under its start card, which setup leaves out of the decks, need not have the
+// deck's start face: the first card of the rhino set the scenario does not
+// place itself is 01100 once 01099 lies under the encounter stage.
+func TestScenarioDeckStartSkipsUnderCards(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := deckStartDef([]string{"rhino"}, nil, pack.DeckStart{Face: 1})
+	def.Piles[1].Under = []string{"01099"}
+
+	_, _, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) == 0 || problems[0].Code != "01100" {
+		t.Errorf("got problems %+v, want the first one about 01100", problems)
+	}
+}
+
+func TestScenarioCopiesUnder(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.Piles[1].Under = []string{"01099", "01099"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
+		t.Fatalf("got problems %+v, want rhino supported", problems)
+	}
+	if got, want := scenarios["core"][0].Piles[1].Under, []string{"01099", "01099"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got cards under the encounter stage %v, want %v", got, want)
+	}
+}
+
+func TestScenarioWithUnknownUnderCardIsUnsupported(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.Piles[1].Under = []string{"99999"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if findRef(t, refs, "rhino").Supported {
+		t.Error("rhino is supported despite an unknown card under a stage")
+	}
+	if len(scenarios) != 0 {
+		t.Errorf("got scenarios %v, want none", scenarios)
+	}
+	if len(problems) != 1 || !strings.Contains(problems[0].Reason, "99999") {
+		t.Errorf("got problems %+v, want one mentioning 99999", problems)
 	}
 }
 

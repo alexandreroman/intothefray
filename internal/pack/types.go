@@ -257,6 +257,11 @@ type Pile struct {
 	Cards []string `json:"cards"`
 	// Deck is the key of the scenario deck laid out right before this stage.
 	Deck string `json:"deck,omitempty"`
+	// Under lists the cards setup stacks face down under the stage's start
+	// card, in random order, as Mansion Attack's 1A stacks its shuffled 2A
+	// rooms under it: one card per code listed, a code listed twice for two
+	// copies.
+	Under []string `json:"under,omitempty"`
 }
 
 // ScenarioDeck is a named deck a scenario owns, apart from the classic
@@ -300,7 +305,7 @@ type Start struct {
 	SetAside []string `json:"setAside,omitempty"`
 	// Decks gives the start of the scenario decks at this difficulty, keyed by
 	// scenario deck key; a deck without an entry starts as DeckStart's zero
-	// value: its cards enter the table on face 0, none of them in play.
+	// value: its cards enter the table on face 0.
 	Decks map[string]DeckStart `json:"decks,omitempty"`
 }
 
@@ -310,9 +315,6 @@ type DeckStart struct {
 	// Face is the face the cards of the deck enter the table on, through a
 	// play or a reveal from the deck. Every card of the deck has it.
 	Face int `json:"face,omitempty"`
-	// InPlay is how many top cards of the deck setup puts in play, on Face,
-	// laid out in the villain's row right after the deck and its discard pile.
-	InPlay int `json:"inPlay,omitempty"`
 }
 
 // Scenario is a hand-curated scenario setup.

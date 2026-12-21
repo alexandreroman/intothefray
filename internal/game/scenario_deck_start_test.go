@@ -1,7 +1,6 @@
 package game
 
 import (
-	"errors"
 	"maps"
 	"slices"
 	"testing"
@@ -12,15 +11,10 @@ import (
 // villainsDeck is the id of the scenario deck of deckStartCatalog's scenarios.
 const villainsDeck = "sdeck:villains"
 
-// deckStartCatalog returns a catalog of five scenarios. Four share a villain set
-// whose two-faced villains make a scenario deck with its own discard pile:
-// "mansion", whose Expert setup starts the deck on face 1 with its top card in
-// play, "mansion_linked", the same with the main scheme stage laid out with the
-// deck, "mansion_staged", the same with a deck that also lists the single-faced
-// main scheme, which its stage takes, and "mansion_short", whose Expert setup
-// puts more cards in play than the deck holds. The fifth, "required_in_play", is
-// a classic scenario whose start puts in play a card of the encounter set it
-// requires.
+// deckStartCatalog returns a catalog of two scenarios: "mansion", whose
+// two-faced villains make a scenario deck with its own discard pile, which its
+// Expert setup starts on face 1, and "required_in_play", a classic scenario
+// whose start puts in play a card of the encounter set it requires.
 func deckStartCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
 	card := func(code, kind string, size pack.Size, qty int) pack.Card {
@@ -40,22 +34,15 @@ func deckStartCatalog(t *testing.T) *pack.Catalog {
 	villainCodes := []string{"40002", "40003", "40004"}
 	deck := pack.ScenarioDeck{Key: "villains", Label: "Villains", Cards: villainCodes, Discard: pack.DiscardOwn}
 	schemeTop := map[string]pack.FaceRef{"scheme": {Card: "40001"}}
-	mansion := func(id, stageDeck string, expertDecks map[string]pack.DeckStart) pack.Scenario {
-		return pack.Scenario{
-			ID: id, VillainSet: "vs_m",
-			Piles: []pack.Pile{{Key: "scheme", Label: "Scheme", Cards: []string{"40001"}, Deck: stageDeck}},
-			Decks: []pack.ScenarioDeck{deck},
-			Start: map[pack.Difficulty]pack.Start{
-				pack.Standard: {Top: schemeTop},
-				pack.Expert:   {Top: schemeTop, Decks: expertDecks},
-			},
-		}
+	mansion := pack.Scenario{
+		ID: "mansion", VillainSet: "vs_m",
+		Piles: []pack.Pile{{Key: "scheme", Label: "Scheme", Cards: []string{"40001"}}},
+		Decks: []pack.ScenarioDeck{deck},
+		Start: map[pack.Difficulty]pack.Start{
+			pack.Standard: {Top: schemeTop},
+			pack.Expert:   {Top: schemeTop, Decks: map[string]pack.DeckStart{"villains": {Face: 1}}},
+		},
 	}
-
-	staged := mansion("mansion_staged", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}})
-	stagedDeck := deck
-	stagedDeck.Cards = append([]string{"40001"}, villainCodes...)
-	staged.Decks = []pack.ScenarioDeck{stagedDeck}
 
 	file := pack.PackFile{
 		Code: "t",
@@ -78,10 +65,7 @@ func deckStartCatalog(t *testing.T) *pack.Catalog {
 			{Code: "req_r", Name: "Zero", Kind: "modular", Cards: []string{"42001", "42002"}},
 		},
 		Scenarios: []pack.Scenario{
-			mansion("mansion", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}}),
-			mansion("mansion_linked", "villains", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 1}}),
-			staged,
-			mansion("mansion_short", "", map[string]pack.DeckStart{"villains": {Face: 1, InPlay: 4}}),
+			mansion,
 			{
 				ID: "required_in_play", VillainSet: "vs_r", Sets: []string{"req_r"},
 				Piles: []pack.Pile{
@@ -125,43 +109,23 @@ func villainsInPlay(table *Table) []*Card {
 	return cards
 }
 
-// TestDeckStartPutsTopCardInPlay checks an Expert setup that starts the
-// villains deck on face 1 with one card in play: the deck's top card lies on
-// face 1 right after the deck and its discard pile, before the main scheme,
-// whether the scheme's stage is laid out with the deck or not, and whether the
-// deck lists the main scheme, which lacks face 1, or not; the deck holds the
-// other two cards and records its face.
-func TestDeckStartPutsTopCardInPlay(t *testing.T) {
-	for _, id := range []string{"mansion", "mansion_linked", "mansion_staged"} {
-		t.Run(id, func(t *testing.T) {
-			standard := deckStartTable(t, id, pack.Standard)
-			expert := deckStartTable(t, id, pack.Expert)
+// TestDeckStartRecordsItsFace checks the Expert setup, which starts the
+// villains deck on face 1: the deck records its face and holds every card,
+// none of them in play, the main scheme right after the deck's discard pile.
+func TestDeckStartRecordsItsFace(t *testing.T) {
+	table := deckStartTable(t, "mansion", pack.Expert)
 
-			deck := expert.Piles[villainsDeck]
-			if deck.Face != 1 || len(deck.Cards) != 2 {
-				t.Errorf("%s = %+v, want face 1 and 2 cards", villainsDeck, deck)
-			}
-			inPlay := villainsInPlay(expert)
-			if len(inPlay) != 1 {
-				t.Fatalf("%d cards of %s on the table, want 1", len(inPlay), villainsDeck)
-			}
-			// The classic discard pile ends at 242; the deck 292 to 300, its discard pile at 430, ending at 542; the
-			// card in play 592 to 600, ending at 712; the main scheme inPlayGap past it, 752 to 760.
-			c := inPlay[0]
-			if c.Face != 1 || c.FaceDown || c.X != 600 || c.Y != 30 {
-				t.Errorf("card in play = %+v, want face 1, face up at (600,30)", c)
-			}
-			if got := stageX(t, expert, "scheme"); got != 760 {
-				t.Errorf("main scheme x = %d, want 760", got)
-			}
-			// The same seed shuffles the deck the same way at both difficulties: the card in play is the top card
-			// of the Standard deck.
-			if top := topCards(standard.Piles[villainsDeck], 1)[0]; c.ID != top {
-				t.Errorf("card in play = %s, want the deck's top card %s", c.ID, top)
-			}
-			checkIntegrity(t, expert)
-		})
+	deck := table.Piles[villainsDeck]
+	if deck.Face != 1 || len(deck.Cards) != 3 {
+		t.Errorf("%s = %+v, want face 1 and 3 cards", villainsDeck, deck)
 	}
+	if got := villainsInPlay(table); len(got) != 0 {
+		t.Errorf("%d cards of %s on the table, want none", len(got), villainsDeck)
+	}
+	if got := stageX(t, table, "scheme"); got != 600 {
+		t.Errorf("main scheme x = %d, want 600", got)
+	}
+	checkIntegrity(t, table)
 }
 
 // TestDeckWithoutStartEntry checks the Standard setup, which gives the deck no
@@ -182,9 +146,8 @@ func TestDeckWithoutStartEntry(t *testing.T) {
 	}
 }
 
-// TestDeckStartKeepsCardIDs checks that the cards a deck start puts in play
-// come from the deck: both difficulties make the same cards, under the same
-// ids.
+// TestDeckStartKeepsCardIDs checks that a deck start draws no random number:
+// both difficulties make the same cards, under the same ids.
 func TestDeckStartKeepsCardIDs(t *testing.T) {
 	standard := deckStartTable(t, "mansion", pack.Standard)
 	expert := deckStartTable(t, "mansion", pack.Expert)
@@ -192,18 +155,6 @@ func TestDeckStartKeepsCardIDs(t *testing.T) {
 	want := slices.Sorted(maps.Keys(standard.Cards))
 	if got := slices.Sorted(maps.Keys(expert.Cards)); !slices.Equal(got, want) {
 		t.Errorf("expert card ids = %v, want the standard ones %v", got, want)
-	}
-}
-
-func TestDeckStartBeyondTheDeckFails(t *testing.T) {
-	b := &tableBuilder{cat: deckStartCatalog(t), rng: newTestRNG(), table: newEmptyTable(1)}
-	scenario, err := b.setupScenario(LobbyConfig{Scenario: "mansion_short", Difficulty: pack.Expert})
-	if err != nil {
-		t.Fatal(err)
-	}
-	err = b.setupScenarioDecks(scenario)
-	if !errors.Is(err, ErrInvalid) {
-		t.Errorf("got error %v, want an invalid setup: the deck holds 3 cards", err)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -399,7 +400,6 @@ func TestLoadRejectsBadDeckStarts(t *testing.T) {
 	tests := []struct{ name, content, want string }{
 		{"unknown deck", decksStart(`{"b":{"face":1}}`), `expert setup starts unknown deck "b"`},
 		{"negative face", decksStart(`{"a":{"face":-1}}`), `expert setup starts deck "a" on face -1`},
-		{"negative in-play count", decksStart(`{"a":{"inPlay":-1}}`), `expert setup puts -1 cards of deck "a" in play`},
 		{
 			"encounter deck on another face",
 			`{"id":"x","villainSet":"x","selfContained":true,` +
@@ -413,13 +413,63 @@ func TestLoadRejectsBadDeckStarts(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsUnderCardsPlacedElsewhere(t *testing.T) {
+	// underV is a scenario with stage v, which stacks card 3 under its start
+	// card, the given fields and Standard start fields placing card 3 elsewhere.
+	underV := func(fields, start string) string {
+		return `{"id":"x","villainSet":"x",` + fields + `"piles":[{"key":"v","label":"V","cards":["1","2"],"under":["3"]}],` +
+			`"start":{"standard":{"top":{"v":{"card":"1","face":0}}` + start + `},` +
+			`"expert":{"top":{"v":{"card":"2","face":0}}}}}`
+	}
+	tests := []struct{ name, content, want string }{
+		{
+			"stage card",
+			`{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"under":["2"]}],` + startV + `}`,
+			`card 2 under stage "v" is also in stage "v"`,
+		},
+		{"in-play card", underV("", `,"inPlay":[{"card":"3","face":0}]`), `card 3 under stage "v" is also in`},
+		{"set-aside card", underV(`"setAside":["3"],`, ""), `card 3 under stage "v" is also in`},
+		{"difficulty set-aside card", underV("", `,"setAside":["3"]`), `card 3 under stage "v" is also in`},
+		{
+			"deck card",
+			underV(`"decks":[{"key":"a","label":"A","cards":["3"]}],`, ""),
+			`card 3 under stage "v" is also in deck "a"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
+	}
+}
+
+func TestLoadReadsUnder(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	// Card 3 listed twice stacks two copies.
+	content := `{"id":"x","villainSet":"x","piles":[{"key":"v","label":"V","cards":["1","2"],"under":["3","3"]}],` +
+		startV + `}`
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := loaded.Scenarios[0].Piles[0].Under, []string{"3", "3"}; !slices.Equal(got, want) {
+		t.Errorf("cards under stage v = %v, want %v", got, want)
+	}
+}
+
 func TestLoadReadsDeckStarts(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
 		t.Fatal(err)
 	}
 	content := `{"id":"x","villainSet":"x","decks":[` + deckA + `],` +
-		`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1,"inPlay":2}}}}}`
+		`"start":{"standard":{"top":{}},"expert":{"top":{},"decks":{"a":{"face":1}}}}}`
 	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -430,7 +480,7 @@ func TestLoadReadsDeckStarts(t *testing.T) {
 	}
 
 	start := loaded.Scenarios[0].Start
-	if got, want := start[pack.Expert].Decks["a"], (pack.DeckStart{Face: 1, InPlay: 2}); got != want {
+	if got, want := start[pack.Expert].Decks["a"], (pack.DeckStart{Face: 1}); got != want {
 		t.Errorf("expert start of deck a = %+v, want %+v", got, want)
 	}
 	if start[pack.Standard].Decks != nil {

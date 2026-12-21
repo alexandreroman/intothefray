@@ -199,7 +199,7 @@ func TestStartDecksRoundTrip(t *testing.T) {
 	want := Start{
 		Top: map[string]FaceRef{"villain": {Card: "01094"}},
 		Decks: map[string]DeckStart{
-			"villains": {Face: 1, InPlay: 1},
+			"villains": {Face: 1},
 			"rooms":    {},
 		},
 	}
@@ -209,7 +209,7 @@ func TestStartDecksRoundTrip(t *testing.T) {
 		t.Fatalf("marshal: %v", err)
 	}
 	// A deck starting as the zero value has an empty entry.
-	if fragment := `"decks":{"rooms":{},"villains":{"face":1,"inPlay":1}}`; !strings.Contains(string(data), fragment) {
+	if fragment := `"decks":{"rooms":{},"villains":{"face":1}}`; !strings.Contains(string(data), fragment) {
 		t.Errorf("JSON %s does not contain %s", data, fragment)
 	}
 
@@ -314,5 +314,34 @@ func TestLocalizedIsZero(t *testing.T) {
 				t.Errorf("IsZero() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestPileUnderRoundTrip(t *testing.T) {
+	want := Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1"}, Under: []string{"2", "3", "3"}}
+
+	data, err := json.Marshal(want)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if fragment := `"under":["2","3","3"]`; !strings.Contains(string(data), fragment) {
+		t.Errorf("JSON %s does not contain %s", data, fragment)
+	}
+
+	var got Pile
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if !reflect.DeepEqual(want, got) {
+		t.Errorf("round trip mismatch:\nwant %+v\ngot  %+v", want, got)
+	}
+
+	// A pile without cards under it keeps its original shape.
+	data, err = json.Marshal(Pile{Key: "scheme", Label: "Main scheme", Cards: []string{"1"}})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if strings.Contains(string(data), "under") {
+		t.Errorf("JSON %s has under, want none", data)
 	}
 }

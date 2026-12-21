@@ -23,12 +23,12 @@ import (
 // (if the scenario has one), then the scenario decks no stage names, each with
 // its discard pile if it has one, then each stage in order: its own deck group
 // first, then the stage card, then the cards in play laid out "with" it, and
-// finally the other cards in play. A deck group is followed by the top cards
-// of the deck its start puts in play (see pack.DeckStart.InPlay), as cards in
-// play. A scenario deck is as large as the classic encounter deck, its
-// discard pile as far right of it as the encounter discard pile is; a compact
-// one (see pack.ScenarioDeck.Compact) is 80 by 112, its
-// discard pile compactDiscardStepX right of it. A deck group lies pileZoneGap
+// finally the other cards in play. The cards a stage stacks under its start
+// card (see pack.Pile.Under) lie in its stack (see placeStack) and take no
+// room in the row. A scenario deck is as large as the classic encounter deck,
+// its discard pile as far right of it as the encounter discard pile is; a
+// compact one (see pack.ScenarioDeck.Compact) is 80 by 112, its discard pile
+// compactDiscardStepX right of it. A deck group lies pileZoneGap
 // after what precedes it; a stage card pileZoneGap after piles and inPlayGap
 // after a card; cards in play inPlayGap apart. The classic scenarios have no
 // deck group: the villain lies at 300, the main scheme at 460 and the first
@@ -264,15 +264,10 @@ type tableBuilder struct {
 	// lastPile tells that the last thing put in the villain's row is a pile.
 	lastPile bool
 	// apart holds the codes of the cards the scenario places apart: its
-	// stage cards, its cards in play and its set-aside cards. The scenario
-	// decks and the piles of the encounter sets leave them out.
+	// stage cards and the cards stacked under them, its cards in play and its
+	// set-aside cards. The scenario decks and the piles of the encounter sets
+	// leave them out.
 	apart map[string]bool
-	// deckTopX holds, by scenario deck id, the x of each top card of the deck
-	// setup puts in play (see pack.DeckStart.InPlay), first the top card's:
-	// setupScenario keeps their places in the villain's row right after the
-	// deck's group (see addDeckGroup), setupScenarioDecks puts them there once
-	// it has filled the deck.
-	deckTopX map[string][]int
 	// selfContained tells that the scenario uses only its own cards: heroes
 	// bring no obligation and no nemesis set.
 	selfContained bool
@@ -405,8 +400,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	}
 
 	// Cards the scenario places itself and so stay out of the encounter deck
-	// and the scenario decks, known before the decks are laid out: the places
-	// kept for their top cards depend on the cards they hold.
+	// and the scenario decks.
 	apart, err := b.placedApart(scenario, start)
 	if err != nil {
 		return pack.Scenario{}, err
@@ -438,9 +432,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	// Decks no stage names come first, then each stage with its own deck.
 	for _, deck := range scenario.Decks {
 		if !slices.ContainsFunc(scenario.Piles, func(p pack.Pile) bool { return p.Deck == deck.Key }) {
-			if err := b.addDeckGroup(deck, start.Decks[deck.Key]); err != nil {
-				return pack.Scenario{}, err
-			}
+			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 		}
 	}
 	inPlay := make([]bool, len(start.InPlay))
@@ -454,9 +446,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 				return pack.Scenario{}, invalid("stage %q has no deck %q", pile.Key, pile.Deck)
 			}
 			deck := scenario.Decks[i]
-			if err := b.addDeckGroup(deck, start.Decks[deck.Key]); err != nil {
-				return pack.Scenario{}, err
-			}
+			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 			home, _ = scenarioDeckIDs(deck.Key, deck.Encounter)
 		}
 		stageCard, err := b.setupStage(pile, home, start.Top[pile.Key], apart)
@@ -597,15 +587,16 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 
 // placedApart returns the canonical codes of the cards the scenario places
 // itself at the difficulty of start, which stay out of the pile of every set
-// and of every scenario deck: the cards of its stages, those start puts in
-// play, and those it sets aside at every difficulty. A card another difficulty
-// sets aside, and this one does not, is out of the game: Standard Kang's later
-// versions in an Expert game. Packgen checks the deck starts against the same
-// cards.
+// and of every scenario deck: the cards of its stages and those they stack
+// under their start card, those start puts in play, and those it sets aside at
+// every difficulty. A card another difficulty sets aside, and this one does
+// not, is out of the game: Standard Kang's later versions in an Expert game.
+// Packgen checks the deck starts against the same cards.
 func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (map[string]bool, error) {
 	var codes []string
 	for _, pile := range scenario.Piles {
 		codes = append(codes, pile.Cards...)
+		codes = append(codes, pile.Under...)
 	}
 	for _, ref := range start.InPlay {
 		codes = append(codes, ref.Card)
@@ -738,11 +729,9 @@ func (b *tableBuilder) requireNoVillainLeftover(setCode string) error {
 // where its cards are discarded (see Pile.Discard): to its own discard pile,
 // else to the encounter discard pile, its owner's, unless its rule is "none"
 // or the scenario has no classic encounter deck (setupScenario then removes
-// that pile before laying out the decks). The deck also records the face its
-// cards enter the table on at this difficulty (see Pile.Face), and the places
-// of the top cards start puts in play follow its group (see
-// keepDeckTopPlaces).
-func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, start pack.DeckStart) error {
+// that pile before laying out the decks). The deck also records face, the
+// face its cards enter the table on at this difficulty (see Pile.Face).
+func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, face int) {
 	deckID, discardID := scenarioDeckIDs(deck.Key, deck.Encounter)
 	deckKind, discardKind := KindScenarioDeck, KindScenarioDiscard
 	if deck.Encounter {
@@ -768,56 +757,7 @@ func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, start pack.DeckStart
 		}
 	}
 	b.lastPile = true
-	pile.Face = start.Face
-	return b.keepDeckTopPlaces(deck, start)
-}
-
-// keepDeckTopPlaces keeps the places of the top cards of deck that start puts
-// in play, in the villain's row at its cursor, as cards in play: the deck's
-// cards are not drawn yet (see setupScenarioDecks), so each place is as wide
-// as the widest card the deck will hold, those the scenario places apart left
-// out, on the start face. Packgen checks that every such card has the start
-// face, whether cards start in play or not; the check here only guards the
-// width of the places.
-func (b *tableBuilder) keepDeckTopPlaces(deck pack.ScenarioDeck, start pack.DeckStart) error {
-	if start.InPlay <= 0 {
-		return nil
-	}
-	codes := slices.Clone(deck.Cards)
-	for _, setCode := range deck.Sets {
-		set, ok := b.cat.Set(setCode)
-		if !ok {
-			return invalid("unknown set %q", setCode)
-		}
-		codes = append(codes, set.Cards...)
-	}
-	width := 0
-	for _, code := range codes {
-		def, err := b.def(code)
-		if err != nil {
-			return err
-		}
-		if b.apart[def.Code] {
-			continue
-		}
-		if start.Face < 0 || start.Face >= len(def.Faces) {
-			return invalid("card %s of deck %q has no face %d", def.Code, deck.Key, start.Face)
-		}
-		width = max(width, cardWidth(def.Faces[start.Face].Size))
-	}
-
-	deckID, _ := scenarioDeckIDs(deck.Key, deck.Encounter)
-	if b.deckTopX == nil {
-		b.deckTopX = map[string][]int{}
-	}
-	for range start.InPlay {
-		gap := inPlayGap
-		if b.lastPile {
-			gap = pileZoneGap
-		}
-		b.deckTopX[deckID] = append(b.deckTopX[deckID], b.slot(width, gap))
-	}
-	return nil
+	pile.Face = face
 }
 
 // slot returns the x of the next thing of width w in the villain's row: gap
@@ -836,9 +776,7 @@ func (b *tableBuilder) slot(w, gap int) int {
 // setupScenarioDecks creates the cards of the scenario decks: every copy of the
 // cards of the deck's sets, then of its cards, but those the scenario placed
 // apart. A deck is shuffled unless it is ordered, in which case its first
-// listed card ends on top. Then the top cards setup puts in play leave it for
-// the places setupScenario kept for them (see deckTopX), on the deck's face:
-// they draw no random number, so the card ids stay the same for a seed.
+// listed card ends on top.
 func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 	for _, deck := range scenario.Decks {
 		deckID, _ := scenarioDeckIDs(deck.Key, deck.Encounter)
@@ -855,26 +793,6 @@ func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 		} else {
 			b.shuffle(deckID)
 		}
-		if err := b.putDeckTopsInPlay(deckID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// putDeckTopsInPlay puts the top cards of the deck with id deckID in play at
-// the places kept for them (see deckTopX), the top card first, on the deck's
-// face.
-func (b *tableBuilder) putDeckTopsInPlay(deckID string) error {
-	pile := b.table.Piles[deckID]
-	places := b.deckTopX[deckID]
-	if len(places) > len(pile.Cards) {
-		return invalid("deck %q holds %d cards, setup puts %d in play", deckID, len(pile.Cards), len(places))
-	}
-	for _, x := range places {
-		c := b.table.Cards[pile.Cards[len(pile.Cards)-1]]
-		b.table.leave(c)
-		b.placeOnTable(c, pile.Face, x, rowY(villainRow))
 	}
 	return nil
 }
@@ -915,8 +833,9 @@ func (b *tableBuilder) placeSetCards(set pack.Set, inPlay []pack.FaceRef) (map[s
 }
 
 // setupStage creates the cards of one stage pile. The card named by top goes
-// to the table on its start face; the others wait in the stage zone.
-// Its cards have home as their home. It returns the card on the table.
+// to the table on its start face, with the cards the pile stacks under it (see
+// tuckUnderStart); the others wait in the stage zone. Its cards have home as
+// their home, and their codes join apart. It returns the card on the table.
 func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef, apart map[string]bool) (*Card, error) {
 	topCode, err := b.canonical(top.Card)
 	if err != nil {
@@ -953,8 +872,37 @@ func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef,
 	if current == nil {
 		return nil, invalid("stage %q has no card %s", pile.Key, top.Card)
 	}
+	if err := b.tuckUnderStart(pile.Under, home, current, apart); err != nil {
+		return nil, err
+	}
 	b.table.Stages = append(b.table.Stages, stage)
 	return current, nil
+}
+
+// tuckUnderStart creates one card per code of under, owned by nobody and at
+// home in home, and stacks them face down under start, a stage's start card,
+// in an order the builder's rng draws, as Mansion Attack's rooms lie shuffled
+// under its 1A. Face down, they hide their codes, and so that order, from
+// every viewer; their ids, drawn before the shuffle, tell nothing of it. Their
+// codes join apart. A stage without such cards draws no random number, so the
+// card ids of the other scenarios stay the same for a seed.
+func (b *tableBuilder) tuckUnderStart(under []string, home string, start *Card, apart map[string]bool) error {
+	cards := make([]*Card, 0, len(under))
+	for _, code := range under {
+		c, _, err := b.newCard(code, NoOwner, home)
+		if err != nil {
+			return err
+		}
+		apart[c.Code] = true
+		cards = append(cards, c)
+	}
+	b.rng.Shuffle(len(cards), func(i, j int) { cards[i], cards[j] = cards[j], cards[i] })
+	for _, c := range cards {
+		c.Zone = ZoneTable
+		c.FaceDown = true
+		b.table.tuckUnder(c, start)
+	}
+	return nil
 }
 
 // slotFor is slot for the given face of a card.
