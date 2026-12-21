@@ -13,7 +13,14 @@
           "images": [
             "https://img.intothefray.xyz/cards/en/63001a.cc3a760fbd9d.avif"
           ],
-          "handSize": 5
+          "handSize": 5,
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63001a.9eda4f9bb889.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Elektra Natchios",
@@ -22,7 +29,14 @@
           "images": [
             "https://img.intothefray.xyz/cards/en/63001b.0743762b0195.avif"
           ],
-          "handSize": 6
+          "handSize": 6,
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63001b.34567e71cabe.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -42,7 +56,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63002.28ead40bbc7d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Étoiles Ninja",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63002.e98b66cbe95e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_ninja_deck",
@@ -58,7 +80,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63003.4fecd1055ead.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Frappe Ninja",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63003.66b61fc78b98.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_ninja_deck",
@@ -74,7 +104,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63004.ab34b428f21b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Disparition Ninja",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63004.984d45054c55.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_ninja_deck",
@@ -91,7 +129,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63005.5c2a7fcd19b7.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63005.75a788f09756.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -107,7 +152,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63006.ace7f4a3f799.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Prouesse Acrobatique",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63006.e1088ead4e98.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -123,7 +176,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63007.360c7679e1cc.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Coup Fatal",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63007.bd6c8e7c00ac.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -139,7 +200,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63008.f91a3e89ff87.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Déplacement Invisible",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63008.a1b74df9d3ea.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -155,7 +224,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63009.5db16fefa520.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Frappe au Saï",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63009.78f4f4f15a01.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -171,7 +248,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63010.701100fb9d02.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Autel de Résurrection",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63010.b74a6867b423.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -187,7 +272,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63011.0df2befc21b6.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Tigre Blanc",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63011.bddde0870170.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -203,12 +296,23 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63012.a7b7ff8efe81.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Saï d'Elektra",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63012.47080746b42c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
       "back": "player",
-      "quantity": 2
+      "quantity": 2,
+      "aliases": [
+        "63040"
+      ]
     },
     {
       "code": "63013",
@@ -219,7 +323,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63013.d64361749d55.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "En Lien avec la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63013.d19b15427922.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -235,7 +347,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63014.02349ef5a40f.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Maîtrise de la Furtivité",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63014.f3f1eb68b474.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -252,7 +372,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63015.8d6f551149ff.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63015.1689efd9ac9a.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -268,7 +395,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63016.076c31956ec4.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63016.49bf3fcb2e69.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -283,7 +417,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63017.2d788245a5d3.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Combo",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63017.01554203cea3.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -298,7 +440,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63018.aabdd3db4f46.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Réaction en Chaîne",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63018.448426704785.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -313,7 +463,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63019.146776648b4f.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Frapper les Nerfs",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63019.b4fb0e3d86aa.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -328,7 +486,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63020.ed769d8d277e.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Flux du Combat",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63020.680fe05b6058.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -343,7 +509,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63021.0c595afcadbc.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63021.7dc4908ee85d.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -358,7 +531,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63022.dc86ccbea4c4.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63022.5f8fd92fc20e.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -373,7 +553,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63023.e2c97de5dcaa.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Chasser les Ombres",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63023.98f75792560f.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -388,7 +576,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63028.c3b6104668ad.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Endoctrinée par la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63028.56766468d321.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra",
@@ -404,7 +600,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63029.9e667e145887.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63029.0bc0ddc75099.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_nemesis",
@@ -424,6 +627,14 @@
           "startingThreat": {
             "value": 3,
             "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Le Poing Logé dans la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63030.341b7ad1c69e.avif"
+              ]
+            }
           }
         }
       ],
@@ -440,7 +651,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63031.2f6aa9e3edb1.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Katana de la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63031.13fe81291106.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_nemesis",
@@ -456,7 +675,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63032.78d5c8c449d4.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Maître d'Armes de la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63032.bbe5090ccec3.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_nemesis",
@@ -472,7 +699,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63033.b3a9fac287b8.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Archer de la Main",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63033.8c307a5381a0.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "elektra_nemesis",
@@ -492,6 +727,14 @@
           "startingThreat": {
             "value": 2,
             "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Double Jeu",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63034.518446708873.avif"
+              ]
+            }
           }
         }
       ],
@@ -512,7 +755,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63035.de7be490b30b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Coup en Traître",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63035.d93435181fd0.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -527,7 +778,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63036.7dd561c64bc7.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Redirection",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63036.bd2aaa777b60.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -542,7 +801,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63037.9cf836232d09.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63037.22a47c22c0f2.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -558,7 +824,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63038.2bb312e5fcea.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Dragon-Lune",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63038.7d43e62bfcab.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -574,7 +848,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/63039.db58a211eeef.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/63039.88f5f6c3b06b.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",

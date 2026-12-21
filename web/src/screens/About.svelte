@@ -27,7 +27,7 @@
     {
       name: 'mc4db',
       url: 'https://mc4db.merlindumesnil.net',
-      provides: 'Card data and French names',
+      provides: 'Card data, French names and French scans',
     },
     { name: 'cgbuilder', url: 'https://mc.cgbuilder.fr', provides: 'French card names' },
     { name: 'OCTGN', provides: 'Scans of the French cards' },

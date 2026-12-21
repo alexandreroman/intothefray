@@ -13,7 +13,15 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65001a.885b649ff964.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Une Barricade Acérée",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65001a.beac7394df01.avif"
+              ]
+            }
+          }
         },
         {
           "name": "A Barricade of Blades",
@@ -22,7 +30,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65001b.8718b472343d.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Une Barricade Acérée",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65001b.9e00499d3711.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -43,7 +63,15 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65002a.a728c437db97.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Une Forteresse en État d'Urgence",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65002a.05c75d416e5c.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Fortress Lockdown",
@@ -52,7 +80,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65002b.0ac004195e5f.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Une Forteresse en État d'Urgence",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65002b.cba0a502cdfe.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -72,7 +112,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65003a.8746d71fcc31.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Les Rues en Contrebas",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65003a.c5b2f0c8f887.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Atop the Tenshu",
@@ -80,7 +128,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65003b.4aae2039bb84.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Les Toits du Tenshu",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65003b.a1b9df1e0258.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -100,7 +156,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65004a.620b3397559c.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Les Rues en Contrebas",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65004a.5c75b0c8233b.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Atop the Tenshu",
@@ -108,7 +172,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65004b.5e9289e1b5bc.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Les Toits du Tenshu",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65004b.335c15de4ed5.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -128,7 +200,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65005.283b30377b0c.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "La Tarentule Noire",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65005.f4ec5ed16a3a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -144,7 +224,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65006.e978765659b5.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65006.d2b63a44f53c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -160,7 +247,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65007.a081a2585489.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 4,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Entrées Condamnées",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65007.de642ec51360.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -176,7 +275,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65008.47fdea29d530.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 3,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Position Stratégique",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65008.a80e3a15ab78.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -192,7 +303,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65009.950d797cdefb.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Encercler la Forteresse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65009.d39634a7db84.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -208,7 +331,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65010.ad2fccd242a2.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Chaos à Hell's Kitchen",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65010.1a7ce696c23e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -224,7 +355,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65011.d874d409649d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Silhouette au Clair de Lune",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65011.9fbbb5ac6bb1.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadows_in_the_night",
@@ -241,7 +380,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65012a.1a891724b6aa.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Grande Prêtresse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65012a.35710b77139a.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Archpriestess",
@@ -250,7 +397,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65012b.2b4dc5413e6d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Grande Prêtresse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65012b.1ab63c837557.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -271,7 +426,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65013a.744dbb6722d9.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65013a.08bca611a1ae.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Daredevil",
@@ -280,7 +442,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65013b.c298fa8fb235.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65013b.aec810523f5a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -301,7 +470,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65014a.049c3c48569b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65014a.3ba9c1f2862b.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Elektra",
@@ -310,7 +486,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65014b.38942472f6d0.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65014b.13c4c5b47357.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -331,7 +514,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65015a.ca5749595122.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Gorgone",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65015a.ba1b13adb3fa.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Gorgon",
@@ -340,7 +531,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65015b.b02ce17afbb5.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Gorgone",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65015b.689dfb086727.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -361,7 +560,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65016a.3fc406048f74.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65016a.8a9deb62d821.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Lady Bullseye",
@@ -370,7 +576,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65016b.7d4791346db9.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65016b.fe08f7527011.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -391,7 +604,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65017a.aa0372d6855d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Tigre Blanc",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65017a.452d7a143f70.avif"
+              ]
+            }
+          }
         },
         {
           "name": "White Tiger",
@@ -400,7 +621,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65017b.d1e670b40081.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Tigre Blanc",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65017b.1968f925144c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -420,7 +649,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65018.6f72794fd35f.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "L'Art de Tuer",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65018.e5b047b46bc9.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -436,7 +673,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65019.f4b09b5c6cb5.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Bénédiction de Krahllak",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65019.9bcd5feb13e7.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -452,7 +697,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65020.dadcfde0ccf8.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Grande Prêtresse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65020.79080833d497.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -468,7 +721,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65021.8ad88923c228.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Gorgone",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65021.c0412394f8d1.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -484,7 +745,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65022.1293d9775391.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65022.015afbd16b0f.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -500,7 +768,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65023.af0cb3b651bd.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Tigre Blanc",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65023.91827e0cfdff.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -516,7 +792,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65024.bcde67d0f807.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 1,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Rite d'Offrande",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65024.1c80f534a109.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -532,7 +820,19 @@
           "size": "land",
           "images": [
             "https://img.intothefray.xyz/cards/en/65025.e8894d74eb72.avif"
-          ]
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Complot des Ombres",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65025.cb23387f33ce.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -548,7 +848,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65026.e27e2239ae03.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ténèbres Intérieures",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65026.3848a299b807.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -564,7 +872,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/65027.313fa90e8387.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Étreint par les Ténèbres",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65027.cb54f296076a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "dark_protege",
@@ -579,8 +895,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65028.786e97302d79.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65028.9285a658d1b6.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Montagne Noire",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65028.1111643d6e55.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -595,8 +919,15 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65029.290cf914410e.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65029.83432997e44c.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65029.997774a067fd.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -611,8 +942,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65030.43f98c987c7b.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65030.ea8b4f83162a.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ninja au Bâton Bo",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65030.ee9e3063d662.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -627,8 +966,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65031.8f96c122da88.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65031.dc527a21115e.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ninja au Fukiya",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65031.b090ba648e82.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -643,8 +990,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65032.7146fe9770ae.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65032.fde1e3ef258a.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ninja au Katana",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65032.32d786e16738.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -659,8 +1014,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65033.62d9c922535a.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65033.722185f9d173.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ninja au Kusarigama",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65033.bd4c03316724.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -675,8 +1038,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65034.6dad743963c4.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65034.5614d04035d0.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Ninja au Shuriken",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65034.b713c0ba6806.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -691,8 +1062,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65035.2eaf48616d81.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65035.c84d339e6cb3.avif"
+          ],
+          "startingThreat": {
+            "value": 3,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Ombres Dansantes",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65035.50502e8599c6.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -707,8 +1090,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65036.84caf78eb810.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65036.caacbda2471b.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Un Nombre Incalculable",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65036.626c6914283e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "ninja_swarm",
@@ -721,10 +1112,19 @@
         {
           "name": "Shifting Corridors",
           "type": "villain",
+          "stage": "A",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65037.c98f48f841d1.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65037.f7ddeaa0c13e.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Couloirs Changeants",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65037.95f1f0804a07.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -740,8 +1140,16 @@
           "stage": "1A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65038a.8048ce9cac08.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65038a.4d948eef1e57.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Dans le Labyrinthe",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65038a.166c7c9a8026.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Into the Labyrinth",
@@ -749,8 +1157,20 @@
           "stage": "1B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65038b.035fa0bcd2dd.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65038b.54c1010e3c97.avif"
+          ],
+          "startingThreat": {
+            "value": 25,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Dans le Labyrinthe",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65038b.cfab27da3748.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -770,8 +1190,16 @@
           "stage": "2A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65039a.6e1a9afb17f2.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65039a.63805b4a2a36.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Chambre des Vils Secrets",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65039a.e8490052f1b5.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Chamber of Vile Secrets",
@@ -779,8 +1207,20 @@
           "stage": "2B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65039b.ca2732278c2f.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65039b.93b6ee3cfe09.avif"
+          ],
+          "startingThreat": {
+            "value": 1,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Chambre des Vils Secrets",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65039b.93b8600637ad.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -799,8 +1239,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65040.c44087825071.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65040.fafcfc66a787.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Un Murmure Dans le Noir",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65040.5da6d01e176a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -815,8 +1263,15 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65041.a92572d55303.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65041.0381e891bbf9.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65041.434055600ba5.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -831,8 +1286,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65042.a5f87989161a.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65042.10b3a862a555.avif"
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Cul-de-Sac",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65042.57a2fea39774.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -847,8 +1314,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65043.02a98fcd2b77.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65043.2ba1226eef8e.avif"
+          ],
+          "startingThreat": {
+            "value": 3,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Couloir aux Portes Cachées",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65043.6216bf042220.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -863,8 +1342,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65044.7b18cea28ed3.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65044.1a7dc832d569.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Pas le Temps de Réfléchir !",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65044.706bdaa76e11.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -879,8 +1366,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65045.a69b74a9591d.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65045.08dcd895c1d8.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Changement Soudain",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65045.b61d8579436e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "shadow_labyrinth",
@@ -895,8 +1390,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65046.6898fa74086f.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65046.d0e2a752b821.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Situation Stressante",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65046.c7d899342817.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -911,8 +1414,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65047.6bac21f2b68a.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65047.53179e69029e.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Le Moine de Fer",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65047.9bf882aa32f0.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -927,8 +1438,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65048.f6a6394081f5.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65048.9d6741234015.avif"
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Couloir des Châtiments",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65048.ab37b1caeec3.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -943,8 +1466,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65049.405d36c19e7f.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65049.9f93823ce8af.avif"
+          ],
+          "startingThreat": {
+            "value": 5,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Chemin des Mille Coupures",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65049.91ad7b7769b3.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -959,8 +1494,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65050.6f8e3e47e391.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65050.a23c4a4b0473.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Poudre Aveuglante",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65050.78be6e042ee2.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -975,8 +1518,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65051.6d0aaf2fdff2.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65051.66f0a92a9245.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Chausse-Trappes",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65051.c518a171bb79.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -991,8 +1542,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65052.6e198d3f5c74.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65052.31a72d0ebb26.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Jet de Flammes",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65052.fe5544b8a158.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -1007,8 +1566,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65053.96e1d2885ea4.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65053.a5ed0b2f0ad8.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Nappe d'Huile",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65053.a9cb00359dee.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -1023,8 +1590,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65054.df1b610e8801.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65054.d4f0bc0ed2b7.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Fléchettes Empoisonnées",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65054.4e3307dfa25f.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -1039,8 +1614,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65055.e8687f82f870.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65055.bb2a3a0812d9.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Plaque de Pression",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65055.d17c5c9d5ad4.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -1055,8 +1638,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65056.d1e5b33fd7e5.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65056.88c1556891ea.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Fil de Détente",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65056.da7cf0943ced.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "deadly_contraptions",
@@ -1072,8 +1663,15 @@
           "stage": "I",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65057.20be9359fa57.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65057.93796cf12884.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65057.85c51cc77471.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1089,8 +1687,15 @@
           "stage": "II",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65058.96990f21ebb3.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65058.cc8a9fb1efe8.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65058.f05e7f3fb091.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1106,8 +1711,15 @@
           "stage": "III",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65059.ed89efef4389.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65059.c3a2d0b5356e.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65059.1067f4312000.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1123,8 +1735,16 @@
           "stage": "1A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65060a.61bc5a38d931.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65060a.0ccf34ec29ab.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Sombre Invitation",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65060a.b4b1776a2463.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Dark Invitation",
@@ -1132,8 +1752,20 @@
           "stage": "1B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65060b.9f582f7dd0ba.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65060b.7febacfbb191.avif"
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Sombre Invitation",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65060b.a29b6429e793.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1153,8 +1785,16 @@
           "stage": "2A",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65061a.1287c8100c96.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65061a.34cb4a81881e.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Louée Soit la Bête",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65061a.a908cd8f56cf.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Beast Be Praised",
@@ -1162,8 +1802,20 @@
           "stage": "2B",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65061b.1d98b406b7f3.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65061b.bb512c3e3a54.avif"
+          ],
+          "startingThreat": {
+            "value": 2,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Louée Soit la Bête",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65061b.dfa22b37b859.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1182,8 +1834,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65062.fa78f257d1ff.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65062.974cefb4e2cb.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Sombre Linceul",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65062.45d3b5993d5c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1198,8 +1858,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65063.9af553633e5d.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65063.706e02ac9cf6.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Projeter la Peur",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65063.1d39d89dcd72.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1214,8 +1882,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65064.5598b04b1086.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65064.536a26c80b66.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Marque de la Cruauté",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65064.c59d54faea2e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1230,8 +1906,16 @@
           "type": "attachment",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65065.e38338819797.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65065.57d59a2482aa.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "L'Attrait du Pouvoir",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65065.43b293ea4a7a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1246,8 +1930,15 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65066.1ffdf52680fe.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65066.a60f22b5ac3d.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65066.103ac32634e9.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1262,8 +1953,15 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65067.a2825387a87a.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65067.6a9daaeb952a.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65067.5d45c3bda985.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1278,8 +1976,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65068.8a7500952143.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65068.24296e677526.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Serviteur",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65068.da696fa40e63.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1294,8 +2000,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65069.15561e3f6c85.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65069.966044d86938.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Vénérables du Clan Snakeroot",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65069.18833790e95d.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1310,8 +2024,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65070.ebc3a908364e.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65070.0307412d068c.avif"
+          ],
+          "startingThreat": {
+            "value": 5,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Voile de Cauchemars",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65070.7a36de3da19b.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1326,8 +2052,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65071.988bcdaeea93.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65071.ebafdce6d5cf.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Souffrance ou Soumission",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65071.08cfc2d6a38b.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "heart_of_shadow",
@@ -1342,16 +2076,32 @@
           "type": "upgrade",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65072a.4edfe85ac44d.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65072a.a91996aff901.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Corruption Insidieuse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65072a.1d8018e36bcf.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Creeping Corruption",
           "type": "upgrade",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65072b.c67d921868dd.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65072b.fac486f337ba.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Corruption Insidieuse",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65072b.06fbee4bd735.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1370,8 +2120,15 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65073.3b8b7a90bc41.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65073.306ba2aa3676.avif"
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65073.89af10da9e5a.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1386,8 +2143,16 @@
           "type": "minion",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65074.76d3c46f33a0.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65074.519577729bce.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Langue de la Bête",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65074.96044c6aa1b1.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1402,8 +2167,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65075.bd105898d2d2.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65075.d1888a8b4369.avif"
+          ],
+          "startingThreat": {
+            "value": 1,
+            "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Rituel d'Entrave",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65075.33d77f1ec0a1.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1418,8 +2195,20 @@
           "type": "side_scheme",
           "size": "land",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65076.a4436cda2ef3.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65076.4cf5ad03f63c.avif"
+          ],
+          "startingThreat": {
+            "value": 1,
+            "perPlayer": false
+          },
+          "localized": {
+            "fr": {
+              "name": "Racines d'une Fleur Noire",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65076.517d0ee3e75c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1434,8 +2223,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65077.848f405d48ff.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65077.98f74be0b803.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Malédiction",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65077.215d06f3866e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",
@@ -1450,8 +2247,16 @@
           "type": "treachery",
           "size": "std",
           "images": [
-            "https://img.intothefray.xyz/cards/en/65078.4b72f08b83e5.avif"
-          ]
+            "https://img.intothefray.xyz/cards/en/65078.19cc7cfdea92.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Pensées Invasives",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/65078.80c7e5ee24cc.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "black_flower",

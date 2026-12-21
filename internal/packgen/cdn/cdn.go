@@ -41,6 +41,8 @@ type SourceFace struct {
 	Cerebro   string `json:"cerebro,omitempty"`
 	Record    string `json:"record,omitempty"`
 	Octgn     string `json:"octgn,omitempty"`
+	// RecordFr is the absolute URL of a French scan of the face, for the faces the OCTGN FR packs lack.
+	RecordFr string `json:"recordFr,omitempty"`
 }
 
 // sourcesFile is the layout of sources.json.

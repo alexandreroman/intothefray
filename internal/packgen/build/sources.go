@@ -2,10 +2,19 @@ package build
 
 import (
 	"cmp"
+	"strings"
 
 	"github.com/alexandreroman/intothefray/internal/pack"
 	"github.com/alexandreroman/intothefray/internal/packgen/cdn"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
+	"github.com/alexandreroman/intothefray/internal/packgen/mc4db"
+)
+
+// The image paths of the mc4db English and French scans of a card differ by
+// their language folder only.
+const (
+	englishScanDir = "/bundles/cards/EN/"
+	frenchScanDir  = "/bundles/cards/FR/"
 )
 
 // Sources lists the image sources of every face Build builds, in no particular
@@ -15,7 +24,9 @@ import (
 // Cerebro overrides apply, so swapped Cerebro images stay fixed, and so do the
 // curated OCTGN overrides, for faces whose records carry a wrong OCTGN id,
 // and the curated image overrides, which replace the record image of faces
-// whose sources have none or a low-resolution one. Like Build, it fails when
+// whose sources have none or a low-resolution one. A face of the code of an
+// official mc4db record also lists that record's French scan, whatever source
+// its own record comes from. Like Build, it fails when
 // an override is not keyed by the code of a face, names an image Cerebro does
 // not have, or gives an image that is not an absolute https URL.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
@@ -28,6 +39,7 @@ func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	cerebroIDs := cerebroIDsOf(in.CB)
 	entriesByCard, _, _ := groupEntries(mc)
 	octgnFaces := octgnFaceCounts(entriesByCard)
+	frenchScans := frenchScanURLs(in.MC4DB)
 
 	var faces []cdn.SourceFace
 	for _, entries := range entriesByCard {
@@ -41,10 +53,26 @@ func Sources(in Inputs) ([]cdn.SourceFace, error) {
 				Cerebro:   cerebroImage(entry, override.Cerebro, cerebroIDs),
 				Record:    cmp.Or(override.Image, recordImage(entry)),
 				Octgn:     octgnStem(entry, override.Octgn, sharedID),
+				RecordFr:  frenchScans[entry.Code],
 			})
 		}
 	}
 	return faces, nil
+}
+
+// frenchScanURLs maps the code of each official mc4db record to the absolute
+// URL of its French scan on the mc4db host: the path of its English scan in
+// the French folder. The mc4db card list gives the English paths whatever the
+// locale, while the single-card API in French gives these. A record whose
+// image is not in the English folder has none.
+func frenchScanURLs(mc4dbCards []mc4db.Card) map[string]string {
+	scans := make(map[string]string)
+	for code, imageSrc := range officialImages(mc4dbCards) {
+		if rest, found := strings.CutPrefix(imageSrc, englishScanDir); found {
+			scans[code] = mc4db.BaseURL + frenchScanDir + rest
+		}
+	}
+	return scans
 }
 
 // octgnStem returns the OCTGN image file stem of a face: the curated one when

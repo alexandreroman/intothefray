@@ -341,6 +341,71 @@ func TestSourcesRecordImage(t *testing.T) {
 	}
 }
 
+func TestSourcesFrenchScan(t *testing.T) {
+	mc4dbCard := func(code, packCode, creator, imageSrc string) mc4db.Card {
+		return mc4db.Card{
+			Card: marvelcdb.Card{
+				Code: code, TypeCode: "minion", PackCode: packCode, SetCode: packCode, ImageSrc: imageSrc,
+			},
+			PackCreator: creator,
+		}
+	}
+	in := Inputs{
+		MC: []marvelcdb.Card{
+			{Code: "63002", TypeCode: "event", PackCode: "elektra", ImageSrc: "/bundles/cards/63002.png"},
+			{Code: "63003", TypeCode: "event", PackCode: "elektra"},
+			{Code: "63004", TypeCode: "event", PackCode: "elektra"},
+			{Code: "63005", TypeCode: "event", PackCode: "elektra"},
+			{Code: "63006a", TypeCode: "event", PackCode: "elektra", LinkedTo: "63006b"},
+			{Code: "63006b", TypeCode: "event", PackCode: "elektra"},
+		},
+		MCPacks:    []marvelcdb.Pack{{Code: "elektra", Name: "Elektra", Position: 64}},
+		MC4DBPacks: []marvelcdb.Pack{{Code: "shadowland_by_ffg", Name: "Shadowland", Position: 65}},
+		MC4DB: []mc4db.Card{
+			mc4dbCard("63002", "elektra_by_ffg", mc4db.OfficialCreator, "/bundles/cards/EN/elektra_by_ffg/63002.webp"),
+			mc4dbCard("63003", "elektra_by_ffg", "Merlin", "/bundles/cards/EN/elektra_by_merlin/63003.webp"),
+			mc4dbCard("63004", "elektra_by_ffg", mc4db.OfficialCreator, "/bundles/cards/63004.png"),
+			mc4dbCard("63006", "elektra_by_ffg", mc4db.OfficialCreator, "/bundles/cards/EN/elektra_by_ffg/63006.webp"),
+			mc4dbCard(
+				"65030", "shadowland_by_ffg", mc4db.OfficialCreator, "/bundles/cards/EN/shadowland_by_ffg/65030.webp",
+			),
+		},
+	}
+
+	faces := sourcesOf(t, in)
+
+	tests := []struct {
+		name string
+		code string
+		want string
+	}{
+		{
+			"marvelcdb record with an image", "63002",
+			"https://mc4db.merlindumesnil.net/bundles/cards/FR/elektra_by_ffg/63002.webp",
+		},
+		{"fan-made mc4db record", "63003", ""},
+		{"mc4db image outside the English folder", "63004", ""},
+		{"no mc4db record", "63005", ""},
+		{"only the exact code", "63006a", ""},
+		{
+			"mc4db fallback record", "65030",
+			"https://mc4db.merlindumesnil.net/bundles/cards/FR/shadowland_by_ffg/65030.webp",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := sourceOf(t, faces, tt.code).RecordFr; got != tt.want {
+				t.Errorf("face %s French scan = %q, want %q", tt.code, got, tt.want)
+			}
+		})
+	}
+	// The French scan leaves the record image alone.
+	if got := sourceOf(t, faces, "63002").Record; got != "https://marvelcdb.com/bundles/cards/63002.png" {
+		t.Errorf("63002 record image = %q, want its marvelcdb one", got)
+	}
+}
+
 func TestSourcesIncludeFallbackRecords(t *testing.T) {
 	faces := sourcesOf(t, fallbackInputs(t))
 

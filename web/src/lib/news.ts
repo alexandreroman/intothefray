@@ -13,6 +13,7 @@ import shadowland from '../assets/news/2026-12-04-shadowland.webp';
 import sinisterMotives from '../assets/news/2026-12-04-sinister-motives.webp';
 import onceAndFutureKang from '../assets/news/2026-12-04-the-once-and-future-kang.webp';
 import theHood from '../assets/news/2026-12-05-the-hood.webp';
+import frenchShadowland from '../assets/news/2026-12-21-french-shadowland.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -31,6 +32,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-21-french-shadowland',
+    title: 'Elektra, Iron Fist and Shadowland in French',
+    text:
+      'Playing with French cards? Elektra, Iron Fist and the Shadowland scenarios now show their French names ' +
+      'and images.',
+    image: { src: frenchShadowland, alt: 'The Une Barricade Acérée main scheme in French' },
+  },
   {
     id: '2026-12-05-the-hood',
     title: 'The Hood scenario',

@@ -1,26 +1,24 @@
 ---
 name: "Shadowland scenarios"
-description: "Shadowland (MC65) from hand-written records; random Dark Protégé villain manual; trap deck; Creeping Corruption aside"
+description: "Shadowland (MC65) from mc4db records, French names and scans; random Dark Protégé villain manual; trap deck; Creeping Corruption aside"
 type: project
 ---
 
 # Shadowland scenarios
 
-- Shadowland (pack `shadowland`, position 66) comes from hand-written
-  records (see [[reference_card_sources]]) until marvelcdb or mc4db
-  hold it; their records then win card by card, and the curated
-  scenarios keep working as long as the set codes match (snake_case of
-  the printed names: `shadows_in_the_night`, `shadow_labyrinth`,
-  `heart_of_shadow`, `dark_protege`, `black_flower`,
-  `deadly_contraptions`, `ninja_swarm`). The records hold no card text,
-  starting threat or OCTGN id.
-- Card names stay English: no French names exist for the pack.
+- Shadowland (pack `shadowland`, position 66) comes from the mc4db
+  records (see [[reference_card_sources]]), which carry the starting
+  threats and OCTGN ids; marvelcdb records win card by card once
+  marvelcdb holds the pack. The curated scenarios name the set codes
+  `shadows_in_the_night`, `shadow_labyrinth`, `heart_of_shadow`,
+  `dark_protege`, `black_flower`, `deadly_contraptions`, `ninja_swarm`.
+- French: names from mc4db, with curated fixes in `names.json` (65020
+  Grande Prêtresse, 65044 Pas le Temps de Réfléchir !); images are the
+  mc4db French scans (see [[project_image_cdn]]).
+- English images: Cerebro holds every face.
 - The three scenarios take their recommended modular set, Ninja Swarm,
   from Cerebro, like every scenario but The Hood; Cerebro's sets require
   the same sets as the curated scenarios.
-- Cerebro holds the images of 65001–65027 (Shadows in the Night, Dark
-  Protégé), which lead the image pipeline; 65028–65078 take the scans
-  of the hand-written records until Cerebro adds them.
 - Shadows in the Night `covers` Dark Protégé: its villain stage holds
   the six Dark Protégé villains (65012–65017), starting on 65012; the
   players pick the random villain with "Change card…" and shuffle its
@@ -39,11 +37,11 @@ type: project
 - Campaign mode, passage counters, positions and the random picks stay
   manual.
 
-**Why:** user decision: play the pack before the card databases publish
-it, accepting a rework when they do; the random choices follow the Loki
-precedent ([[project_mad_titans_shadow_scenarios]]).
+**Why:** user decision: play the pack before marvelcdb publishes it;
+French players get French names and the only French scans available,
+watermarked; the random choices follow the Loki precedent
+([[project_mad_titans_shadow_scenarios]]).
 
-**How to apply:** when marvelcdb or mc4db publish Shadowland, delete the
-records the packgen report lists as superseded and check the set codes
-the scenarios name. See [[project_scenario_decks]] and
-[[project_set_setup]].
+**How to apply:** when marvelcdb publishes Shadowland, check the set
+codes its records use against the scenarios. See
+[[project_scenario_decks]] and [[project_set_setup]].

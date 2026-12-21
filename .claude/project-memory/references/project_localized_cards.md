@@ -12,7 +12,8 @@ type: project
   it differs from English. Packs stay one file per pack in
   `packs/dist/`.
 - Index entries (packs, scenarios, sets) carry `localized.<lang>.name`.
-- French images are the OCTGN FR scans on the image CDN: packgen sets
+- French images are the OCTGN FR scans, or mc4db's French scans for
+  the faces OCTGN lacks, on the image CDN: packgen sets
   `localized.fr.images` from the French entry of
   `packs/images/manifest.json` (see [[project_image_cdn]]). A face
   without a French scan has no French image override and shows its
