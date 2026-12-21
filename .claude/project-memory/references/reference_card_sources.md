@@ -43,7 +43,11 @@ type: reference
   codes without `_by_ffg`; their images are relative to the mc4db host.
   Packs list: `/api/public/packs/` (names and positions of the packs
   marvelcdb lacks). The report lists the records taken from mc4db per
-  pack. Fear No Evil is the pack it completes (171 records).
+  pack. Fear No Evil is the pack it completes (171 records); Shadowland
+  comes from it whole (93 records). A pack marvelcdb lacks takes a
+  position after every marvelcdb pack, in mc4db order: mc4db numbers
+  packs its own way (Shadowland is 65 there, Iron Fist's marvelcdb
+  position).
 - mc4db also lends images: a marvelcdb record without `imagesrc` keeps
   its data and takes the image of the official mc4db record of exactly
   its code (absolute URL on the mc4db host), for packs marvelcdb lists
@@ -67,19 +71,20 @@ type: reference
   its base code (all faces from one source); a source record without an
   image borrows the hand-written face's image. The packgen report lists
   the records taken, the superseded ones to delete, and those kept only
-  because a source record borrows their images. Shadowland (65xxx)
-  uses them: transcribed from the scans shared on Reddit by
-  u/Ok-Replacement-9793, served as members of the release asset
-  `card-art-fne.zip` of `quincarter/marvel-champions-content` (tag
-  `card-art-fne-6697cf521a7c`; WebP 632×900 despite `.png`). Card data is
-  read from the scans, never copied from that AGPL fan repository.
-- mc4db serves French scans (WebP about 615 px wide, a semi-transparent
-  logo watermarked in the card's centre) through the single-card API only:
-  `/api/public/card/{code}?locale=fr` gives `/bundles/cards/FR/…`, while
-  the card list keeps English paths even with `locale=fr`. It has none for
-  Elektra and Iron Fist (404) or Shadowland, and covers no face that the
-  OCTGN FR packs lack. French scans come from the
-  OCTGN FR packs (see [[project_image_cdn]]).
+  because a source record borrows their images. The directory is
+  optional: no pack needs it while marvelcdb and mc4db cover every
+  official pack. Card data of a hand-written record is read from scans,
+  never copied from an AGPL fan repository.
+- mc4db serves French scans (WebP, a semi-transparent logo watermarked
+  in the card's centre) at the path of the English scan in the FR folder:
+  `/bundles/cards/EN/<pack>/<code>.webp` becomes `/bundles/cards/FR/…`.
+  The single-card API `/api/public/card/{code}?locale=fr` gives that
+  path, while the card list keeps English paths even with `locale=fr`.
+  packgen derives it from the card list, with no extra request, as the
+  face's `recordFr` in `sources.json`, for every official mc4db record
+  whose image sits in the EN folder (Fear No Evil onward);
+  intothefray-img uses it only for faces the OCTGN FR packs lack
+  (Elektra, Iron Fist, Shadowland). See [[project_image_cdn]].
 - Cerebro is not a card-list source: packgen reads its card ids for
   images and its sets' recommended modular sets, nothing else. Its card
   ids are upper-case face codes (`65001A`); its pack and set ids are

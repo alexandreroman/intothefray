@@ -1450,13 +1450,18 @@
       ],
       "sets": [
         "dark_protege"
-      ]
+      ],
+      "localized": {
+        "fr": {
+          "name": "Des Ombres Dans la Nuit"
+        }
+      }
     },
     {
       "id": "shadow_labyrinth",
       "name": "Shadow Labyrinth",
       "pack": "shadowland",
-      "image": "https://img.intothefray.xyz/cards/en/65037.c98f48f841d1.avif",
+      "image": "https://img.intothefray.xyz/cards/en/65037.f7ddeaa0c13e.avif",
       "supported": true,
       "recommended": [
         "ninja_swarm"
@@ -1464,20 +1469,30 @@
       "sets": [
         "deadly_contraptions",
         "dark_protege"
-      ]
+      ],
+      "localized": {
+        "fr": {
+          "name": "Labyrinthe des Ombres"
+        }
+      }
     },
     {
       "id": "heart_of_shadow",
       "name": "Heart of Shadow",
       "pack": "shadowland",
-      "image": "https://img.intothefray.xyz/cards/en/65057.20be9359fa57.avif",
+      "image": "https://img.intothefray.xyz/cards/en/65057.93796cf12884.avif",
       "supported": true,
       "recommended": [
         "ninja_swarm"
       ],
       "sets": [
         "black_flower"
-      ]
+      ],
+      "localized": {
+        "fr": {
+          "name": "Cœur d'Ombre"
+        }
+      }
     }
   ],
   "sets": [
@@ -2990,19 +3005,34 @@
       "code": "black_flower",
       "name": "Black Flower",
       "pack": "shadowland",
-      "kind": "modular"
+      "kind": "modular",
+      "localized": {
+        "fr": {
+          "name": "Fleur Noire"
+        }
+      }
     },
     {
       "code": "deadly_contraptions",
       "name": "Deadly Contraptions",
       "pack": "shadowland",
-      "kind": "modular"
+      "kind": "modular",
+      "localized": {
+        "fr": {
+          "name": "Mécanismes Mortels"
+        }
+      }
     },
     {
       "code": "ninja_swarm",
       "name": "Ninja Swarm",
       "pack": "shadowland",
-      "kind": "modular"
+      "kind": "modular",
+      "localized": {
+        "fr": {
+          "name": "Vague de Ninjas"
+        }
+      }
     }
   ]
 }

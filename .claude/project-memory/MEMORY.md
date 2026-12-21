@@ -58,7 +58,7 @@
 - [Green Goblin scenarios](references/project_green_goblin_scenarios.md) — Risky Business, Mutagen Formula curated; Goblin Thralls by hand
 - [Galaxy's Most Wanted scenarios](references/project_galaxys_most_wanted_scenarios.md) — five scenarios curated; Milano, Power Stone placed
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
-- [Shadowland scenarios](references/project_shadowland_scenarios.md) — hand-written records; Dark Protégé pick manual; trap deck; English only
+- [Shadowland scenarios](references/project_shadowland_scenarios.md) — mc4db records, French names and scans; Dark Protégé pick manual; trap deck
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
 - [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per level; Stage 3 deck; no obligations
 - [The Hood scenario](references/project_the_hood_scenario.md) — insert ranks 1–7 preselected; each modular set in its own set-aside pile and chip

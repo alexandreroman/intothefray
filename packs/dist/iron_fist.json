@@ -13,7 +13,14 @@
           "images": [
             "https://img.intothefray.xyz/cards/en/64001a.b7fc11702593.avif"
           ],
-          "handSize": 5
+          "handSize": 5,
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64001a.12f8ff99cac4.avif"
+              ]
+            }
+          }
         },
         {
           "name": "Danny Rand",
@@ -22,7 +29,14 @@
           "images": [
             "https://img.intothefray.xyz/cards/en/64001b.3ab9f98a7f24.avif"
           ],
-          "handSize": 6
+          "handSize": 6,
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64001b.970aee3863f1.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -42,7 +56,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64002.838d74b037ed.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Respiration Profonde",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64002.19347965c00e.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -58,7 +80,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64003.43ddcc01ee4e.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Coup de Poing du Dragon",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64003.972d8d8d889b.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -74,7 +104,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64004.82c0f1109710.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Fureur de Vaincre",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64004.6daf57c58534.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -90,7 +128,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64005.abf3caa3411b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "La Voie des Choses",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64005.1f704f6cf28c.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -106,7 +152,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64006.b6e1a2b12543.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64006.a56fb8b8b402.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -122,7 +175,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64007.738c4e8150d7.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Livre d'Iron Fist",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64007.e3784fefdfbe.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -138,7 +199,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64008.5d75b8f4d02b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Canaliser le Poing d'Acier",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64008.b95b30bbc5a0.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -154,7 +223,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64009.d10fb524add8.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Incarner le Dragon",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64009.d3fee19c2583.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -170,7 +247,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64010.503b81e33b96.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Sentir le Flux",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64010.03e4bab9ce69.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -186,7 +271,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64011.e90f383e77c1.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Laissez-les Venir",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64011.4b856f878979.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -202,7 +295,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64012.5add75d05ed5.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Rediriger le Chi",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64012.84339fe506d0.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -218,7 +319,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64013.892579f2ff1b.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Passant Serviable",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64013.b93d77036eba.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -234,7 +343,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64014.601edaa272bb.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64014.14f4d0e675e1.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -249,7 +365,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64016.d00d404dd970.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Démoraliser",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64016.03cde236e89e.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -264,7 +388,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64018.ebdaafc7dc4d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Maîtrise de la Redirection",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64018.fa023e1b1929.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -279,7 +411,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64019.8ebd09528a63.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Pas le Temps de Saigner",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64019.5c99d668e2ad.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -294,7 +434,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64020.07c82932de74.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64020.b123bdd8549a.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -309,7 +456,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64021.8af4f9d1ad43.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64021.2a975e31d5d8.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -324,7 +478,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64022.e9e0e6ccc297.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64022.ac686463f48b.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -339,7 +500,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64023.e2e04e61ab6c.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Coup de Poing Inversé",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64023.a1d1121c2a00.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -354,7 +523,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64025.a42055f56e3d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Dojo du Tonnerre",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64025.6280b97f76e3.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -369,7 +546,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64026.6616bf7e1f97.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Manque de Chi",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64026.21a3cfbb0286.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist",
@@ -385,7 +570,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64027.849c6bd12653.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64027.84f248051811.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist_nemesis",
@@ -401,7 +593,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64028.3e3c9e07872e.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Fille de la Grue",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64028.dd93257b3421.avif"
+              ]
+            }
+          }
         }
       ],
       "set": "iron_fist_nemesis",
@@ -421,6 +621,14 @@
           "startingThreat": {
             "value": 4,
             "perPlayer": true
+          },
+          "localized": {
+            "fr": {
+              "name": "Serpent d'Acier",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64029.66a5b44939ba.avif"
+              ]
+            }
           }
         }
       ],
@@ -437,7 +645,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64030.114d02835f8d.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "La Mort par Mille Coupures",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64030.16fd086ed2dd.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -452,7 +668,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64031.031822ba3220.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Calme Zen",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64031.ab53021230a5.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -467,7 +691,14 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64032.f2b16a93c462.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64032.6a15d349c3c1.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
@@ -482,7 +713,15 @@
           "size": "std",
           "images": [
             "https://img.intothefray.xyz/cards/en/64033.24e8422e83a0.avif"
-          ]
+          ],
+          "localized": {
+            "fr": {
+              "name": "Les Defenders",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/64033.12f9ca3b05ff.avif"
+              ]
+            }
+          }
         }
       ],
       "back": "player",
