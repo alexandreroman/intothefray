@@ -29,10 +29,10 @@ type: project
   [[project_scenario_decks]]). The "Main scheme" stage holds 1A/1B,
   then the four 2A rooms (their common 2A side is "Attack on Xavier's")
   in a random order (`shuffle` on the stage), which its "Change card…"
-  box keeps. Players advance to the next room there, flip it to 2B,
-  and move defeated villains to the victory display by hand; they count
-  the completed main schemes themselves, as stage cards stay on the
-  table.
+  box keeps. A main scheme sent to the victory display ("Move to")
+  makes the stage show the next room (see [[project_stage_carry_over]]);
+  players flip it to 2B and move defeated villains to the victory
+  display by hand.
 - Manual: the 1B and villain When Revealed effects (Abduction
   Protocols, Sentinel minions), magnet counters, Operation Zero
   Tolerance's facedown cards, the flip sides (Protect the Senator,

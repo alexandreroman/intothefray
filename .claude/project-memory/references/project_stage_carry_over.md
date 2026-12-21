@@ -15,6 +15,13 @@ type: project
   - a main scheme stage keeps only its acceleration tokens; its threat
     stays behind.
 - Attachments and tucked cards follow the new card on both kinds.
+- The card a stage shows may go to the victory display ("Move to",
+  a `toPile` to `vic`) when its stage holds another card: it leaves the
+  stage, and the stage shows the card after it in its order (the first
+  one after the last), on face 0, with the same carry-over. History:
+  "moved X to the victory display and advanced the main scheme to Y".
+  A stage's last card stays on the table. Mansion Attack's main schemes
+  need it (see [[project_mutant_genesis_scenarios]]).
 - The previous card returns to the stage zone with no token, status or
   modifier: it is removed from the game. Undo restores it exactly,
   through the action history.
