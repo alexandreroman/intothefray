@@ -18,7 +18,7 @@ const (
 // gridSize is the snapping step of table coordinates.
 const gridSize = 10
 
-// Where values of a toDeck action.
+// Where values of a toDeck action; a shuffleIn takes whereTop too.
 const (
 	whereTop     = "top"
 	whereBottom  = "bottom"
@@ -1516,24 +1516,30 @@ func (t *Table) coveredFor(a Action, hand Area) (*Table, []string, error) {
 // hiddenByCovering returns the cards that covering deckID for a takes out of
 // sight under ids everybody saw (see renamedOnTheWay): the cards tucked under
 // the covering cards that drop to the bottom of a deck (see tuckedUnderDecks),
-// and the covering cards themselves when a puts a card over them. It leaves
-// out a's own card, which a moves on, and the cards a shuffle of deckID
-// renames anyway.
+// and the covering cards themselves when a puts cards over them (see
+// putsOnTop). It leaves out a's own card, which a moves on, and the cards a
+// shuffle of the whole of deckID renames anyway.
 func (t *Table) hiddenByCovering(a Action, deckID string, covering []*Card) []string {
 	var ids []string
 	for _, c := range covering {
-		if a.Kind == ActToDeck && a.Where == whereTop {
+		if putsOnTop(a) {
 			ids = append(ids, c.ID)
 		}
 		for _, id := range t.tuckedUnderDecks(c) {
 			// A card drops to the bottom of its home deck.
-			shuffled := producesShuffle(a) && t.Cards[id].Home == deckID
+			shuffled := producesShuffle(a) && !putsOnTop(a) && t.Cards[id].Home == deckID
 			if id != a.Card && !shuffled {
 				ids = append(ids, id)
 			}
 		}
 	}
 	return ids
+}
+
+// putsOnTop reports whether a puts cards on top of a deck, whose own cards
+// keep their order and their ids.
+func putsOnTop(a Action) bool {
+	return (a.Kind == ActToDeck || a.Kind == ActShuffleIn) && a.Where == whereTop
 }
 
 // actedDeck returns the id of the deck whose top a takes, reorders or
@@ -1755,7 +1761,43 @@ func applyShuffleIn(t *Table, a Action) error {
 	if deck.Kind != KindEncounter && deck.Kind != KindScenarioDeck {
 		return invalid("pile %q is not an encounter or scenario deck", deckID)
 	}
-	return mergeAndOrder(t, a, deckID, func(c *Card) bool { return c.Home == deckID })
+	switch a.Where {
+	case "":
+		return mergeAndOrder(t, a, deckID, func(c *Card) bool { return c.Home == deckID })
+	case whereTop:
+		return stackOnTop(t, a, source, deck)
+	default:
+		return invalid("unknown position %q", a.Where)
+	}
+}
+
+// stackOnTop moves the cards of source at home in deck onto the top of deck,
+// giving them their new ids and the order of a.Cards, bottom to top (see
+// checkRenames). The cards already in deck keep their order and their ids.
+func stackOnTop(t *Table, a Action, source, deck *Pile) error {
+	moving := t.cardsAtHomeIn(source, deck)
+	if err := checkRenames(t, a, moving); err != nil {
+		return err
+	}
+	below := len(deck.Cards)
+	for _, id := range moving {
+		t.putOnPile(deck, t.Cards[id])
+	}
+	renameCards(t, a.Renames)
+	copy(deck.Cards[below:], a.Cards)
+	return nil
+}
+
+// cardsAtHomeIn returns the cards of source at home in deck, the ones a
+// shuffleIn moves, bottom to top.
+func (t *Table) cardsAtHomeIn(source, deck *Pile) []string {
+	var ids []string
+	for _, id := range source.Cards {
+		if t.Cards[id].Home == deck.ID {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 // mergeAndOrder moves the cards of the source pile accepted by wanted into

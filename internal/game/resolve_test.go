@@ -156,6 +156,8 @@ func TestResolveRejectsInvalidInput(t *testing.T) {
 		{"shuffle discard pile", Action{Kind: ActShuffle, Pile: "disc:p0"}},
 		{"shuffle back a deck", Action{Kind: ActShuffleBack, Pile: "deck:p0"}},
 		{"shuffle in victory", Action{Kind: ActShuffleIn, Pile: PileVictory}},
+		{"shuffle in at the bottom", Action{Kind: ActShuffleIn, Pile: PileScenarioAside, Where: whereBottom}},
+		{"shuffle in unknown position", Action{Kind: ActShuffleIn, Pile: PileScenarioAside, Where: "middle"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

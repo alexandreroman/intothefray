@@ -157,7 +157,7 @@ func randomAction(r *rand.Rand, t *Table, seat int) Action {
 	case 20:
 		return Action{Kind: ActShuffleBack, Pile: oneOf("disc:"+string(area), PileEncounterDiscard)}
 	case 21:
-		return Action{Kind: ActShuffleIn, Pile: PileScenarioAside}
+		return Action{Kind: ActShuffleIn, Pile: PileScenarioAside, Where: oneOf("", whereTop)}
 	case 22:
 		top := topCards(t.Piles[deck], min(2, len(t.Piles[deck].Cards)))
 		slices.Reverse(top)

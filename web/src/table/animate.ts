@@ -1229,8 +1229,8 @@ function turnedIn(before: TableView, after: TableView): Set<string> {
 
 /**
  * The piles that the new lines say were shuffled. A line names the pile
- * last: "shuffled their deck", "shuffled X into the encounter deck". It is
- * matched against every pile's name as the line's writer would say it,
+ * last: "shuffled their deck", "shuffled X into the encounter deck", "shuffled
+ * X on top of the encounter deck". It is matched against every pile's name as the line's writer would say it,
  * the longest name winning ("Big Sam's deck" over "Sam's deck").
  */
 function shuffledPiles(lines: LogView[], view: View, piles: PileView[]): string[] {

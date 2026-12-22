@@ -195,7 +195,9 @@ func refreshSnapshot(snapshots []Snapshot, n int, table *Table) {
 // behalf of the actor actorOf returns for e's seat, and e keeps the new outcome
 // so that later rebuilds stay stable. So does an event whose cards taken out
 // of sight changed (the cards carried by the card it moves, or by the card
-// revealed on its deck), renamed again with rng (see renamedAgain). Any
+// revealed on its deck), renamed again with rng (see renamedAgain). A shuffle
+// on top of a deck is renamed again first, which keeps the order and the ids of
+// the cards it moves, and resolved again only when those cards changed. Any
 // other event that fails is marked Dropped.
 func replayEvent(t *Table, e *Event, actorOf func(seat int) actor, rng *rand.Rand) {
 	if !e.live() || notReplayedKinds[e.Action.Kind] {
@@ -204,20 +206,25 @@ func replayEvent(t *Table, e *Event, actorOf func(seat int) actor, rng *rand.Ran
 	if apply(t, e.Action) == nil {
 		return
 	}
+	if !producesShuffle(e.Action) || putsOnTop(e.Action) {
+		renamed, err := renamedAgain(t, e.Action, rng)
+		if err == nil && apply(t, renamed) == nil {
+			e.Action = renamed
+			return
+		}
+	}
 	if producesShuffle(e.Action) {
 		fresh, err := resolveOnTable(t, actorOf(e.Seat), e.Action, rng)
 		if err == nil && apply(t, fresh) == nil {
 			e.Action = fresh
 			return
 		}
-	} else if renamed, err := renamedAgain(t, e.Action, rng); err == nil && apply(t, renamed) == nil {
-		e.Action = renamed
-		return
 	}
 	e.Dropped = true
 }
 
-// producesShuffle reports whether a gives a pile a new random order.
+// producesShuffle reports whether a gives cards a new random order: those of a
+// whole pile, or those a shuffleIn puts on top of a deck.
 func producesShuffle(a Action) bool {
 	switch a.Kind {
 	case ActShuffle, ActShuffleBack, ActShuffleIn:
