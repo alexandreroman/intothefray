@@ -15,6 +15,7 @@ import onceAndFutureKang from '../assets/news/2026-12-04-the-once-and-future-kan
 import theHood from '../assets/news/2026-12-05-the-hood.webp';
 import frenchShadowland from '../assets/news/2026-12-21-french-shadowland.webp';
 import mutantGenesis from '../assets/news/2026-12-21-mutant-genesis.webp';
+import mojoMania from '../assets/news/2026-12-22-mojo-mania.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -33,6 +34,15 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-22-mojo-mania',
+    title: 'The Mojo Mania scenarios',
+    text:
+      'Mojo puts you on the air: win over the crowd against MaGog, chase Spiral from show to show through her ' +
+      'own Show deck, then survive the Wheel of Genres, which shuffles a set-aside modular set on top of the ' +
+      'encounter deck.',
+    image: { src: mojoMania, alt: 'The Mojo villain card on the table' },
+  },
   {
     id: '2026-12-21-mutant-genesis',
     title: 'The Mutant Genesis scenarios',
