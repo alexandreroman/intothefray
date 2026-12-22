@@ -307,23 +307,46 @@ func TestLoadRejectsBadDecks(t *testing.T) {
 		{"duplicate key", `{"id":"x","villainSet":"x","decks":[` + deckA + `,` + deckA + `]}`, "duplicate deck key"},
 		{"empty key", `{"id":"x","villainSet":"x","decks":[{"label":"A","sets":["s"]}]}`, "no key"},
 		{"empty label", `{"id":"x","villainSet":"x","decks":[{"key":"a","sets":["s"]}]}`, "no label"},
-		{"empty deck", `{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A"}]}`, "neither sets nor cards"},
+		{"empty deck", `{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A"}]}`, "no sets, cards or modularCards"},
 		{
 			"unknown discard rule",
 			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A","sets":["s"],"discard":"victory"}]}`,
 			`deck "a" has an unknown discard rule "victory"`,
 		},
 		{
-			"discard to the bottom of a scenario deck",
-			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A","sets":["s"],"discard":"bottom"}]}`,
-			`deck "a": the discard rule "bottom" is for side decks only`,
+			"discard to the bottom of an encounter deck",
+			`{"id":"x","villainSet":"x","selfContained":true,"decks":[` +
+				`{"key":"a","label":"A","sets":["s"],"encounter":true,"discard":"bottom"}]}`,
+			`deck "a": an encounter deck cannot have the discard rule "bottom"`,
+		},
+		{
+			"modular cards of a self-contained scenario",
+			`{"id":"x","villainSet":"x","selfContained":true,"decks":[` +
+				`{"key":"a","label":"A","modularCards":["1"],"discard":"none"}]}`,
+			`deck "a": modularCards need a scenario that is not selfContained`,
+		},
+		{
+			"duplicate modular card",
+			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A","modularCards":["1","2","1"]}]}`,
+			`deck "a": duplicate modular card "1"`,
+		},
+		{
+			"card listed twice",
+			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A","cards":["1","2"],"modularCards":["3","2"]}]}`,
+			`deck "a" lists card "2" in both cards and modularCards`,
 		},
 		{
 			// Without a classic encounter deck, there is no encounter discard pile to default to.
 			"owner's discard without an encounter discard pile",
 			`{"id":"x","villainSet":"x","selfContained":true,"decks":[` +
 				`{"key":"e","label":"E","sets":["s"],"encounter":true,"discard":"none"},` + deckA + `]}`,
-			`deck "a" needs a discard rule`,
+			`deck "a" needs a discard rule ("own", "bottom" or "none"): the scenario has no encounter discard pile`,
+		},
+		{
+			"encounter deck without a discard rule",
+			`{"id":"x","villainSet":"x","selfContained":true,"decks":[` +
+				`{"key":"e","label":"E","sets":["s"],"encounter":true}]}`,
+			`deck "e" needs a discard rule ("own" or "none"): the scenario has no encounter discard pile`,
 		},
 		{
 			"stage naming no deck",
@@ -520,6 +543,15 @@ func TestLoadReadsNoObligationsAndDifficultySetAside(t *testing.T) {
 	}
 	if got := def.Start[pack.Expert].SetAside; !reflect.DeepEqual(got, []string{"4", "5"}) {
 		t.Errorf("got expert set-aside %v, want [4 5]", got)
+	}
+}
+
+// TestLoadAcceptsModularCards checks a deck of modular cards alone, which
+// discards to its bottom.
+func TestLoadAcceptsModularCards(t *testing.T) {
+	if err := loadScenario(t, `{"id":"x","villainSet":"x","decks":[`+
+		`{"key":"a","label":"A","modularCards":["1","2"],"discard":"bottom"}],`+emptyStart+`}`); err != nil {
+		t.Errorf("got error %v, want none", err)
 	}
 }
 

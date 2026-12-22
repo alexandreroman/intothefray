@@ -34,7 +34,7 @@ type villainSet struct {
 // sets alone does not make its scenario playable. The image card of a curated
 // set wins over both images. A definition's recommended modular sets, when it
 // has any, even an empty list, replace the ones Cerebro recommends; each must
-// be a modular set.
+// be a modular set, as must the set of each modular card its decks list.
 // setDefs is keyed by set code, cards and sets by pack code. The scenario of a set belongs to the pack of that set. The
 // references are ordered by the code of the first villain card of the set, or, for a set without one, of the card it
 // takes its image from (see villainSet.sortKey).
@@ -149,6 +149,15 @@ func buildScenarios(
 					Reason: fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code),
 				})
 			}
+			badModular := badModularCards(def, cardsByCode, setKinds)
+			for _, code := range badModular {
+				problems = append(problems, Unsupported{
+					Code:   code,
+					Name:   villain.set.Name,
+					Pack:   villain.pack,
+					Reason: fmt.Sprintf("scenario %s names modular card %s, which is not in a modular set", def.ID, code),
+				})
+			}
 			badStarts := badDeckStarts(def, cardsByCode, setCards)
 			for _, bad := range badStarts {
 				problems = append(problems, Unsupported{
@@ -159,7 +168,7 @@ func buildScenarios(
 				})
 			}
 			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 &&
-				len(badStarts) == 0 {
+				len(badModular) == 0 && len(badStarts) == 0 {
 				ref.Supported = true
 				scenarios[villain.pack] = append(scenarios[villain.pack], pack.Scenario{
 					ID:            def.ID,
@@ -338,6 +347,7 @@ func missingCards(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []s
 	named = append(named, def.SetAside...)
 	for _, deck := range def.Decks {
 		named = append(named, deck.Cards...)
+		named = append(named, deck.ModularCards...)
 	}
 
 	slices.Sort(named)
@@ -358,10 +368,11 @@ type deckStartProblem struct {
 // badDeckStarts returns the deck starts of the definition, difficulties and
 // deck keys sorted, that name a face a card of the deck lacks, the first such
 // card reported. The deck holds the cards of its sets, then those it lists,
-// but those the scenario places itself at that difficulty (see placedCodes),
-// which setup leaves out of it; missingCards and missingSetCodes report the
-// unknown cards, left out here. setCards maps a set code to the codes of its
-// cards. Load has rejected the starts of unknown decks and the negative faces.
+// then its modular cards, all of them here since the host may pick any set, but
+// those the scenario places itself at that difficulty (see placedCodes), which
+// setup leaves out of it; missingCards and missingSetCodes report the unknown
+// cards, left out here. setCards maps a set code to the codes of its cards.
+// Load has rejected the starts of unknown decks and the negative faces.
 func badDeckStarts(
 	def curated.ScenarioDef,
 	cardsByCode map[string]pack.Card,
@@ -381,6 +392,7 @@ func badDeckStarts(
 				codes = append(codes, setCards[setCode]...)
 			}
 			codes = append(codes, deck.Cards...)
+			codes = append(codes, deck.ModularCards...)
 			for _, code := range codes {
 				card, found := cardsByCode[code]
 				if !found || placed[code] || start.Face < len(card.Faces) {
@@ -457,6 +469,27 @@ func badRecommendedSets(def curated.ScenarioDef, setKinds map[string]string) []s
 	return slices.DeleteFunc(slices.Sorted(slices.Values(def.Recommended)), func(code string) bool {
 		kind, found := setKinds[code]
 		return !found || kind == pack.SetKindModular
+	})
+}
+
+// badModularCards returns the sorted codes of the modular cards the decks of the
+// definition list that belong to no modular set, which the host could not pick.
+// missingCards reports the unknown codes. setKinds maps a set code to its kind.
+func badModularCards(
+	def curated.ScenarioDef,
+	cardsByCode map[string]pack.Card,
+	setKinds map[string]string,
+) []string {
+	var listed []string
+	for _, deck := range def.Decks {
+		listed = append(listed, deck.ModularCards...)
+	}
+
+	slices.Sort(listed)
+	listed = slices.Compact(listed)
+	return slices.DeleteFunc(listed, func(code string) bool {
+		card, found := cardsByCode[code]
+		return !found || setKinds[card.Set] == pack.SetKindModular
 	})
 }
 

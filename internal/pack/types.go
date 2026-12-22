@@ -42,8 +42,8 @@ const (
 	DiscardNone DiscardRule = "none"
 	// DiscardBottom puts a discarded card at the bottom of its deck: the
 	// cards discarded from the deck's top go under it, and so does a card
-	// tucked under a card leaving the table (Sense). It is for side decks
-	// only.
+	// tucked under a card leaving the table (Sense, Spiral's Show deck). An
+	// encounter deck cannot have it.
 	DiscardBottom DiscardRule = "bottom"
 )
 
@@ -272,6 +272,12 @@ type ScenarioDeck struct {
 	// Cards, minus the cards the scenario places apart.
 	Sets  []string `json:"sets,omitempty"`
 	Cards []string `json:"cards,omitempty"`
+	// ModularCards lists the cards the deck takes, after Cards, from the
+	// modular sets the host picks: every copy of a listed card whose set is
+	// picked, as the Show environments of Spiral's Show deck. They stay out of
+	// the encounter deck and of their set's set-aside pile; a listed card whose
+	// set is not picked is not in the game.
+	ModularCards []string `json:"modularCards,omitempty"`
 	// Ordered keeps the listed order instead of shuffling the deck at setup.
 	Ordered bool `json:"ordered,omitempty"`
 	// Discard tells where the deck's cards are discarded.

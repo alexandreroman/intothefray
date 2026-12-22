@@ -469,6 +469,56 @@ func TestScenarioWithUnknownDeckCardIsUnsupported(t *testing.T) {
 	}
 }
 
+// modularCardsDef is rhinoDef with deck d of the given modular cards.
+func modularCardsDef(codes ...string) curated.ScenarioDef {
+	def := rhinoDef()
+	def.Decks = []pack.ScenarioDeck{{Key: "d", Label: "D", ModularCards: codes}}
+	return def
+}
+
+func TestScenarioCopiesModularCards(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := modularCardsDef("01109", "01110")
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 || !findRef(t, refs, "rhino").Supported {
+		t.Fatalf("got problems %+v, want rhino supported", problems)
+	}
+	if got := scenarios["core"][0].Decks; !reflect.DeepEqual(got, def.Decks) {
+		t.Errorf("got decks %+v, want %+v", got, def.Decks)
+	}
+}
+
+func TestScenarioWithBadModularCardIsUnsupported(t *testing.T) {
+	tests := []struct{ name, code, want string }{
+		{"unknown card", "55555", "scenario rhino names unknown card 55555"},
+		// 01113 is a card of klaw, a villain set.
+		{
+			"card of a set that is not modular", "01113",
+			"scenario rhino names modular card 01113, which is not in a modular set",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newScenarioFixture(t)
+			def := modularCardsDef("01109", tt.code)
+
+			scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+			if findRef(t, refs, "rhino").Supported {
+				t.Error("rhino is supported despite a bad modular card")
+			}
+			if len(scenarios) != 0 {
+				t.Errorf("got scenarios %v, want none", scenarios)
+			}
+			if len(problems) != 1 || problems[0].Code != tt.code || problems[0].Reason != tt.want {
+				t.Errorf("got problems %+v, want one about %s: %q", problems, tt.code, tt.want)
+			}
+		})
+	}
+}
+
 // deckStartDef is rhinoDef with deck d of the given sets and cards, whose
 // Expert setup starts it as start.
 func deckStartDef(sets, cards []string, start pack.DeckStart) curated.ScenarioDef {
@@ -512,6 +562,8 @@ func TestScenarioDeckStartSkipsPlacedCards(t *testing.T) {
 }
 
 func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
+	modularCards := deckStartDef(nil, []string{"01001"}, pack.DeckStart{Face: 1})
+	modularCards.Decks[0].ModularCards = []string{"01109"}
 	tests := []struct {
 		name     string
 		def      curated.ScenarioDef
@@ -531,6 +583,12 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 			def:      deckStartDef(nil, []string{"01001", "01102"}, pack.DeckStart{Face: 1}),
 			wantCode: "01102",
 			want:     "deck d starts on face 1 in expert, which card 01102 does not have",
+		},
+		{
+			name:     "face a modular card lacks",
+			def:      modularCards,
+			wantCode: "01109",
+			want:     "deck d starts on face 1 in expert, which card 01109 does not have",
 		},
 	}
 	for _, tt := range tests {

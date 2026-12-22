@@ -102,7 +102,12 @@ func startedGame(t *testing.T, cfg LobbyConfig) *Game {
 // deck at p0 and "b" (Bob) the second one, if any, at p1.
 func startedWith(t *testing.T, cfg LobbyConfig, decks ...DeckChoice) *doFixture {
 	t.Helper()
-	cat := packstest.Catalog(t)
+	return startedIn(t, packstest.Catalog(t), cfg, decks...)
+}
+
+// startedIn is startedWith for a game played with the cards of cat.
+func startedIn(t *testing.T, cat *pack.Catalog, cfg LobbyConfig, decks ...DeckChoice) *doFixture {
+	t.Helper()
 	g := mustNewGame(t, "g1", "h", "Host", testNow)
 	tokens := []string{"h", "b"}[:len(decks)]
 	if len(decks) > 1 {
