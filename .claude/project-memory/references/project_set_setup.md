@@ -11,7 +11,9 @@ start in play automatically, described in `packs/curated/sets.json`:
 Formidable Foe (Standard II) on side A in Standard and side B in Expert,
 Pursued by the Past (Standard III) on side A at both difficulties.
 Drawing Near (Standard III obligation) is an ordinary encounter card and
-goes into the encounter deck. Standard PvP (Civil War) is unlisted: the
+goes into the encounter deck. The modular sets with a Setup-keyword card
+follow the same rule: Ship Command, Power Stone, Hope Summers, Flight,
+Super Strength and Telepathy. Standard PvP (Civil War) is unlisted: the
 lobby does not offer it and lobby validation rejects it. Campaign-only
 sets are unlisted too (campaign mode is out of scope): Hydra Campaign
 and Expert Campaign (trors), Galaxy's Most Wanted's The Market,

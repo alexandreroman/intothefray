@@ -54,6 +54,7 @@ modular sets out of the encounter deck, hence the generic
 [[project_once_and_future_kang_scenario]].
 
 **How to apply:** a scenario that sets its modular sets aside for later
-sets `modularsAside`; any other set-aside need stays with `setAside`. See
-[[project_setup_scope]], [[project_scenario_required_sets]] and
+sets `modularsAside`; one whose own rules set whole encounter sets aside
+names them in `setsAside` ([[project_next_evolution_scenarios]]); single
+cards go in `setAside`. See [[project_setup_scope]], [[project_scenario_required_sets]] and
 [[project_table_layout]].

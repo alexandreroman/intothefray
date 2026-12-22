@@ -16,8 +16,10 @@ type: project
 - A curated set's `imageCard` names the villain or leader card whose first
   face is the scenario's lobby image, over any default: On the Run shows
   Harpoon (40074).
-- `villains` leaves the scenario unsupported: it adds no setup, and the
-  lobby lists it as not playable.
+- `villains` adds no setup: a curated scenario file makes the scenario
+  playable, and lists the villain cards in its own decks or stages (see
+  [[project_next_evolution_scenarios]]). Without that file, the lobby
+  lists the scenario as not playable.
 - The generator fails when the set naming villains is not a villain,
   leader or underling set (a `mainScheme` set included), or when a named
   set is unknown, of another kind, or the set itself. It fails as well
@@ -25,12 +27,12 @@ type: project
   unknown, not a villain or leader, or outside the set and its `villains`
   sets.
 
-**Why:** a curated scenario file with `covers` would make the scenario
-playable, and those scenarios have no curated setup. Scenarios sharing
-villain sets share the default image; `imageCard` tells them apart.
+**Why:** the lobby image and the hidden entry of the shared villain set
+belong to the set data, whether or not the scenario is playable.
+Scenarios sharing villain sets share the default image; `imageCard`
+tells them apart.
 
-**How to apply:** use `villains` for an unplayable scenario whose
-villains live in another set; write a scenario file with `covers` once
-its setup is curated. Use `imageCard` when the default lobby image
+**How to apply:** use `villains` for a scenario whose villains live in
+another set, playable or not. Use `imageCard` when the default lobby image
 misrepresents a scenario. See [[project_set_setup]] and
 [[project_scenario_decks]].
