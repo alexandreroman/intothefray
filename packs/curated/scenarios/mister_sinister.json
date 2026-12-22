@@ -1,0 +1,60 @@
+{
+  "id": "mister_sinister",
+  "villainSet": "mister_sinister",
+  "sets": [
+    "hope_summers"
+  ],
+  "setsAside": [
+    "flight",
+    "super_strength",
+    "telepathy"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "40136",
+        "40137",
+        "40138"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "40139",
+        "40140",
+        "40141",
+        "40142",
+        "40143"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "40136",
+          "face": 0
+        },
+        "scheme": {
+          "card": "40139",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "40137",
+          "face": 0
+        },
+        "scheme": {
+          "card": "40139",
+          "face": 0
+        }
+      }
+    }
+  }
+}
