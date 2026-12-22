@@ -51,6 +51,12 @@ type ScenarioDef struct {
 	// Sets lists the encounter sets the scenario's rules add to the villain
 	// set, e.g. Taskmaster's Hydra Patrol.
 	Sets []string `json:"sets,omitempty"`
+	// SetsAside lists the encounter sets the scenario's rules bring besides the
+	// villain set and set aside whole, each in a pile of its own to shuffle in
+	// later, as Mister Sinister's Flight, Super Strength and Telepathy. They
+	// come with the scenario, unlike the sets of ModularsAside, which the host
+	// picks. A self-contained scenario cannot have any.
+	SetsAside []string `json:"setsAside,omitempty"`
 	// Covers lists other candidate sets whose scenario entries are merged
 	// into this one, for scenarios made of several villain or leader sets.
 	Covers   []string                       `json:"covers,omitempty"`
@@ -275,6 +281,9 @@ func checkScenarioDef(def ScenarioDef) error {
 	if err := checkSets(def, encounter); err != nil {
 		return err
 	}
+	if err := checkSetsAside(def); err != nil {
+		return err
+	}
 	if err := checkMainSchemes(def); err != nil {
 		return err
 	}
@@ -351,6 +360,38 @@ func checkSets(def ScenarioDef, encounter bool) error {
 	}
 	if code, found := firstDuplicate(def.Sets); found {
 		return fmt.Errorf("duplicate encounter set %q", code)
+	}
+	return nil
+}
+
+// checkSetsAside rejects the sets set aside whole that are listed twice, that
+// name the villain set, that join the encounter deck too or that a scenario
+// deck lists, since setup would give their cards to that deck and leave their
+// set-aside pile empty. It also rejects those of a self-contained scenario, the
+// only kind with its own encounter deck: they are shuffled into the classic
+// encounter deck only.
+func checkSetsAside(def ScenarioDef) error {
+	if len(def.SetsAside) == 0 {
+		return nil
+	}
+	if def.SelfContained {
+		return errors.New("setsAside needs a scenario that is not selfContained")
+	}
+	if slices.Contains(def.SetsAside, def.VillainSet) {
+		return fmt.Errorf("set-aside set %q is the villain set", def.VillainSet)
+	}
+	if code, found := firstDuplicate(def.SetsAside); found {
+		return fmt.Errorf("duplicate set-aside set %q", code)
+	}
+	for _, code := range def.SetsAside {
+		if slices.Contains(def.Sets, code) {
+			return fmt.Errorf("set %q is in both sets and setsAside", code)
+		}
+		for _, deck := range def.Decks {
+			if slices.Contains(deck.Sets, code) {
+				return fmt.Errorf("set %q is in both deck %q and setsAside", code, deck.Key)
+			}
+		}
 	}
 	return nil
 }

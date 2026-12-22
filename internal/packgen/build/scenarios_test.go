@@ -652,6 +652,29 @@ func TestScenarioCopiesSetsAndDropsThemFromRecommended(t *testing.T) {
 	}
 }
 
+// TestScenarioCopiesSetsAside checks that the sets set aside whole stay apart
+// from the required ones in the scenario, and that the lobby is told of both.
+func TestScenarioCopiesSetsAside(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.Sets = []string{"klaw"}
+	def.SetsAside = []string{"bomb_scare"}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 {
+		t.Fatalf("got problems %+v, want none", problems)
+	}
+	ref := findRef(t, refs, "rhino")
+	if !reflect.DeepEqual(ref.Sets, []string{"klaw", "bomb_scare"}) || !reflect.DeepEqual(ref.Recommended, []string{}) {
+		t.Errorf("got ref sets %v, recommended %v; want [klaw bomb_scare] and []", ref.Sets, ref.Recommended)
+	}
+	got := scenarios["core"][0]
+	if !reflect.DeepEqual(got.Sets, []string{"klaw"}) || !reflect.DeepEqual(got.SetsAside, []string{"bomb_scare"}) {
+		t.Errorf("got scenario sets %v, sets aside %v; want [klaw] and [bomb_scare]", got.Sets, got.SetsAside)
+	}
+}
+
 func TestScenarioRefListsTheSetsOfSetAsideCards(t *testing.T) {
 	f := newScenarioFixture(t)
 	tests := []struct {
@@ -701,20 +724,25 @@ func TestScenarioRefListsTheSetsOfSetAsideCards(t *testing.T) {
 
 func TestScenarioWithUnknownSetIsUnsupported(t *testing.T) {
 	f := newScenarioFixture(t)
-	def := rhinoDef()
-	def.Sets = []string{"nowhere"}
+	required, aside := rhinoDef(), rhinoDef()
+	required.Sets = []string{"nowhere"}
+	aside.SetsAside = []string{"nowhere"}
 
-	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+	for name, def := range map[string]curated.ScenarioDef{"required": required, "set aside": aside} {
+		t.Run(name, func(t *testing.T) {
+			scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
 
-	if findRef(t, refs, "rhino").Supported {
-		t.Error("rhino is supported despite an unknown encounter set")
-	}
-	if len(scenarios) != 0 {
-		t.Errorf("got scenarios %v, want none", scenarios)
-	}
-	if len(problems) != 1 || problems[0].Code != "nowhere" ||
-		!strings.Contains(problems[0].Reason, "unknown set nowhere") {
-		t.Errorf("got problems %+v, want one about the unknown set nowhere", problems)
+			if findRef(t, refs, "rhino").Supported {
+				t.Error("rhino is supported despite an unknown encounter set")
+			}
+			if len(scenarios) != 0 {
+				t.Errorf("got scenarios %v, want none", scenarios)
+			}
+			if len(problems) != 1 || problems[0].Code != "nowhere" ||
+				!strings.Contains(problems[0].Reason, "unknown set nowhere") {
+				t.Errorf("got problems %+v, want one about the unknown set nowhere", problems)
+			}
+		})
 	}
 }
 

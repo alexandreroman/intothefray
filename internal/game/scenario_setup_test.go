@@ -18,7 +18,8 @@ import (
 // villain-set card over, one with an ordered deck, and
 // a classic one whose scenario decks take villain-set cards, by set and by card, and a modular set's cards, and two
 // that require an encounter set: a classic one and a self-contained one with its own encounter deck, and a classic one
-// that sets cards aside at one difficulty only, one of them from an Expert set, and whose heroes bring no obligation.
+// that sets cards aside at one difficulty only, one of them from an Expert set, and whose heroes bring no obligation,
+// and two that set an encounter set aside whole: a classic one and a self-contained one with its own encounter deck.
 func setupCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
 	card := func(code, kind string, size pack.Size, qty int) pack.Card {
@@ -62,6 +63,8 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			card("21003", "attachment", pack.SizeStd, 2),
 			// An encounter set a scenario requires.
 			card("22001", "minion", pack.SizeStd, 2),
+			// An encounter set a scenario sets aside whole, its first card a Setup card.
+			card("23001", "attachment", pack.SizeStd, 1), card("23002", "treachery", pack.SizeStd, 2),
 			// A scenario with later villains set aside, Standard and Expert.
 			card("30001", "villain", pack.SizeStd, 1), card("30002", "villain", pack.SizeStd, 1),
 			card("30003", "main_scheme", pack.SizeLand, 1), card("30004", "side_scheme", pack.SizeLand, 2),
@@ -85,6 +88,10 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 			},
 			{Code: "vs_d_side", Name: "Decks side schemes", Kind: "modular", Cards: []string{"21001", "21002"}},
 			{Code: "req", Name: "Required", Kind: "modular", Cards: []string{"22001"}},
+			{
+				Code: "whole", Name: "Whole", Kind: "modular", Cards: []string{"23001", "23002"},
+				InPlay: map[pack.Difficulty][]pack.FaceRef{pack.Standard: {{Card: "23001"}}},
+			},
 			{Code: "vs_k", Name: "Later", Kind: "villain", Cards: []string{"30001", "30002", "30003", "30004", "30005"}},
 			// The sources type Expert Kang as a modular set.
 			{Code: "vs_k_exp", Name: "Expert Later", Kind: "modular", Cards: []string{"30011", "30012"}},
@@ -208,6 +215,25 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 						SetAside: []string{"30012"},
 					},
 				},
+			},
+			{
+				ID: "sets_aside", VillainSet: "vs_c", Sets: []string{"req"}, SetsAside: []string{"whole"},
+				Piles: []pack.Pile{
+					{Key: "villain", Label: "Villain", Cards: []string{"20001"}},
+					{Key: "scheme", Label: "Scheme", Cards: []string{"20002"}},
+				},
+				Start: map[pack.Difficulty]pack.Start{pack.Standard: {
+					Top:    map[string]pack.FaceRef{"villain": {Card: "20001"}, "scheme": {Card: "20002"}},
+					InPlay: []pack.FaceRef{{Card: "20004"}},
+				}},
+			},
+			{
+				ID: "sets_aside_own_deck", VillainSet: "vs_o", SelfContained: true, SetsAside: []string{"whole"},
+				Piles: []pack.Pile{{Key: "v1", Label: "One", Cards: []string{"10001", "10002"}}},
+				Decks: []pack.ScenarioDeck{{Key: "da", Label: "Deck A", Sets: []string{"sa"}, Encounter: true}},
+				Start: map[pack.Difficulty]pack.Start{pack.Standard: {
+					Top: map[string]pack.FaceRef{"v1": {Card: "10001"}},
+				}},
 			},
 			{
 				ID: "required_own_deck", VillainSet: "vs_o", SelfContained: true, Sets: []string{"req"},
@@ -659,6 +685,56 @@ func TestConfigRejectsRequiredSetAsModular(t *testing.T) {
 
 	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), `"req" is already part of scenario "required"`) {
 		t.Errorf("got error %v, want the required set rejected as a modular set", err)
+	}
+}
+
+// TestSetsAsideWaitInTheirOwnPile checks a set the scenario sets aside whole:
+// every copy of its cards, its Setup card included, waits in a set-aside pile
+// of the set's own, at home in the encounter deck, which keeps the villain set
+// and the required set only.
+func TestSetsAsideWaitInTheirOwnPile(t *testing.T) {
+	table := mustScenarioTable(t, "sets_aside")
+
+	pile := table.Piles[modularAsideID("whole")]
+	if pile == nil {
+		t.Fatal("no set-aside pile for the set")
+	}
+	if pile.Kind != KindAside || pile.Owner != NoOwner || pile.Label != "Whole" ||
+		pile.X != outOfPlayX || pile.Y != rowY(villainRow) {
+		t.Errorf("pile = %+v, want a set-aside pile of nobody labelled Whole with the scenario's", pile)
+	}
+	if got, want := codesOf(table, pile.Cards), []string{"23001", "23002", "23002"}; !slices.Equal(got, want) {
+		t.Errorf("the pile holds %v, want %v", got, want)
+	}
+	for _, id := range pile.Cards {
+		if c := table.Cards[id]; c.Zone != ZonePile || c.Home != PileEncounter {
+			t.Errorf("a copy of %s = zone %s, home %q, want in the pile, at home in the encounter deck",
+				c.Code, c.Zone, c.Home)
+		}
+	}
+	got, want := codesOf(table, table.Piles[PileEncounter].Cards), []string{"20003", "20003", "22001", "22001"}
+	if !slices.Equal(got, want) {
+		t.Errorf("the encounter deck holds %v, want %v", got, want)
+	}
+	if got := table.Piles[PileScenarioAside].Cards; len(got) != 0 {
+		t.Errorf("the scenario's set-aside pile holds %v, want none", got)
+	}
+}
+
+func TestSetsAsideNeedClassicEncounterDeck(t *testing.T) {
+	_, err := scenarioTable(t, "sets_aside_own_deck")
+	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "no classic encounter deck") {
+		t.Errorf("got error %v, want an invalid scenario without a classic encounter deck", err)
+	}
+}
+
+func TestConfigRejectsSetSetAsideWholeAsModular(t *testing.T) {
+	cfg := LobbyConfig{Scenario: "sets_aside", Difficulty: pack.Standard, Modulars: []string{"whole"}}
+
+	err := validateConfig(cfg, setupCatalog(t))
+
+	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), `"whole" is already part of scenario "sets_aside"`) {
+		t.Errorf("got error %v, want the set-aside set rejected as a modular set", err)
 	}
 }
 

@@ -51,8 +51,8 @@ func (g *Game) pileName(who actor, id string) string {
 	case KindDiscard:
 		noun = "discard pile"
 	case KindAside:
-		// Past the scenario's own, a set-aside pile nobody owns holds a
-		// modular set set aside whole (see modularAsideID).
+		// Past the scenario's own, a set-aside pile nobody owns holds an
+		// encounter set set aside whole (see modularAsideID).
 		if pile.Owner == NoOwner {
 			return "the set-aside " + pile.Label + " cards"
 		}
