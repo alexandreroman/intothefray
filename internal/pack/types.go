@@ -351,8 +351,15 @@ type Scenario struct {
 	// its own instead of the encounter deck, as The Hood's setup sets seven
 	// aside for the players to shuffle in one at a time.
 	ModularsAside bool `json:"modularsAside,omitempty"`
+	// ShuffleStages lists the keys of the stages whose places in the villain's
+	// row setup shuffles among themselves, as the Four Horsemen's; the other
+	// stages keep theirs. The deck of a stage and the cards in play with it
+	// follow it.
+	ShuffleStages []string `json:"shuffleStages,omitempty"`
 	// Active is the key of the stage the active counter starts under; empty
-	// when the scenario has no active counter.
+	// when the scenario has no active counter. When ShuffleStages lists the
+	// stage, Active stands for its place in Piles: the counter starts under the
+	// stage that took that place.
 	Active string `json:"active,omitempty"`
 	// MainSchemes lists the main scheme sets the scenario is played with, one
 	// of which the host picks; empty when the scenario has its own main scheme.

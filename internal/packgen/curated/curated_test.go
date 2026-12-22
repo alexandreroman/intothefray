@@ -464,6 +464,47 @@ func TestLoadReadsShuffle(t *testing.T) {
 	}
 }
 
+func TestLoadReadsShuffleStages(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := shuffleStages(`["w","v"]`)
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := loaded.Scenarios[0].ShuffleStages, []string{"w", "v"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got shuffled stages %v, want %v", got, want)
+	}
+}
+
+func TestLoadRejectsBadShuffleStages(t *testing.T) {
+	tests := []struct{ name, keys, want string }{
+		{"no stage", `[]`, "shuffleStages lists 0 stages, want at least 2"},
+		{"one stage", `["v"]`, "shuffleStages lists 1 stages, want at least 2"},
+		{"unknown stage", `["v","z"]`, `shuffleStages names unknown stage "z"`},
+		{"stage listed twice", `["v","w","v"]`, `shuffleStages lists stage "v" twice`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, shuffleStages(tt.keys), tt.want) })
+	}
+}
+
+// shuffleStages is a scenario with stages v and w that shuffles the stages of
+// the JSON list keys.
+func shuffleStages(keys string) string {
+	start := `{"top":{"v":{"card":"1","face":0},"w":{"card":"3","face":0}}}`
+	return `{"id":"x","villainSet":"x","shuffleStages":` + keys + `,` +
+		`"piles":[` + stageV + `,{"key":"w","label":"W","cards":["3"]}],` +
+		`"start":{"standard":` + start + `,"expert":` + start + `}}`
+}
+
 func TestLoadReadsDeckStarts(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {

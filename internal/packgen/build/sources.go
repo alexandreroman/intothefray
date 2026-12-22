@@ -27,12 +27,17 @@ const (
 // whose sources have none or a low-resolution one. A face of the code of an
 // official mc4db record also lists that record's French scan, whatever source
 // its own record comes from. Like Build, it fails when
-// an override is not keyed by the code of a face, names an image Cerebro does
-// not have, or gives an image that is not an absolute https URL.
+// an override is not keyed by the code of a face, links it to anything but
+// another face of its card, names an image Cerebro does not have, or gives an
+// image that is not an absolute https URL.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	// The same merged records as Build, so every face it builds is listed.
 	mc, mcPacks, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
 	mc, _, _ = withCurated(mc, mcPacks, in.Curated.Records)
+	mc, err := relinkFaces(mc, in.Curated.Cards)
+	if err != nil {
+		return nil, err
+	}
 	if err := checkCardOverrides(in.Curated.Cards, mc, in.CB); err != nil {
 		return nil, err
 	}

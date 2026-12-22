@@ -652,6 +652,21 @@ func TestScenarioCopiesSetsAndDropsThemFromRecommended(t *testing.T) {
 	}
 }
 
+func TestScenarioCopiesShuffleStages(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.ShuffleStages = []string{"villain", "scheme"}
+
+	scenarios, _, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 {
+		t.Fatalf("got problems %+v, want none", problems)
+	}
+	if got := scenarios["core"][0].ShuffleStages; !reflect.DeepEqual(got, def.ShuffleStages) {
+		t.Errorf("got shuffled stages %v, want %v", got, def.ShuffleStages)
+	}
+}
+
 // TestScenarioCopiesSetsAside checks that the sets set aside whole stay apart
 // from the required ones in the scenario, and that the lobby is told of both.
 func TestScenarioCopiesSetsAside(t *testing.T) {

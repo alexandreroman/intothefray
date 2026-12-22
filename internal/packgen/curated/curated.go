@@ -37,6 +37,11 @@ type CardOverride struct {
 	// sources have no image or a low-resolution one. It is only valid on the
 	// code of a face.
 	Image string `json:"image,omitempty"`
+	// Linked is the code of the face this face links to, instead of the one its
+	// source record gives, for records whose wrong link splits one card into
+	// several (Heart of the Empire). It is only valid on the code of a face, and
+	// names another face of the same base code.
+	Linked string `json:"linked,omitempty"`
 	// SetAside lists the cards that a deck containing this card puts aside,
 	// out of play, at setup. It is only valid on the code of a card, not on
 	// the code of one of its faces.
@@ -77,7 +82,13 @@ type ScenarioDef struct {
 	// them aside to shuffle in one at a time, as The Hood's does. A
 	// self-contained scenario cannot have it.
 	ModularsAside bool `json:"modularsAside,omitempty"`
-	// Active is the key of the stage the active counter starts under.
+	// ShuffleStages lists the keys of the stages whose places in the villain's
+	// row setup shuffles among themselves, for villains laid out in a random
+	// order, as the Four Horsemen. The other stages keep their places.
+	ShuffleStages []string `json:"shuffleStages,omitempty"`
+	// Active is the key of the stage the active counter starts under. When
+	// ShuffleStages lists that stage, the counter starts under the stage that
+	// took its place in Piles.
 	Active string `json:"active,omitempty"`
 	// MainSchemes lists the main scheme sets the scenario is played with, for
 	// a scenario whose villain set has no main scheme of its own.
@@ -321,7 +332,31 @@ func checkScenarioDef(def ScenarioDef) error {
 	if _, found := stages[def.Active]; def.Active != "" && !found {
 		return fmt.Errorf("active names unknown stage %q", def.Active)
 	}
+	if err := checkShuffleStages(def.ShuffleStages, stages); err != nil {
+		return err
+	}
 	return checkStarts(def.Start, def.Piles, stages, decks, encounterDecks)
+}
+
+// checkShuffleStages rejects a list of stages to shuffle that has fewer than
+// two of them, which leaves nothing to shuffle, that names an unknown stage or
+// that lists one twice. stages holds the stages of the scenario by key.
+func checkShuffleStages(keys []string, stages map[string]pack.Pile) error {
+	if keys == nil {
+		return nil
+	}
+	if len(keys) < 2 {
+		return fmt.Errorf("shuffleStages lists %d stages, want at least 2", len(keys))
+	}
+	for _, key := range keys {
+		if _, found := stages[key]; !found {
+			return fmt.Errorf("shuffleStages names unknown stage %q", key)
+		}
+	}
+	if key, found := firstDuplicate(keys); found {
+		return fmt.Errorf("shuffleStages lists stage %q twice", key)
+	}
+	return nil
 }
 
 // checkModularCards rejects the modular cards of a deck of a self-contained

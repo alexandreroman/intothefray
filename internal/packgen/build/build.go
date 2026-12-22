@@ -81,6 +81,9 @@ func Build(in Inputs) (Result, error) {
 	in.MC, in.MCPacks, fallback, fallbackProblems = withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
 	in.MC, in.MCPacks, merge = withCurated(in.MC, in.MCPacks, in.Curated.Records)
 	var err error
+	if in.MC, err = relinkFaces(in.MC, in.Curated.Cards); err != nil {
+		return Result{}, err
+	}
 	if in.MC, err = excludeSetCards(in.MC, in.Curated.Sets); err != nil {
 		return Result{}, err
 	}
