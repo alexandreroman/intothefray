@@ -1,0 +1,86 @@
+{
+  "id": "apocalypse",
+  "villainSet": "apocalypse",
+  "decks": [
+    {
+      "key": "prelates",
+      "label": "Prelate",
+      "cards": [
+        "45179",
+        "45180",
+        "45181",
+        "45182",
+        "45183"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "45101",
+        "45102"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "45103"
+      ]
+    }
+  ],
+  "setAside": [
+    "45105"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "45101",
+          "face": 1
+        },
+        "scheme": {
+          "card": "45103",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "45104",
+          "face": 0
+        }
+      ],
+      "decks": {
+        "prelates": {
+          "face": 1
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "45102",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45103",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "45104",
+          "face": 0
+        }
+      ],
+      "decks": {
+        "prelates": {
+          "face": 1
+        }
+      }
+    }
+  }
+}

@@ -1180,10 +1180,12 @@
       "name": "Unus",
       "pack": "aoa",
       "image": "https://img.intothefray.xyz/cards/en/45059.207777ef290c.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
-        "infinites",
         "dystopian_nightmare"
+      ],
+      "sets": [
+        "infinites"
       ]
     },
     {
@@ -1191,7 +1193,7 @@
       "name": "Four Horsemen",
       "pack": "aoa",
       "image": "https://img.intothefray.xyz/cards/en/45081a.30150ead7969.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "dystopian_nightmare",
         "hounds"
@@ -1207,7 +1209,7 @@
       "name": "Apocalypse",
       "pack": "aoa",
       "image": "https://img.intothefray.xyz/cards/en/45101a.455d39a76ed0.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "dark_riders",
         "infinites"
@@ -1218,9 +1220,14 @@
       "name": "Dark Beast",
       "pack": "aoa",
       "image": "https://img.intothefray.xyz/cards/en/45118.04bc8ecee6d2.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "dystopian_nightmare"
+      ],
+      "sets": [
+        "blue_moon",
+        "genosha",
+        "savage_land"
       ],
       "localized": {
         "fr": {
@@ -1233,7 +1240,7 @@
       "name": "En Sabah Nur",
       "pack": "aoa",
       "image": "https://img.intothefray.xyz/cards/en/45184a.36850f720107.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "celestial_tech",
         "clan_akkaba"
@@ -2422,17 +2429,6 @@
       "localized": {
         "fr": {
           "name": "Infinis"
-        }
-      }
-    },
-    {
-      "code": "prelates",
-      "name": "Prelates",
-      "pack": "aoa",
-      "kind": "modular",
-      "localized": {
-        "fr": {
-          "name": "Prélats"
         }
       }
     },

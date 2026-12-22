@@ -1,0 +1,98 @@
+{
+  "id": "four_horsemen",
+  "villainSet": "four_horsemen",
+  "active": "war",
+  "shuffleStages": [
+    "war",
+    "famine",
+    "pestilence",
+    "death"
+  ],
+  "piles": [
+    {
+      "key": "war",
+      "label": "War",
+      "cards": [
+        "45081"
+      ]
+    },
+    {
+      "key": "famine",
+      "label": "Famine",
+      "cards": [
+        "45082"
+      ]
+    },
+    {
+      "key": "pestilence",
+      "label": "Pestilence",
+      "cards": [
+        "45083"
+      ]
+    },
+    {
+      "key": "death",
+      "label": "Death",
+      "cards": [
+        "45084"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "45085"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "war": {
+          "card": "45081",
+          "face": 0
+        },
+        "famine": {
+          "card": "45082",
+          "face": 0
+        },
+        "pestilence": {
+          "card": "45083",
+          "face": 0
+        },
+        "death": {
+          "card": "45084",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45085",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "war": {
+          "card": "45081",
+          "face": 1
+        },
+        "famine": {
+          "card": "45082",
+          "face": 1
+        },
+        "pestilence": {
+          "card": "45083",
+          "face": 1
+        },
+        "death": {
+          "card": "45084",
+          "face": 1
+        },
+        "scheme": {
+          "card": "45085",
+          "face": 0
+        }
+      }
+    }
+  }
+}

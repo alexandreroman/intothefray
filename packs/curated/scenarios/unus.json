@@ -1,0 +1,51 @@
+{
+  "id": "unus",
+  "villainSet": "unus",
+  "sets": [
+    "infinites"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "45059",
+        "45060",
+        "45061"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "45062"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "45059",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45062",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "45060",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45062",
+          "face": 0
+        }
+      }
+    }
+  }
+}

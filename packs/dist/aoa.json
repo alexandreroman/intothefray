@@ -2537,7 +2537,7 @@
       ]
     },
     {
-      "code": "45104a",
+      "code": "45104",
       "faces": [
         {
           "name": "Heart of the Empire",
@@ -2558,15 +2558,7 @@
               ]
             }
           }
-        }
-      ],
-      "set": "apocalypse",
-      "back": "encounter",
-      "quantity": 1
-    },
-    {
-      "code": "45104b",
-      "faces": [
+        },
         {
           "name": "The Towering Citadel",
           "type": "side_scheme",
@@ -2590,7 +2582,11 @@
       ],
       "set": "apocalypse",
       "back": "encounter",
-      "quantity": 1
+      "quantity": 1,
+      "aliases": [
+        "45104a",
+        "45104b"
+      ]
     },
     {
       "code": "45105",
@@ -5103,8 +5099,7 @@
         "45101",
         "45102",
         "45103",
-        "45104a",
-        "45104b",
+        "45104",
         "45105",
         "45106",
         "45107",
@@ -5156,7 +5151,21 @@
         "45144",
         "45145",
         "45146"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "45139",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "45139",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "celestial_tech",
@@ -5178,7 +5187,21 @@
         "45161",
         "45162",
         "45163"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "45163",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "45163",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "dark_beast",
@@ -5272,7 +5295,21 @@
         "45136",
         "45137",
         "45138"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "45133",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "45133",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "hounds",
@@ -5293,7 +5330,21 @@
         "45069",
         "45070",
         "45071"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "45071",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "45071",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "magik",
@@ -5349,7 +5400,8 @@
         "45181",
         "45182",
         "45183"
-      ]
+      ],
+      "unlisted": true
     },
     {
       "code": "savage_land",
@@ -5362,7 +5414,21 @@
         "45130",
         "45131",
         "45132"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "45127",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "45127",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "standard_iii",
@@ -5421,6 +5487,380 @@
       "set": "magik",
       "obligation": "45053",
       "nemesis": "magik_nemesis"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "unus",
+      "name": "Unus",
+      "pack": "aoa",
+      "villainSet": "unus",
+      "sets": [
+        "infinites"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "45059",
+            "45060",
+            "45061"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "45062"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "45062",
+              "face": 0
+            },
+            "villain": {
+              "card": "45060",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "45062",
+              "face": 0
+            },
+            "villain": {
+              "card": "45059",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "dystopian_nightmare"
+      ]
+    },
+    {
+      "id": "four_horsemen",
+      "name": "Four Horsemen",
+      "pack": "aoa",
+      "villainSet": "four_horsemen",
+      "piles": [
+        {
+          "key": "war",
+          "label": "War",
+          "cards": [
+            "45081"
+          ]
+        },
+        {
+          "key": "famine",
+          "label": "Famine",
+          "cards": [
+            "45082"
+          ]
+        },
+        {
+          "key": "pestilence",
+          "label": "Pestilence",
+          "cards": [
+            "45083"
+          ]
+        },
+        {
+          "key": "death",
+          "label": "Death",
+          "cards": [
+            "45084"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "45085"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "death": {
+              "card": "45084",
+              "face": 1
+            },
+            "famine": {
+              "card": "45082",
+              "face": 1
+            },
+            "pestilence": {
+              "card": "45083",
+              "face": 1
+            },
+            "scheme": {
+              "card": "45085",
+              "face": 0
+            },
+            "war": {
+              "card": "45081",
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "death": {
+              "card": "45084",
+              "face": 0
+            },
+            "famine": {
+              "card": "45082",
+              "face": 0
+            },
+            "pestilence": {
+              "card": "45083",
+              "face": 0
+            },
+            "scheme": {
+              "card": "45085",
+              "face": 0
+            },
+            "war": {
+              "card": "45081",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "dystopian_nightmare",
+        "hounds"
+      ],
+      "shuffleStages": [
+        "war",
+        "famine",
+        "pestilence",
+        "death"
+      ],
+      "active": "war"
+    },
+    {
+      "id": "apocalypse",
+      "name": "Apocalypse",
+      "pack": "aoa",
+      "villainSet": "apocalypse",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "45101",
+            "45102"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "45103"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "45103",
+              "face": 0
+            },
+            "villain": {
+              "card": "45102",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "45104",
+              "face": 0
+            }
+          ],
+          "decks": {
+            "prelates": {
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "45103",
+              "face": 0
+            },
+            "villain": {
+              "card": "45101",
+              "face": 1
+            }
+          },
+          "inPlay": [
+            {
+              "card": "45104",
+              "face": 0
+            }
+          ],
+          "decks": {
+            "prelates": {
+              "face": 1
+            }
+          }
+        }
+      },
+      "setAside": [
+        "45105"
+      ],
+      "recommended": [
+        "dark_riders",
+        "infinites"
+      ],
+      "decks": [
+        {
+          "key": "prelates",
+          "label": "Prelate",
+          "cards": [
+            "45179",
+            "45180",
+            "45181",
+            "45182",
+            "45183"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "dark_beast",
+      "name": "Dark Beast",
+      "pack": "aoa",
+      "villainSet": "dark_beast",
+      "setsAside": [
+        "blue_moon",
+        "genosha",
+        "savage_land"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "45118",
+            "45119",
+            "45120"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "45121"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "45121",
+              "face": 0
+            },
+            "villain": {
+              "card": "45119",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "45122",
+              "face": 0,
+              "with": "villain"
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "45121",
+              "face": 0
+            },
+            "villain": {
+              "card": "45118",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "dystopian_nightmare"
+      ]
+    },
+    {
+      "id": "en_sabah_nur",
+      "name": "En Sabah Nur",
+      "pack": "aoa",
+      "villainSet": "en_sabah_nur",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "45184",
+            "45185",
+            "45186"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "45147",
+            "45148"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "45147",
+              "face": 0
+            },
+            "villain": {
+              "card": "45185",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "45147",
+              "face": 0
+            },
+            "villain": {
+              "card": "45184",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "celestial_tech",
+        "clan_akkaba"
+      ]
     }
   ]
 }
