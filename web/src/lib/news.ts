@@ -17,6 +17,7 @@ import frenchShadowland from '../assets/news/2026-12-21-french-shadowland.webp';
 import mutantGenesis from '../assets/news/2026-12-21-mutant-genesis.webp';
 import mojoMania from '../assets/news/2026-12-22-mojo-mania.webp';
 import nextEvolution from '../assets/news/2026-12-22-next-evolution.webp';
+import ageOfApocalypse from '../assets/news/2026-12-23-age-of-apocalypse.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -35,6 +36,15 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-23-age-of-apocalypse',
+    title: 'The Age of Apocalypse scenarios',
+    text:
+      'Step into a world Apocalypse rules: outlast Unus as his Gene Pool grows, face the Four Horsemen in an ' +
+      'order that changes every game, follow Dark Beast from the Savage Land to the Moon, and take on Apocalypse ' +
+      'twice, among his Prelates and as En Sabah Nur.',
+    image: { src: ageOfApocalypse, alt: 'The Apocalypse villain card on the table' },
+  },
   {
     id: '2026-12-22-next-evolution',
     title: 'The NeXt Evolution scenarios',
