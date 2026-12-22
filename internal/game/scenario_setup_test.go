@@ -1,9 +1,11 @@
 package game
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -17,9 +19,10 @@ import (
 // and side schemes lie in the row, the same one with decks of the standard size, one whose encounter deck leaves a
 // villain-set card over, one with an ordered deck, and
 // a classic one whose scenario decks take villain-set cards, by set and by card, and a modular set's cards, and two
-// that require an encounter set: a classic one and a self-contained one with its own encounter deck, and a classic one
+// that require an encounter set: a classic one and a self-contained one with its own encounter deck, a classic one
 // that sets cards aside at one difficulty only, one of them from an Expert set, and whose heroes bring no obligation,
-// and two that set an encounter set aside whole: a classic one and a self-contained one with its own encounter deck.
+// two that set an encounter set aside whole: a classic one and a self-contained one with its own encounter deck, and
+// one that shuffles its three villains, two with a deck and a card in play, around a main scheme that keeps its place.
 func setupCatalog(t *testing.T) *pack.Catalog {
 	t.Helper()
 	card := func(code, kind string, size pack.Size, qty int) pack.Card {
@@ -154,6 +157,26 @@ func setupCatalog(t *testing.T) *pack.Catalog {
 				Start: map[pack.Difficulty]pack.Start{pack.Standard: {
 					Top: map[string]pack.FaceRef{
 						"v1": {Card: "10001"}, "v2": {Card: "10004"}, "scheme": {Card: "10010"},
+					},
+					InPlay: []pack.FaceRef{{Card: "10003", With: "v1"}, {Card: "10006", With: "v2"}},
+				}},
+			},
+			{
+				ID: "shuffled", VillainSet: "vs_t", SelfContained: true, Active: "v1",
+				ShuffleStages: []string{"v1", "v2", "v3"},
+				Piles: []pack.Pile{
+					{Key: "v1", Label: "One", Cards: []string{"10001", "10002"}, Deck: "da"},
+					{Key: "scheme", Label: "Scheme", Cards: []string{"10010"}},
+					{Key: "v2", Label: "Two", Cards: []string{"10004"}, Deck: "db"},
+					{Key: "v3", Label: "Three", Cards: []string{"10005"}},
+				},
+				Decks: []pack.ScenarioDeck{
+					{Key: "da", Label: "Deck A", Sets: []string{"sa"}, Encounter: true, Discard: pack.DiscardNone},
+					{Key: "db", Label: "Deck B", Cards: []string{"12001", "12002"}},
+				},
+				Start: map[pack.Difficulty]pack.Start{pack.Standard: {
+					Top: map[string]pack.FaceRef{
+						"v1": {Card: "10001"}, "scheme": {Card: "10010"}, "v2": {Card: "10004"}, "v3": {Card: "10005"},
 					},
 					InPlay: []pack.FaceRef{{Card: "10003", With: "v1"}, {Card: "10006", With: "v2"}},
 				}},
@@ -428,6 +451,76 @@ func TestStandardScenarioDecksAfterClassicEncounterPiles(t *testing.T) {
 			t.Errorf("stage %s x = %d, want %d", key, got, want)
 		}
 	}
+}
+
+// TestShuffleStages checks the villain's row of a scenario that shuffles three
+// of its four stages: over the seeds they take one another's places in every
+// order, each with its deck before it and its card in play after it, while the
+// main scheme stays second and the active counter under the first stage.
+func TestShuffleStages(t *testing.T) {
+	cat := setupCatalog(t)
+	listed, _ := cat.Scenario("shuffled")
+	wantPiles := slices.Clone(listed.Piles)
+	// groups lists what each stage brings to the row, left to right.
+	groups := map[string][]string{
+		"v1":     {"enc:da", "10001", "10003"},
+		"scheme": {"10010"},
+		"v2":     {"sdeck:db", "10004", "10006"},
+		"v3":     {"10005"},
+	}
+	tableOf := func(seed uint64) *Table {
+		b := &tableBuilder{cat: cat, rng: setupRNG(seed), table: newEmptyTable(1), seats: 1}
+		if _, err := b.setupScenario(LobbyConfig{Scenario: "shuffled", Difficulty: pack.Standard}); err != nil {
+			t.Fatal(err)
+		}
+		return b.table
+	}
+
+	orders := map[string]bool{}
+	for seed := range uint64(100) {
+		table := tableOf(seed)
+		var keys, wantRow []string
+		for _, stage := range table.Stages {
+			keys = append(keys, stage.Key)
+			wantRow = append(wantRow, groups[stage.Key]...)
+		}
+		orders[strings.Join(keys, " ")] = true
+
+		if len(keys) != 4 || keys[1] != "scheme" {
+			t.Fatalf("seed %d: stages %v, want the main scheme second of four", seed, keys)
+		}
+		if row := villainRowOf(table, "enc:da", "sdeck:db"); !slices.Equal(row, wantRow) {
+			t.Errorf("seed %d: the row holds %v, want %v", seed, row, wantRow)
+		}
+		wantActive := Point{X: stageX(t, table, keys[0]) + activeOffsetX, Y: 30 + 157 + 23}
+		if table.Active == nil || *table.Active != wantActive {
+			t.Errorf("seed %d: Active = %+v, want %+v, under stage %s", seed, table.Active, wantActive, keys[0])
+		}
+		if again := tableOf(seed); !reflect.DeepEqual(again, table) {
+			t.Errorf("seed %d gives two different tables", seed)
+		}
+	}
+	if len(orders) != 6 {
+		t.Errorf("the stages lie in the orders %v, want all 6", slices.Sorted(maps.Keys(orders)))
+	}
+	if after, _ := cat.Scenario("shuffled"); !reflect.DeepEqual(after.Piles, wantPiles) {
+		t.Errorf("setup changed the catalog's stages to %+v, want %+v", after.Piles, wantPiles)
+	}
+}
+
+// villainRowOf returns the codes of the table cards and the given pile ids,
+// from left to right.
+func villainRowOf(table *Table, pileIDs ...string) []string {
+	x := map[string]int{}
+	for _, id := range pileIDs {
+		x[id] = table.Piles[id].X
+	}
+	for _, c := range table.Cards {
+		if c.Zone == ZoneTable {
+			x[c.Code] = c.X
+		}
+	}
+	return slices.SortedFunc(maps.Keys(x), func(a, b string) int { return cmp.Compare(x[a], x[b]) })
 }
 
 func TestActiveStartsUnderVillain(t *testing.T) {

@@ -147,6 +147,35 @@ func checkCardOverrides(
 	return nil
 }
 
+// relinkFaces returns the records with the links the curated overrides replace,
+// leaving mc as it is. It comes before anything groups the records into cards,
+// so that all agree on the cards (see groupEntries). It fails when an override
+// is keyed by a code that is not the code of a face of the records, or links
+// the face to anything but another face of the same base code.
+func relinkFaces(mc []marvelcdb.Card, overrides map[string]curated.CardOverride) ([]marvelcdb.Card, error) {
+	faceCodes := faceCodeSet(faceCodesOf(mc))
+	for _, code := range slices.Sorted(maps.Keys(overrides)) {
+		linked := overrides[code].Linked
+		if linked == "" {
+			continue
+		}
+		if !faceCodes[code] {
+			return nil, fmt.Errorf("curated card %s: a linked override needs the code of a face", code)
+		}
+		if !faceCodes[linked] || linked == code || baseCode(linked) != baseCode(code) {
+			return nil, fmt.Errorf("curated card %s: linked %s is not another face of the same card", code, linked)
+		}
+	}
+
+	records := slices.Clone(mc)
+	for i := range records {
+		if linked := overrides[records[i].Code].Linked; linked != "" {
+			records[i].LinkedTo = linked
+		}
+	}
+	return records, nil
+}
+
 // isHTTPSURL reports whether s is an absolute https URL, the only kind the
 // image pipeline fetches.
 func isHTTPSURL(s string) bool {

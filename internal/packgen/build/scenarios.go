@@ -184,6 +184,7 @@ func buildScenarios(
 					SelfContained: def.SelfContained,
 					NoObligations: def.NoObligations,
 					ModularsAside: def.ModularsAside,
+					ShuffleStages: def.ShuffleStages,
 					Active:        def.Active,
 					Recommended:   ref.Recommended,
 					MainSchemes:   def.MainSchemes,

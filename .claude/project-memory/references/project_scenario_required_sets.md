@@ -17,7 +17,8 @@ type: project
   `sets` after the required sets (Escape the Museum: Ship Command), while
   setup adds only the required sets to the encounter deck.
 - `setsAside` lists the required sets the 1A sets aside whole (Mister
-  Sinister: Flight, Super Strength, Telepathy). Each waits in its own
+  Sinister: Flight, Super Strength, Telepathy; Dark Beast: Blue Moon,
+  Genosha, Savage Land). Each waits in its own
   set-aside pile, Setup-keyword cards included, as a modular set does
   under `modularsAside`; the index lists it in the scenario's `sets`. A
   set is in `sets` or in `setsAside`, never both.

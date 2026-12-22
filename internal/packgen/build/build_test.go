@@ -769,6 +769,86 @@ func TestBuildRejectsUnknownCerebroOverride(t *testing.T) {
 	}
 }
 
+// mislinkedInputs holds a two-sided card, 45104, whose first face the source
+// links to a face of the next card, 45105, with the given card overrides.
+func mislinkedInputs(overrides map[string]curated.CardOverride) Inputs {
+	mc := []marvelcdb.Card{
+		{Code: "45104a", Name: "Heart of the Empire", TypeCode: "side_scheme", PackCode: "core", LinkedTo: "45105b"},
+		{Code: "45104b", Name: "The Towering Citadel", TypeCode: "side_scheme", PackCode: "core"},
+		{Code: "45105a", Name: "The Tyrant's Throne", TypeCode: "side_scheme", PackCode: "core", LinkedTo: "45105b"},
+		{Code: "45105b", Name: "No Longer Worthy", TypeCode: "attachment", PackCode: "core"},
+	}
+	return Inputs{
+		MC: mc, MCPacks: corePacks, Manifest: manifestFor(mc), Curated: curated.Curated{Cards: overrides},
+	}
+}
+
+// TestBuildRelinksFaces checks that a linked override makes one card of the
+// faces a wrong source link splits, without changing the caller's records.
+func TestBuildRelinksFaces(t *testing.T) {
+	tests := []struct {
+		name      string
+		overrides map[string]curated.CardOverride
+		want      map[string]int // faces by card code
+	}{
+		{"source link", nil, map[string]int{"45104a": 1, "45104b": 1, "45105": 2}},
+		{
+			"linked override",
+			map[string]curated.CardOverride{"45104a": {Linked: "45104b"}},
+			map[string]int{"45104": 2, "45105": 2},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := mislinkedInputs(tt.overrides)
+
+			result, err := Build(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			got := map[string]int{}
+			for _, card := range result.Packs[0].Cards {
+				got[card.Code] = len(card.Faces)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("got faces by card %v, want %v", got, tt.want)
+			}
+			if in.MC[0].LinkedTo != "45105b" {
+				t.Errorf("the caller's record links to %s, want 45105b as before", in.MC[0].LinkedTo)
+			}
+		})
+	}
+}
+
+func TestRejectsBadLinkedOverride(t *testing.T) {
+	const notAnotherFace = "is not another face of the same card"
+	tests := []struct{ name, code, linked, want string }{
+		{"unknown face", "45104c", "45104b", "curated card 45104c: a linked override needs the code of a face"},
+		{
+			"code of a multi-face card", "45105", "45105b",
+			"curated card 45105: a linked override needs the code of a face",
+		},
+		{"unknown target", "45104a", "45104c", "curated card 45104a: linked 45104c " + notAnotherFace},
+		{"target of another card", "45104a", "45105b", "curated card 45104a: linked 45105b " + notAnotherFace},
+		{"face linked to itself", "45104a", "45104a", "curated card 45104a: linked 45104a " + notAnotherFace},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := mislinkedInputs(map[string]curated.CardOverride{tt.code: {Linked: tt.linked}})
+
+			_, buildErr := Build(in)
+			_, sourcesErr := Sources(in)
+
+			for step, err := range map[string]error{"Build": buildErr, "Sources": sourcesErr} {
+				if err == nil || !strings.Contains(err.Error(), tt.want) {
+					t.Errorf("%s error = %v, want one containing %q", step, err, tt.want)
+				}
+			}
+		})
+	}
+}
+
 func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 	tests := []struct {
 		name     string

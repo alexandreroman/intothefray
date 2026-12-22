@@ -21,9 +21,10 @@ import (
 // The villain's row is one cursor walking left to right, every position taken
 // up to the grid: the classic encounter deck at deckX with its discard pile
 // (if the scenario has one), then the scenario decks no stage names, each with
-// its discard pile if it has one, then each stage in order: its own deck group
-// first, then the stage card, then the cards in play laid out "with" it, and
-// finally the other cards in play. A scenario deck is as large as the classic
+// its discard pile if it has one, then each stage in order, the places of those
+// pack.Scenario.ShuffleStages lists shuffled among themselves: its own deck
+// group first, then the stage card, then the cards in play laid out "with" it,
+// and finally the other cards in play. A scenario deck is as large as the classic
 // encounter deck, its discard pile as far right of it as the encounter discard
 // pile is; a compact one (see pack.ScenarioDeck.Compact) is 80 by 112, its
 // discard pile compactDiscardStepX right of it. A deck group lies pileZoneGap
@@ -441,8 +442,11 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 		}
 	}
+	// The active counter starts at a place of the listed row, whichever stage
+	// the shuffle puts there.
+	activePlace := slices.IndexFunc(scenario.Piles, func(p pack.Pile) bool { return p.Key == scenario.Active })
 	inPlay := make([]bool, len(start.InPlay))
-	for _, pile := range scenario.Piles {
+	for place, pile := range b.shuffleStages(scenario.Piles, scenario.ShuffleStages) {
 		// The cards of a stage are at home in its scenario deck, if it has
 		// one, else in the classic encounter deck.
 		home := PileEncounter
@@ -459,7 +463,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		if err != nil {
 			return pack.Scenario{}, err
 		}
-		if pile.Key == scenario.Active {
+		if place == activePlace {
 			b.table.Active = &Point{
 				X: stageCard.X + activeOffsetX,
 				Y: rowY(villainRow) + portraitHeight + activeGap,
@@ -595,6 +599,28 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		}
 	}
 	return scenario, nil
+}
+
+// shuffleStages returns stages with those keys lists shuffled among their own
+// places, the others left where they are. Without keys, it draws no random
+// number, so the scenarios that shuffle no stage keep the same card ids for a
+// seed. The stages belong to the shared catalog, so a copy is shuffled.
+func (b *tableBuilder) shuffleStages(stages []pack.Pile, keys []string) []pack.Pile {
+	if len(keys) == 0 {
+		return stages
+	}
+	var places []int
+	for place, stage := range stages {
+		if slices.Contains(keys, stage.Key) {
+			places = append(places, place)
+		}
+	}
+	shuffled := slices.Clone(stages)
+	b.rng.Shuffle(len(places), func(i, j int) {
+		first, second := places[i], places[j]
+		shuffled[first], shuffled[second] = shuffled[second], shuffled[first]
+	})
+	return shuffled
 }
 
 // placedApart returns the canonical codes of the cards the scenario places

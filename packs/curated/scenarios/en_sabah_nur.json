@@ -1,0 +1,49 @@
+{
+  "id": "en_sabah_nur",
+  "villainSet": "en_sabah_nur",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "45184",
+        "45185",
+        "45186"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "45147",
+        "45148"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "45184",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45147",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "45185",
+          "face": 0
+        },
+        "scheme": {
+          "card": "45147",
+          "face": 0
+        }
+      }
+    }
+  }
+}

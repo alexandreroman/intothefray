@@ -13,7 +13,8 @@ Pursued by the Past (Standard III) on side A at both difficulties.
 Drawing Near (Standard III obligation) is an ordinary encounter card and
 goes into the encounter deck. The modular sets with a Setup-keyword card
 follow the same rule: Ship Command, Power Stone, Hope Summers, Flight,
-Super Strength and Telepathy. Standard PvP (Civil War) is unlisted: the
+Super Strength, Telepathy, Infinites, Clan Akkaba, Savage Land, Genosha
+and Blue Moon. Standard PvP (Civil War) is unlisted: the
 lobby does not offer it and lobby validation rejects it. Campaign-only
 sets are unlisted too (campaign mode is out of scope): Hydra Campaign
 and Expert Campaign (trors), Galaxy's Most Wanted's The Market,
@@ -28,7 +29,10 @@ Kang) are unlisted as well: they are scenario sets, not modular sets. A
 set counts as campaign-only on the evidence of its box's rulebook, its
 cards' `campaign` faction and Cerebro's Campaign Set type together:
 Defenders and the Registration and Resistance sets (Civil War, a box
-with no campaign mode), Longshot (MojoMania) and Prelates stay listed.
+with no campaign mode) and Longshot (MojoMania) stay listed. Prelates is
+unlisted as a scenario set: its cards have no back, their other side
+being the campaign's Overseer (see
+[[project_age_of_apocalypse_scenarios]]).
 
 An encounter set (modular, standard, expert or main scheme) lists in
 `setAside` the cards of the set that setup puts on the scenario's set-aside

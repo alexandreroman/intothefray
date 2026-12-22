@@ -1,6 +1,7 @@
 package packs_test
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -150,8 +151,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 50 {
-			t.Errorf("supported scenarios = %d, want 50", supported)
+		if supported != 55 {
+			t.Errorf("supported scenarios = %d, want 55", supported)
 		}
 	})
 }
@@ -1931,7 +1932,7 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 					checkStageCards(t, table, stage)
 				}
 				for _, deck := range tt.decks {
-					checkVillainDeck(t, table, deck, deckStarts[deck.Key])
+					checkFaceDownDeck(t, table, deck, deckStarts[deck.Key])
 				}
 
 				// Each card lies in one place only: a card in play (the one
@@ -1976,11 +1977,11 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 	}
 }
 
-// checkVillainDeck verifies the villain deck of Mansion Attack or of the
-// Marauders scenarios: a face-down scenario deck that never discards its cards,
-// enters them on the face of its start, and holds every one of them, none in
-// play.
-func checkVillainDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
+// checkFaceDownDeck verifies the villain deck of Mansion Attack or of the
+// Marauders scenarios, or Apocalypse's Prelate deck: a face-down scenario deck
+// that never discards its cards, enters them on the face of its start, and
+// holds every one of them, none in play.
+func checkFaceDownDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
 	t.Helper()
 	id := "sdeck:" + deck.Key
 	pile := table.Piles[id]
@@ -2236,30 +2237,13 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 	}}
 	expertVillains := map[string]pack.DeckStart{"villains": {Face: 1}}
 
-	// level is the setup of a scenario at one difficulty: the card each stage
-	// starts on, by stage key, the cards in play and the starts of the decks.
-	type level struct {
-		tops   map[string]pack.FaceRef
-		inPlay []pack.FaceRef
-		decks  map[string]pack.DeckStart
-	}
-	tests := []struct {
-		scenario    string
-		recommended []string
-		stages      []pack.Pile
-		levels      map[pack.Difficulty]level
-		// setAside lists one code per copy.
-		setAside  []string
-		sets      []string
-		setsAside []string
-		decks     []pack.ScenarioDeck
-	}{
+	tests := []scenarioSetup{
 		{
 			// Routed has a Standard side and an Expert side.
 			scenario:    "morlock_siege",
 			recommended: []string{"military_grade", "mutant_slayers"},
 			stages:      []pack.Pile{{Key: "scheme", Label: "Main scheme", Cards: []string{"40077", "40078"}}},
-			levels: map[pack.Difficulty]level{
+			levels: map[pack.Difficulty]setupLevel{
 				pack.Standard: {
 					tops:   map[string]pack.FaceRef{"scheme": {Card: "40077"}},
 					inPlay: []pack.FaceRef{{Card: "40081", Face: 0}},
@@ -2277,7 +2261,7 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 			scenario:    "on_the_run",
 			recommended: []string{"military_grade", "nasty_boys"},
 			stages:      []pack.Pile{{Key: "scheme", Label: "Main scheme", Cards: []string{"40103", "40104"}}},
-			levels: map[pack.Difficulty]level{
+			levels: map[pack.Difficulty]setupLevel{
 				pack.Standard: {
 					tops:   map[string]pack.FaceRef{"scheme": {Card: "40103"}},
 					inPlay: []pack.FaceRef{{Card: "40105", Face: 0, With: "scheme"}},
@@ -2298,7 +2282,7 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 				{Key: "villain", Label: "Villain", Cards: []string{"40118", "40119", "40120"}},
 				{Key: "scheme", Label: "Main scheme", Cards: []string{"40121"}},
 			},
-			levels: map[pack.Difficulty]level{
+			levels: map[pack.Difficulty]setupLevel{
 				pack.Standard: {
 					tops:   map[string]pack.FaceRef{"villain": {Card: "40118"}, "scheme": {Card: "40121"}},
 					inPlay: []pack.FaceRef{{Card: "40122", Face: 0, With: "villain"}},
@@ -2308,7 +2292,8 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 					inPlay: []pack.FaceRef{{Card: "40122", Face: 0, With: "villain"}},
 				},
 			},
-			sets: []string{"hope_summers"},
+			sets:       []string{"hope_summers"},
+			setsInPlay: []pack.FaceRef{{Card: hopeSummers}},
 		},
 		{
 			// The main schemes stay in printed order: players pick the random
@@ -2322,7 +2307,7 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 					Cards: []string{"40139", "40140", "40141", "40142", "40143"},
 				},
 			},
-			levels: map[pack.Difficulty]level{
+			levels: map[pack.Difficulty]setupLevel{
 				pack.Standard: {
 					tops: map[string]pack.FaceRef{"villain": {Card: "40136"}, "scheme": {Card: "40139"}},
 				},
@@ -2330,8 +2315,9 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 					tops: map[string]pack.FaceRef{"villain": {Card: "40137"}, "scheme": {Card: "40139"}},
 				},
 			},
-			sets:      []string{"hope_summers"},
-			setsAside: []string{"flight", "super_strength", "telepathy"},
+			sets:       []string{"hope_summers"},
+			setsInPlay: []pack.FaceRef{{Card: hopeSummers}},
+			setsAside:  []string{"flight", "super_strength", "telepathy"},
 		},
 		{
 			scenario:    "stryfe",
@@ -2340,7 +2326,7 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 				{Key: "villain", Label: "Villain", Cards: []string{"40163", "40164", "40165"}},
 				{Key: "scheme", Label: "Main scheme", Cards: []string{"40166", "40167"}},
 			},
-			levels: map[pack.Difficulty]level{
+			levels: map[pack.Difficulty]setupLevel{
 				pack.Standard: {
 					tops:   map[string]pack.FaceRef{"villain": {Card: "40163"}, "scheme": {Card: "40166"}},
 					inPlay: []pack.FaceRef{{Card: "40168", Face: 0}},
@@ -2350,18 +2336,258 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 					inPlay: []pack.FaceRef{{Card: "40168", Face: 0}},
 				},
 			},
-			sets: []string{"hope_summers"},
+			sets:       []string{"hope_summers"},
+			setsInPlay: []pack.FaceRef{{Card: hopeSummers}},
 		},
 	}
 
+	checkScenarioSetups(t, cat, "next_evol", tests)
+}
+
+// TestEmbeddedAgeOfApocalypse checks the five scenarios of Age of Apocalypse:
+// their stages, the Four Horsemen in a random order, the cards they start in
+// play and set aside, Apocalypse's Prelate deck, the three sets Dark Beast sets
+// aside whole, and the Setup cards of the pack's modular sets.
+func TestEmbeddedAgeOfApocalypse(t *testing.T) {
+	cat := packstest.Catalog(t)
+	genePool := pack.FaceRef{Card: "45071"}
+	horsemen := []string{"war", "famine", "pestilence", "death"}
+	// horsemenTops is the start of the Four Horsemen with every villain on face.
+	horsemenTops := func(face int) map[string]pack.FaceRef {
+		return map[string]pack.FaceRef{
+			"war": {Card: "45081", Face: face}, "famine": {Card: "45082", Face: face},
+			"pestilence": {Card: "45083", Face: face}, "death": {Card: "45084", Face: face},
+			"scheme": {Card: "45085"},
+		}
+	}
+	prelatesOnFace1 := map[string]pack.DeckStart{"prelates": {Face: 1}}
+
+	checkScenarioSetups(t, cat, "aoa", []scenarioSetup{
+		{
+			scenario:    "unus",
+			recommended: []string{"dystopian_nightmare"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"45059", "45060", "45061"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"45062"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: map[string]pack.FaceRef{"villain": {Card: "45059"}, "scheme": {Card: "45062"}}},
+				pack.Expert:   {tops: map[string]pack.FaceRef{"villain": {Card: "45060"}, "scheme": {Card: "45062"}}},
+			},
+			sets:       []string{"infinites"},
+			setsInPlay: []pack.FaceRef{genePool},
+		},
+		{
+			// The four side schemes stay in the encounter deck: players find the
+			// random ones by hand.
+			scenario:    "four_horsemen",
+			recommended: []string{"dystopian_nightmare", "hounds"},
+			stages: []pack.Pile{
+				{Key: "war", Label: "War", Cards: []string{"45081"}},
+				{Key: "famine", Label: "Famine", Cards: []string{"45082"}},
+				{Key: "pestilence", Label: "Pestilence", Cards: []string{"45083"}},
+				{Key: "death", Label: "Death", Cards: []string{"45084"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"45085"}},
+			},
+			shuffleStages: horsemen,
+			active:        "war",
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: horsemenTops(0)},
+				pack.Expert:   {tops: horsemenTops(1)},
+			},
+		},
+		{
+			// Card 45101 is Apocalypse I and II, card 45102 III and IV.
+			scenario:    "apocalypse",
+			recommended: []string{"dark_riders", "infinites"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"45101", "45102"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"45103"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "45101", Face: 1}, "scheme": {Card: "45103"}},
+					inPlay: []pack.FaceRef{{Card: "45104"}},
+					decks:  prelatesOnFace1,
+				},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "45102"}, "scheme": {Card: "45103"}},
+					inPlay: []pack.FaceRef{{Card: "45104"}},
+					decks:  prelatesOnFace1,
+				},
+			},
+			setAside:   []string{"45105"},
+			setsInPlay: []pack.FaceRef{genePool},
+			decks: []pack.ScenarioDeck{{
+				Key: "prelates", Label: "Prelate",
+				Cards:   []string{"45179", "45180", "45181", "45182", "45183"},
+				Discard: pack.DiscardNone,
+			}},
+		},
+		{
+			// High-Tech Goggles stay in the encounter deck in Standard.
+			scenario:    "dark_beast",
+			recommended: []string{"dystopian_nightmare"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"45118", "45119", "45120"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"45121"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: map[string]pack.FaceRef{"villain": {Card: "45118"}, "scheme": {Card: "45121"}}},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "45119"}, "scheme": {Card: "45121"}},
+					inPlay: []pack.FaceRef{{Card: "45122", With: "villain"}},
+				},
+			},
+			setsAside: []string{"blue_moon", "genosha", "savage_land"},
+		},
+		{
+			scenario:    "en_sabah_nur",
+			recommended: []string{"celestial_tech", "clan_akkaba"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"45184", "45185", "45186"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"45147", "45148"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: map[string]pack.FaceRef{"villain": {Card: "45184"}, "scheme": {Card: "45147"}}},
+				pack.Expert:   {tops: map[string]pack.FaceRef{"villain": {Card: "45185"}, "scheme": {Card: "45147"}}},
+			},
+			setsInPlay: []pack.FaceRef{{Card: "45163"}},
+		},
+	})
+
+	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+		t.Run("four_horsemen/"+string(difficulty)+"/order", func(t *testing.T) {
+			cfg := game.DefaultConfig(cat, "four_horsemen")
+			cfg.Difficulty = difficulty
+			orders := map[string]bool{}
+			for seed := range uint64(200) {
+				table := startSeededDecks(t, cat, cfg, seed, game.DeckChoice{Name: "Deck", Hero: "01001a"}).Table
+				orders[strings.Join(checkHorsemenRow(t, table, horsemen), " ")] = true
+			}
+			if len(orders) != 24 {
+				t.Errorf("the villains lie in %d orders over the seeds, want all 24", len(orders))
+			}
+		})
+	}
+
+	t.Run("Heart of the Empire is one card", func(t *testing.T) {
+		for i, code := range []string{"45104a", "45104b"} {
+			card, face, err := cat.Card(code)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if card.Code != "45104" || face != i || len(card.Faces) != 2 ||
+				card.Faces[0].Name != "Heart of the Empire" || card.Faces[1].Name != "The Towering Citadel" {
+				t.Errorf("%s = face %d of %+v, want face %d of Heart of the Empire / The Towering Citadel",
+					code, face, card, i)
+			}
+		}
+	})
+
+	// The Prelates' cards have an Overseer on the other side, not a back: only
+	// Apocalypse uses them.
+	t.Run("prelates are not offered", func(t *testing.T) {
+		if set, ok := cat.Set("prelates"); !ok || !set.Unlisted {
+			t.Errorf("set prelates = %+v, want unlisted", set)
+		}
+		if slices.ContainsFunc(cat.Index().Sets, func(ref pack.SetRef) bool { return ref.Code == "prelates" }) {
+			t.Error("set prelates is in the index")
+		}
+	})
+
+	// Picked as a modular set, each set starts its Setup card in play.
+	setupCards := map[string]string{
+		"infinites": "45071", "clan_akkaba": "45163", "savage_land": "45127", "genosha": "45133", "blue_moon": "45139",
+	}
+	for setCode, setupCard := range setupCards {
+		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+			t.Run("modular "+setCode+"/"+string(difficulty), func(t *testing.T) {
+				cfg := game.DefaultConfig(cat, "rhino")
+				cfg.Difficulty = difficulty
+				cfg.Modulars = []string{setCode}
+				table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+				places := encounterPlaces(t, cat, []string{setCode})
+				places[setupCard] = []string{"table"}
+				for code, want := range places {
+					if got := placesOf(table, code); !slices.Equal(got, want) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, want)
+					}
+				}
+			})
+		}
+	}
+}
+
+// checkHorsemenRow verifies the villain's row of the Four Horsemen: the four
+// villains, whose stage keys are horsemen, then the main scheme, the active
+// counter under the leftmost villain. It returns the keys of the villains from
+// left to right.
+func checkHorsemenRow(t *testing.T, table *game.Table, horsemen []string) []string {
+	t.Helper()
+	stageX := func(stage *game.Stage) int { return table.Cards[stage.Current].X }
+	row := slices.SortedFunc(slices.Values(table.Stages), func(a, b *game.Stage) int {
+		return cmp.Compare(stageX(a), stageX(b))
+	})
+	keys := make([]string, 0, len(row))
+	for _, stage := range row {
+		keys = append(keys, stage.Key)
+	}
+	villains, last := keys[:len(keys)-1], keys[len(keys)-1]
+	sameVillains := slices.Equal(slices.Sorted(slices.Values(villains)), slices.Sorted(slices.Values(horsemen)))
+	if !sameVillains || last != "scheme" {
+		t.Errorf("the row holds %v, want the four villains, then the main scheme", keys)
+	}
+	leftmost := table.Cards[row[0].Current]
+	active := table.Active
+	if active == nil || active.Y <= leftmost.Y || active.X < leftmost.X || active.X >= stageX(row[1]) {
+		t.Errorf("active counter at %+v, want under %s at (%d, %d)", active, keys[0], leftmost.X, leftmost.Y)
+	}
+	return villains
+}
+
+// setupLevel is the setup of a scenario at one difficulty: the card each stage
+// starts on, by stage key, the cards in play and the starts of the decks.
+type setupLevel struct {
+	tops   map[string]pack.FaceRef
+	inPlay []pack.FaceRef
+	decks  map[string]pack.DeckStart
+}
+
+// scenarioSetup is what checkScenarioSetups expects of a scenario, whose id is
+// also the code of its villain set.
+type scenarioSetup struct {
+	scenario    string
+	recommended []string
+	stages      []pack.Pile
+	// shuffleStages and active are the scenario's fields of the same names.
+	shuffleStages []string
+	active        string
+	levels        map[pack.Difficulty]setupLevel
+	// setAside lists one code per copy.
+	setAside []string
+	sets     []string
+	// setsInPlay lists the Setup cards the required and recommended sets start
+	// in play, at both difficulties.
+	setsInPlay []pack.FaceRef
+	setsAside  []string
+	decks      []pack.ScenarioDeck
+}
+
+// checkScenarioSetups checks the scenarios of the pack with code packCode, none
+// of them self-contained: their definition and index entry, then the table each
+// starts on at both difficulties, with the sets a lobby would bring.
+func checkScenarioSetups(t *testing.T, cat *pack.Catalog, packCode string, tests []scenarioSetup) {
+	t.Helper()
 	for _, tt := range tests {
 		t.Run(tt.scenario+"/starts", func(t *testing.T) {
 			ref := scenarioRef(t, cat, tt.scenario)
 			refSets := slices.Concat(tt.sets, tt.setsAside)
-			if !ref.Supported || ref.SelfContained || ref.Pack != "next_evol" || !slices.Equal(ref.Sets, refSets) ||
+			if !ref.Supported || ref.SelfContained || ref.Pack != packCode || !slices.Equal(ref.Sets, refSets) ||
 				!slices.Equal(ref.Recommended, tt.recommended) {
-				t.Errorf("ref = %+v, want supported, not self-contained, in pack next_evol, with sets %v "+
-					"and %v recommended", ref, refSets, tt.recommended)
+				t.Errorf("ref = %+v, want supported, not self-contained, in pack %s, with sets %v "+
+					"and %v recommended", ref, packCode, refSets, tt.recommended)
 			}
 			scenario, ok := cat.Scenario(tt.scenario)
 			if !ok {
@@ -2379,6 +2605,10 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 			}
 			if !slices.Equal(scenario.SetAside, tt.setAside) {
 				t.Errorf("set aside = %v, want %v", scenario.SetAside, tt.setAside)
+			}
+			if !slices.Equal(scenario.ShuffleStages, tt.shuffleStages) || scenario.Active != tt.active {
+				t.Errorf("shuffled stages = %v, active = %q, want %v and %q",
+					scenario.ShuffleStages, scenario.Active, tt.shuffleStages, tt.active)
 			}
 			for difficulty, want := range tt.levels {
 				start := scenario.Start[difficulty]
@@ -2407,17 +2637,14 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 					t.Errorf("stages show %v, want %v", shown, want.tops)
 				}
 				for _, deck := range tt.decks {
-					checkVillainDeck(t, table, deck, want.decks[deck.Key])
+					checkFaceDownDeck(t, table, deck, want.decks[deck.Key])
 				}
 
-				// Each card of the villain set, of the required sets and of
-				// the sets set aside lies in one place only; the stage cards
-				// are checked above.
-				inPlay := slices.Clone(want.inPlay)
-				if slices.Contains(tt.sets, "hope_summers") {
-					inPlay = append(inPlay, pack.FaceRef{Card: hopeSummers, Face: 0})
-				}
-				places := encounterPlaces(t, cat, append([]string{tt.scenario}, tt.sets...))
+				// Each card of the villain set, of the required and
+				// recommended sets and of the sets set aside lies in one place
+				// only; the stage cards are checked above.
+				inPlay := slices.Concat(want.inPlay, tt.setsInPlay)
+				places := encounterPlaces(t, cat, slices.Concat([]string{tt.scenario}, tt.sets, tt.recommended))
 				for _, stage := range tt.stages {
 					for _, code := range stage.Cards {
 						delete(places, code)
@@ -2580,6 +2807,14 @@ func startEmbeddedGame(t *testing.T, cat *pack.Catalog, cfg game.LobbyConfig, he
 // decks, the first the host's, the others each another player's.
 func startEmbeddedDecks(t *testing.T, cat *pack.Catalog, cfg game.LobbyConfig, decks ...game.DeckChoice) *game.Game {
 	t.Helper()
+	return startSeededDecks(t, cat, cfg, 1, decks...)
+}
+
+// startSeededDecks is startEmbeddedDecks with the given seed.
+func startSeededDecks(
+	t *testing.T, cat *pack.Catalog, cfg game.LobbyConfig, seed uint64, decks ...game.DeckChoice,
+) *game.Game {
+	t.Helper()
 	g, err := game.NewGame("g1", "h", "Host", time.Unix(0, 0))
 	if err != nil {
 		t.Fatal(err)
@@ -2600,7 +2835,7 @@ func startEmbeddedDecks(t *testing.T, cat *pack.Catalog, cfg game.LobbyConfig, d
 			t.Fatal(err)
 		}
 	}
-	if err := g.Start("h", cat, 1, time.Unix(0, 0)); err != nil {
+	if err := g.Start("h", cat, seed, time.Unix(0, 0)); err != nil {
 		t.Fatal(err)
 	}
 	return g
@@ -2867,9 +3102,8 @@ func TestEmbeddedDataInvariants(t *testing.T) {
 			}
 		}
 		// Genuine modular sets that look like campaign sets stay in the lobby:
-		// Civil War's Defenders, MojoMania's Longshot, and the Prelates on the
-		// back of the Overseers.
-		for _, code := range []string{"defenders", "longshot", "prelates"} {
+		// Civil War's Defenders and MojoMania's Longshot.
+		for _, code := range []string{"defenders", "longshot"} {
 			if !slices.ContainsFunc(catalog.Index().Sets, func(ref pack.SetRef) bool { return ref.Code == code }) {
 				t.Errorf("modular set %s is not in the index", code)
 			}

@@ -97,6 +97,36 @@
       "expert": [{"card": "40159", "face": 0}]
     }
   },
+  "infinites": {
+    "inPlay": {
+      "standard": [{"card": "45071", "face": 0}],
+      "expert": [{"card": "45071", "face": 0}]
+    }
+  },
+  "clan_akkaba": {
+    "inPlay": {
+      "standard": [{"card": "45163", "face": 0}],
+      "expert": [{"card": "45163", "face": 0}]
+    }
+  },
+  "savage_land": {
+    "inPlay": {
+      "standard": [{"card": "45127", "face": 0}],
+      "expert": [{"card": "45127", "face": 0}]
+    }
+  },
+  "genosha": {
+    "inPlay": {
+      "standard": [{"card": "45133", "face": 0}],
+      "expert": [{"card": "45133", "face": 0}]
+    }
+  },
+  "blue_moon": {
+    "inPlay": {
+      "standard": [{"card": "45139", "face": 0}],
+      "expert": [{"card": "45139", "face": 0}]
+    }
+  },
   "the_market": {"unlisted": true},
   "challenge": {"unlisted": true},
   "badoon_headhunter": {"unlisted": true},
@@ -123,5 +153,6 @@
   "aoa_basic_campaign": {"unlisted": true},
   "aoa_campaign": {"unlisted": true},
   "overseer": {"unlisted": true},
+  "prelates": {"unlisted": true},
   "black_flower": {"setAside": ["65072"]}
 }
