@@ -75,13 +75,22 @@
   import { FINE_GRID, type SnapGrid } from './grid';
   import { interaction, type DropOn, type Held, type Pressable } from './interaction.svelte';
   import { isEncounterCard } from './actions';
-  import { cardBox, HAND_CARD, isDiscardPile, isLandscape, MARKER_BOXES, type Box } from './layout';
+  import {
+    cardBox,
+    HAND_CARD,
+    isDiscardPile,
+    isLandscape,
+    MARKER_BOXES,
+    type Box,
+    type HandPose,
+  } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
   import { ALL_TABLE, drawnDelta, type TableMap } from './rows';
   import { surfaceRect, tableCard, tablePile, toScreen, toTable } from './screen';
   import { areaOf, seatHero, seatOf } from './seats';
   import { dragUnits, groupAction, groupPileTargets } from './selection';
   import { Sway } from './sway';
+  import { rotateDegrees } from './untilt';
 
   let {
     view,
@@ -433,6 +442,10 @@
    * goes on to measure the drop targets (aim) on the page as it is laid out already.
    */
   function start(from: DragSource, pressedAt: Point): void {
+    if (from.kind === 'hand') {
+      // Grabbed again as it glides to its slot, it is measured there, where it was pressed.
+      motion.endGlide(from.card);
+    }
     grab = grabOf(from, pressedAt);
     keptHandBand = null;
     stopSway();
@@ -1056,7 +1069,13 @@
     const found = isStillThere(pressed, from) ? settledAt(from, at) : null;
     pendingPreview = from && found ? previewOf(from, found) : null;
     flushPreview();
+    const handDrop =
+      from?.kind === 'hand' && found?.target.kind === 'hand'
+        ? { card: from.card, pose: handGhostPose(at) }
+        : null;
     end();
+    // Its hand glides it to its slot, whether the drop changes the order or not.
+    interaction.handDrop = handDrop;
     // The click this release fires is the end of the drag, not a tap on what lies there.
     interaction.swallowNextClick();
     const action = found?.action;
@@ -1073,6 +1092,22 @@
     if (handArea) {
       onhand(seatOf(handArea));
     }
+  }
+
+  /** How the ghost of the dragged hand card is drawn over the hand, with the pointer at `at`. */
+  function handGhostPose(at: Point): HandPose {
+    const ghost = layer?.querySelector('.hghost');
+    const style = ghost ? getComputedStyle(ghost) : null;
+    // It may still be rising. Where styles are not computed (tests), it is held up, upright.
+    const lift = Number.parseFloat(style?.scale ?? '') || LIFT_SCALE;
+    return {
+      centre: {
+        x: at.x + (0.5 - grab.x) * handSize.w,
+        y: at.y + (0.5 - grab.y) * handSize.h,
+      },
+      width: handSize.w * lift,
+      degrees: rotateDegrees(style?.rotate ?? ''),
+    };
   }
 
   /**

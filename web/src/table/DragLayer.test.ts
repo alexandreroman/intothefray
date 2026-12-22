@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import Table from './Table.svelte';
 import dragLayerSource from './DragLayer.svelte?raw';
 import { interaction } from './interaction.svelte';
+import { motion } from './motion.svelte';
 import { knownCard, loadGameCards, type CardInfo } from '../lib/catalog';
 import type { CardView as TableCard, PackFace, View } from '../lib/types';
 import {
@@ -1808,6 +1809,151 @@ describe('dragging a hand card', () => {
     await moveTo(600, 760);
     expect(gap()).toBeNull();
     expect(handClasses()).not.toContain('open');
+  });
+
+  describe('let go over its own hand', () => {
+    /** The animations started on the pictures of the hand cards, each until `finish`. */
+    let glides: {
+      fan: Element;
+      frames: Keyframe[];
+      options: unknown;
+      cancel: ReturnType<typeof vi.fn>;
+      finish: () => void;
+    }[];
+    let original: typeof Element.prototype.animate;
+
+    beforeEach(() => {
+      glides = [];
+      original = Element.prototype.animate;
+      Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
+        let finish = () => {};
+        const finished = new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        const cancel = vi.fn(finish);
+        if (this.matches('.hand .fan')) {
+          glides.push({ fan: this, frames, options, cancel, finish });
+        }
+        return { finished, cancel };
+      } as unknown as typeof Element.prototype.animate;
+    });
+
+    afterEach(() => {
+      motion.stop();
+      Element.prototype.animate = original;
+      reducedMotion.on = false;
+    });
+
+    const AT_REST = { translate: '0px 0px', scale: '1', rotate: '0deg' };
+    const TIMING = { duration: 250, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+
+    /** Drags h1, held 16 px left of its middle and 12.5 above, and lets it go there. */
+    async function drop(x: number, y: number) {
+      const table = await renderTable();
+      await pressAt(inHand('h1'), 350, 780);
+      await moveTo(x, y);
+      await releaseAt(x, y);
+      await tick();
+      return table;
+    }
+
+    it('glides from its ghost to its new slot, above its neighbours meanwhile', async () => {
+      await drop(700, 760);
+      // Its middle goes from 716, 772.5 to its slot's, 646, 792.5, down from its lift. It grows about
+      // the fan's pivot, 111 px below its middle: 6 % of that is 6.66 px up.
+      expect(glides).toHaveLength(1);
+      expect(glides[0]!.fan).toBe(inHand('h1').querySelector('.fan'));
+      const [from, to] = glides[0]!.frames;
+      const [x, y] = String(from!.translate).split(' ').map(Number.parseFloat);
+      expect(x).toBeCloseTo(70);
+      expect(y).toBeCloseTo(-20 + 6.66);
+      expect(from).toMatchObject({ scale: '1.06', rotate: '0deg' });
+      expect(to).toEqual(AT_REST);
+      expect(glides[0]!.options).toEqual(TIMING);
+      expect(inHand('h1').classList).toContain('gliding');
+
+      glides[0]!.finish();
+      await waitFor(() => expect(inHand('h1').classList).not.toContain('gliding'));
+    });
+
+    it('glides back to its own slot, sending nothing', async () => {
+      const { session } = await drop(370, 760);
+      expect(session.act).not.toHaveBeenCalled();
+      expect(glides).toHaveLength(1);
+      const [x, y] = String(glides[0]!.frames[0]!.translate).split(' ').map(Number.parseFloat);
+      expect(x).toBeCloseTo(20);
+      expect(y).toBeCloseTo(-20 + 6.66);
+      expect(glides[0]!.frames[1]).toEqual(AT_REST);
+    });
+
+    it('holds the hand and the hover by its slot, not by where it glides', async () => {
+      await drop(700, 760);
+      expect(interaction.kept).toEqual({ seat: 0, id: 'h1' });
+      // Drawn far to the right for now, as the glide would have it.
+      glides[0]!.fan.getBoundingClientRect = () => new DOMRect(850, 700, 132, 185);
+      await moveTo(702, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+      expect(interaction.kept).toEqual({ seat: 0, id: 'h1' });
+
+      await moveTo(900, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).not.toContain('open');
+    });
+
+    it('stays up at the end of the fan while the card glides there', async () => {
+      await drop(700, 760);
+      // An animation on the card itself would leave it out of the band.
+      await moveTo(705, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+    });
+
+    it('is neither restarted nor cut by the view that confirms the order', async () => {
+      const { rerender } = await drop(700, 760);
+      const reordered = makeView();
+      reordered.table!.hands = { p0: ['h2', 'h3', 'h1'] };
+      await rerender(reordered);
+      await tick();
+      expect(glides).toHaveLength(1);
+      expect(glides[0]!.cancel).not.toHaveBeenCalled();
+      expect(inHand('h1').classList).toContain('gliding');
+    });
+
+    it('ends as the card is dragged again, before the card is measured, not at the press', async () => {
+      await drop(700, 760);
+      const { fan, cancel } = glides[0]!;
+      // Drawn 100 px right of its slot (580, 700) until the glide ends.
+      fan.getBoundingClientRect = () =>
+        new DOMRect(cancel.mock.calls.length > 0 ? 580 : 680, 700, 132, 185);
+      await pressAt(inHand('h1'), 650, 780);
+      expect(cancel).not.toHaveBeenCalled();
+
+      // Held 70 px in from its slot's left edge and 80 down: the ghost keeps that hold.
+      await moveTo(660, 760);
+      expect(cancel).toHaveBeenCalled();
+      const ghost = document.querySelector<HTMLElement>('.draglayer .hghost');
+      expect(ghost?.style.translate).toBe('590px 680px');
+    });
+
+    it('stops as the card leaves the hand', async () => {
+      const { rerender } = await drop(700, 760);
+      const played = makeView({
+        cards: CARDS.map((c) => (c.id === 'h1' ? card('h1', { x: 600, y: 500 }) : c)),
+      });
+      played.table!.hands = { p0: ['h2', 'h3'] };
+      await rerender(played);
+      expect(glides[0]!.cancel).toHaveBeenCalled();
+    });
+
+    it('plays nothing with reduced motion', async () => {
+      reducedMotion.on = true;
+      await drop(700, 760);
+      expect(glides).toEqual([]);
+      expect(inHand('h1').classList).not.toContain('gliding');
+    });
+
+    it('plays nothing when dropped on the table', async () => {
+      await drop(300, 450);
+      expect(glides).toEqual([]);
+    });
   });
 
   it('opens no slot for the only card of a hand, and takes it back sending nothing', async () => {
