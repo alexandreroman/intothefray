@@ -663,13 +663,12 @@ export function mainCardOf(card: CardView, cards: readonly CardView[]): CardView
 }
 
 /**
- * Where a hand card dropped slots back into the hand:
- * around the hand cards with a card's width to spare on each side (the fan
- * narrows when a card leaves it), down to the bottom of the window; at the
- * middle of the table's bottom edge when the hand is empty.
+ * Where a hand takes a drop: around `fan`, the slots of the hand as drawn, with a card's width to
+ * spare on each side (the fan narrows when a card leaves it), down to the bottom of the window; at
+ * the middle of the table's bottom edge when the hand is empty.
  */
-export function handBand(cards: Rect[], table: Rect, windowBottom: number): Rect {
-  if (cards.length === 0) {
+export function handBand(fan: Rect[], table: Rect, windowBottom: number): Rect {
+  if (fan.length === 0) {
     const middle = (table.left + table.right) / 2;
     return {
       left: middle - EMPTY_HAND_ROOM,
@@ -679,9 +678,9 @@ export function handBand(cards: Rect[], table: Rect, windowBottom: number): Rect
     };
   }
   return {
-    left: Math.min(...cards.map((r) => r.left)) - HAND_SIDE_ROOM,
-    top: Math.min(...cards.map((r) => r.top)) - HAND_TOP_ROOM,
-    right: Math.max(...cards.map((r) => r.right)) + HAND_SIDE_ROOM,
+    left: Math.min(...fan.map((r) => r.left)) - HAND_SIDE_ROOM,
+    top: Math.min(...fan.map((r) => r.top)) - HAND_TOP_ROOM,
+    right: Math.max(...fan.map((r) => r.right)) + HAND_SIDE_ROOM,
     bottom: windowBottom,
   };
 }
@@ -707,23 +706,26 @@ export function insertIndex(middles: number[], x: number): number {
 }
 
 /**
- * Where a hand card dragged at x drops in its own hand, given the rects of the hand's other cards
- * and `under`, the bottom of the table under the hand (see handBand). The only card of a hand has
- * nowhere else to go in it: its empty hand's room only takes it back, sending nothing, and opens
- * no slot for it.
+ * Where a hand card dragged at x drops in its own hand, given the rects of the hand's other cards,
+ * those of its whole `fan` and `under`, the bottom of the table under the hand (see handBand). The
+ * fan is every slot drawn: the other cards, the slot open for the dragged card and the card's own
+ * while it is still there. At an end of the hand, that slot can reach further past the other cards
+ * than the band's room to spare: the band spans it too, so that the pointer over it stays in the
+ * hand. The other cards alone tell the index. The only card of a hand has nowhere else to go in it:
+ * its empty hand's room only takes it back, sending nothing, and opens no slot for it.
  */
 export function ownHandTarget(
   others: Rect[],
+  fan: Rect[],
   x: number,
   under: Rect,
   windowBottom: number,
 ): DropRect {
-  const rect = handBand(others, under, windowBottom);
   if (others.length === 0) {
-    return { kind: 'toHand', rect };
+    return { kind: 'toHand', rect: handBand([], under, windowBottom) };
   }
   const middles = others.map((other) => (other.left + other.right) / 2);
-  return { kind: 'hand', index: insertIndex(middles, x), rect };
+  return { kind: 'hand', index: insertIndex(middles, x), rect: handBand(fan, under, windowBottom) };
 }
 
 /**

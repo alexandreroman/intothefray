@@ -19,7 +19,7 @@
   import { tick, untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { byId } from '../lib/byId';
-  import { contains, type Rect } from '../lib/rect';
+  import { contains, union, type Rect } from '../lib/rect';
   import type {
     Action,
     Area,
@@ -229,6 +229,13 @@
    * button takes it back from wherever it lies.
    */
   let overOwnHand = false;
+  /**
+   * The band of its own hand the dragged card lies in, as aim last located it, null out of it. The
+   * hand rises as its slot opens, and its raised fan may lie away from its resting one (two hands side
+   * by side): the band the card came in by counts until the pointer leaves it, or the slot would
+   * close, the hand go down under the pointer, and so on.
+   */
+  let keptHandBand: Rect | null = null;
 
   const DECK_TOP: TableCard = { ...ENCOUNTER_TOP, id: DECK_TOP_ID, back: 'player' };
 
@@ -427,6 +434,7 @@
    */
   function start(from: DragSource, pressedAt: Point): void {
     grab = grabOf(from, pressedAt);
+    keptHandBand = null;
     stopSway();
     rise();
     units = from.kind === 'card' ? dragUnits(from.card, interaction.group, cards) : [];
@@ -742,11 +750,20 @@
         targets.push(button);
       }
     } else if (from.kind === 'hand') {
-      // A hand card slots back into its own hand only, among its other cards; a hand's only card is just
-      // taken back.
+      // A hand card slots back into its own hand only: anywhere over the fan as drawn, its open slot
+      // included, at the place its other cards tell; a hand's only card is just taken back.
       const hand = root.querySelector<HTMLElement>(`.hand[data-seat="${seatOf(from.area)}"]`);
-      const others = cardRects(hand, from.card);
-      targets.push(ownHandTarget(others, at.x, under(hand, table), window.innerHeight));
+      const slots = [...(hand?.querySelectorAll<HTMLElement>('.hcard') ?? [])].map((element) => ({
+        isOther: !element.classList.contains('gap') && element.dataset.id !== from.card,
+        rect: element.getBoundingClientRect(),
+      }));
+      const fan = slots.map((slot) => slot.rect);
+      const others = slots.filter((slot) => slot.isOther).map((slot) => slot.rect);
+      const target = ownHandTarget(others, fan, at.x, under(hand, table), window.innerHeight);
+      if (target.kind === 'hand' && keptHandBand !== null) {
+        target.rect = union(target.rect, keptHandBand);
+      }
+      targets.push(target);
     } else if (goesToHand(from, units, view)) {
       // Any hand shown takes it, for its owner's hand; with no hand shown, the bottom of the table.
       const hands = [...root.querySelectorAll<HTMLElement>('.hand')];
@@ -787,11 +804,11 @@
     return targets;
   }
 
-  /** The cards of a hand on the screen, but the one left out; none without a hand. */
-  function cardRects(hand: HTMLElement | null, leftOut?: string): DOMRect[] {
-    return [...(hand?.querySelectorAll<HTMLElement>('.hcard:not(.gap)') ?? [])]
-      .filter((element) => element.dataset.id !== leftOut)
-      .map((element) => element.getBoundingClientRect());
+  /** The cards of a hand on the screen. */
+  function cardRects(hand: HTMLElement): DOMRect[] {
+    return [...hand.querySelectorAll('.hcard:not(.gap)')].map((element) =>
+      element.getBoundingClientRect(),
+    );
   }
 
   /**
@@ -958,6 +975,7 @@
     const found = settledAt(source, pointer);
     feedPreview(previewOf(source, found));
     interaction.handGap = found?.target.kind === 'hand' ? found.target.index : null;
+    keptHandBand = found?.target.kind === 'hand' ? found.target.rect : null;
     const kind = found?.target.kind;
     overOwnHand = source.kind === 'hand' && !dock.current && (kind === 'hand' || kind === 'toHand');
     // Only what a drop would change is outlined: not the pile a card came from. A deck's top card
@@ -1095,6 +1113,7 @@
     steady.reset();
     units = [];
     overOwnHand = false;
+    keptHandBand = null;
     pointer = null;
     hint = null;
     if (told) {

@@ -916,15 +916,37 @@ describe('the hand', () => {
 
   it("slots a hand card in among its hand's other cards", () => {
     const others = [rect(300, 600, 132, 185), rect(400, 590, 132, 185)];
-    expect(ownHandTarget(others, 450, rect(0, 50, 1000, 750), 800)).toEqual({
+    expect(ownHandTarget(others, others, 450, rect(0, 50, 1000, 750), 800)).toEqual({
       kind: 'hand',
       index: 1,
       rect: { left: 160, top: 570, right: 672, bottom: 800 },
     });
   });
 
+  it('takes a hand card past its slot at the left end, slotting it in by the other cards', () => {
+    const others = [rect(550, 600, 132, 185), rect(800, 600, 132, 185)];
+    const fan = [rect(300, 600, 132, 185), ...others];
+    expect(ownHandTarget(others, fan, 310, rect(0, 50, 1000, 750), 800)).toEqual({
+      kind: 'hand',
+      index: 0,
+      rect: { left: 160, top: 580, right: 1072, bottom: 800 },
+    });
+  });
+
+  it('takes a hand card past its slot at the right end, slotting it in by the other cards', () => {
+    const others = [rect(300, 600, 132, 185), rect(550, 600, 132, 185)];
+    const fan = [...others, rect(800, 600, 132, 185)];
+    expect(ownHandTarget(others, fan, 920, rect(0, 50, 1000, 750), 800)).toEqual({
+      kind: 'hand',
+      index: 2,
+      rect: { left: 160, top: 580, right: 1072, bottom: 800 },
+    });
+  });
+
   it('only takes back the only card of a hand, opening no slot for it', () => {
-    const target = ownHandTarget([], 500, rect(0, 50, 1000, 750), 800);
+    // Its own slot is still drawn as its drag starts.
+    const fan = [rect(434, 600, 132, 185)];
+    const target = ownHandTarget([], fan, 500, rect(0, 50, 1000, 750), 800);
     expect(target).toEqual({
       kind: 'toHand',
       rect: { left: 360, top: 660, right: 640, bottom: 800 },

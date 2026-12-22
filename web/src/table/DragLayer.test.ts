@@ -162,8 +162,20 @@ function activeSeat(): string | undefined {
 const SURFACE = { left: 20, top: 40 };
 const HAND_TOP = 700;
 
-/** Lays the table out on the screen; `view` gives the table cards and piles their place. */
-function layOut(view: () => View, zoom: number): void {
+/** Where a hand's fan is drawn: the left of its first slot, and the distance between two slots. */
+interface FanPlace {
+  left: number;
+  pitch: number;
+}
+
+/** The fan of seat 0's hand, resting and raised alike. */
+const SIDE_BY_SIDE: FanPlace = { left: 300, pitch: 140 };
+
+/**
+ * Lays the table out on the screen; `view` gives the table cards and piles their place, and
+ * `fanOf` a hand's fan its own, raised (`open`) or resting.
+ */
+function layOut(view: () => View, zoom: number, fanOf: (open: boolean) => FanPlace): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
       return new DOMRect(0, 0, 1000, 900);
@@ -198,22 +210,26 @@ function layOut(view: () => View, zoom: number): void {
       }
     }
     const hcard = this.closest<HTMLElement>('.hcard');
-    if (hcard && !hcard.classList.contains('gap')) {
+    if (hcard) {
       const hand = hcard.closest<HTMLElement>('.hand');
       const index = [...(hand?.querySelectorAll('.hcard') ?? [])].indexOf(hcard);
       const seat = Number(hand?.dataset.seat ?? 0);
-      return new DOMRect(300 + seat * 600 + index * 140, HAND_TOP, 132, 185);
+      const fan = fanOf(hand?.classList.contains('open') ?? false);
+      return new DOMRect(fan.left + seat * 600 + index * fan.pitch, HAND_TOP, 132, 185);
     }
     return new DOMRect(0, 0, 0, 0);
   });
 }
 
 /** Draws the table at the stored zoom (itf-zoom), 1 by default. */
-async function renderTable(view: View = makeView()) {
+async function renderTable(
+  view: View = makeView(),
+  fanOf: (open: boolean) => FanPlace = () => SIDE_BY_SIDE,
+) {
   const zoom = Number(localStorage.getItem('itf-zoom') ?? '1');
   const session = fakeSession();
   let current = view;
-  layOut(() => current, zoom);
+  layOut(() => current, zoom, fanOf);
   const result = render(Table, { session, view });
   // The actions need the catalog.
   await Promise.resolve();
@@ -1699,6 +1715,99 @@ describe('dragging a hand card', () => {
       0,
     );
     expect(document.querySelector('.hand')?.classList).toContain('open');
+  });
+
+  describe('at an end of a fan spread wide', () => {
+    // Slots at 300, 550 and 800, 132 px wide: the slot at an end reaches further than the 140 px of
+    // room past the other cards.
+    const wideFan = () => ({ left: 300, pitch: 250 });
+    const ENDS = [
+      { end: 'left', dragged: 'h3', from: 850, near: 360, outer: 310, slots: ['gap', 'h1', 'h2'] },
+      { end: 'right', dragged: 'h1', from: 350, near: 900, outer: 920, slots: ['h2', 'h3', 'gap'] },
+    ];
+
+    function slotIds(): string[] {
+      return [...document.querySelectorAll<HTMLElement>('.hand .hcard')].map(
+        (slot) => slot.dataset.id ?? 'gap',
+      );
+    }
+
+    /** Drags the card to the end of its hand, where its slot opens, then over the slot's outer part. */
+    async function dragToEnd({ dragged, from, near, outer, slots }: (typeof ENDS)[number]) {
+      const { session } = await renderTable(makeView(), wideFan);
+      await pressAt(inHand(dragged), from, 780);
+      await moveTo(near, 760);
+      expect(slotIds()).toEqual(slots);
+      await moveTo(outer, 760);
+      return session;
+    }
+
+    it.each(ENDS)(
+      'keeps the slot and the hand open over the outer part of the $end slot',
+      async (drag) => {
+        const session = await dragToEnd(drag);
+        expect(slotIds()).toEqual(drag.slots);
+        expect(document.querySelector('.hand')?.classList).toContain('open');
+
+        await releaseAt(drag.outer, 760);
+        expect(session.act).toHaveBeenCalledExactlyOnceWith(
+          {
+            kind: 'handOrder',
+            area: 'p0',
+            cards: drag.slots.map((id) => (id === 'gap' ? drag.dragged : id)),
+          },
+          0,
+        );
+      },
+    );
+
+    it.each(ENDS)('plays the card dragged up onto the table from the $end slot', async (drag) => {
+      const session = await dragToEnd(drag);
+      await moveTo(drag.outer, 600);
+      expect(slotIds()).not.toContain('gap');
+
+      await releaseAt(drag.outer, 600);
+      expect(session.act).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ kind: 'play', card: drag.dragged }),
+        0,
+      );
+    });
+
+    it('opens the slot of an end card as its drag starts from its outer part', async () => {
+      await renderTable(makeView(), wideFan);
+      await pressAt(inHand('h3'), 925, 780);
+      await moveTo(915, 760);
+      expect(slotIds()).toEqual(['h1', 'h2', 'gap']);
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+    });
+  });
+
+  it('keeps the slot at the edge of the resting fan as the hand rises elsewhere, until left', async () => {
+    // At rest, h2 and h3 span 100 to 272, their band -40 to 412; raised, the three slots span 450 to
+    // 862, their band 310 to 1002.
+    await renderTable(makeView(), (open) =>
+      open ? { left: 450, pitch: 140 } : { left: 100, pitch: 40 },
+    );
+    const gap = () => document.querySelector('.hand .hcard.gap');
+    const handClasses = () => document.querySelector('.hand')?.classList;
+    await pressAt(inHand('h1'), 150, 750);
+    await moveTo(500, 450);
+    expect(gap()).toBeNull();
+
+    for (const x of [20, 21, 20, 21]) {
+      await moveTo(x, 760);
+      expect(gap(), `at ${x}`).not.toBeNull();
+      expect(handClasses(), `at ${x}`).toContain('open');
+    }
+
+    await moveTo(20, 450);
+    expect(gap()).toBeNull();
+    expect(handClasses()).not.toContain('open');
+
+    // Only the raised fan's band reaches there, and the hand is down.
+    await moveTo(600, 760);
+    expect(gap()).toBeNull();
+    expect(handClasses()).not.toContain('open');
   });
 
   it('opens no slot for the only card of a hand, and takes it back sending nothing', async () => {
