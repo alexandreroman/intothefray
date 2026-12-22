@@ -150,8 +150,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 42 {
-			t.Errorf("supported scenarios = %d, want 42", supported)
+		if supported != 45 {
+			t.Errorf("supported scenarios = %d, want 45", supported)
 		}
 	})
 }
@@ -2045,10 +2045,179 @@ func tuckedUnder(table *game.Table, id string) *game.Card {
 }
 
 // sameScenarioDeck tells whether two scenario decks have the same key, label,
-// cards, sets and rules.
+// cards, modular cards, sets and rules.
 func sameScenarioDeck(a, b pack.ScenarioDeck) bool {
 	return a.Key == b.Key && a.Label == b.Label && slices.Equal(a.Cards, b.Cards) && slices.Equal(a.Sets, b.Sets) &&
-		a.Discard == b.Discard && a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
+		slices.Equal(a.ModularCards, b.ModularCards) && a.Discard == b.Discard &&
+		a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
+}
+
+// TestEmbeddedMojoMania checks the three scenarios of Mojo Mania: their stages,
+// the cards they start in play, their recommended sets, Spiral's Show deck of
+// Cornered! and the environments of the picked modular sets, and the modular
+// sets Mojo sets aside.
+func TestEmbeddedMojoMania(t *testing.T) {
+	cat := packstest.Catalog(t)
+
+	tests := []struct {
+		scenario      string
+		recommended   []string
+		stages        []pack.Pile
+		standard      pack.FaceRef // the villain at each difficulty
+		expert        pack.FaceRef
+		scheme        string
+		inPlay        []pack.FaceRef
+		decks         []pack.ScenarioDeck
+		modularsAside bool
+		// show lists the sorted codes of the Show deck with the recommended sets.
+		show []string
+	}{
+		{
+			// MaGog is one card, side A in Standard and side B in Expert.
+			scenario:    "magog",
+			recommended: []string{"crime"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"39001"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"39002"}},
+			},
+			standard: pack.FaceRef{Card: "39001", Face: 0},
+			expert:   pack.FaceRef{Card: "39001", Face: 1},
+			scheme:   "39002",
+			inPlay:   []pack.FaceRef{{Card: "39003", Face: 0}, {Card: "39004", Face: 0}},
+		},
+		{
+			scenario:    "spiral",
+			recommended: []string{"crime", "fantasy", "horror"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"39012", "39013", "39014"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"39015"}},
+			},
+			standard: pack.FaceRef{Card: "39012", Face: 0},
+			expert:   pack.FaceRef{Card: "39013", Face: 0},
+			scheme:   "39015",
+			inPlay:   []pack.FaceRef{{Card: "39016", Face: 0}},
+			decks: []pack.ScenarioDeck{{
+				Key: "show", Label: "Show", Cards: []string{"39017"},
+				ModularCards: []string{"39035", "39041", "39047", "39053", "39060", "39066"},
+				Discard:      pack.DiscardBottom,
+			}},
+			show: []string{"39017", "39035", "39041", "39047"},
+		},
+		{
+			scenario:    "mojo",
+			recommended: []string{"crime", "fantasy"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"39022", "39023", "39024"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"39025"}},
+			},
+			standard:      pack.FaceRef{Card: "39022", Face: 0},
+			expert:        pack.FaceRef{Card: "39023", Face: 0},
+			scheme:        "39025",
+			inPlay:        []pack.FaceRef{{Card: "39026", Face: 0}},
+			modularsAside: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.scenario+"/starts", func(t *testing.T) {
+			ref := scenarioRef(t, cat, tt.scenario)
+			if !ref.Supported || ref.SelfContained || ref.Pack != "mojo" || len(ref.Sets) != 0 ||
+				!slices.Equal(ref.Recommended, tt.recommended) {
+				t.Errorf("ref = %+v, want supported, not self-contained, in pack mojo, with no sets and %v recommended",
+					ref, tt.recommended)
+			}
+			scenario, ok := cat.Scenario(tt.scenario)
+			if !ok {
+				t.Fatalf("scenario %s not found", tt.scenario)
+			}
+			if !slices.EqualFunc(scenario.Piles, tt.stages, samePile) {
+				t.Errorf("stages = %+v, want %+v", scenario.Piles, tt.stages)
+			}
+			if !slices.EqualFunc(scenario.Decks, tt.decks, sameScenarioDeck) {
+				t.Errorf("decks = %+v, want %+v", scenario.Decks, tt.decks)
+			}
+			if scenario.ModularsAside != tt.modularsAside || len(scenario.SetAside) != 0 {
+				t.Errorf("modulars aside %t, set aside %v, want %t and no card",
+					scenario.ModularsAside, scenario.SetAside, tt.modularsAside)
+			}
+		})
+
+		for difficulty, villain := range map[pack.Difficulty]pack.FaceRef{
+			pack.Standard: tt.standard,
+			pack.Expert:   tt.expert,
+		} {
+			t.Run(tt.scenario+"/"+string(difficulty), func(t *testing.T) {
+				// With the sets a lobby would bring, every card of the
+				// encounter sets exists exactly as many times as printed.
+				table := checkLobbyCopies(t, cat, tt.scenario, difficulty)
+
+				for _, stage := range tt.stages {
+					checkStageCards(t, table, stage)
+				}
+				shown := map[string]pack.FaceRef{}
+				for _, stage := range table.Stages {
+					current := table.Cards[stage.Current]
+					shown[stage.Key] = pack.FaceRef{Card: current.Code, Face: current.Face}
+				}
+				wantShown := map[string]pack.FaceRef{"villain": villain, "scheme": {Card: tt.scheme, Face: 0}}
+				if !maps.Equal(shown, wantShown) {
+					t.Errorf("stages show %v, want %v", shown, wantShown)
+				}
+
+				// Each card of the villain set and of the modular sets lies in
+				// one place only; the stage cards are checked above.
+				want := encounterPlaces(t, cat, append([]string{tt.scenario}, tt.recommended...))
+				for _, stage := range tt.stages {
+					for _, code := range stage.Cards {
+						delete(want, code)
+					}
+				}
+				for _, ref := range tt.inPlay {
+					want[ref.Card] = []string{"table"}
+				}
+				for _, code := range tt.show {
+					want[code] = []string{"sdeck:show"}
+				}
+				if tt.modularsAside {
+					for _, setCode := range tt.recommended {
+						set, _ := cat.Set(setCode)
+						for _, code := range set.Cards {
+							want[code] = slices.Repeat([]string{"saside:" + setCode}, len(want[code]))
+						}
+					}
+				}
+				for code, places := range want {
+					if got := placesOf(table, code); !slices.Equal(got, places) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, places)
+					}
+				}
+				for _, c := range table.Cards {
+					i := slices.IndexFunc(tt.inPlay, func(ref pack.FaceRef) bool { return ref.Card == c.Code })
+					if i >= 0 && (c.Face != tt.inPlay[i].Face || len(c.Tokens) != 0) {
+						t.Errorf("%s = face %d, tokens %v, want face %d and no tokens",
+							c.Code, c.Face, c.Tokens, tt.inPlay[i].Face)
+					}
+				}
+
+				show := table.Piles["sdeck:show"]
+				if len(tt.show) == 0 {
+					if show != nil {
+						t.Errorf("Show deck = %+v, want none", show)
+					}
+					return
+				}
+				if show == nil {
+					t.Fatal("no Show deck")
+				}
+				if show.Kind != game.KindScenarioDeck || show.Label != "Show" || show.Discard != show.ID {
+					t.Errorf("Show deck = %+v, want a scenario deck that discards to its bottom", show)
+				}
+				if got := pileCodes(table, show.Cards); !slices.Equal(got, tt.show) {
+					t.Errorf("Show deck holds %v, want %v", got, tt.show)
+				}
+			})
+		}
+	}
 }
 
 // TestEmbeddedSpectrumEnergyForms checks Monica Rambeau's "Setup: Put all 3
@@ -2309,7 +2478,7 @@ func TestEmbeddedDataInvariants(t *testing.T) {
 					requireCard(t, what, code)
 				}
 				for _, deck := range scenario.Decks {
-					for _, code := range deck.Cards {
+					for _, code := range slices.Concat(deck.Cards, deck.ModularCards) {
 						requireCard(t, what+" deck "+deck.Key, code)
 					}
 					for _, code := range deck.Sets {

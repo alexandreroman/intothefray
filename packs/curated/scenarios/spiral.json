@@ -1,0 +1,83 @@
+{
+  "id": "spiral",
+  "villainSet": "spiral",
+  "decks": [
+    {
+      "key": "show",
+      "label": "Show",
+      "cards": [
+        "39017"
+      ],
+      "modularCards": [
+        "39035",
+        "39041",
+        "39047",
+        "39053",
+        "39060",
+        "39066"
+      ],
+      "discard": "bottom"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "39012",
+        "39013",
+        "39014"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "39015"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "39012",
+          "face": 0
+        },
+        "scheme": {
+          "card": "39015",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "39016",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "39013",
+          "face": 0
+        },
+        "scheme": {
+          "card": "39015",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "39016",
+          "face": 0
+        }
+      ]
+    }
+  },
+  "recommended": [
+    "crime",
+    "fantasy",
+    "horror"
+  ]
+}
