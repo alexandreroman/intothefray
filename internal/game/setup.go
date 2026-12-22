@@ -423,6 +423,10 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 	if !classic && len(scenario.Sets) > 0 {
 		return pack.Scenario{}, invalid("scenario %q has encounter sets but no classic encounter deck", scenario.ID)
 	}
+	// The sets it sets aside whole are shuffled into that deck only.
+	if !classic && len(scenario.SetsAside) > 0 {
+		return pack.Scenario{}, invalid("scenario %q sets sets aside but has no classic encounter deck", scenario.ID)
+	}
 	if classic {
 		b.inPlayRight = discardX + portraitWidth
 		b.lastPile = true
@@ -507,10 +511,12 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		b.pushToPile(PileScenarioAside, c)
 	}
 
-	// The sets the scenario requires come right after the villain set, so a
-	// scenario without any draws the same card ids for a seed.
+	// The sets the scenario requires, then those it sets aside whole, come
+	// right after the villain set, so a scenario without any draws the same
+	// card ids for a seed.
 	encounterSets := []string{scenario.VillainSet}
 	encounterSets = append(encounterSets, scenario.Sets...)
+	encounterSets = append(encounterSets, scenario.SetsAside...)
 	encounterSets = append(encounterSets, cfg.Modulars...)
 	if cfg.Standard != "" {
 		encounterSets = append(encounterSets, cfg.Standard)
@@ -519,10 +525,14 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		encounterSets = append(encounterSets, cfg.Expert)
 	}
 
-	// A scenario that sets its modular sets aside, as The Hood's does, gives
-	// each modular set the host picks, but a main scheme set, a set-aside
-	// pile of its own.
+	// Each set the scenario sets aside whole, as Mister Sinister's Flight,
+	// gets a set-aside pile of its own. So does each modular set the host
+	// picks, but a main scheme set, in a scenario that sets its modular sets
+	// aside, as The Hood's does.
 	asideSets := map[string]bool{}
+	for _, setCode := range scenario.SetsAside {
+		asideSets[setCode] = true
+	}
 	if scenario.ModularsAside {
 		for _, setCode := range cfg.Modulars {
 			if setCode != schemeSet {
@@ -618,10 +628,12 @@ func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (ma
 	return apart, nil
 }
 
-// addModularAsidePile lays out the set-aside pile of the modular set with code
-// setCode, labelled with the set's name, where the scenario's set-aside pile
-// lies, and returns its id (see modularAsideID). Its cards stay at home in the
-// encounter deck, which a shuffle-in of the pile takes them back to.
+// addModularAsidePile lays out the pile of the set with code setCode, set aside
+// whole: a modular set the host picks or a set of the scenario's own. The pile
+// is labelled with the set's name and lies where the scenario's set-aside pile
+// lies. It returns the id of the pile (see modularAsideID). Its cards stay at
+// home in the encounter deck, which a shuffle-in of the pile takes them back
+// to.
 func (b *tableBuilder) addModularAsidePile(setCode string) (string, error) {
 	set, ok := b.cat.Set(setCode)
 	if !ok {

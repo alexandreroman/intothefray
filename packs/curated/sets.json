@@ -73,6 +73,30 @@
       "expert": [{"card": "16149", "face": 0}]
     }
   },
+  "hope_summers": {
+    "inPlay": {
+      "standard": [{"card": "40130", "face": 0}],
+      "expert": [{"card": "40130", "face": 0}]
+    }
+  },
+  "flight": {
+    "inPlay": {
+      "standard": [{"card": "40151", "face": 0}],
+      "expert": [{"card": "40151", "face": 0}]
+    }
+  },
+  "super_strength": {
+    "inPlay": {
+      "standard": [{"card": "40155", "face": 0}],
+      "expert": [{"card": "40155", "face": 0}]
+    }
+  },
+  "telepathy": {
+    "inPlay": {
+      "standard": [{"card": "40159", "face": 0}],
+      "expert": [{"card": "40159", "face": 0}]
+    }
+  },
   "the_market": {"unlisted": true},
   "challenge": {"unlisted": true},
   "badoon_headhunter": {"unlisted": true},

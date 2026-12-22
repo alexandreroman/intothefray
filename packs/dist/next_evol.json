@@ -5654,7 +5654,21 @@
         "40152",
         "40153",
         "40154"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "40151",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "40151",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "hope_summers",
@@ -5663,7 +5677,21 @@
       "cards": [
         "40130",
         "40131"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "40130",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "40130",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "juggernaut",
@@ -5863,7 +5891,21 @@
         "40156",
         "40157",
         "40158"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "40155",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "40155",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "telepathy",
@@ -5874,7 +5916,21 @@
         "40160",
         "40161",
         "40162"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "40159",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "40159",
+            "face": 0
+          }
+        ]
+      }
     }
   ],
   "heroes": [
@@ -5889,6 +5945,367 @@
       "set": "domino",
       "obligation": "40065",
       "nemesis": "domino_nemesis"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "morlock_siege",
+      "name": "Morlock Siege",
+      "pack": "next_evol",
+      "villainSet": "morlock_siege",
+      "piles": [
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "40077",
+            "40078"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "40077",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40081",
+              "face": 1
+            }
+          ],
+          "decks": {
+            "villains": {
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "40077",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40081",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "setAside": [
+        "40080",
+        "40079",
+        "40079",
+        "40079",
+        "40079"
+      ],
+      "recommended": [
+        "military_grade",
+        "mutant_slayers"
+      ],
+      "decks": [
+        {
+          "key": "villains",
+          "label": "Villain deck",
+          "cards": [
+            "40070",
+            "40071",
+            "40072",
+            "40073",
+            "40074",
+            "40075",
+            "40076"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "on_the_run",
+      "name": "On the Run",
+      "pack": "next_evol",
+      "villainSet": "on_the_run",
+      "sets": [
+        "mutant_slayers"
+      ],
+      "piles": [
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "40103",
+            "40104"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "40103",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40105",
+              "face": 0,
+              "with": "scheme"
+            }
+          ],
+          "decks": {
+            "villains": {
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "40103",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40105",
+              "face": 0,
+              "with": "scheme"
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "military_grade",
+        "nasty_boys"
+      ],
+      "decks": [
+        {
+          "key": "villains",
+          "label": "Villain deck",
+          "cards": [
+            "40070",
+            "40071",
+            "40072",
+            "40073",
+            "40074",
+            "40075",
+            "40076"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "juggernaut",
+      "name": "Juggernaut",
+      "pack": "next_evol",
+      "villainSet": "juggernaut",
+      "sets": [
+        "hope_summers"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "40118",
+            "40119",
+            "40120"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "40121"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "40121",
+              "face": 0
+            },
+            "villain": {
+              "card": "40119",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40122",
+              "face": 0,
+              "with": "villain"
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "40121",
+              "face": 0
+            },
+            "villain": {
+              "card": "40118",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40122",
+              "face": 0,
+              "with": "villain"
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "black_tom_cassidy"
+      ]
+    },
+    {
+      "id": "mister_sinister",
+      "name": "Mister Sinister",
+      "pack": "next_evol",
+      "villainSet": "mister_sinister",
+      "sets": [
+        "hope_summers"
+      ],
+      "setsAside": [
+        "flight",
+        "super_strength",
+        "telepathy"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "40136",
+            "40137",
+            "40138"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "40139",
+            "40140",
+            "40141",
+            "40142",
+            "40143"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "40139",
+              "face": 0
+            },
+            "villain": {
+              "card": "40137",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "40139",
+              "face": 0
+            },
+            "villain": {
+              "card": "40136",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "nasty_boys"
+      ]
+    },
+    {
+      "id": "stryfe",
+      "name": "Stryfe",
+      "pack": "next_evol",
+      "villainSet": "stryfe",
+      "sets": [
+        "hope_summers"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "40163",
+            "40164",
+            "40165"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "40166",
+            "40167"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "40166",
+              "face": 0
+            },
+            "villain": {
+              "card": "40164",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40168",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "40166",
+              "face": 0
+            },
+            "villain": {
+              "card": "40163",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "40168",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "extreme_measures",
+        "mutant_insurrection"
+      ]
     }
   ]
 }

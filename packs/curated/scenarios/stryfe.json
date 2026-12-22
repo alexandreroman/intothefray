@@ -1,0 +1,64 @@
+{
+  "id": "stryfe",
+  "villainSet": "stryfe",
+  "sets": [
+    "hope_summers"
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "40163",
+        "40164",
+        "40165"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "40166",
+        "40167"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "40163",
+          "face": 0
+        },
+        "scheme": {
+          "card": "40166",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40168",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "40164",
+          "face": 0
+        },
+        "scheme": {
+          "card": "40166",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40168",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

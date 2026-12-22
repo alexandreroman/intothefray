@@ -1092,7 +1092,7 @@
       "name": "Morlock Siege",
       "pack": "next_evol",
       "image": "https://img.intothefray.xyz/cards/en/40070a.150ea81581cf.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "military_grade",
         "mutant_slayers"
@@ -1108,10 +1108,13 @@
       "name": "On the Run",
       "pack": "next_evol",
       "image": "https://img.intothefray.xyz/cards/en/40074a.9b38e4dc8b0a.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "military_grade",
         "nasty_boys"
+      ],
+      "sets": [
+        "mutant_slayers"
       ],
       "localized": {
         "fr": {
@@ -1124,9 +1127,12 @@
       "name": "Juggernaut",
       "pack": "next_evol",
       "image": "https://img.intothefray.xyz/cards/en/40118.227c3e13c182.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "black_tom_cassidy"
+      ],
+      "sets": [
+        "hope_summers"
       ],
       "localized": {
         "fr": {
@@ -1139,9 +1145,15 @@
       "name": "Mister Sinister",
       "pack": "next_evol",
       "image": "https://img.intothefray.xyz/cards/en/40136.aa5a23d89976.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "nasty_boys"
+      ],
+      "sets": [
+        "hope_summers",
+        "flight",
+        "super_strength",
+        "telepathy"
       ],
       "localized": {
         "fr": {
@@ -1154,10 +1166,13 @@
       "name": "Stryfe",
       "pack": "next_evol",
       "image": "https://img.intothefray.xyz/cards/en/40163.7dd22cd8070b.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "extreme_measures",
         "mutant_insurrection"
+      ],
+      "sets": [
+        "hope_summers"
       ]
     },
     {

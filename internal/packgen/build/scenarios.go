@@ -176,6 +176,7 @@ func buildScenarios(
 					Pack:          villain.pack,
 					VillainSet:    def.VillainSet,
 					Sets:          def.Sets,
+					SetsAside:     def.SetsAside,
 					Piles:         def.Piles,
 					Start:         def.Start,
 					SetAside:      def.SetAside,
@@ -208,13 +209,13 @@ func buildScenarios(
 }
 
 // scenarioSets returns the encounter sets that come with the scenario besides
-// its villain set, each once: the sets its rules require, then the sets of the
-// cards it sets aside at every difficulty, then of those it sets aside at one
-// difficulty only, such as Expert Kang's, difficulties sorted by code (see
-// pack.ScenarioRef.Sets). A set-aside card of the villain set, as Taskmaster's
-// captives are, adds nothing.
+// its villain set, each once: the sets its rules require, then those they set
+// aside whole, then the sets of the cards it sets aside at every difficulty,
+// then of those it sets aside at one difficulty only, such as Expert Kang's,
+// difficulties sorted by code (see pack.ScenarioRef.Sets). A set-aside card of
+// the villain set, as Taskmaster's captives are, adds nothing.
 func scenarioSets(def curated.ScenarioDef, cardsByCode map[string]pack.Card) []string {
-	sets := slices.Clone(def.Sets)
+	sets := slices.Concat(def.Sets, def.SetsAside)
 	setAside := slices.Clone(def.SetAside)
 	for _, difficulty := range slices.Sorted(maps.Keys(def.Start)) {
 		setAside = append(setAside, def.Start[difficulty].SetAside...)
@@ -437,10 +438,11 @@ func placedCodes(def curated.ScenarioDef, difficulty pack.Difficulty) map[string
 }
 
 // missingSetCodes returns the sorted set codes the definition names, as its
-// encounter sets, in its decks or as recommended modular sets, that are not in
-// the catalog. setKinds maps a set code to its kind.
+// encounter sets, as the sets it sets aside whole, in its decks or as
+// recommended modular sets, that are not in the catalog. setKinds maps a set
+// code to its kind.
 func missingSetCodes(def curated.ScenarioDef, setKinds map[string]string) []string {
-	named := slices.Concat(def.Sets, def.Recommended)
+	named := slices.Concat(def.Sets, def.SetsAside, def.Recommended)
 	for _, deck := range def.Decks {
 		named = append(named, deck.Sets...)
 	}

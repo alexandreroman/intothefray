@@ -1,0 +1,72 @@
+{
+  "id": "morlock_siege",
+  "villainSet": "morlock_siege",
+  "decks": [
+    {
+      "key": "villains",
+      "label": "Villain deck",
+      "cards": [
+        "40070",
+        "40071",
+        "40072",
+        "40073",
+        "40074",
+        "40075",
+        "40076"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "40077",
+        "40078"
+      ]
+    }
+  ],
+  "setAside": [
+    "40080",
+    "40079",
+    "40079",
+    "40079",
+    "40079"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "scheme": {
+          "card": "40077",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40081",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "scheme": {
+          "card": "40077",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40081",
+          "face": 1
+        }
+      ],
+      "decks": {
+        "villains": {
+          "face": 1
+        }
+      }
+    }
+  }
+}

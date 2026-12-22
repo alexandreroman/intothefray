@@ -330,7 +330,12 @@ type Scenario struct {
 	VillainSet string `json:"villainSet"`
 	// Sets lists the encounter sets the scenario's rules add to the villain
 	// set; they join the classic encounter deck as a modular set does.
-	Sets        []string             `json:"sets,omitempty"`
+	Sets []string `json:"sets,omitempty"`
+	// SetsAside lists the encounter sets the scenario's rules bring besides
+	// the villain set and set aside whole, their "Setup." cards included, each
+	// in a pile of its own as ModularsAside does for a picked modular set:
+	// Mister Sinister's Flight, Super Strength and Telepathy.
+	SetsAside   []string             `json:"setsAside,omitempty"`
 	Piles       []Pile               `json:"piles"`
 	Start       map[Difficulty]Start `json:"start"`
 	SetAside    []string             `json:"setAside,omitempty"`
@@ -400,9 +405,10 @@ type ScenarioRef struct {
 	MainSchemes []string `json:"mainSchemes,omitempty"`
 	// Sets lists the encounter sets that come with the scenario besides its
 	// villain set, which the lobby does not offer as modular sets: the sets its
-	// rules add to the villain set (Scenario.Sets), then those with a card it
-	// sets aside (Scenario.SetAside, then Start.SetAside), such as the Ship
-	// Command set Escape the Museum sets aside whole.
+	// rules add to the villain set (Scenario.Sets), then those they set aside
+	// whole (Scenario.SetsAside), then those with a card it sets aside
+	// (Scenario.SetAside, then Start.SetAside), such as the Ship Command set of
+	// Escape the Museum.
 	Sets []string `json:"sets,omitempty"`
 	// Localized holds the overrides of the entry per language code, e.g. "fr".
 	Localized map[string]Localized `json:"localized,omitempty"`

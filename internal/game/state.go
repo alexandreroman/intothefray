@@ -172,12 +172,13 @@ func scenarioAreaID(key string) string {
 	return scenarioAreaPrefix + key
 }
 
-// modularAsidePrefix is the prefix of the id of the pile a modular set waits
-// in, set aside whole, in a scenario that sets its modular sets aside (see
-// pack.Scenario.ModularsAside): "saside:beasty_boys".
+// modularAsidePrefix is the prefix of the id of the pile an encounter set waits
+// in, set aside whole: a modular set the host picks in a scenario that sets
+// them aside (see pack.Scenario.ModularsAside), or a set the scenario's own
+// rules set aside (see pack.Scenario.SetsAside): "saside:beasty_boys".
 const modularAsidePrefix = PileScenarioAside + ":"
 
-// modularAsideID returns the id of the pile the modular set with code setCode
+// modularAsideID returns the id of the pile the encounter set with code setCode
 // is set aside in: "saside:beasty_boys".
 func modularAsideID(setCode string) string {
 	return modularAsidePrefix + setCode

@@ -16,6 +16,11 @@ type: project
   set, is excluded the same way: the index lists it in the scenario's
   `sets` after the required sets (Escape the Museum: Ship Command), while
   setup adds only the required sets to the encounter deck.
+- `setsAside` lists the required sets the 1A sets aside whole (Mister
+  Sinister: Flight, Super Strength, Telepathy). Each waits in its own
+  set-aside pile, Setup-keyword cards included, as a modular set does
+  under `modularsAside`; the index lists it in the scenario's `sets`. A
+  set is in `sets` or in `setsAside`, never both.
 - A card of a required set that the scenario places itself (in play or
   set aside) stays out of that set's pile: Project Wideawake's
   Operation Zero Tolerance starts in play and is not in the encounter
@@ -27,6 +32,7 @@ type: project
 Cerebro's recommendations cover only the modular sets.
 
 **How to apply:** when adding a scenario, read its 1A "Contents" line:
-required sets go in `sets`, a set the scenario uses as its own deck goes in
-`decks` (Crossbones' Experimental Weapons). See
+required sets go in `sets`, or in `setsAside` when the 1A sets them aside
+whole; a set the scenario uses as its own deck goes in `decks`
+(Crossbones' Experimental Weapons). See
 [[project_red_skull_scenarios]] and [[project_scenario_decks]].

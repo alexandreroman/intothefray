@@ -1,0 +1,70 @@
+{
+  "id": "on_the_run",
+  "villainSet": "on_the_run",
+  "sets": [
+    "mutant_slayers"
+  ],
+  "decks": [
+    {
+      "key": "villains",
+      "label": "Villain deck",
+      "cards": [
+        "40070",
+        "40071",
+        "40072",
+        "40073",
+        "40074",
+        "40075",
+        "40076"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "40103",
+        "40104"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "scheme": {
+          "card": "40103",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40105",
+          "face": 0,
+          "with": "scheme"
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "scheme": {
+          "card": "40103",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "40105",
+          "face": 0,
+          "with": "scheme"
+        }
+      ],
+      "decks": {
+        "villains": {
+          "face": 1
+        }
+      }
+    }
+  }
+}

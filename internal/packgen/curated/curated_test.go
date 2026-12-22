@@ -664,6 +664,67 @@ func TestLoadRejectsBadSets(t *testing.T) {
 	}
 }
 
+func TestLoadReadsSetsAside(t *testing.T) {
+	dir := t.TempDir()
+	scenarios := filepath.Join(dir, "scenarios")
+	if err := os.Mkdir(scenarios, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"id":"x","villainSet":"x","sets":["a"],"setsAside":["b","c"],` + emptyStart + `}`
+	if err := os.WriteFile(filepath.Join(scenarios, "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	def := loaded.Scenarios[0]
+	if !reflect.DeepEqual(def.Sets, []string{"a"}) || !reflect.DeepEqual(def.SetsAside, []string{"b", "c"}) {
+		t.Errorf("got sets %v, sets aside %v; want [a] and [b c]", def.Sets, def.SetsAside)
+	}
+}
+
+func TestLoadRejectsBadSetsAside(t *testing.T) {
+	tests := []struct{ name, content, want string }{
+		{
+			"duplicate set",
+			`{"id":"x","villainSet":"x","setsAside":["a","b","a"],` + emptyStart + `}`,
+			`duplicate set-aside set "a"`,
+		},
+		{
+			"villain set",
+			`{"id":"x","villainSet":"x","setsAside":["x"],` + emptyStart + `}`,
+			`set-aside set "x" is the villain set`,
+		},
+		{
+			"required set",
+			`{"id":"x","villainSet":"x","sets":["a","b"],"setsAside":["b"],` + emptyStart + `}`,
+			`set "b" is in both sets and setsAside`,
+		},
+		{
+			"set of a scenario deck",
+			`{"id":"x","villainSet":"x","setsAside":["a","b"],` +
+				`"decks":[{"key":"d","label":"D","sets":["b"],"discard":"own"}],` + emptyStart + `}`,
+			`set "b" is in both deck "d" and setsAside`,
+		},
+		{
+			"self-contained scenario",
+			`{"id":"x","villainSet":"x","selfContained":true,"setsAside":["a"],` + emptyStart + `}`,
+			"setsAside needs a scenario that is not selfContained",
+		},
+		{
+			"scenario with an encounter deck",
+			`{"id":"x","villainSet":"x","selfContained":true,"setsAside":["a"],` +
+				`"decks":[{"key":"a","label":"A","sets":["s"],"encounter":true,"discard":"own"}],` + emptyStart + `}`,
+			"setsAside needs a scenario that is not selfContained",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
+	}
+}
+
 func TestLoadReadsRecommended(t *testing.T) {
 	dir := t.TempDir()
 	scenarios := filepath.Join(dir, "scenarios")

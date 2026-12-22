@@ -336,12 +336,12 @@ func validateConfig(cfg LobbyConfig, cat *pack.Catalog) error {
 }
 
 // comesWithScenario reports whether the set code comes with the scenario: a set
-// its rules require, or one with a card it sets aside at any difficulty, such
-// as the Ship Command set Escape the Museum sets aside whole, or Expert Kang.
-// Neither is a modular set to pick: its cards would exist twice. The lobby
+// its rules require or set aside whole, or one with a card it sets aside at any
+// difficulty, such as the Ship Command set of Escape the Museum, or Expert Kang.
+// None is a modular set to pick: its cards would exist twice. The lobby
 // leaves out the same sets (see pack.ScenarioRef.Sets).
 func comesWithScenario(cat *pack.Catalog, scenario pack.Scenario, code string) bool {
-	if slices.Contains(scenario.Sets, code) {
+	if slices.Contains(scenario.Sets, code) || slices.Contains(scenario.SetsAside, code) {
 		return true
 	}
 	setAside := slices.Clone(scenario.SetAside)

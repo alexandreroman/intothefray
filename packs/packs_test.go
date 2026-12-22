@@ -150,8 +150,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 45 {
-			t.Errorf("supported scenarios = %d, want 45", supported)
+		if supported != 50 {
+			t.Errorf("supported scenarios = %d, want 50", supported)
 		}
 	})
 }
@@ -1931,7 +1931,7 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 					checkStageCards(t, table, stage)
 				}
 				for _, deck := range tt.decks {
-					checkMutantGenesisDeck(t, table, deck, deckStarts[deck.Key])
+					checkVillainDeck(t, table, deck, deckStarts[deck.Key])
 				}
 
 				// Each card lies in one place only: a card in play (the one
@@ -1976,10 +1976,11 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 	}
 }
 
-// checkMutantGenesisDeck verifies a scenario deck of Mansion Attack: a
-// face-down scenario deck that never discards its cards, enters them on the
-// face of its start, and holds every one of them, none in play.
-func checkMutantGenesisDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
+// checkVillainDeck verifies the villain deck of Mansion Attack or of the
+// Marauders scenarios: a face-down scenario deck that never discards its cards,
+// enters them on the face of its start, and holds every one of them, none in
+// play.
+func checkVillainDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
 	t.Helper()
 	id := "sdeck:" + deck.Key
 	pile := table.Piles[id]
@@ -2220,6 +2221,239 @@ func TestEmbeddedMojoMania(t *testing.T) {
 	}
 }
 
+// TestEmbeddedNextEvolution checks the five scenarios of NeXt Evolution: their
+// stages, the cards they start in play and set aside, the Marauders' villain
+// deck, entering its cards on side A in Standard and side B in Expert, Hope
+// Summers in play with the set that brings her, and the three sets Mister
+// Sinister sets aside whole, their Setup card included.
+func TestEmbeddedNextEvolution(t *testing.T) {
+	const hopeSummers = "40130"
+	cat := packstest.Catalog(t)
+	villainDeck := []pack.ScenarioDeck{{
+		Key: "villains", Label: "Villain deck",
+		Cards:   []string{"40070", "40071", "40072", "40073", "40074", "40075", "40076"},
+		Discard: pack.DiscardNone,
+	}}
+	expertVillains := map[string]pack.DeckStart{"villains": {Face: 1}}
+
+	// level is the setup of a scenario at one difficulty: the card each stage
+	// starts on, by stage key, the cards in play and the starts of the decks.
+	type level struct {
+		tops   map[string]pack.FaceRef
+		inPlay []pack.FaceRef
+		decks  map[string]pack.DeckStart
+	}
+	tests := []struct {
+		scenario    string
+		recommended []string
+		stages      []pack.Pile
+		levels      map[pack.Difficulty]level
+		// setAside lists one code per copy.
+		setAside  []string
+		sets      []string
+		setsAside []string
+		decks     []pack.ScenarioDeck
+	}{
+		{
+			// Routed has a Standard side and an Expert side.
+			scenario:    "morlock_siege",
+			recommended: []string{"military_grade", "mutant_slayers"},
+			stages:      []pack.Pile{{Key: "scheme", Label: "Main scheme", Cards: []string{"40077", "40078"}}},
+			levels: map[pack.Difficulty]level{
+				pack.Standard: {
+					tops:   map[string]pack.FaceRef{"scheme": {Card: "40077"}},
+					inPlay: []pack.FaceRef{{Card: "40081", Face: 0}},
+				},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"scheme": {Card: "40077"}},
+					inPlay: []pack.FaceRef{{Card: "40081", Face: 1}},
+					decks:  expertVillains,
+				},
+			},
+			setAside: []string{"40080", "40079", "40079", "40079", "40079"},
+			decks:    villainDeck,
+		},
+		{
+			scenario:    "on_the_run",
+			recommended: []string{"military_grade", "nasty_boys"},
+			stages:      []pack.Pile{{Key: "scheme", Label: "Main scheme", Cards: []string{"40103", "40104"}}},
+			levels: map[pack.Difficulty]level{
+				pack.Standard: {
+					tops:   map[string]pack.FaceRef{"scheme": {Card: "40103"}},
+					inPlay: []pack.FaceRef{{Card: "40105", Face: 0, With: "scheme"}},
+				},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"scheme": {Card: "40103"}},
+					inPlay: []pack.FaceRef{{Card: "40105", Face: 0, With: "scheme"}},
+					decks:  expertVillains,
+				},
+			},
+			sets:  []string{"mutant_slayers"},
+			decks: villainDeck,
+		},
+		{
+			scenario:    "juggernaut",
+			recommended: []string{"black_tom_cassidy"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"40118", "40119", "40120"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"40121"}},
+			},
+			levels: map[pack.Difficulty]level{
+				pack.Standard: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "40118"}, "scheme": {Card: "40121"}},
+					inPlay: []pack.FaceRef{{Card: "40122", Face: 0, With: "villain"}},
+				},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "40119"}, "scheme": {Card: "40121"}},
+					inPlay: []pack.FaceRef{{Card: "40122", Face: 0, With: "villain"}},
+				},
+			},
+			sets: []string{"hope_summers"},
+		},
+		{
+			// The main schemes stay in printed order: players pick the random
+			// stage 2 cards by hand.
+			scenario:    "mister_sinister",
+			recommended: []string{"nasty_boys"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"40136", "40137", "40138"}},
+				{
+					Key: "scheme", Label: "Main scheme",
+					Cards: []string{"40139", "40140", "40141", "40142", "40143"},
+				},
+			},
+			levels: map[pack.Difficulty]level{
+				pack.Standard: {
+					tops: map[string]pack.FaceRef{"villain": {Card: "40136"}, "scheme": {Card: "40139"}},
+				},
+				pack.Expert: {
+					tops: map[string]pack.FaceRef{"villain": {Card: "40137"}, "scheme": {Card: "40139"}},
+				},
+			},
+			sets:      []string{"hope_summers"},
+			setsAside: []string{"flight", "super_strength", "telepathy"},
+		},
+		{
+			scenario:    "stryfe",
+			recommended: []string{"extreme_measures", "mutant_insurrection"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"40163", "40164", "40165"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"40166", "40167"}},
+			},
+			levels: map[pack.Difficulty]level{
+				pack.Standard: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "40163"}, "scheme": {Card: "40166"}},
+					inPlay: []pack.FaceRef{{Card: "40168", Face: 0}},
+				},
+				pack.Expert: {
+					tops:   map[string]pack.FaceRef{"villain": {Card: "40164"}, "scheme": {Card: "40166"}},
+					inPlay: []pack.FaceRef{{Card: "40168", Face: 0}},
+				},
+			},
+			sets: []string{"hope_summers"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.scenario+"/starts", func(t *testing.T) {
+			ref := scenarioRef(t, cat, tt.scenario)
+			refSets := slices.Concat(tt.sets, tt.setsAside)
+			if !ref.Supported || ref.SelfContained || ref.Pack != "next_evol" || !slices.Equal(ref.Sets, refSets) ||
+				!slices.Equal(ref.Recommended, tt.recommended) {
+				t.Errorf("ref = %+v, want supported, not self-contained, in pack next_evol, with sets %v "+
+					"and %v recommended", ref, refSets, tt.recommended)
+			}
+			scenario, ok := cat.Scenario(tt.scenario)
+			if !ok {
+				t.Fatalf("scenario %s not found", tt.scenario)
+			}
+			if !slices.EqualFunc(scenario.Piles, tt.stages, samePile) {
+				t.Errorf("stages = %+v, want %+v", scenario.Piles, tt.stages)
+			}
+			if !slices.EqualFunc(scenario.Decks, tt.decks, sameScenarioDeck) {
+				t.Errorf("decks = %+v, want %+v", scenario.Decks, tt.decks)
+			}
+			if !slices.Equal(scenario.Sets, tt.sets) || !slices.Equal(scenario.SetsAside, tt.setsAside) {
+				t.Errorf("sets = %v, sets aside = %v, want %v and %v",
+					scenario.Sets, scenario.SetsAside, tt.sets, tt.setsAside)
+			}
+			if !slices.Equal(scenario.SetAside, tt.setAside) {
+				t.Errorf("set aside = %v, want %v", scenario.SetAside, tt.setAside)
+			}
+			for difficulty, want := range tt.levels {
+				start := scenario.Start[difficulty]
+				if !maps.Equal(start.Top, want.tops) || !slices.Equal(start.InPlay, want.inPlay) ||
+					!maps.Equal(start.Decks, want.decks) || len(start.SetAside) != 0 {
+					t.Errorf("%s start = %+v, want %+v and no card set aside", difficulty, start, want)
+				}
+			}
+		})
+
+		for difficulty, want := range tt.levels {
+			t.Run(tt.scenario+"/"+string(difficulty), func(t *testing.T) {
+				// With the sets a lobby would bring, every card of the
+				// encounter sets exists exactly as many times as printed.
+				table := checkLobbyCopies(t, cat, tt.scenario, difficulty)
+
+				for _, stage := range tt.stages {
+					checkStageCards(t, table, stage)
+				}
+				shown := map[string]pack.FaceRef{}
+				for _, stage := range table.Stages {
+					current := table.Cards[stage.Current]
+					shown[stage.Key] = pack.FaceRef{Card: current.Code, Face: current.Face}
+				}
+				if !maps.Equal(shown, want.tops) {
+					t.Errorf("stages show %v, want %v", shown, want.tops)
+				}
+				for _, deck := range tt.decks {
+					checkVillainDeck(t, table, deck, want.decks[deck.Key])
+				}
+
+				// Each card of the villain set, of the required sets and of
+				// the sets set aside lies in one place only; the stage cards
+				// are checked above.
+				inPlay := slices.Clone(want.inPlay)
+				if slices.Contains(tt.sets, "hope_summers") {
+					inPlay = append(inPlay, pack.FaceRef{Card: hopeSummers, Face: 0})
+				}
+				places := encounterPlaces(t, cat, append([]string{tt.scenario}, tt.sets...))
+				for _, stage := range tt.stages {
+					for _, code := range stage.Cards {
+						delete(places, code)
+					}
+				}
+				for _, ref := range inPlay {
+					places[ref.Card] = []string{"table"}
+				}
+				for _, code := range tt.setAside {
+					delete(places, code)
+				}
+				for _, code := range tt.setAside {
+					places[code] = append(places[code], game.PileScenarioAside)
+				}
+				for _, setCode := range tt.setsAside {
+					for code, copies := range encounterPlaces(t, cat, []string{setCode}) {
+						places[code] = slices.Repeat([]string{"saside:" + setCode}, len(copies))
+					}
+				}
+				for code, wantPlaces := range places {
+					if got := placesOf(table, code); !slices.Equal(got, wantPlaces) {
+						t.Errorf("copies of %s lie in %v, want %v", code, got, wantPlaces)
+					}
+				}
+				for _, c := range table.Cards {
+					i := slices.IndexFunc(inPlay, func(ref pack.FaceRef) bool { return ref.Card == c.Code })
+					if i >= 0 && (c.Face != inPlay[i].Face || len(c.Tokens) != 0) {
+						t.Errorf("%s = face %d, tokens %v, want face %d and no tokens",
+							c.Code, c.Face, c.Tokens, inPlay[i].Face)
+					}
+				}
+			})
+		}
+	}
+}
+
 // TestEmbeddedSpectrumEnergyForms checks Monica Rambeau's "Setup: Put all 3
 // energy form upgrades into play, facedown.": Gamma, Photon and Pulsar lie in
 // Spectrum's row, face up since a face-down table card hides its code even
@@ -2296,6 +2530,7 @@ func checkLobbyCopies(t *testing.T, cat *pack.Catalog, id string, difficulty pac
 
 	scenario, _ := cat.Scenario(id)
 	setCodes := append([]string{scenario.VillainSet, cfg.Standard, cfg.Expert}, scenario.Sets...)
+	setCodes = append(setCodes, scenario.SetsAside...)
 	setCodes = append(setCodes, cfg.Modulars...)
 	for _, deck := range scenario.Decks {
 		setCodes = append(setCodes, deck.Sets...)

@@ -16,6 +16,7 @@ import theHood from '../assets/news/2026-12-05-the-hood.webp';
 import frenchShadowland from '../assets/news/2026-12-21-french-shadowland.webp';
 import mutantGenesis from '../assets/news/2026-12-21-mutant-genesis.webp';
 import mojoMania from '../assets/news/2026-12-22-mojo-mania.webp';
+import nextEvolution from '../assets/news/2026-12-22-next-evolution.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -34,6 +35,15 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-22-next-evolution',
+    title: 'The NeXt Evolution scenarios',
+    text:
+      'The Marauders are after Hope Summers: defend the Morlocks from one Marauder after another, chase down her ' +
+      'captor, stand up to Juggernaut, stop Mister Sinister as he gains a new power set with each scheme, then ' +
+      'face Stryfe.',
+    image: { src: nextEvolution, alt: 'The Stryfe villain card on the table' },
+  },
   {
     id: '2026-12-22-mojo-mania',
     title: 'The Mojo Mania scenarios',

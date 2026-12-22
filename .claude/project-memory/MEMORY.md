@@ -62,6 +62,7 @@
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
 - [Mutant Genesis scenarios](references/project_mutant_genesis_scenarios.md) — five curated; Mansion Attack villain deck, side B in Expert; shuffled rooms
 - [Mojo Mania scenarios](references/project_mojo_mania_scenarios.md) — three curated; Show deck from picked sets; Mojo's sets aside, on top
+- [NeXt Evolution scenarios](references/project_next_evolution_scenarios.md) — five curated; Marauders in a villain deck; Hope in play; power sets aside
 - [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per level; Stage 3 deck; no obligations
 - [The Hood scenario](references/project_the_hood_scenario.md) — insert ranks 1–7 preselected; each modular set in its own set-aside pile and chip
 - [Encounter cards in a player's cards](references/project_encounter_cards_in_player_cards.md) — deck, hand, discard hold encounter cards
@@ -72,7 +73,7 @@
 - [Scenario decks and several villains](references/project_scenario_decks.md) — deck cards out of the classic deck; several villains
 - [Discard destinations](references/project_discard_destinations.md) — owner's discard by default; "own", "bottom", "none"; side decks own set only
 - [Stage change carry-over](references/project_stage_carry_over.md) — villain keeps all but damage, main scheme only acceleration
-- [Scenario required sets](references/project_scenario_required_sets.md) — `sets` adds required encounter sets (Hydra Patrol); never modular
+- [Scenario required sets](references/project_scenario_required_sets.md) — `sets` adds required encounter sets (Hydra Patrol), `setsAside` sets them aside
 - [Action menu organisation](references/project_action_bars.md) — click opens the menu; hand by drag and keys; chips; touch: inspector sheet
 - [Identity card stays on the table](references/project_identity_stays.md) — identity never leaves the table; a stage card only for the victory display
 - [Compact top bar hides on scroll](references/project_top_bar_auto_hide.md) — ≤600px wide or ≤500px tall: hides on scroll down; not in dock mode

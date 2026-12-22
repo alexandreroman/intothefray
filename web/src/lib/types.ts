@@ -57,7 +57,8 @@ export interface ScenarioRef {
   mainSchemes?: string[]; // the main scheme sets it is played with, one chosen as a modular set
   /**
    * The encounter sets that come with the scenario besides its villain set, never offered as
-   * modular sets: those its rules add to the villain set, then those it sets cards of aside.
+   * modular sets: those its rules add to the villain set, then those they set aside whole, then
+   * those it sets cards of aside.
    */
   sets?: string[];
   localized?: Record<string, PackLocalized>; // name only, by language code
