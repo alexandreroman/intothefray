@@ -119,6 +119,10 @@ type: reference
   the evidence cards 50185-50193 are `…050187`-`…050195`, two past their
   marvelcdb ids. `octgn` overrides map them. A FR pack file matching no
   face, other than a reprint or a rules card, signals such a shift.
+- marvelcdb links Heart of the Empire (45104a) to 45105b instead of its
+  other side, The Towering Citadel (45104b). A `linked` override in
+  `packs/curated/cards.json`, on a face code, gives the right face, so
+  that packgen builds one two-sided card.
 - Reprint codes (marvelcdb `duplicate_of_code`, e.g. 61018 of 12031) are
   not faces of `sources.json`: they use the original card's images, and
   their files in the OCTGN packs match no face.

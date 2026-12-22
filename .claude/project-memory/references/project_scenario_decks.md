@@ -46,6 +46,12 @@ type: project
 - The cards a scenario deck takes (its sets' cards and its listed cards)
   stay out of the classic encounter deck, so a villain-set card a deck
   lists exists once, in that deck.
+- A scenario's `shuffleStages` lists stages whose places in the villain's
+  row setup shuffles among themselves (the Four Horsemen); each stage's
+  deck and side cards follow it. `active` naming one of them means its
+  place: the counter starts under the stage that took it.
+- A deck's `label` goes without the word "deck", which the history adds:
+  "Show", "Prelate".
 - A deck's `modularCards` lists cards it takes from the modular sets the
   host picks: the Show environments of Spiral's Show deck (see
   [[project_mojo_mania_scenarios]]). They stay out of the encounter deck
