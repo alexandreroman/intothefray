@@ -14,9 +14,9 @@ type: project
     Invocation, Red Skull's side-scheme deck, each Wrecking Crew encounter
     deck).
   - `"bottom"`: a discarded card goes to the bottom of its deck
-    (Daredevil's Sense). Discard is offered (X, Backspace), and a card of
-    it tucked under a card leaving the table goes to the bottom of its deck
-    too.
+    (Daredevil's Sense, Spiral's Show deck). Discard is offered (X,
+    Backspace), and a card of it tucked under a card leaving the table goes
+    to the bottom of its deck too.
   - `"none"`: its cards are never discarded; Discard is not offered, and
     a card of it tucked under a card leaving the table goes to the bottom
     of its deck (Storm's Weather, Hercules' Labor and Gift).
@@ -52,9 +52,9 @@ type: project
   deck takes a drop near it too, except a deck's own top card, which returns
   only when dropped right over the deck (see [[project_action_bars]]).
 - A scenario with its own encounter decks has no classic encounter discard
-  pile, so each of its decks states `"own"` or `"none"` (checked by the
-  pack generator). `"bottom"` is a side deck rule only; the generator
-  rejects it on a scenario deck.
+  pile, so each of its decks states a rule of its own (checked by the pack
+  generator). `"bottom"` is for side decks and for scenario decks that
+  are not encounter decks; the generator rejects it on an encounter deck.
 
 **Why:** user decision: one default rule with declared exceptions, each
 exception backed by the official rules: The Rise of Red Skull rulebook
@@ -63,8 +63,9 @@ its own discard pile), the Storm insert (Weather supports are Permanent,
 only swapped with a support of the player's choice from the Weather deck),
 the Hercules insert (Gift and Labor cards never enter a deck, a discard
 pile or a hand), Matt Murdock (a Sense upgrade leaving play goes to the
-bottom of the Sense deck). A side deck holds the cards of one set only, as
-at a real table.
+bottom of the Sense deck), Across the Mojoverse 1B (a Show environment
+that would be discarded goes to the bottom of the show deck). A side deck
+holds the cards of one set only, as at a real table.
 
 **How to apply:** give a new side deck or scenario deck a `discard` rule
 only when its rules name a destination other than the owner's discard

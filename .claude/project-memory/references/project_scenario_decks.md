@@ -46,6 +46,11 @@ type: project
 - The cards a scenario deck takes (its sets' cards and its listed cards)
   stay out of the classic encounter deck, so a villain-set card a deck
   lists exists once, in that deck.
+- A deck's `modularCards` lists cards it takes from the modular sets the
+  host picks: the Show environments of Spiral's Show deck (see
+  [[project_mojo_mania_scenarios]]). They stay out of the encounter deck
+  and of their set's set-aside pile; a listed card whose set is not
+  picked is not in the game. Packgen wants each one in a modular set.
 - A self-contained scenario uses only its own cards: the lobby offers no
   modular, Standard or Expert set, and setup adds no obligation and no
   nemesis set.

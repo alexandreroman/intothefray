@@ -377,7 +377,7 @@ export type ActionKind =
   | 'asideTop' // the top `n` cards of `pile`, a deck, set aside out of play
   | 'shuffle'
   | 'shuffleBack'
-  | 'shuffleIn'
+  | 'shuffleIn' // set-aside cards shuffled into their deck, or alone on top of it (`where: 'top'`)
   | 'reorderTop'
   | 'handOrder'
   | 'marker' // a table marker moved: `name`, `x`, `y`

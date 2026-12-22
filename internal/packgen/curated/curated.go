@@ -236,12 +236,15 @@ func checkScenarioDef(def ScenarioDef) error {
 			return fmt.Errorf("duplicate deck key %q", deck.Key)
 		case deck.Label == "":
 			return fmt.Errorf("deck %q has no label", deck.Key)
-		case len(deck.Sets) == 0 && len(deck.Cards) == 0:
-			return fmt.Errorf("deck %q has neither sets nor cards", deck.Key)
+		case len(deck.Sets) == 0 && len(deck.Cards) == 0 && len(deck.ModularCards) == 0:
+			return fmt.Errorf("deck %q has no sets, cards or modularCards", deck.Key)
 		case !deck.Discard.Valid():
 			return fmt.Errorf("deck %q has an unknown discard rule %q", deck.Key, deck.Discard)
-		case deck.Discard == pack.DiscardBottom:
-			return fmt.Errorf("deck %q: the discard rule %q is for side decks only", deck.Key, deck.Discard)
+		case deck.Encounter && deck.Discard == pack.DiscardBottom:
+			return fmt.Errorf("deck %q: an encounter deck cannot have the discard rule %q", deck.Key, deck.Discard)
+		}
+		if err := checkModularCards(deck, def.SelfContained); err != nil {
+			return err
 		}
 		decks[deck.Key] = true
 		encounterDecks[deck.Key] = deck.Encounter
@@ -258,10 +261,15 @@ func checkScenarioDef(def ScenarioDef) error {
 	// discard pile: the owner's discard pile a deck defaults to is missing.
 	if encounter {
 		for _, deck := range def.Decks {
-			if deck.Discard == pack.DiscardOwner {
-				return fmt.Errorf("deck %q needs a discard rule (%q or %q): the scenario has no encounter discard pile",
-					deck.Key, pack.DiscardOwn, pack.DiscardNone)
+			if deck.Discard != pack.DiscardOwner {
+				continue
 			}
+			rules := fmt.Sprintf("%q, %q or %q", pack.DiscardOwn, pack.DiscardBottom, pack.DiscardNone)
+			if deck.Encounter {
+				rules = fmt.Sprintf("%q or %q", pack.DiscardOwn, pack.DiscardNone)
+			}
+			return fmt.Errorf("deck %q needs a discard rule (%s): the scenario has no encounter discard pile",
+				deck.Key, rules)
 		}
 	}
 	if err := checkSets(def, encounter); err != nil {
@@ -305,6 +313,27 @@ func checkScenarioDef(def ScenarioDef) error {
 		return fmt.Errorf("active names unknown stage %q", def.Active)
 	}
 	return checkStarts(def.Start, def.Piles, stages, decks, encounterDecks)
+}
+
+// checkModularCards rejects the modular cards of a deck of a self-contained
+// scenario, which is played without any modular set, and those listed twice or
+// among the deck's cards too, which setup would put in the deck twice.
+func checkModularCards(deck pack.ScenarioDeck, selfContained bool) error {
+	if len(deck.ModularCards) == 0 {
+		return nil
+	}
+	if selfContained {
+		return fmt.Errorf("deck %q: modularCards need a scenario that is not selfContained", deck.Key)
+	}
+	if code, found := firstDuplicate(deck.ModularCards); found {
+		return fmt.Errorf("deck %q: duplicate modular card %q", deck.Key, code)
+	}
+	for _, code := range deck.ModularCards {
+		if slices.Contains(deck.Cards, code) {
+			return fmt.Errorf("deck %q lists card %q in both cards and modularCards", deck.Key, code)
+		}
+	}
+	return nil
 }
 
 // checkSets rejects the encounter sets listed twice or naming the villain set,

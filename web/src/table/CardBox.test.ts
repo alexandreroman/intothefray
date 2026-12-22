@@ -1218,6 +1218,59 @@ describe('CardBox', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  /** The view with a modular set set aside whole (The Hood, Mojo). */
+  function withModularSet(): View {
+    const view = makeView();
+    view.table!.piles.push(
+      pile('saside:beasty_boys', {
+        kind: 'aside',
+        label: 'Beasty Boys',
+        count: 1,
+        cards: ['q1'],
+      }),
+    );
+    return view;
+  }
+
+  it('shuffles a set-aside modular set on top of the encounter deck from its box', async () => {
+    const { session } = await renderTable(withModularSet());
+    await fireEvent.click(chip(-1, 'Set-aside Beasty Boys cards (1)'));
+
+    expect(
+      within(box()).getByRole('button', { name: 'Shuffle into the encounter deck' }),
+    ).toBeTruthy();
+    const onTop = within(box()).getByRole('button', {
+      name: 'Shuffle on top of the encounter deck',
+    });
+    expect(onTop.classList.contains('btn-primary')).toBe(false);
+    await fireEvent.click(onTop);
+    expect(session.act).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'shuffleIn', pile: 'saside:beasty_boys', where: 'top' },
+      0,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("offers the shuffle on top for a modular set's pile only, and not to a spectator", async () => {
+    const view = withModularSet();
+    view.table!.piles.push(
+      pile('saside', { kind: 'aside', count: 1, cards: ['q1'] }),
+      pile('aside:p0', { kind: 'aside', owner: 0, count: 1, cards: ['q1'] }),
+    );
+    const player = await renderTable(view);
+    for (const owner of [-1, 0]) {
+      await fireEvent.click(chip(owner, 'Set-aside cards (1)'));
+      expect(within(box()).getByRole('button', { name: /^Shuffle into/ })).toBeTruthy();
+      expect(within(box()).queryByRole('button', { name: /^Shuffle on top/ })).toBeNull();
+      await fireEvent.click(within(box()).getByRole('button', { name: 'Close' }));
+    }
+    player.unmount();
+
+    await renderTable(asSpectator(view));
+    await fireEvent.click(chip(-1, 'Set-aside Beasty Boys cards (1)'));
+    expect(within(box()).queryByRole('button', { name: /^Shuffle/ })).toBeNull();
+  });
+
   it("offers no shuffle in for another player's set-aside cards, nor to a spectator", async () => {
     const view = makeView();
     view.table!.piles.push(
@@ -1600,6 +1653,32 @@ describe('CardBox in dock mode', () => {
     const close = within(dialog).getByRole('button', { name: 'Close' });
     expect(close.classList).toContain('btn-primary');
     expect([...dialog.querySelectorAll('.mfoot button')].at(-1)).toBe(close);
+  });
+
+  it('lays out both shuffles of a modular set and Close, on two lines on a narrow screen', () => {
+    const view = makeView();
+    view.table!.piles.push(pile('saside:beasty_boys', { kind: 'aside', count: 1, cards: ['q1'] }));
+    const dialog = renderBox('saside:beasty_boys', 'browse', true, view);
+
+    const onTop = within(dialog).getByRole('button', {
+      name: 'Shuffle on top of the encounter deck',
+    });
+    expect(onTop.textContent?.trim()).toBe('Shuffle on top');
+    const buttons = [...dialog.querySelectorAll('.mfoot button')];
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
+      'Shuffle in',
+      'Shuffle on top',
+      'Close',
+    ]);
+    // On a narrow screen, Close goes under the two shuffles, never alone beside a gap.
+    expect(dialog.querySelector('.mfoot')?.classList).toContain('three');
+    expect(cssRule(boxSource, '.mfoot.dock.three', 4)).toContain('flex-wrap: wrap;');
+    expect(cssRule(boxSource, '.mfoot.dock.three button', 4)).toContain(
+      'flex-basis: calc(50% - 4px);',
+    );
+    expect(cssRule(boxSource, '.mfoot.dock.three button:last-child', 4)).toContain(
+      'flex-basis: 100%;',
+    );
   });
 
   it('shares the footer out evenly: a lone Close the whole width, two buttons half each', () => {

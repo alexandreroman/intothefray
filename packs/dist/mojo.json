@@ -2093,5 +2093,230 @@
         "39070"
       ]
     }
+  ],
+  "scenarios": [
+    {
+      "id": "magog",
+      "name": "Magog",
+      "pack": "mojo",
+      "villainSet": "magog",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "39001"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "39002"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "39002",
+              "face": 0
+            },
+            "villain": {
+              "card": "39001",
+              "face": 1
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39003",
+              "face": 0
+            },
+            {
+              "card": "39004",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "39002",
+              "face": 0
+            },
+            "villain": {
+              "card": "39001",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39003",
+              "face": 0
+            },
+            {
+              "card": "39004",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "crime"
+      ]
+    },
+    {
+      "id": "spiral",
+      "name": "Spiral",
+      "pack": "mojo",
+      "villainSet": "spiral",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "39012",
+            "39013",
+            "39014"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "39015"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "39015",
+              "face": 0
+            },
+            "villain": {
+              "card": "39013",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39016",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "39015",
+              "face": 0
+            },
+            "villain": {
+              "card": "39012",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39016",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "crime",
+        "fantasy",
+        "horror"
+      ],
+      "decks": [
+        {
+          "key": "show",
+          "label": "Show",
+          "cards": [
+            "39017"
+          ],
+          "modularCards": [
+            "39035",
+            "39041",
+            "39047",
+            "39053",
+            "39060",
+            "39066"
+          ],
+          "discard": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "mojo",
+      "name": "Mojo",
+      "pack": "mojo",
+      "villainSet": "mojo",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "39022",
+            "39023",
+            "39024"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "39025"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "39025",
+              "face": 0
+            },
+            "villain": {
+              "card": "39023",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39026",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "39025",
+              "face": 0
+            },
+            "villain": {
+              "card": "39022",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "39026",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "crime",
+        "fantasy"
+      ],
+      "modularsAside": true
+    }
   ]
 }

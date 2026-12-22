@@ -332,7 +332,11 @@ func (n narrator) describe(a Action) (logLine, bool) {
 		return logLine{text: join(words("shuffled "), n.pile(a.Pile), words(" into "), n.pile(deck))}, true
 	case ActShuffleIn:
 		deck := cmp.Or(a.Target, PileEncounter)
-		return logLine{text: join(words("shuffled "), n.pile(a.Pile), words(" into "), n.pile(deck))}, true
+		where := " into "
+		if a.Where == whereTop {
+			where = " on top of "
+		}
+		return logLine{text: join(words("shuffled "), n.pile(a.Pile), words(where), n.pile(deck))}, true
 	case ActGroup:
 		// A group of moves only arranges the table, as a single move does.
 		if arrangingKinds[a.Actions[0].Kind] {

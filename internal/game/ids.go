@@ -245,6 +245,18 @@ func renamedAgain(t *Table, a Action, rng *rand.Rand) (Action, error) {
 				renames[id] = renamed
 			}
 		}
+	case a.Kind == ActShuffleIn && a.Where == whereTop:
+		// The cards moved on top keep their recorded ids, which a.Cards orders:
+		// apply refuses them when the cards to move changed.
+		source, err := covered.pile(a.Pile)
+		if err != nil {
+			return a, err
+		}
+		for _, id := range source.Cards {
+			if renamed, ok := a.Renames[id]; ok {
+				renames[id] = renamed
+			}
+		}
 	}
 	a.Renames = nil
 	if len(renames) > 0 {

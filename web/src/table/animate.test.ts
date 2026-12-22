@@ -2248,7 +2248,10 @@ describe('diffViews', () => {
       ]);
     });
 
-    it('a modular set shuffled in from its set-aside pile flies there and the deck riffles', () => {
+    it.each([
+      'shuffled the set-aside Beasty Boys cards into the encounter deck',
+      'shuffled the set-aside Beasty Boys cards on top of the encounter deck',
+    ])('a modular set flies from its set-aside pile and the deck riffles: %s', (text) => {
       const beastyBoys = (cards: string[]) =>
         seatPile('saside:beasty_boys', {
           kind: 'aside',
@@ -2265,10 +2268,7 @@ describe('diffViews', () => {
       });
       const next = view({
         piles: [deck(10), encounter(22), beastyBoys([])],
-        log: [
-          OLD_LINE,
-          line('shuffled the set-aside Beasty Boys cards into the encounter deck', alex),
-        ],
+        log: [OLD_LINE, line(text, alex)],
       });
 
       // The pile's chip shows where the cards leave from (motion.svelte.ts).

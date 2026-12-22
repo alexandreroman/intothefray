@@ -265,6 +265,10 @@ type tableBuilder struct {
 	// stage cards, its cards in play and its set-aside cards. The scenario
 	// decks and the piles of the encounter sets leave them out.
 	apart map[string]bool
+	// modulars holds the codes of the modular sets the host picked, which
+	// bring the scenario decks their modular cards (see
+	// pack.ScenarioDeck.ModularCards).
+	modulars []string
 	// selfContained tells that the scenario uses only its own cards: heroes
 	// bring no obligation and no nemesis set.
 	selfContained bool
@@ -403,6 +407,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 		return pack.Scenario{}, err
 	}
 	b.apart = apart
+	b.modulars = cfg.Modulars
 	b.selfContained = scenario.SelfContained
 	b.noObligations = scenario.NoObligations
 
@@ -629,11 +634,15 @@ func (b *tableBuilder) addModularAsidePile(setCode string) (string, error) {
 }
 
 // scenarioDeckCodes returns the canonical codes of the cards the scenario
-// decks take: the cards of their sets and the cards they list.
+// decks take: the cards of their sets and the cards they list (see
+// listedDeckCards).
 func (b *tableBuilder) scenarioDeckCodes(scenario pack.Scenario) (map[string]bool, error) {
 	codes := map[string]bool{}
 	for _, deck := range scenario.Decks {
-		listed := slices.Clone(deck.Cards)
+		listed, err := b.listedDeckCards(deck)
+		if err != nil {
+			return nil, err
+		}
 		for _, setCode := range deck.Sets {
 			set, ok := b.cat.Set(setCode)
 			if !ok {
@@ -650,6 +659,22 @@ func (b *tableBuilder) scenarioDeckCodes(scenario pack.Scenario) (map[string]boo
 		}
 	}
 	return codes, nil
+}
+
+// listedDeckCards returns the codes of the cards deck lists: its cards, then its
+// modular cards whose set the host picked.
+func (b *tableBuilder) listedDeckCards(deck pack.ScenarioDeck) ([]string, error) {
+	listed := slices.Clone(deck.Cards)
+	for _, code := range deck.ModularCards {
+		def, err := b.def(code)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(b.modulars, def.Set) {
+			listed = append(listed, def.Code)
+		}
+	}
+	return listed, nil
 }
 
 // setupMainScheme sets up the main scheme cards of a main scheme set, in set
@@ -723,10 +748,11 @@ func (b *tableBuilder) requireNoVillainLeftover(setCode string) error {
 // it. They take the size and spacing of the classic encounter piles, or are
 // compact when the deck is (see pack.ScenarioDeck.Compact). The deck records
 // where its cards are discarded (see Pile.Discard): to its own discard pile,
-// else to the encounter discard pile, its owner's, unless its rule is "none"
-// or the scenario has no classic encounter deck (setupScenario then removes
-// that pile before laying out the decks). The deck also records face, the
-// face its cards enter the table on at this difficulty (see Pile.Face).
+// to the encounter discard pile, its owner's, by default, to its own bottom
+// for the rule "bottom", or nowhere for the rule "none" or when the scenario
+// has no classic encounter deck (setupScenario then removes that pile before
+// laying out the decks). The deck also records face, the face its cards enter
+// the table on at this difficulty (see Pile.Face).
 func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, face int) {
 	deckID, discardID := scenarioDeckIDs(deck.Key, deck.Encounter)
 	deckKind, discardKind := KindScenarioDeck, KindScenarioDiscard
@@ -751,6 +777,8 @@ func (b *tableBuilder) addDeckGroup(deck pack.ScenarioDeck, face int) {
 		if _, ok := b.table.Piles[PileEncounterDiscard]; ok {
 			pile.Discard = PileEncounterDiscard
 		}
+	case pack.DiscardBottom:
+		pile.Discard = deckID
 	}
 	b.lastPile = true
 	pile.Face = face
@@ -770,9 +798,9 @@ func (b *tableBuilder) slot(w, gap int) int {
 }
 
 // setupScenarioDecks creates the cards of the scenario decks: every copy of the
-// cards of the deck's sets, then of its cards, but those the scenario placed
-// apart. A deck is shuffled unless it is ordered, in which case its first
-// listed card ends on top.
+// cards of the deck's sets, then of the cards it lists (see listedDeckCards),
+// but those the scenario placed apart. A deck is shuffled unless it is
+// ordered, in which case its first listed card ends on top.
 func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 	for _, deck := range scenario.Decks {
 		deckID, _ := scenarioDeckIDs(deck.Key, deck.Encounter)
@@ -781,7 +809,11 @@ func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 				return err
 			}
 		}
-		if err := b.addCards(deck.Cards, NoOwner, deckID, deckID, b.apart); err != nil {
+		listed, err := b.listedDeckCards(deck)
+		if err != nil {
+			return err
+		}
+		if err := b.addCards(listed, NoOwner, deckID, deckID, b.apart); err != nil {
 			return err
 		}
 		if deck.Ordered {

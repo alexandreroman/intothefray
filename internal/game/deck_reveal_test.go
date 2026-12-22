@@ -536,6 +536,9 @@ func TestCoveringRenamesTheCardsTuckedUnderTheRevealedCard(t *testing.T) {
 		{"shuffle set-aside cards in", "", func(*doFixture, string) Action {
 			return Action{Kind: ActShuffleIn, Pile: playerAsideID("p0")}
 		}},
+		{"shuffle set-aside cards on top", "", func(*doFixture, string) Action {
+			return shuffleOnTop(playerAsideID("p0"))
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

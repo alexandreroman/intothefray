@@ -1054,16 +1054,22 @@
       "name": "Magog",
       "pack": "mojo",
       "image": "https://img.intothefray.xyz/cards/en/39001a.40bc46db963d.avif",
-      "supported": false,
-      "recommended": []
+      "supported": true,
+      "recommended": [
+        "crime"
+      ]
     },
     {
       "id": "spiral",
       "name": "Spiral",
       "pack": "mojo",
       "image": "https://img.intothefray.xyz/cards/en/39012a.7d6947381918.avif",
-      "supported": false,
-      "recommended": [],
+      "supported": true,
+      "recommended": [
+        "crime",
+        "fantasy",
+        "horror"
+      ],
       "localized": {
         "fr": {
           "name": "Spirale"
@@ -1075,8 +1081,11 @@
       "name": "Mojo",
       "pack": "mojo",
       "image": "https://img.intothefray.xyz/cards/en/39022.c62348c3805a.avif",
-      "supported": false,
-      "recommended": []
+      "supported": true,
+      "recommended": [
+        "crime",
+        "fantasy"
+      ]
     },
     {
       "id": "morlock_siege",

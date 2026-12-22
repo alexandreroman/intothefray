@@ -16,7 +16,8 @@
   other piles top first. The box follows the view: cards that leave the pile
   leave the box.
   In dock mode (a phone) the box fills the screen: a one-line header, as many
-  columns of tiles as fit, and the footer buttons side by side; no tile zooms.
+  columns of tiles as fit, and the footer buttons side by side, three of them
+  on two lines on a narrow one; no tile zooms.
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
@@ -58,6 +59,7 @@
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';
   import { dockMode } from './dockMode';
+  import { modularAsideSet } from './seats';
   import { motionMs } from '../lib/motion';
   import { DRAG_THRESHOLD } from './drag';
   import { interaction, LANDING_MS } from './interaction.svelte';
@@ -776,8 +778,19 @@
       : null,
   );
 
-  function shuffleIn(pile: PileView): void {
-    if (act({ kind: 'shuffleIn', pile: pile.id }) !== null) {
+  // A modular set set aside whole may also go on top of the encounter deck (Mojo's Wheel of Genres).
+  const shuffleOnTopOffered = $derived(
+    shuffleInPile !== null && modularAsideSet(shuffleInPile.id) !== null,
+  );
+
+  // The long labels of both shuffles and Close stand on one line in a box of this width, in px.
+  const LONG_LABELS_WIDTH = 700;
+  const shortLabels = $derived(
+    fitted === null || (shuffleOnTopOffered && fitted.width < LONG_LABELS_WIDTH),
+  );
+
+  function shuffleIn(action: Action): void {
+    if (act(action) !== null) {
       onclose(false);
     }
   }
@@ -908,8 +921,8 @@
     {/each}
   </ul>
 
-  <!-- On a phone, the long labels shorten; each button keeps its full name. -->
-  <div class="mfoot" class:dock={dock.current}>
+  <!-- Without room for them, the long labels shorten; each button keeps its full name. -->
+  <div class="mfoot" class:dock={dock.current} class:three={shuffleOnTopOffered}>
     {#if shuffleChoice}
       <button
         type="button"
@@ -925,12 +938,20 @@
         {@const pile = shuffleInPile}
         <button
           type="button"
-          aria-label={dock.current ? 'Shuffle into the encounter deck' : undefined}
-          onclick={() => shuffleIn(pile)}
-          >{dock.current ? 'Shuffle in' : 'Shuffle into the encounter deck'}</button
+          aria-label={shortLabels ? 'Shuffle into the encounter deck' : undefined}
+          onclick={() => shuffleIn({ kind: 'shuffleIn', pile: pile.id })}
+          >{shortLabels ? 'Shuffle in' : 'Shuffle into the encounter deck'}</button
         >
+        {#if shuffleOnTopOffered}
+          <button
+            type="button"
+            aria-label={shortLabels ? 'Shuffle on top of the encounter deck' : undefined}
+            onclick={() => shuffleIn({ kind: 'shuffleIn', pile: pile.id, where: 'top' })}
+            >{shortLabels ? 'Shuffle on top' : 'Shuffle on top of the encounter deck'}</button
+          >
+        {/if}
       {/if}
-      <!-- Close is the box's main action; a shuffle in stays secondary. -->
+      <!-- Close is the box's main action; the shuffles stay secondary. -->
       <button type="button" class="btn-primary compact" onclick={() => onclose(false)}>Close</button
       >
     {/if}
@@ -1289,6 +1310,25 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /*
+    A third of a narrow screen is too little for "Shuffle on top": the two shuffles share a line,
+    Close takes the whole width under them. Not lib/buttonGrid.ts, which would measure the main
+    button's slanted panel, a little wider than its box, as a label cut short.
+  */
+  @media (max-width: 400px) {
+    .mfoot.dock.three {
+      flex-wrap: wrap;
+    }
+
+    .mfoot.dock.three button {
+      flex-basis: calc(50% - 4px);
+    }
+
+    .mfoot.dock.three button:last-child {
+      flex-basis: 100%;
+    }
   }
 
   /*

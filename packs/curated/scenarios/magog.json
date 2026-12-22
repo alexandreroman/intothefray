@@ -1,0 +1,69 @@
+{
+  "id": "magog",
+  "villainSet": "magog",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "39001"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "39002"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "39001",
+          "face": 0
+        },
+        "scheme": {
+          "card": "39002",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "39003",
+          "face": 0
+        },
+        {
+          "card": "39004",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "39001",
+          "face": 1
+        },
+        "scheme": {
+          "card": "39002",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "39003",
+          "face": 0
+        },
+        {
+          "card": "39004",
+          "face": 0
+        }
+      ]
+    }
+  },
+  "recommended": [
+    "crime"
+  ]
+}

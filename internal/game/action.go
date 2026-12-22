@@ -67,14 +67,15 @@ type Action struct {
 	Name   string   `json:"name,omitempty"` // token, status or modifier name, or the marker moved
 	Delta  int      `json:"delta,omitempty"`
 	Face   int      `json:"face,omitempty"`  // chosen stage face; resulting face of a flip
-	Where  string   `json:"where,omitempty"` // "top" | "bottom" | "shuffle"
+	Where  string   `json:"where,omitempty"` // "top" | "bottom" | "shuffle"; a shuffleIn takes "top" or nothing
 	Stage  string   `json:"stage,omitempty"`
 	Cards  []string `json:"cards,omitempty"` // resolved: ids taken from a pile top (top first), new orders
 	// Renames maps old ids to the new ids resolve gave cards so that nobody
 	// can follow them. An action that covers a revealed card renames the
 	// cards covering hides first (see hiddenByCovering), then the others on
 	// the table that leaves. A shuffle renames every card of the shuffled
-	// pile, Cards then holding the new order in new ids. A reorder of the top
+	// pile, Cards then holding the new order in new ids; a shuffleIn on top of
+	// a deck shuffles, and renames, the cards it moves only. A reorder of the top
 	// that takes a revealed card back renames the reordered cards, its Cards
 	// staying in their old ids (see resolveReorderTop). The cards an action
 	// takes out of sight on their way get new ids too (see renamedOnTheWay).
@@ -855,7 +856,13 @@ func resolveShuffleBack(t *Table, who actor, a Action, rng *rand.Rand) (Action, 
 	return a, nil
 }
 
+// resolveShuffleIn picks the new ids and the order of the cards a shuffles:
+// the whole deck with the set-aside cards at home in it or, for a shuffle on
+// top of the deck, those set-aside cards only.
 func resolveShuffleIn(t *Table, who actor, a Action, rng *rand.Rand) (Action, error) {
+	if a.Where != "" && a.Where != whereTop {
+		return a, invalid("unknown position %q", a.Where)
+	}
 	source, err := ownPile(t, who, a.Pile)
 	if err != nil {
 		return a, err
@@ -870,12 +877,10 @@ func resolveShuffleIn(t *Table, who actor, a Action, rng *rand.Rand) (Action, er
 	if enc.Kind != KindEncounter && enc.Kind != KindScenarioDeck {
 		return a, invalid("pile %q is not an encounter or scenario deck", enc.ID)
 	}
-	merged := slices.Clone(enc.Cards)
-	for _, id := range source.Cards {
-		if t.Cards[id].Home == enc.ID {
-			merged = append(merged, id)
-		}
+	shuffled := t.cardsAtHomeIn(source, enc)
+	if a.Where != whereTop {
+		shuffled = slices.Concat(enc.Cards, shuffled)
 	}
-	a.Renames, a.Cards = reidentify(t, merged, rng)
+	a.Renames, a.Cards = reidentify(t, shuffled, rng)
 	return a, nil
 }
