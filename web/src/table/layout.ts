@@ -6,6 +6,7 @@ import {
   type MarkerName,
   type PileKind,
   type PileView,
+  type Point,
   type Size,
   type TableView,
 } from '../lib/types';
@@ -621,7 +622,38 @@ export function fanOffsets(first: number, second: number): [number, number] {
 
 // A hand card turns on the arc about a point below its bottom middle, at this share of its height
 // from its top. Keep in step with .fan's transform-origin (Hand.svelte).
-const FAN_PIVOT = 1.1;
+export const FAN_PIVOT = 1.1;
+
+/** How a hand card is drawn on the screen: its middle, its upright width and its clockwise tilt. */
+export interface HandPose {
+  centre: Point;
+  width: number;
+  degrees: number;
+}
+
+/**
+ * What draws a hand card at `from` instead of `to`, its own pose: a scale and a clockwise turn
+ * about `pivot`, then a shift, all on the screen. The turn and the scale take its middle around the
+ * pivot, which the shift makes up for.
+ */
+export function poseShift(
+  from: HandPose,
+  to: HandPose,
+  pivot: Point,
+): { x: number; y: number; scale: number; degrees: number } {
+  const scale = to.width > 0 ? from.width / to.width : 1;
+  const degrees = from.degrees - to.degrees;
+  const cos = Math.cos(toRadians(degrees));
+  const sin = Math.sin(toRadians(degrees));
+  const armX = to.centre.x - pivot.x;
+  const armY = to.centre.y - pivot.y;
+  return {
+    x: from.centre.x - pivot.x - scale * (armX * cos - armY * sin),
+    y: from.centre.y - pivot.y - scale * (armX * sin + armY * cos),
+    scale,
+    degrees,
+  };
+}
 
 /**
  * How far the fan's cards reach left and right of the hand's middle, in px,

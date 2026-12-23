@@ -18,6 +18,16 @@ export function intersect(a: Rect, b: Rect): Rect {
   };
 }
 
+/** The smallest box around both. */
+export function union(a: Rect, b: Rect): Rect {
+  return {
+    left: Math.min(a.left, b.left),
+    top: Math.min(a.top, b.top),
+    right: Math.max(a.right, b.right),
+    bottom: Math.max(a.bottom, b.bottom),
+  };
+}
+
 /** Whether the point lies in the box, its edges included. */
 export function contains(rect: Rect, point: Point): boolean {
   return (

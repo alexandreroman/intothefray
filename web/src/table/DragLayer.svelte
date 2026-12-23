@@ -19,7 +19,7 @@
   import { tick, untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { byId } from '../lib/byId';
-  import { contains, type Rect } from '../lib/rect';
+  import { contains, union, type Rect } from '../lib/rect';
   import type {
     Action,
     Area,
@@ -75,13 +75,22 @@
   import { FINE_GRID, type SnapGrid } from './grid';
   import { interaction, type DropOn, type Held, type Pressable } from './interaction.svelte';
   import { isEncounterCard } from './actions';
-  import { cardBox, HAND_CARD, isDiscardPile, isLandscape, MARKER_BOXES, type Box } from './layout';
+  import {
+    cardBox,
+    HAND_CARD,
+    isDiscardPile,
+    isLandscape,
+    MARKER_BOXES,
+    type Box,
+    type HandPose,
+  } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
   import { ALL_TABLE, drawnDelta, type TableMap } from './rows';
   import { surfaceRect, tableCard, tablePile, toScreen, toTable } from './screen';
   import { areaOf, seatHero, seatOf } from './seats';
   import { dragUnits, groupAction, groupPileTargets } from './selection';
   import { Sway } from './sway';
+  import { rotateDegrees } from './untilt';
 
   let {
     view,
@@ -229,6 +238,13 @@
    * button takes it back from wherever it lies.
    */
   let overOwnHand = false;
+  /**
+   * The band of its own hand the dragged card lies in, as aim last located it, null out of it. The
+   * hand rises as its slot opens, and its raised fan may lie away from its resting one (two hands side
+   * by side): the band the card came in by counts until the pointer leaves it, or the slot would
+   * close, the hand go down under the pointer, and so on.
+   */
+  let keptHandBand: Rect | null = null;
 
   const DECK_TOP: TableCard = { ...ENCOUNTER_TOP, id: DECK_TOP_ID, back: 'player' };
 
@@ -426,7 +442,12 @@
    * goes on to measure the drop targets (aim) on the page as it is laid out already.
    */
   function start(from: DragSource, pressedAt: Point): void {
+    if (from.kind === 'hand') {
+      // Grabbed again as it glides to its slot, it is measured there, where it was pressed.
+      motion.endGlide(from.card);
+    }
     grab = grabOf(from, pressedAt);
+    keptHandBand = null;
     stopSway();
     rise();
     units = from.kind === 'card' ? dragUnits(from.card, interaction.group, cards) : [];
@@ -742,11 +763,20 @@
         targets.push(button);
       }
     } else if (from.kind === 'hand') {
-      // A hand card slots back into its own hand only, among its other cards; a hand's only card is just
-      // taken back.
+      // A hand card slots back into its own hand only: anywhere over the fan as drawn, its open slot
+      // included, at the place its other cards tell; a hand's only card is just taken back.
       const hand = root.querySelector<HTMLElement>(`.hand[data-seat="${seatOf(from.area)}"]`);
-      const others = cardRects(hand, from.card);
-      targets.push(ownHandTarget(others, at.x, under(hand, table), window.innerHeight));
+      const slots = [...(hand?.querySelectorAll<HTMLElement>('.hcard') ?? [])].map((element) => ({
+        isOther: !element.classList.contains('gap') && element.dataset.id !== from.card,
+        rect: element.getBoundingClientRect(),
+      }));
+      const fan = slots.map((slot) => slot.rect);
+      const others = slots.filter((slot) => slot.isOther).map((slot) => slot.rect);
+      const target = ownHandTarget(others, fan, at.x, under(hand, table), window.innerHeight);
+      if (target.kind === 'hand' && keptHandBand !== null) {
+        target.rect = union(target.rect, keptHandBand);
+      }
+      targets.push(target);
     } else if (goesToHand(from, units, view)) {
       // Any hand shown takes it, for its owner's hand; with no hand shown, the bottom of the table.
       const hands = [...root.querySelectorAll<HTMLElement>('.hand')];
@@ -787,11 +817,11 @@
     return targets;
   }
 
-  /** The cards of a hand on the screen, but the one left out; none without a hand. */
-  function cardRects(hand: HTMLElement | null, leftOut?: string): DOMRect[] {
-    return [...(hand?.querySelectorAll<HTMLElement>('.hcard:not(.gap)') ?? [])]
-      .filter((element) => element.dataset.id !== leftOut)
-      .map((element) => element.getBoundingClientRect());
+  /** The cards of a hand on the screen. */
+  function cardRects(hand: HTMLElement): DOMRect[] {
+    return [...hand.querySelectorAll('.hcard:not(.gap)')].map((element) =>
+      element.getBoundingClientRect(),
+    );
   }
 
   /**
@@ -958,6 +988,7 @@
     const found = settledAt(source, pointer);
     feedPreview(previewOf(source, found));
     interaction.handGap = found?.target.kind === 'hand' ? found.target.index : null;
+    keptHandBand = found?.target.kind === 'hand' ? found.target.rect : null;
     const kind = found?.target.kind;
     overOwnHand = source.kind === 'hand' && !dock.current && (kind === 'hand' || kind === 'toHand');
     // Only what a drop would change is outlined: not the pile a card came from. A deck's top card
@@ -1038,7 +1069,13 @@
     const found = isStillThere(pressed, from) ? settledAt(from, at) : null;
     pendingPreview = from && found ? previewOf(from, found) : null;
     flushPreview();
+    const handDrop =
+      from?.kind === 'hand' && found?.target.kind === 'hand'
+        ? { card: from.card, pose: handGhostPose(at) }
+        : null;
     end();
+    // Its hand glides it to its slot, whether the drop changes the order or not.
+    interaction.handDrop = handDrop;
     // The click this release fires is the end of the drag, not a tap on what lies there.
     interaction.swallowNextClick();
     const action = found?.action;
@@ -1055,6 +1092,22 @@
     if (handArea) {
       onhand(seatOf(handArea));
     }
+  }
+
+  /** How the ghost of the dragged hand card is drawn over the hand, with the pointer at `at`. */
+  function handGhostPose(at: Point): HandPose {
+    const ghost = layer?.querySelector('.hghost');
+    const style = ghost ? getComputedStyle(ghost) : null;
+    // It may still be rising. Where styles are not computed (tests), it is held up, upright.
+    const lift = Number.parseFloat(style?.scale ?? '') || LIFT_SCALE;
+    return {
+      centre: {
+        x: at.x + (0.5 - grab.x) * handSize.w,
+        y: at.y + (0.5 - grab.y) * handSize.h,
+      },
+      width: handSize.w * lift,
+      degrees: rotateDegrees(style?.rotate ?? ''),
+    };
   }
 
   /**
@@ -1095,6 +1148,7 @@
     steady.reset();
     units = [];
     overOwnHand = false;
+    keptHandBand = null;
     pointer = null;
     hint = null;
     if (told) {

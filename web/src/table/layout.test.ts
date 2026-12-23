@@ -25,6 +25,7 @@ import {
   isOutOfPlay,
   outOfPlayChips,
   ownerFrames,
+  poseShift,
   previewCardWidth,
   raisedHandCard,
   restingFanPositions,
@@ -1139,5 +1140,42 @@ describe('freeSlot', () => {
       x: 780,
       y: 360,
     });
+  });
+});
+
+describe('a hand card drawn where its ghost was', () => {
+  /** Where a point lands once turned and scaled about the pivot, then shifted. */
+  function moved(
+    point: { x: number; y: number },
+    pivot: { x: number; y: number },
+    shift: ReturnType<typeof poseShift>,
+  ) {
+    const angle = (shift.degrees * Math.PI) / 180;
+    const x = (point.x - pivot.x) * shift.scale;
+    const y = (point.y - pivot.y) * shift.scale;
+    return {
+      x: pivot.x + x * Math.cos(angle) - y * Math.sin(angle) + shift.x,
+      y: pivot.y + x * Math.sin(angle) + y * Math.cos(angle) + shift.y,
+    };
+  }
+
+  it('has its middle, its size and its tilt, from a tilted and popped place on the fan', () => {
+    const ghost = { centre: { x: 420, y: 610 }, width: 196, degrees: 5 };
+    const onFan = { centre: { x: 640, y: 720 }, width: 240, degrees: -14 };
+    const pivot = { x: 655, y: 905 };
+    const shift = poseShift(ghost, onFan, pivot);
+    expect(onFan.width * shift.scale).toBeCloseTo(196);
+    expect(onFan.degrees + shift.degrees).toBeCloseTo(5);
+    const centre = moved(onFan.centre, pivot, shift);
+    expect(centre.x).toBeCloseTo(420);
+    expect(centre.y).toBeCloseTo(610);
+  });
+
+  it('stays where it is when its ghost already lay there', () => {
+    const pose = { centre: { x: 640, y: 720 }, width: 240, degrees: -14 };
+    const shift = poseShift(pose, pose, { x: 655, y: 905 });
+    expect(shift.x).toBeCloseTo(0);
+    expect(shift.y).toBeCloseTo(0);
+    expect(shift).toMatchObject({ scale: 1, degrees: 0 });
   });
 });

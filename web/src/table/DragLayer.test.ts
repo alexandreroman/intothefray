@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import Table from './Table.svelte';
 import dragLayerSource from './DragLayer.svelte?raw';
 import { interaction } from './interaction.svelte';
+import { motion } from './motion.svelte';
 import { knownCard, loadGameCards, type CardInfo } from '../lib/catalog';
 import type { CardView as TableCard, PackFace, View } from '../lib/types';
 import {
@@ -162,8 +163,20 @@ function activeSeat(): string | undefined {
 const SURFACE = { left: 20, top: 40 };
 const HAND_TOP = 700;
 
-/** Lays the table out on the screen; `view` gives the table cards and piles their place. */
-function layOut(view: () => View, zoom: number): void {
+/** Where a hand's fan is drawn: the left of its first slot, and the distance between two slots. */
+interface FanPlace {
+  left: number;
+  pitch: number;
+}
+
+/** The fan of seat 0's hand, resting and raised alike. */
+const SIDE_BY_SIDE: FanPlace = { left: 300, pitch: 140 };
+
+/**
+ * Lays the table out on the screen; `view` gives the table cards and piles their place, and
+ * `fanOf` a hand's fan its own, raised (`open`) or resting.
+ */
+function layOut(view: () => View, zoom: number, fanOf: (open: boolean) => FanPlace): void {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     if (this.classList.contains('tablewrap')) {
       return new DOMRect(0, 0, 1000, 900);
@@ -198,22 +211,26 @@ function layOut(view: () => View, zoom: number): void {
       }
     }
     const hcard = this.closest<HTMLElement>('.hcard');
-    if (hcard && !hcard.classList.contains('gap')) {
+    if (hcard) {
       const hand = hcard.closest<HTMLElement>('.hand');
       const index = [...(hand?.querySelectorAll('.hcard') ?? [])].indexOf(hcard);
       const seat = Number(hand?.dataset.seat ?? 0);
-      return new DOMRect(300 + seat * 600 + index * 140, HAND_TOP, 132, 185);
+      const fan = fanOf(hand?.classList.contains('open') ?? false);
+      return new DOMRect(fan.left + seat * 600 + index * fan.pitch, HAND_TOP, 132, 185);
     }
     return new DOMRect(0, 0, 0, 0);
   });
 }
 
 /** Draws the table at the stored zoom (itf-zoom), 1 by default. */
-async function renderTable(view: View = makeView()) {
+async function renderTable(
+  view: View = makeView(),
+  fanOf: (open: boolean) => FanPlace = () => SIDE_BY_SIDE,
+) {
   const zoom = Number(localStorage.getItem('itf-zoom') ?? '1');
   const session = fakeSession();
   let current = view;
-  layOut(() => current, zoom);
+  layOut(() => current, zoom, fanOf);
   const result = render(Table, { session, view });
   // The actions need the catalog.
   await Promise.resolve();
@@ -1699,6 +1716,244 @@ describe('dragging a hand card', () => {
       0,
     );
     expect(document.querySelector('.hand')?.classList).toContain('open');
+  });
+
+  describe('at an end of a fan spread wide', () => {
+    // Slots at 300, 550 and 800, 132 px wide: the slot at an end reaches further than the 140 px of
+    // room past the other cards.
+    const wideFan = () => ({ left: 300, pitch: 250 });
+    const ENDS = [
+      { end: 'left', dragged: 'h3', from: 850, near: 360, outer: 310, slots: ['gap', 'h1', 'h2'] },
+      { end: 'right', dragged: 'h1', from: 350, near: 900, outer: 920, slots: ['h2', 'h3', 'gap'] },
+    ];
+
+    function slotIds(): string[] {
+      return [...document.querySelectorAll<HTMLElement>('.hand .hcard')].map(
+        (slot) => slot.dataset.id ?? 'gap',
+      );
+    }
+
+    /** Drags the card to the end of its hand, where its slot opens, then over the slot's outer part. */
+    async function dragToEnd({ dragged, from, near, outer, slots }: (typeof ENDS)[number]) {
+      const { session } = await renderTable(makeView(), wideFan);
+      await pressAt(inHand(dragged), from, 780);
+      await moveTo(near, 760);
+      expect(slotIds()).toEqual(slots);
+      await moveTo(outer, 760);
+      return session;
+    }
+
+    it.each(ENDS)(
+      'keeps the slot and the hand open over the outer part of the $end slot',
+      async (drag) => {
+        const session = await dragToEnd(drag);
+        expect(slotIds()).toEqual(drag.slots);
+        expect(document.querySelector('.hand')?.classList).toContain('open');
+
+        await releaseAt(drag.outer, 760);
+        expect(session.act).toHaveBeenCalledExactlyOnceWith(
+          {
+            kind: 'handOrder',
+            area: 'p0',
+            cards: drag.slots.map((id) => (id === 'gap' ? drag.dragged : id)),
+          },
+          0,
+        );
+      },
+    );
+
+    it.each(ENDS)('plays the card dragged up onto the table from the $end slot', async (drag) => {
+      const session = await dragToEnd(drag);
+      await moveTo(drag.outer, 600);
+      expect(slotIds()).not.toContain('gap');
+
+      await releaseAt(drag.outer, 600);
+      expect(session.act).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ kind: 'play', card: drag.dragged }),
+        0,
+      );
+    });
+
+    it('opens the slot of an end card as its drag starts from its outer part', async () => {
+      await renderTable(makeView(), wideFan);
+      await pressAt(inHand('h3'), 925, 780);
+      await moveTo(915, 760);
+      expect(slotIds()).toEqual(['h1', 'h2', 'gap']);
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+    });
+  });
+
+  it('keeps the slot at the edge of the resting fan as the hand rises elsewhere, until left', async () => {
+    // At rest, h2 and h3 span 100 to 272, their band -40 to 412; raised, the three slots span 450 to
+    // 862, their band 310 to 1002.
+    await renderTable(makeView(), (open) =>
+      open ? { left: 450, pitch: 140 } : { left: 100, pitch: 40 },
+    );
+    const gap = () => document.querySelector('.hand .hcard.gap');
+    const handClasses = () => document.querySelector('.hand')?.classList;
+    await pressAt(inHand('h1'), 150, 750);
+    await moveTo(500, 450);
+    expect(gap()).toBeNull();
+
+    for (const x of [20, 21, 20, 21]) {
+      await moveTo(x, 760);
+      expect(gap(), `at ${x}`).not.toBeNull();
+      expect(handClasses(), `at ${x}`).toContain('open');
+    }
+
+    await moveTo(20, 450);
+    expect(gap()).toBeNull();
+    expect(handClasses()).not.toContain('open');
+
+    // Only the raised fan's band reaches there, and the hand is down.
+    await moveTo(600, 760);
+    expect(gap()).toBeNull();
+    expect(handClasses()).not.toContain('open');
+  });
+
+  describe('let go over its own hand', () => {
+    /** The animations started on the pictures of the hand cards, each until `finish`. */
+    let glides: {
+      fan: Element;
+      frames: Keyframe[];
+      options: unknown;
+      cancel: ReturnType<typeof vi.fn>;
+      finish: () => void;
+    }[];
+    let original: typeof Element.prototype.animate;
+
+    beforeEach(() => {
+      glides = [];
+      original = Element.prototype.animate;
+      Element.prototype.animate = function (this: Element, frames: Keyframe[], options: unknown) {
+        let finish = () => {};
+        const finished = new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        const cancel = vi.fn(finish);
+        if (this.matches('.hand .fan')) {
+          glides.push({ fan: this, frames, options, cancel, finish });
+        }
+        return { finished, cancel };
+      } as unknown as typeof Element.prototype.animate;
+    });
+
+    afterEach(() => {
+      motion.stop();
+      Element.prototype.animate = original;
+      reducedMotion.on = false;
+    });
+
+    const AT_REST = { translate: '0px 0px', scale: '1', rotate: '0deg' };
+    const TIMING = { duration: 250, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+
+    /** Drags h1, held 16 px left of its middle and 12.5 above, and lets it go there. */
+    async function drop(x: number, y: number) {
+      const table = await renderTable();
+      await pressAt(inHand('h1'), 350, 780);
+      await moveTo(x, y);
+      await releaseAt(x, y);
+      await tick();
+      return table;
+    }
+
+    it('glides from its ghost to its new slot, above its neighbours meanwhile', async () => {
+      await drop(700, 760);
+      // Its middle goes from 716, 772.5 to its slot's, 646, 792.5, down from its lift. It grows about
+      // the fan's pivot, 111 px below its middle: 6 % of that is 6.66 px up.
+      expect(glides).toHaveLength(1);
+      expect(glides[0]!.fan).toBe(inHand('h1').querySelector('.fan'));
+      const [from, to] = glides[0]!.frames;
+      const [x, y] = String(from!.translate).split(' ').map(Number.parseFloat);
+      expect(x).toBeCloseTo(70);
+      expect(y).toBeCloseTo(-20 + 6.66);
+      expect(from).toMatchObject({ scale: '1.06', rotate: '0deg' });
+      expect(to).toEqual(AT_REST);
+      expect(glides[0]!.options).toEqual(TIMING);
+      expect(inHand('h1').classList).toContain('gliding');
+
+      glides[0]!.finish();
+      await waitFor(() => expect(inHand('h1').classList).not.toContain('gliding'));
+    });
+
+    it('glides back to its own slot, sending nothing', async () => {
+      const { session } = await drop(370, 760);
+      expect(session.act).not.toHaveBeenCalled();
+      expect(glides).toHaveLength(1);
+      const [x, y] = String(glides[0]!.frames[0]!.translate).split(' ').map(Number.parseFloat);
+      expect(x).toBeCloseTo(20);
+      expect(y).toBeCloseTo(-20 + 6.66);
+      expect(glides[0]!.frames[1]).toEqual(AT_REST);
+    });
+
+    it('holds the hand and the hover by its slot, not by where it glides', async () => {
+      await drop(700, 760);
+      expect(interaction.kept).toEqual({ seat: 0, id: 'h1' });
+      // Drawn far to the right for now, as the glide would have it.
+      glides[0]!.fan.getBoundingClientRect = () => new DOMRect(850, 700, 132, 185);
+      await moveTo(702, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+      expect(interaction.kept).toEqual({ seat: 0, id: 'h1' });
+
+      await moveTo(900, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).not.toContain('open');
+    });
+
+    it('stays up at the end of the fan while the card glides there', async () => {
+      await drop(700, 760);
+      // An animation on the card itself would leave it out of the band.
+      await moveTo(705, 760, { buttons: 0 });
+      expect(document.querySelector('.hand')?.classList).toContain('open');
+    });
+
+    it('is neither restarted nor cut by the view that confirms the order', async () => {
+      const { rerender } = await drop(700, 760);
+      const reordered = makeView();
+      reordered.table!.hands = { p0: ['h2', 'h3', 'h1'] };
+      await rerender(reordered);
+      await tick();
+      expect(glides).toHaveLength(1);
+      expect(glides[0]!.cancel).not.toHaveBeenCalled();
+      expect(inHand('h1').classList).toContain('gliding');
+    });
+
+    it('ends as the card is dragged again, before the card is measured, not at the press', async () => {
+      await drop(700, 760);
+      const { fan, cancel } = glides[0]!;
+      // Drawn 100 px right of its slot (580, 700) until the glide ends.
+      fan.getBoundingClientRect = () =>
+        new DOMRect(cancel.mock.calls.length > 0 ? 580 : 680, 700, 132, 185);
+      await pressAt(inHand('h1'), 650, 780);
+      expect(cancel).not.toHaveBeenCalled();
+
+      // Held 70 px in from its slot's left edge and 80 down: the ghost keeps that hold.
+      await moveTo(660, 760);
+      expect(cancel).toHaveBeenCalled();
+      const ghost = document.querySelector<HTMLElement>('.draglayer .hghost');
+      expect(ghost?.style.translate).toBe('590px 680px');
+    });
+
+    it('stops as the card leaves the hand', async () => {
+      const { rerender } = await drop(700, 760);
+      const played = makeView({
+        cards: CARDS.map((c) => (c.id === 'h1' ? card('h1', { x: 600, y: 500 }) : c)),
+      });
+      played.table!.hands = { p0: ['h2', 'h3'] };
+      await rerender(played);
+      expect(glides[0]!.cancel).toHaveBeenCalled();
+    });
+
+    it('plays nothing with reduced motion', async () => {
+      reducedMotion.on = true;
+      await drop(700, 760);
+      expect(glides).toEqual([]);
+      expect(inHand('h1').classList).not.toContain('gliding');
+    });
+
+    it('plays nothing when dropped on the table', async () => {
+      await drop(300, 450);
+      expect(glides).toEqual([]);
+    });
   });
 
   it('opens no slot for the only card of a hand, and takes it back sending nothing', async () => {

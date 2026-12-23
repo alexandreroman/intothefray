@@ -26,7 +26,7 @@
   import CardBack from './CardBack.svelte';
   import CardFace from './CardFace.svelte';
   import { isHidden } from './face';
-  import { interaction } from './interaction.svelte';
+  import { interaction, type HandDrop } from './interaction.svelte';
   import {
     fanExtent,
     filledFanPositions,
@@ -194,6 +194,9 @@
   // The card of this hand a drop would put back in it now, in another place or in its own: once
   // dropped, it is kept focused (see keepReordered).
   let reordered: string | null = null;
+
+  // The card gliding to its slot from where it was let go over this hand, if any.
+  let gliding = $state.raw<HandDrop | null>(null);
 
   // While something is dragged, the drag decides: the active hand rises only under
   // one of its cards brought back over it, or a table card going back to it.
@@ -451,12 +454,16 @@
    * A card flying in (drawn, or brought back from the table) is drawn away from its slot
    * meanwhile: the band is the resting cards'. Once it has landed, the band is measured again.
    * Each card is measured by its fan, the card as seen: the slot stays upright, and the tilted
-   * cards at the ends of the arc stick out of it.
+   * cards at the ends of the arc stick out of it. A card gliding to its slot is measured there, by
+   * its hit area.
    */
   function bandOf(cardsShown: HTMLElement[], margin: number): Band | null {
     const boxes = cardsShown
       .filter((card) => !isMoving(card))
-      .map((card) => (card.querySelector('.fan') ?? card).getBoundingClientRect());
+      .map((card) => {
+        const area = card.dataset.id === gliding?.card ? '.hit' : '.fan';
+        return (card.querySelector(area) ?? card).getBoundingClientRect();
+      });
     if (boxes.length === 0) {
       return null;
     }
@@ -489,6 +496,24 @@
       if (kept === id) {
         void settle(id);
       }
+    }
+  }
+
+  /**
+   * Glides a card let go over this hand from its ghost to its place, above its neighbours until it
+   * is there. It starts once the hand is drawn as the drop leaves it (risen or lowering, the card
+   * popped or not), before the browser paints it.
+   */
+  async function glideFrom(drop: HandDrop): Promise<void> {
+    gliding = drop;
+    await tick();
+    const card = shownCards().find((item) => item.dataset.id === drop.card);
+    const glide = card ? motion.glideIntoSlot(card, drop.pose) : null;
+    // Stopped (dragged again, or gone from the hand), it is over too.
+    await Promise.allSettled([glide?.finished]);
+    // Dropped again meanwhile, it glides anew.
+    if (gliding === drop) {
+      gliding = null;
     }
   }
 
@@ -697,6 +722,7 @@
    * A drag is over. A finger that drops a card back in the pinned hand (a
    * reorder) keeps it up, the drag having left it raised over the hand;
    * dropped anywhere else, the finger is on the table and the hand lowers.
+   * A card let go over this hand glides to its slot, once the hand is set.
    */
   function dropped(): void {
     if (!touch) {
@@ -706,6 +732,11 @@
       }
     } else if (!(pinned && open)) {
       lower();
+    }
+    const drop = interaction.handDrop;
+    if (drop && cards.some((card) => card.id === drop.card)) {
+      interaction.handDrop = null;
+      void glideFrom(drop);
     }
   }
 
@@ -825,6 +856,7 @@
         class:locked={interaction.isLocked({ kind: 'hand', id: card.id })}
         class:kept={card.id === kept}
         class:settling={card.id === settling}
+        class:gliding={card.id === gliding?.card}
         class:arriving={motion.drawing.has(card.id)}
         style:--x="{slot?.x ?? 0}px"
         style:--rot="{slot?.angle ?? 0}deg"
@@ -1036,6 +1068,11 @@
   .hcard.kept,
   .hcard.locked {
     z-index: 60;
+  }
+
+  /* Let go over the hand, a card glides to its slot above the others, a hovered one included. */
+  .hcard.gliding {
+    z-index: 61;
   }
 
   /*

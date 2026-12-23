@@ -107,7 +107,11 @@ type: project
   rises, opens a dashed slot where the card would go and draws the card
   at hand size. A hand's only card has no other place in it: the fan
   opens no slot and stays down, and a drop over it sends nothing
-  (`ownHandTarget` in `drag.ts`). A hand card over its own hand is never
+  (`ownHandTarget` in `drag.ts`). The drop zone spans the fan as drawn,
+  the open slot included, and 140 px on each side, so that the first and
+  last places are within reach; the zone the card came in by counts until
+  the pointer leaves it, as a raised fan may lie away from its resting
+  place (two hands side by side). A hand card over its own hand is never
   shown to the other players.
 - Tokens come from the submenus, the keys and the token pill.
 - An entry of "Add a token", "Add a status" or "Add a modifier" adds its

@@ -49,8 +49,8 @@ type: project
   English wording of those lines (`internal/game/narrate.go` names the
   verbs).
 - The viewer's own drop never travels twice (`OwnDrop`): on the table
-  or in the hand it already lies where it went (on the table, it settles:
-  see below; in dock mode, it slides into its slot: see below); onto a
+  or in the hand it already lies where it went (on the table, it settles;
+  in its own hand or in dock mode, it slides into its slot: see below); onto a
   pile, each of its cards flies there from where it was let go (its
   landed ghost). A drop that tucks into a stack (`OwnDrop.tucks`) lands
   where it was let go,
@@ -94,6 +94,12 @@ type: project
   220 ms (`SETTLE_MS`), the shade back under it, upright from the ghost's
   lean. A tucked drop, a flight or a slide leaves from the ghost at its
   lifted size.
+- A hand card let go over its own hand glides from its ghost to its slot,
+  whether the order changes or not, popped at the end if the pointer rests
+  on it: 250 ms (`MOVE_MS`), above its neighbours on the way, at once,
+  without waiting for the server. The motion plays on the card's picture;
+  its hit area lies on the slot from the start, so the hover holds. A
+  hand's only card, which has no slot open for it, goes back at once.
 - In dock mode the flow draws a drop on the table in its slot, not under
   the finger: its ghost lands where it was let go (`landingCorner` in
   `DragLayer.svelte`), and once the view shows it, each of its cards

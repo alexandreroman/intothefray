@@ -4,6 +4,7 @@ import { releaseFocus } from '../lib/releaseFocus';
 import type { CardView, MarkerName } from '../lib/types';
 import type { CounterKind, TableElement } from './actions';
 import { holdPhase, type HoldPhase } from './gestures';
+import type { HandPose } from './layout';
 import { isFree } from './selection';
 
 /** How long the hover and the preview stay after the pointer leaves their element. */
@@ -71,6 +72,12 @@ export interface Landing {
   tucks?: boolean;
   /** The order a reordered hand is drawn in meanwhile. */
   handOrder: readonly string[] | null;
+}
+
+/** A hand card let go over its own hand, and how its ghost was drawn then. */
+export interface HandDrop {
+  card: string;
+  pose: HandPose;
 }
 
 /** What a drop would go onto, outlined during a drag: a card, a pile, or the viewer's hand. */
@@ -167,6 +174,11 @@ class TableInteraction {
   dropOn = $state.raw<DropOn | null>(null);
   /** Where the dragged hand card would slot back in, while it is over the hand. */
   handGap = $state<number | null>(null);
+  /**
+   * The hand card just let go over its own hand, which its hand takes to glide it from there to its
+   * slot (Hand.svelte). Nothing renders from it.
+   */
+  handDrop: HandDrop | null = null;
   /** The last drop, while it waits for the server. */
   landing = $state.raw<Landing | null>(null);
   /**
@@ -596,6 +608,7 @@ class TableInteraction {
     this.held = null;
     this.dropOn = null;
     this.handGap = null;
+    this.handDrop = null;
   }
 
   /** To call when the table is redrawn by a view or a zoom. */

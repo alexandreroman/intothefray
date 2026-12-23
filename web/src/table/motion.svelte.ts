@@ -30,7 +30,14 @@ import type { Anim, Tuck, Turn } from './animate';
 import { DOCK_SCALE } from './dockLayout';
 import { unknownTopId } from './drag';
 import { isHidden, pileBack, pileCaption } from './face';
-import { EXHAUST_DEGREES, isDiscardPile, PORTRAIT_CARD } from './layout';
+import {
+  EXHAUST_DEGREES,
+  FAN_PIVOT,
+  isDiscardPile,
+  PORTRAIT_CARD,
+  poseShift,
+  type HandPose,
+} from './layout';
 import { tableCard, tablePile } from './screen';
 import { seatOf } from './seats';
 import { rotateDegrees } from './untilt';
@@ -451,6 +458,20 @@ function playingTilt(element: HTMLElement): number {
 function ownTransform(element: HTMLElement): string {
   const transform = getComputedStyle(element).transform;
   return transform === 'none' ? '' : transform;
+}
+
+/**
+ * The scale and the clockwise turn, in degrees, of a computed transform, "matrix(a, b, …)"; none for
+ * "none", or where styles are not computed (tests).
+ */
+function scaleAndTurn(transform: string): { scale: number; degrees: number } {
+  const match = /^matrix\(([^,]+),([^,]+),/.exec(transform);
+  if (match === null) {
+    return { scale: 1, degrees: 0 };
+  }
+  const a = Number(match[1]);
+  const b = Number(match[2]);
+  return { scale: Math.hypot(a, b), degrees: (Math.atan2(b, a) * 180) / Math.PI };
 }
 
 /** Measures an element where it is drawn, for a motion to start there (#slide, #tuck). */
@@ -1835,6 +1856,53 @@ class TableMotion {
       ],
       { duration: MOVE_MS, easing: MOVE_EASING },
       null,
+    );
+  }
+
+  /**
+   * Glides a hand card let go over its own hand from its ghost's pose (from) to its place on the
+   * fan, popped or not. It plays on the card's picture (.fan), on the properties its place there,
+   * its transform, leaves free: the card's hit area stays on its slot, so that the hover does not
+   * follow the glide, and a hand rising or lowering meanwhile carries it. Null when nothing plays.
+   */
+  glideIntoSlot(card: HTMLElement, from: HandPose): Animation | null {
+    const fan = card.querySelector<HTMLElement>('.fan');
+    const id = card.dataset.id;
+    if (!fan || id === undefined || prefersReducedMotion.current) {
+      return null;
+    }
+    const slot = card.getBoundingClientRect();
+    const box = fan.getBoundingClientRect();
+    const { scale, degrees } = scaleAndTurn(getComputedStyle(fan).transform);
+    const to = {
+      centre: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+      width: slot.width * scale,
+      degrees,
+    };
+    const pivot = { x: slot.left + slot.width / 2, y: slot.top + slot.height * FAN_PIVOT };
+    const start = poseShift(from, to, pivot);
+    // The keyframes are in the hand's own px, which it scales at rest.
+    const handScale = scaleOf(card, 1);
+    return this.#run(
+      fan,
+      [
+        {
+          translate: `${start.x / handScale}px ${start.y / handScale}px`,
+          scale: `${start.scale}`,
+          rotate: `${start.degrees}deg`,
+        },
+        { translate: '0px 0px', scale: '1', rotate: '0deg' },
+      ],
+      { duration: MOVE_MS, easing: MOVE_EASING },
+      cardSubject(id),
+    );
+  }
+
+  /** Ends the glide of a hand card, if one plays: the card shows on its place, to be measured there. */
+  endGlide(id: string): void {
+    this.#stopWhere(
+      (subject) => subject === cardSubject(id),
+      () => false,
     );
   }
 
