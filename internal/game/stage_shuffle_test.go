@@ -127,7 +127,7 @@ func TestStageShuffleMarksTheStage(t *testing.T) {
 		if got := b.table.stage(pileKeyScheme).Shuffled; got != tc.want {
 			t.Errorf("%s: stage shuffled = %v, want %v", tc.id, got, tc.want)
 		}
-		for _, stage := range b.table.viewFor(nil, -1).Stages {
+		for _, stage := range b.table.viewFor(nil).Stages {
 			if stage.Key == pileKeyScheme && stage.Shuffled != tc.want {
 				t.Errorf("%s: viewed stage shuffled = %v, want %v", tc.id, stage.Shuffled, tc.want)
 			}

@@ -75,7 +75,7 @@ func TestMarkerMovesActive(t *testing.T) {
 func TestMarkerViewCopiesActive(t *testing.T) {
 	table := newTestTable()
 	table.Active = &Point{X: 10, Y: 20}
-	view := table.viewFor(nil, -1)
+	view := table.viewFor(nil)
 	if view.Active == nil || *view.Active != *table.Active || view.Active == table.Active {
 		t.Errorf("view active = %v, want a copy of %v", view.Active, table.Active)
 	}

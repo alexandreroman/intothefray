@@ -38,12 +38,6 @@ func TestSeatNumbering(t *testing.T) {
 			t.Errorf("seatPlayer(%d) = %d, want %d", seat, got, want)
 		}
 	}
-	if got := g.homeSeat(0); got != 0 {
-		t.Errorf("homeSeat(0) = %d, want 0", got)
-	}
-	if got := g.homeSeat(1); got != 2 {
-		t.Errorf("homeSeat(1) = %d, want 2", got)
-	}
 }
 
 func TestCapacityCountsDeckSlots(t *testing.T) {
