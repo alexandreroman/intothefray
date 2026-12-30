@@ -26,8 +26,6 @@ export interface SheetCounter {
   /** What the row says: "Damage", "Stunned", "DEF". */
   label: string;
   value: number;
-  /** A modifier: shown with its sign, "+1", "−2". */
-  signed: boolean;
 }
 
 /** A card of the inspected card's stack, as the inspector's carousel draws it. */
@@ -76,7 +74,6 @@ function carried(card: CardView, kind: CounterKind, names: readonly string[]): S
         name,
         label: counterLabel(kind, name),
         value,
-        signed: kind === 'modifier',
       });
     }
   }

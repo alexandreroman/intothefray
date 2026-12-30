@@ -24,14 +24,14 @@ describe('countersFor', () => {
     const counters = countersFor(card('c', { tokens: { dmg: 3 }, status: { stunned: 1 } }));
 
     expect(counters).toEqual([
-      { kind: 'token', name: 'dmg', label: 'Damage', value: 3, signed: false },
-      { kind: 'status', name: 'stunned', label: 'Stunned', value: 1, signed: false },
+      { kind: 'token', name: 'dmg', label: 'Damage', value: 3 },
+      { kind: 'status', name: 'stunned', label: 'Stunned', value: 1 },
     ]);
   });
 
-  it('lists a modifier by its stat, signed', () => {
+  it('lists a modifier by its stat', () => {
     expect(countersFor(card('c', { mods: { def: 2 } }))).toEqual([
-      { kind: 'modifier', name: 'def', label: 'DEF', value: 2, signed: true },
+      { kind: 'modifier', name: 'def', label: 'DEF', value: 2 },
     ]);
   });
 
@@ -66,9 +66,7 @@ describe('countersFor', () => {
       card('c', { tokens: { dmg: 0 }, status: { tough: 0 }, mods: { atk: 0, sch: -2 } }),
     );
 
-    expect(counters).toEqual([
-      { kind: 'modifier', name: 'sch', label: 'SCH', value: -2, signed: true },
-    ]);
+    expect(counters).toEqual([{ kind: 'modifier', name: 'sch', label: 'SCH', value: -2 }]);
   });
 
   it('has nothing for a bare card', () => {
