@@ -808,8 +808,7 @@ func applyToDeck(t *Table, a Action) error {
 
 	switch a.Where {
 	case whereTop:
-		t.leave(c)
-		deck.Cards = append(deck.Cards, c.ID)
+		t.putOnPile(deck, c)
 	case whereBottom:
 		t.leave(c)
 		t.pushUnderPile(deck, c)
@@ -825,14 +824,12 @@ func applyToDeck(t *Table, a Action) error {
 		if !samePermutation(newIDs[:len(shuffled)], a.Cards) {
 			return invalid("shuffle order is not a permutation of the renamed cards")
 		}
-		t.leave(c)
+		t.putOnPile(deck, c)
 		renameCards(t, a.Renames)
 		deck.Cards = cardList(a.Cards)
 	default:
 		return invalid("unknown position %q", a.Where)
 	}
-	c.Zone = ZonePile
-	c.Pile = deck.ID
 	if becomesHome(deck, c) {
 		c.Home = deck.ID
 	}
