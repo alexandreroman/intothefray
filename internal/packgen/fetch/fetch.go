@@ -36,42 +36,41 @@ func (c *Client) JSON(ctx context.Context, url string, v any) error {
 		}
 		return nil
 	}
-	_, err := c.get(ctx, url, c.cachePath(url, ".json"), decodeInto)
-	return err
+	return c.get(ctx, url, c.cachePath(url, ".json"), decodeInto)
 }
 
-// Bytes returns the document served at url as is, e.g. an HTML page. The
+// Bytes hands the document served at url to check as is, e.g. an HTML page. The
 // response is cached in CacheDir/<sha256(url)>, without an extension since its
 // type is unknown. Like JSON, it caches only a body that check accepts, so an
 // error page is never replayed; a cached body is checked too, and the error of
 // check is returned as is.
-func (c *Client) Bytes(ctx context.Context, url string, check func([]byte) error) ([]byte, error) {
+func (c *Client) Bytes(ctx context.Context, url string, check func([]byte) error) error {
 	return c.get(ctx, url, c.cachePath(url, ""), check)
 }
 
-// get returns the body served at url, from the cache file at path when there
-// is one. A downloaded body is cached only when check accepts it; a cached one
-// is checked too, so a check error always reaches the caller.
-func (c *Client) get(ctx context.Context, url, path string, check func([]byte) error) ([]byte, error) {
+// get hands the body served at url to check, from the cache file at path when
+// there is one. A downloaded body is cached only when check accepts it; a
+// cached one is checked too, so a check error always reaches the caller.
+func (c *Client) get(ctx context.Context, url, path string, check func([]byte) error) error {
 	body, err := c.readCache(path)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if body != nil {
-		return body, check(body)
+		return check(body)
 	}
 
 	body, err = c.download(ctx, url)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if err := check(body); err != nil {
-		return nil, err
+		return err
 	}
 	if err := WriteFileAtomic(path, body); err != nil {
-		return nil, fmt.Errorf("cache %s: %w", url, err)
+		return fmt.Errorf("cache %s: %w", url, err)
 	}
-	return body, nil
+	return nil
 }
 
 // cachePath returns the cache file of url, named after the hash of url and

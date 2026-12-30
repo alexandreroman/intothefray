@@ -118,7 +118,7 @@ func fetchPage[T any](ctx context.Context, c *fetch.Client, url string, parse fu
 		parsed, err = parse(page)
 		return err
 	}
-	if _, err := c.Bytes(ctx, url, check); err != nil {
+	if err := c.Bytes(ctx, url, check); err != nil {
 		var zero T
 		return zero, err
 	}
