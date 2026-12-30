@@ -645,9 +645,9 @@
 
     /* Start without its arrow: the label says it all. */
     .actions .btn-primary {
+      --slant: 12px;
       padding: 0 18px;
       font-size: 14px;
-      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
     }
 
     .actions .btn-primary :global(svg) {
@@ -666,9 +666,9 @@
     }
 
     .actions .btn-primary {
+      --slant: 11px;
       padding: 0 14px;
       font-size: 13px;
-      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
     }
   }
 
