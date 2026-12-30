@@ -1742,7 +1742,16 @@ func applyShuffleBack(t *Table, a Action) error {
 	if !ok {
 		return invalid("pile %q is not a discard pile", a.Pile)
 	}
-	return mergeAndOrder(t, a, deckID, func(*Card) bool { return true })
+	source, err := t.pile(a.Pile)
+	if err != nil {
+		return err
+	}
+	deck, err := t.pile(deckID)
+	if err != nil {
+		return err
+	}
+	// Moving the cards edits source.Cards in place.
+	return mergeAndOrder(t, a, deck, slices.Clone(source.Cards))
 }
 
 func applyShuffleIn(t *Table, a Action) error {
@@ -1763,7 +1772,7 @@ func applyShuffleIn(t *Table, a Action) error {
 	}
 	switch a.Where {
 	case "":
-		return mergeAndOrder(t, a, deckID, func(c *Card) bool { return c.Home == deckID })
+		return mergeAndOrder(t, a, deck, t.cardsAtHomeIn(source, deck))
 	case whereTop:
 		return stackOnTop(t, a, source, deck)
 	default:
@@ -1800,26 +1809,12 @@ func (t *Table) cardsAtHomeIn(source, deck *Pile) []string {
 	return ids
 }
 
-// mergeAndOrder moves the cards of the source pile accepted by wanted into
-// the destination pile, then gives every card of the destination a new id and
-// sets the destination order to a.Cards (see checkRenames). A moved card keeps
-// its home, but for a card of an encounter side deck (see rehomedByShuffle).
-func mergeAndOrder(t *Table, a Action, destID string, wanted func(*Card) bool) error {
-	source, err := t.pile(a.Pile)
-	if err != nil {
-		return err
-	}
-	dest, err := t.pile(destID)
-	if err != nil {
-		return err
-	}
-	var moving []string
-	for _, id := range source.Cards {
-		if wanted(t.Cards[id]) {
-			moving = append(moving, id)
-		}
-	}
-	if err := checkRenames(t, a, append(slices.Clone(dest.Cards), moving...)); err != nil {
+// mergeAndOrder moves the cards moving, which lie in another pile, into dest,
+// then gives every card of dest a new id and sets its order to a.Cards (see
+// checkRenames). A moved card keeps its home, but for a card of an encounter
+// side deck (see rehomedByShuffle).
+func mergeAndOrder(t *Table, a Action, dest *Pile, moving []string) error {
+	if err := checkRenames(t, a, slices.Concat(dest.Cards, moving)); err != nil {
 		return err
 	}
 
