@@ -12,7 +12,7 @@ export interface Box {
 }
 
 /** The size of a box in its own frame, in px. */
-export interface Size {
+interface Size {
   width: number;
   height: number;
 }

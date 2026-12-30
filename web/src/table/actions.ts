@@ -210,7 +210,7 @@ export function statusCount(name: string, count: number): string | null {
  * The stats a modifier changes, in the order cards print them: the stat column, then the hit
  * points. Mirrors modifierNames in internal/game/apply.go.
  */
-export const MODIFIERS = ['atk', 'thw', 'def', 'sch', 'rec', 'hp'] as const;
+const MODIFIERS = ['atk', 'thw', 'def', 'sch', 'rec', 'hp'] as const;
 
 /**
  * The order the modifier badges show on a card, from the bottom up (in a row, from the left): the
@@ -737,7 +737,7 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
  * stage shows leaves the table, while the stage holds another card to show instead. It mirrors
  * victoryStage in internal/game/apply.go.
  */
-export function victoryStageOf(card: CardView, table: TableView): Stage | undefined {
+function victoryStageOf(card: CardView, table: TableView): Stage | undefined {
   return table.stages.find((stage) => stage.current === card.id && stage.cards.length > 1);
 }
 
@@ -961,7 +961,7 @@ function deckItems(
  * How one of the viewer's own decks reads: "your deck", or after its hero when they play several
  * decks, "your Iron Man deck".
  */
-export function yourDeckName(view: View, seat: number): string {
+function yourDeckName(view: View, seat: number): string {
   return `your ${heroNoun(view, seat, 'deck')}`;
 }
 

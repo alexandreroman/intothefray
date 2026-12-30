@@ -5,7 +5,7 @@
 import { getContext, setContext } from 'svelte';
 
 /** Whether the table is in dock mode, read live: a getter follows the screen. */
-export interface DockMode {
+interface DockMode {
   readonly current: boolean;
   /** The table's zoom, read live: dock mode draws a card's counters at a fixed screen size. 1 when unknown. */
   readonly zoom?: number;
