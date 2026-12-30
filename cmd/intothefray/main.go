@@ -137,6 +137,9 @@ func connectRedis(ctx context.Context, url string) (*redis.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse REDIS_URL: %w", err)
 	}
+	// Without it, a call waits for the read and write timeouts of the client,
+	// whatever the deadline of its context.
+	options.ContextTimeoutEnabled = true
 	rdb := redis.NewClient(options)
 
 	pingCtx, cancel := context.WithTimeout(ctx, redisPingTimeout)

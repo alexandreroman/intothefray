@@ -1,13 +1,18 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"testing"
+	"time"
 
 	"github.com/alicebob/miniredis/v2"
+	"github.com/alicebob/miniredis/v2/server"
 )
 
 func TestHealthcheck(t *testing.T) {
@@ -70,6 +75,37 @@ func TestConnectRedis(t *testing.T) {
 func TestConnectRedisInvalidURL(t *testing.T) {
 	if _, err := connectRedis(t.Context(), "not a url"); err == nil {
 		t.Error("connectRedis(invalid) = nil, want an error")
+	}
+}
+
+func TestRedisCallsStopAtTheirDeadline(t *testing.T) {
+	mr := miniredis.RunT(t)
+	rdb, err := connectRedis(t.Context(), "redis://"+mr.Addr()+"/0")
+	if err != nil {
+		t.Fatalf("connectRedis: %v", err)
+	}
+	t.Cleanup(func() { _ = rdb.Close() })
+
+	// From here on the server reads the commands and answers none.
+	release := make(chan struct{})
+	mr.Server().SetPreHook(func(*server.Peer, string, ...string) bool {
+		<-release
+		return true
+	})
+	// Registered after RunT, so it runs first and lets the server close.
+	t.Cleanup(func() { close(release) })
+
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	err = rdb.Get(ctx, "key").Err()
+
+	if !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Errorf("err = %v, want a deadline error", err)
+	}
+	// Well under the read timeout of the client, 5 seconds by default.
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Errorf("the call returned after %v, want about 100ms", elapsed)
 	}
 }
 
