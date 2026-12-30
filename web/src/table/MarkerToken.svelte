@@ -115,4 +115,10 @@
     cursor: grabbing;
     transform: scale(1.12) rotate(-6deg);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marker {
+      transition: none;
+    }
+  }
 </style>

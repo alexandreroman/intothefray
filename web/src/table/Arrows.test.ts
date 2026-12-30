@@ -323,6 +323,12 @@ describe('arrows', () => {
     expect(scroller).not.toMatch(/z-index|isolation/);
   });
 
+  it('keeps the rubber band dashed but still under reduced motion', () => {
+    expect(arrowsSource).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.rubber \{\s*animation: none;\s*\}\s*\}/,
+    );
+  });
+
   it('shows a rubber band from the source card in arrow mode', async () => {
     await renderTable();
     pointAt(null);

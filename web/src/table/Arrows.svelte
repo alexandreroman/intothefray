@@ -346,4 +346,10 @@
       stroke-dashoffset: -15;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rubber {
+      animation: none;
+    }
+  }
 </style>
