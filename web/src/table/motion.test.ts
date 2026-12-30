@@ -15,6 +15,7 @@ import type { Anim } from './animate';
 import { unknownTopId } from './drag';
 import type { CardView, PileView, TableView } from '../lib/types';
 import { card } from './fixtures.testing';
+import { box, fakeRect } from './motion.testing';
 
 const reducedMotion = vi.hoisted(() => ({ on: false }));
 
@@ -48,17 +49,6 @@ const BEFORE = table([card('a', { zone: 'hand' })], [DECK, DISCARD]);
 const AFTER = table([card('a', { zone: 'pile' })], [DECK, { ...DISCARD, count: 1, cards: ['a'] }]);
 const DISCARDED: Anim[] = [{ kind: 'fly', id: 'a', toPile: 'disc:p0' }];
 
-/** An element of the page, placed (jsdom lays nothing out: see fakeRect). */
-function box(className: string, at: { left: number; top: number; width: number; height: number }) {
-  const element = document.createElement('div');
-  element.className = className;
-  element.style.left = `${at.left}px`;
-  element.style.top = `${at.top}px`;
-  element.style.width = `${at.width}px`;
-  element.style.height = `${at.height}px`;
-  return element;
-}
-
 /** The table screen: its surface with the discard pile, the dock and its hand button. */
 function page(dock: boolean): HTMLElement {
   const app = document.createElement('div');
@@ -91,14 +81,6 @@ function inspector(app: HTMLElement): void {
   content.className = 'inspector dock';
   content.append(box('face', { left: 100, top: 60, width: 190, height: 266 }));
   app.append(content);
-}
-
-function fakeRect(this: HTMLElement): DOMRect {
-  const left = Number.parseFloat(this.style.left) || 0;
-  const top = Number.parseFloat(this.style.top) || 0;
-  const width = Number.parseFloat(this.style.width) || 0;
-  const height = Number.parseFloat(this.style.height) || 0;
-  return { left, top, width, height, right: left + width, bottom: top + height } as DOMRect;
 }
 
 /** A Web Animation that never ends unless cancelled. */

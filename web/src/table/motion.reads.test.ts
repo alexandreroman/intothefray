@@ -5,6 +5,7 @@ import { motion } from './motion.svelte';
 import type { Anim } from './animate';
 import type { CardView, PileView, TableView } from '../lib/types';
 import { card } from './fixtures.testing';
+import { fakeRect } from './motion.testing';
 
 const DISCARD: PileView = {
   id: 'disc',
@@ -42,13 +43,9 @@ function placedBox(className: string, id: string, left: number, top: number): HT
 /** What the page was asked, in order: a measure ("read") or a change ("write"). */
 let log: string[] = [];
 
-function fakeRect(this: HTMLElement): DOMRect {
+function loggedRect(this: HTMLElement): DOMRect {
   log.push('read: rect');
-  const left = Number.parseFloat(this.style.left) || 0;
-  const top = Number.parseFloat(this.style.top) || 0;
-  const width = Number.parseFloat(this.style.width) || 0;
-  const height = Number.parseFloat(this.style.height) || 0;
-  return { left, top, width, height, right: left + width, bottom: top + height } as DOMRect;
+  return fakeRect.call(this);
 }
 
 function fakeAnimate(this: Element): Animation {
@@ -68,7 +65,7 @@ beforeEach(() => {
     rect: HTMLElement.prototype.getBoundingClientRect,
   };
   Element.prototype.animate = fakeAnimate as unknown as typeof Element.prototype.animate;
-  HTMLElement.prototype.getBoundingClientRect = fakeRect;
+  HTMLElement.prototype.getBoundingClientRect = loggedRect;
   for (const side of ['offsetWidth', 'offsetHeight'] as const) {
     vi.spyOn(HTMLElement.prototype, side, 'get').mockImplementation(function (this: HTMLElement) {
       log.push(`read: ${side}`);
