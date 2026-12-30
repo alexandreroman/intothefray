@@ -2,9 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import Seats from './Seats.svelte';
 import seatsSource from './Seats.svelte?raw';
+import { animate, animated, mockAnimations, settle } from './animations.testing';
 import { cutShort } from '../../lib/overflowTip.testing';
 import { mockScreen, type TestScreen } from '../../lib/screen.testing';
-import { declarations } from '../../styles/tokens.testing';
+import { cssRule, declarations } from '../../styles/tokens.testing';
 import type { DeckView, PlayerView, View, YouView } from '../../lib/types';
 
 // Whether the viewer prefers reduced motion, as each test chooses.
@@ -18,6 +19,10 @@ vi.mock('svelte/motion', async (importOriginal) => ({
     },
   },
 }));
+
+afterEach(() => {
+  motion.reduced = false;
+});
 
 const noDeck: DeckView = { ready: false, handCount: 0 };
 const spiderMan: DeckView = {
@@ -403,23 +408,7 @@ describe('Seats', () => {
 });
 
 describe('Seats in motion', () => {
-  // jsdom has no Web Animations: each animation finishes on the next task.
-  const animate = vi.fn(() => {
-    const animation = { onfinish: null as (() => void) | null, cancel: () => {}, effect: null };
-    setTimeout(() => animation.onfinish?.());
-    return animation as unknown as Animation;
-  });
-  const originalAnimate = Element.prototype.animate;
-
-  beforeEach(() => {
-    Element.prototype.animate = animate;
-  });
-
-  afterEach(() => {
-    Element.prototype.animate = originalAnimate;
-    animate.mockClear();
-    motion.reduced = false;
-  });
+  mockAnimations();
 
   function viewOf(players: PlayerView[]): View {
     return {
@@ -441,19 +430,6 @@ describe('Seats in motion', () => {
       onadddeck: vi.fn(),
     };
     return render(Seats, { view: viewOf(players), ...handlers, ownSlot });
-  }
-
-  /** The elements that played an animation of the given length, in the order they started. */
-  function animated(duration: number): Element[] {
-    return animate.mock.calls.flatMap((call: unknown[], i) => {
-      const options = call[1] as KeyframeAnimationOptions | undefined;
-      return options?.duration === duration ? [animate.mock.contexts[i] as Element] : [];
-    });
-  }
-
-  /** Lets every pending intro start, so that one that did not shows as such. */
-  async function settle(): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve));
   }
 
   function deckCells(playerName: string): Element[] {
@@ -512,8 +488,7 @@ describe('Seats in motion', () => {
 
 /** The declarations of a rule of the seats' stylesheet, at the given indent. */
 function rule(selector: string, indent: number): string[] {
-  const escaped = selector.replace(/[.()[\]]/g, (char) => `\\${char}`);
-  return declarations(new RegExp(`\\n {${indent}}${escaped} \\{([^}]*)\\}`).exec(seatsSource)?.[1]);
+  return declarations(cssRule(seatsSource, selector, indent));
 }
 
 describe('a press on the seats', () => {

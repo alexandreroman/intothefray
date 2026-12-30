@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import ScenarioPicker from './ScenarioPicker.svelte';
 import pickerSource from './ScenarioPicker.svelte?raw';
+import { animate, animated, mockAnimations, settle } from './animations.testing';
 import { declarations, hasNoTapHighlight } from '../../styles/tokens.testing';
 import type { Lang } from '../../lib/lang';
 import type { Index, LobbyConfig, View, YouView } from '../../lib/types';
@@ -27,6 +28,10 @@ vi.mock('svelte/motion', async (importOriginal) => ({
     },
   },
 }));
+
+afterEach(() => {
+  motion.reduced = false;
+});
 
 const index: Index = {
   version: 1,
@@ -974,47 +979,9 @@ describe('ScenarioPicker villain list', () => {
   });
 });
 
-// jsdom has no Web Animations: each animation finishes on the next task.
-const animate = vi.fn(() => {
-  const animation = { onfinish: null as (() => void) | null, cancel: () => {}, effect: null };
-  setTimeout(() => animation.onfinish?.());
-  return animation as unknown as Animation;
-});
-
-/** Plays every animation of the calling describe's tests through the animate mock. */
-function mockAnimations(): void {
-  const originalAnimate = Element.prototype.animate;
-
-  beforeEach(() => {
-    Element.prototype.animate = animate;
-  });
-
-  afterEach(() => {
-    Element.prototype.animate = originalAnimate;
-    animate.mockClear();
-    motion.reduced = false;
-  });
-}
-
 /** Whether a 250 ms slide played. Svelte starts an intro a microtask after the DOM update. */
 function slid(): boolean {
-  return animate.mock.calls.some((call: unknown[]) => {
-    const options = call[1] as KeyframeAnimationOptions | undefined;
-    return options?.duration === 250;
-  });
-}
-
-/** Lets every pending intro start, so that one that did not shows as such. */
-async function settle(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
-}
-
-/** The elements that played an animation of the given length, in the order they started. */
-function animated(duration: number): Element[] {
-  return animate.mock.calls.flatMap((call: unknown[], i) => {
-    const options = call[1] as KeyframeAnimationOptions | undefined;
-    return options?.duration === duration ? [animate.mock.contexts[i] as Element] : [];
-  });
+  return animated(250).length > 0;
 }
 
 describe('ScenarioPicker set chips in motion', () => {
