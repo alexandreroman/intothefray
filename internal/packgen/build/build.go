@@ -74,27 +74,20 @@ type Result struct {
 // hand-written ones (see withCurated). Content that cannot be displayed is left
 // out and listed in the report.
 func Build(in Inputs) (Result, error) {
+	merged, err := mergeRecords(in)
+	if err != nil {
+		return Result{}, err
+	}
 	// Every step below sees the merged records, as Sources does.
-	var fallback []Fallback
-	var fallbackProblems []Unsupported
-	var merge curatedMerge
-	in.MC, in.MCPacks, fallback, fallbackProblems = withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
-	in.MC, in.MCPacks, merge = withCurated(in.MC, in.MCPacks, in.Curated.Records)
-	var err error
-	if in.MC, err = relinkFaces(in.MC, in.Curated.Cards); err != nil {
-		return Result{}, err
-	}
-	if in.MC, err = excludeSetCards(in.MC, in.Curated.Sets); err != nil {
-		return Result{}, err
-	}
-	if err := checkCardOverrides(in.Curated.Cards, in.MC, in.CB); err != nil {
+	in.MCPacks = merged.packs
+	if in.MC, err = excludeSetCards(merged.cards, in.Curated.Sets); err != nil {
 		return Result{}, err
 	}
 	fr := frenchSourcesOf(in)
 	cards, problems := buildCards(in.MC, in.Curated.Cards, in.Manifest)
 	faceCodes := faceCodesOf(in.MC)
 	localizeCards(cards, faceCodes, fr)
-	problems = append(problems, fallbackProblems...)
+	problems = append(problems, merged.unsupported...)
 
 	// The checks below read this map. applySideBacks changes the back of cards
 	// after it is built, so none of them reads a back from it.
@@ -140,12 +133,42 @@ func Build(in Inputs) (Result, error) {
 		Packs:      packs,
 		Index:      index,
 		Report:     problems,
-		Fallback:   fallback,
-		Curated:    merge.added,
-		Superseded: merge.superseded,
-		ImageOnly:  merge.imageOnly,
+		Fallback:   merged.fallback,
+		Curated:    merged.curated.added,
+		Superseded: merged.curated.superseded,
+		ImageOnly:  merged.curated.imageOnly,
 		Coverage:   []Coverage{frenchCoverage(packs)},
 	}, nil
+}
+
+// mergedRecords is what mergeRecords returns: the merged records and packs, and
+// what withFallback and withCurated report about them.
+type mergedRecords struct {
+	cards       []marvelcdb.Card
+	packs       []marvelcdb.Pack
+	fallback    []Fallback
+	unsupported []Unsupported
+	curated     curatedMerge
+}
+
+// mergeRecords completes the marvelcdb records with the mc4db ones, then with
+// the hand-written ones, and applies the curated links. It fails when a curated
+// card override does not match the merged records. Build and Sources share it,
+// so that Sources lists every face Build builds.
+func mergeRecords(in Inputs) (mergedRecords, error) {
+	var merged mergedRecords
+	merged.cards, merged.packs, merged.fallback, merged.unsupported = withFallback(
+		in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
+	merged.cards, merged.packs, merged.curated = withCurated(merged.cards, merged.packs, in.Curated.Records)
+
+	var err error
+	if merged.cards, err = relinkFaces(merged.cards, in.Curated.Cards); err != nil {
+		return mergedRecords{}, err
+	}
+	if err := checkCardOverrides(in.Curated.Cards, merged.cards, in.CB); err != nil {
+		return mergedRecords{}, err
+	}
+	return merged, nil
 }
 
 // excludeSetCards takes the cards the curated sets exclude out of their set
