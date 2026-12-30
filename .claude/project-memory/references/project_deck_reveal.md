@@ -76,7 +76,7 @@ so every deck action treats it as such; once picked up, it is a card in
 play and shows as one.
 
 **How to apply:** one generic rule in internal/game: `coveredFor`
-(apply.go) puts the revealed cards back on top of the deck an action acts
+(apply.go) puts the revealed card back on top of the deck an action acts
 on (`actedDeck`), in a copy of the table, and names the cards covering
 hides (`hiddenByCovering`). `resolveOnTable` picks their new ids and
 renames them before resolving the kind, `apply` gives them before
