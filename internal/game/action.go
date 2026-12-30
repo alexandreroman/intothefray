@@ -489,8 +489,9 @@ func resolveExhaust(t *Table, who actor, a Action) (Action, error) {
 }
 
 // resolveReadyAll records the cards to ready: every exhausted table card,
-// whoever owns it, but the locked ones, in id order. A rebuild readies those
-// cards, whatever lies on the table then.
+// whoever owns it, but the locked ones, in id order. A rebuild readies exactly
+// those cards, and drops the event when one of them is not in play then (see
+// applyReadyAll).
 func resolveReadyAll(t *Table, a Action) (Action, error) {
 	for _, id := range slices.Sorted(maps.Keys(t.Cards)) {
 		c := t.Cards[id]
