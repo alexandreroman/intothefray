@@ -96,20 +96,19 @@ func Build(in Inputs) (Result, error) {
 	localizeCards(cards, faceCodes, fr)
 	problems = append(problems, fallbackProblems...)
 
-	cardCodes := cardCodesOf(cards)
+	// The checks below read this map. applySideBacks changes the back of cards
+	// after it is built, so none of them reads a back from it.
+	cardsByCode := cardsByCodeOf(cards)
 	// Without any card, the packs would still be written with their sets
 	// emptied: an empty manifest must fail the build rather than ship them.
-	if len(cardCodes) == 0 {
+	if len(cardsByCode) == 0 {
 		return Result{}, errors.New("build produced no card: the image manifest has no English image for any face")
 	}
-	if err := checkCardSetAside(in.Curated.Cards, canonicalCodes(in.MC), cardCodes); err != nil {
+	if err := checkCardSetAside(in.Curated.Cards, canonicalCodes(in.MC), cardsByCode); err != nil {
 		return Result{}, err
 	}
-	faceCounts := faceCountsOf(cards)
-	sets := pruneSets(buildSets(in.MC, in.MCPacks), cardCodes)
-	mainSchemeCards := cardsWithFirstFace(cards, pack.FaceTypeMainScheme)
-	villainCards := cardsWithFirstFace(cards, pack.FaceTypeVillain, pack.FaceTypeLeader)
-	if err := applySetDefs(sets, in.Curated.Sets, cardCodes, faceCounts, mainSchemeCards, villainCards); err != nil {
+	sets := pruneSets(buildSets(in.MC, in.MCPacks), cardsByCode)
+	if err := applySetDefs(sets, in.Curated.Sets, cardsByCode); err != nil {
 		return Result{}, err
 	}
 	applySideBacks(cards, sets)
@@ -119,12 +118,12 @@ func Build(in Inputs) (Result, error) {
 	if err := linkSideDecks(allHeroes, sets); err != nil {
 		return Result{}, err
 	}
-	heroes, heroProblems := checkHeroes(allHeroes, cardCodes)
+	heroes, heroProblems := checkHeroes(allHeroes, cardsByCode)
 	problems = append(problems, heroProblems...)
 
 	scenarios, refs, scenarioProblems := buildScenarios(in.Curated.Scenarios, in.Curated.Sets, cards, sets, in.CBSets)
 	problems = append(problems, scenarioProblems...)
-	scenarios, refs, faceProblems := dropInvalidFaceRefs(scenarios, refs, faceCounts)
+	scenarios, refs, faceProblems := dropInvalidFaceRefs(scenarios, refs, cardsByCode)
 	problems = append(problems, faceProblems...)
 
 	packs := assemblePacks(in.MCPacks, cards, sets, heroes, scenarios)
@@ -173,47 +172,24 @@ func excludeSetCards(mc []marvelcdb.Card, defs map[string]curated.SetDef) ([]mar
 	return records, nil
 }
 
-func cardCodesOf(cards map[string][]pack.Card) map[string]bool {
-	codes := make(map[string]bool)
+// cardsByCodeOf maps the code of each card to the card.
+func cardsByCodeOf(cards map[string][]pack.Card) map[string]pack.Card {
+	byCode := make(map[string]pack.Card)
 	for _, packCards := range cards {
 		for _, card := range packCards {
-			codes[card.Code] = true
+			byCode[card.Code] = card
 		}
 	}
-	return codes
-}
-
-// cardsWithFirstFace returns the codes of the cards whose first face is of one
-// of the face types.
-func cardsWithFirstFace(cards map[string][]pack.Card, faceTypes ...string) map[string]bool {
-	codes := make(map[string]bool)
-	for _, packCards := range cards {
-		for _, card := range packCards {
-			if len(card.Faces) > 0 && slices.Contains(faceTypes, card.Faces[0].Type) {
-				codes[card.Code] = true
-			}
-		}
-	}
-	return codes
-}
-
-// faceCountsOf maps each card code to the number of faces of the card.
-func faceCountsOf(cards map[string][]pack.Card) map[string]int {
-	counts := make(map[string]int)
-	for _, packCards := range cards {
-		for _, card := range packCards {
-			counts[card.Code] = len(card.Faces)
-		}
-	}
-	return counts
+	return byCode
 }
 
 // pruneSets removes the cards that were left out from the sets.
-func pruneSets(sets map[string][]pack.Set, cardCodes map[string]bool) map[string][]pack.Set {
+func pruneSets(sets map[string][]pack.Set, cardsByCode map[string]pack.Card) map[string][]pack.Set {
 	for _, packSets := range sets {
 		for i := range packSets {
 			packSets[i].Cards = slices.DeleteFunc(packSets[i].Cards, func(code string) bool {
-				return !cardCodes[code]
+				_, found := cardsByCode[code]
+				return !found
 			})
 		}
 	}
@@ -223,16 +199,11 @@ func pruneSets(sets map[string][]pack.Set, cardCodes map[string]bool) map[string
 // applySetDefs merges the curated set data into the generated sets. Unlike a
 // broken scenario, which is only reported as unsupported, a definition that
 // does not match the catalog fails the build: the set it completes would
-// otherwise be set up wrongly. mainSchemeCards holds the codes of the cards
-// whose first face is a main scheme, villainCards those whose first face is a
-// villain or leader.
+// otherwise be set up wrongly.
 func applySetDefs(
 	sets map[string][]pack.Set,
 	defs map[string]curated.SetDef,
-	cardCodes map[string]bool,
-	faceCounts map[string]int,
-	mainSchemeCards map[string]bool,
-	villainCards map[string]bool,
+	cardsByCode map[string]pack.Card,
 ) error {
 	setsByCode := make(map[string]*pack.Set)
 	for _, packSets := range sets {
@@ -256,19 +227,19 @@ func applySetDefs(
 		if def.Kind != "" {
 			set.Kind = def.Kind
 		}
-		if err := checkInPlay(*set, def.InPlay, faceCounts); err != nil {
+		if err := checkInPlay(*set, def.InPlay, cardsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
-		if err := checkHeroSetup(*set, def.Setup, faceCounts); err != nil {
+		if err := checkHeroSetup(*set, def.Setup, cardsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
 		if err := checkSide(*set, def.Side); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
-		if err := checkMainScheme(*set, def.MainScheme, mainSchemeCards); err != nil {
+		if err := checkMainScheme(*set, def.MainScheme, cardsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
-		if err := checkSetAside(*set, def.SetAside, cardCodes); err != nil {
+		if err := checkSetAside(*set, def.SetAside, cardsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
 		set.InPlay = def.InPlay
@@ -286,7 +257,7 @@ func applySetDefs(
 		if err := checkVillains(set, def.Villains, setsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
-		if err := checkImageCard(set, def, setsByCode, cardCodes, villainCards); err != nil {
+		if err := checkImageCard(set, def, setsByCode, cardsByCode); err != nil {
 			return fmt.Errorf("curated set %s: %w", code, err)
 		}
 	}
@@ -358,8 +329,7 @@ func checkImageCard(
 	set pack.Set,
 	def curated.SetDef,
 	setsByCode map[string]*pack.Set,
-	cardCodes map[string]bool,
-	villainCards map[string]bool,
+	cardsByCode map[string]pack.Card,
 ) error {
 	code := def.ImageCard
 	if code == "" {
@@ -368,10 +338,11 @@ func checkImageCard(
 	if !isScenarioSetKind(set.Kind) {
 		return fmt.Errorf("image card needs a villain, leader or underling set, not a %s set", set.Kind)
 	}
-	if !cardCodes[code] {
+	card, found := cardsByCode[code]
+	if !found {
 		return fmt.Errorf("image card %s is not in the catalog", code)
 	}
-	if !villainCards[code] {
+	if !card.IsVillain() {
 		return fmt.Errorf("image card %s is not a villain or leader card", code)
 	}
 	if slices.Contains(set.Cards, code) {
@@ -387,11 +358,15 @@ func checkImageCard(
 
 // checkMainScheme makes sure a main scheme set has a card whose first face is
 // a main scheme: setup takes the main scheme of the game from it.
-func checkMainScheme(set pack.Set, mainScheme bool, mainSchemeCards map[string]bool) error {
+func checkMainScheme(set pack.Set, mainScheme bool, cardsByCode map[string]pack.Card) error {
 	if !mainScheme {
 		return nil
 	}
-	if !slices.ContainsFunc(set.Cards, func(code string) bool { return mainSchemeCards[code] }) {
+	isMainScheme := func(code string) bool {
+		card := cardsByCode[code]
+		return len(card.Faces) > 0 && card.Faces[0].Type == pack.FaceTypeMainScheme
+	}
+	if !slices.ContainsFunc(set.Cards, isMainScheme) {
 		return errors.New("main scheme set has no main scheme card")
 	}
 	return nil
@@ -404,7 +379,7 @@ func checkMainScheme(set pack.Set, mainScheme bool, mainSchemeCards map[string]b
 // (modular, standard, expert or main scheme) puts them on the scenario's
 // set-aside pile instead, as Dreadpool does for Crisis of Infinite Deadpools:
 // they must belong to the set, whose other cards join the encounter deck.
-func checkSetAside(set pack.Set, setAside []string, cardCodes map[string]bool) error {
+func checkSetAside(set pack.Set, setAside []string, cardsByCode map[string]pack.Card) error {
 	if len(setAside) == 0 {
 		return nil
 	}
@@ -424,7 +399,7 @@ func checkSetAside(set pack.Set, setAside []string, cardCodes map[string]bool) e
 			}
 			continue
 		}
-		if !cardCodes[code] {
+		if _, found := cardsByCode[code]; !found {
 			return fmt.Errorf("set-aside card %s is not in the catalog", code)
 		}
 	}
@@ -449,7 +424,7 @@ func isEncounterSetKind(kind string) bool {
 func checkCardSetAside(
 	overrides map[string]curated.CardOverride,
 	canonicalCodes map[string]string,
-	cardCodes map[string]bool,
+	cardsByCode map[string]pack.Card,
 ) error {
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
 		setAside := overrides[code].SetAside
@@ -467,7 +442,7 @@ func checkCardSetAside(
 			if aside == code {
 				return fmt.Errorf("curated card %s: sets itself aside", code)
 			}
-			if !cardCodes[aside] {
+			if _, found := cardsByCode[aside]; !found {
 				return fmt.Errorf("curated card %s: set-aside card %s is not in the catalog", code, aside)
 			}
 		}
@@ -478,12 +453,12 @@ func checkCardSetAside(
 // checkInPlay makes sure every in-play card belongs to the set and has the
 // face it starts on. A hero set lists the cards its Setup puts in play under
 // setup instead, which does not depend on the difficulty (see checkHeroSetup).
-func checkInPlay(set pack.Set, inPlay map[pack.Difficulty][]pack.FaceRef, faceCounts map[string]int) error {
+func checkInPlay(set pack.Set, inPlay map[pack.Difficulty][]pack.FaceRef, cardsByCode map[string]pack.Card) error {
 	if len(inPlay) > 0 && set.Kind == pack.SetKindHero {
 		return errors.New("in-play cards need an encounter set: a hero set lists its Setup cards under setup")
 	}
 	for _, difficulty := range slices.Sorted(maps.Keys(inPlay)) {
-		if err := checkStartingCards(set, string(difficulty)+" in-play", inPlay[difficulty], faceCounts); err != nil {
+		if err := checkStartingCards(set, string(difficulty)+" in-play", inPlay[difficulty], cardsByCode); err != nil {
 			return err
 		}
 	}
@@ -493,24 +468,24 @@ func checkInPlay(set pack.Set, inPlay map[pack.Difficulty][]pack.FaceRef, faceCo
 // checkHeroSetup makes sure the cards a set's Setup puts in play are on a hero
 // set, the only one whose identity setup reads them from, and that each one
 // belongs to the set and has the face it starts on.
-func checkHeroSetup(set pack.Set, setup []pack.FaceRef, faceCounts map[string]int) error {
+func checkHeroSetup(set pack.Set, setup []pack.FaceRef, cardsByCode map[string]pack.Card) error {
 	if len(setup) == 0 {
 		return nil
 	}
 	if set.Kind != pack.SetKindHero {
 		return fmt.Errorf("setup cards need a %s set, not a %s set", pack.SetKindHero, set.Kind)
 	}
-	return checkStartingCards(set, "setup", setup, faceCounts)
+	return checkStartingCards(set, "setup", setup, cardsByCode)
 }
 
 // checkStartingCards makes sure every card of refs belongs to the set and has
 // the face it starts on; what names the list in the errors.
-func checkStartingCards(set pack.Set, what string, refs []pack.FaceRef, faceCounts map[string]int) error {
+func checkStartingCards(set pack.Set, what string, refs []pack.FaceRef, cardsByCode map[string]pack.Card) error {
 	for _, ref := range refs {
 		if !slices.Contains(set.Cards, ref.Card) {
 			return fmt.Errorf("%s card %s is not in the set", what, ref.Card)
 		}
-		if !hasFace(ref, faceCounts) {
+		if !hasFace(ref, cardsByCode) {
 			return fmt.Errorf("%s card %s has no face %d", what, ref.Card, ref.Face)
 		}
 	}
@@ -521,12 +496,12 @@ func checkStartingCards(set pack.Set, what string, refs []pack.FaceRef, faceCoun
 // obligation of those whose obligation card is missing.
 func checkHeroes(
 	heroes map[string][]pack.Hero,
-	cardCodes map[string]bool,
+	cardsByCode map[string]pack.Card,
 ) (checked map[string][]pack.Hero, problems []Unsupported) {
 	checked = make(map[string][]pack.Hero, len(heroes))
 	for packCode, packHeroes := range heroes {
 		for _, hero := range packHeroes {
-			if !cardCodes[hero.Identity] {
+			if _, found := cardsByCode[hero.Identity]; !found {
 				problems = append(problems, Unsupported{
 					Code:   hero.Identity,
 					Name:   hero.Set,
@@ -535,7 +510,7 @@ func checkHeroes(
 				})
 				continue
 			}
-			if hero.Obligation != "" && !cardCodes[hero.Obligation] {
+			if _, found := cardsByCode[hero.Obligation]; hero.Obligation != "" && !found {
 				problems = append(problems, Unsupported{
 					Code:   hero.Obligation,
 					Name:   hero.Set,
@@ -557,12 +532,12 @@ func checkHeroes(
 func dropInvalidFaceRefs(
 	scenarios map[string][]pack.Scenario,
 	refs []pack.ScenarioRef,
-	faceCounts map[string]int,
+	cardsByCode map[string]pack.Card,
 ) (valid map[string][]pack.Scenario, updatedRefs []pack.ScenarioRef, problems []Unsupported) {
 	valid = make(map[string][]pack.Scenario, len(scenarios))
 	for _, packCode := range slices.Sorted(maps.Keys(scenarios)) {
 		for _, scenario := range scenarios[packCode] {
-			bad := invalidFaceRefs(scenario, faceCounts)
+			bad := invalidFaceRefs(scenario, cardsByCode)
 			if len(bad) == 0 {
 				valid[packCode] = append(valid[packCode], scenario)
 				continue
@@ -588,10 +563,10 @@ func dropInvalidFaceRefs(
 // invalidFaceRefs returns the start references of the scenario that point at a
 // face the card does not have, ordered by difficulty: the top cards, by stage
 // key, then the in-play cards.
-func invalidFaceRefs(scenario pack.Scenario, faceCounts map[string]int) []pack.FaceRef {
+func invalidFaceRefs(scenario pack.Scenario, cardsByCode map[string]pack.Card) []pack.FaceRef {
 	var bad []pack.FaceRef
 	check := func(ref pack.FaceRef) {
-		if !hasFace(ref, faceCounts) {
+		if !hasFace(ref, cardsByCode) {
 			bad = append(bad, ref)
 		}
 	}
@@ -608,8 +583,8 @@ func invalidFaceRefs(scenario pack.Scenario, faceCounts map[string]int) []pack.F
 }
 
 // hasFace reports whether the card of ref has the face ref points at.
-func hasFace(ref pack.FaceRef, faceCounts map[string]int) bool {
-	return ref.Face >= 0 && ref.Face < faceCounts[ref.Card]
+func hasFace(ref pack.FaceRef, cardsByCode map[string]pack.Card) bool {
+	return ref.Face >= 0 && ref.Face < len(cardsByCode[ref.Card].Faces)
 }
 
 // assemblePacks returns one file per marvelcdb pack that has some content,

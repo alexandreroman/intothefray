@@ -45,12 +45,7 @@ func buildScenarios(
 	sets map[string][]pack.Set,
 	cb []cerebro.Set,
 ) (scenarios map[string][]pack.Scenario, refs []pack.ScenarioRef, problems []Unsupported) {
-	cardsByCode := make(map[string]pack.Card)
-	for _, packCards := range cards {
-		for _, card := range packCards {
-			cardsByCode[card.Code] = card
-		}
-	}
+	cardsByCode := cardsByCodeOf(cards)
 	setKinds := make(map[string]string)
 	setCards := make(map[string][]string)
 	for _, packSets := range sets {
