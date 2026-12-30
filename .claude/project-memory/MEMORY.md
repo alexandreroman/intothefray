@@ -60,9 +60,9 @@
 - [Mad Titan's Shadow scenarios](references/project_mad_titans_shadow_scenarios.md) — five curated; Infinity Stone deck; Loki's pick manual
 - [Shadowland scenarios](references/project_shadowland_scenarios.md) — mc4db records, French names and scans; Dark Protégé pick manual; trap deck
 - [Sinister Motives scenarios](references/project_sinister_motives_scenarios.md) — five curated; Six villains in a set-aside deck
-- [Mutant Genesis scenarios](references/project_mutant_genesis_scenarios.md) — five curated; Mansion Attack villain deck, side B in Expert; shuffled rooms
+- [Mutant Genesis scenarios](references/project_mutant_genesis_scenarios.md) — five curated; Mansion Attack: villain deck, shuffled rooms
 - [Mojo Mania scenarios](references/project_mojo_mania_scenarios.md) — three curated; Show deck from picked sets; Mojo's sets aside, on top
-- [NeXt Evolution scenarios](references/project_next_evolution_scenarios.md) — five curated; Marauders in a villain deck; Hope in play; power sets aside
+- [NeXt Evolution scenarios](references/project_next_evolution_scenarios.md) — five curated; Marauders villain deck; Hope in play
 - [Age of Apocalypse scenarios](references/project_age_of_apocalypse_scenarios.md) — five curated; Horsemen in random order; Prelate deck
 - [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per level; Stage 3 deck; no obligations
 - [The Hood scenario](references/project_the_hood_scenario.md) — insert ranks 1–7 preselected; each modular set in its own set-aside pile and chip
@@ -74,9 +74,9 @@
 - [Scenario decks and several villains](references/project_scenario_decks.md) — deck cards out of the classic deck; several villains
 - [Discard destinations](references/project_discard_destinations.md) — owner's discard by default; "own", "bottom", "none"; side decks own set only
 - [Stage change carry-over](references/project_stage_carry_over.md) — villain keeps all but damage, main scheme only acceleration
-- [Scenario required sets](references/project_scenario_required_sets.md) — `sets` adds required encounter sets (Hydra Patrol), `setsAside` sets them aside
+- [Scenario required sets](references/project_scenario_required_sets.md) — `sets` adds required sets (Hydra Patrol); `setsAside` sets them aside
 - [Action menu organisation](references/project_action_bars.md) — click opens the menu; hand by drag and keys; chips; touch: inspector sheet
-- [Identity card stays on the table](references/project_identity_stays.md) — identity never leaves the table; a stage card only for the victory display
+- [Identity card stays on the table](references/project_identity_stays.md) — identity never leaves; a stage card only to the victory display
 - [Compact top bar hides on scroll](references/project_top_bar_auto_hide.md) — ≤600px wide or ≤500px tall: hides on scroll down; not in dock mode
 - [Every change of place animates](references/project_card_move_animations.md) — cards travel, turn, tilt; lift 1.06, drag sway ±6°, settle on drop
 - [Presence message budget](references/project_presence_budget.md) — none while alone; 150 ms throttle, 3-unit dead zone, events at once
@@ -104,7 +104,7 @@
 - [Text scales with CSS zoom on iOS](references/project_ios_zoom_text.md) — html text-size-adjust: none, else iOS Safari keeps text unzoomed
 - [About screen](references/project_about_screen.md) — /about: Apache-2.0, card data credits, fan disclaimer; no tech stack
 - [Documentation layout](references/project_docs_layout.md) — short README, DEVELOPMENT.md for contributors, CLAUDE.md essentials; details in notes
-- [Notes cite no local specs or plans](references/feedback_no_docs_references.md) — never point to docs/ specs or plans; state the decision
+- [Memory notes cite no local specs or plans](references/feedback_no_docs_references.md) — never point to docs/ specs or plans; state the decision
 - [README home page screenshot](references/project_readme_screenshot.md) — refresh .github/images/home.webp when the home page changes; recipe
 - [On-screen keyboard keeps the UI in sight](references/project_touch_keyboard.md) — visibleArea: dialogs and menus; 16 px fields; no focus on touch
 - [Search fields offer no autocomplete or autosave](references/project_search_fields.md) — autocomplete=off, spellcheck=false; one matcher

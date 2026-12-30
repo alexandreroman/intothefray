@@ -82,13 +82,12 @@ type: project
   cards of their deck"); the end state is X "Set aside" moves. Side
   decks and scenario decks have none. The player types X: the table
   computes no "half of the deck" (Balance the Scales).
-- Card keys beside the menu: E exhaust, F flip (a stage card with
-  several faces too), X discard (Backspace too), H hand, B bottom of
-  deck (a side card's side deck), V change card (villain / main
-  scheme), A arrow; C stays Confused.
-  A card revealed on a deck has no Exhaust (E) and no status or modifier
-  entries; it keeps the token submenu and keys; on an own deck, W draws it
-  (see [[project_deck_reveal]]).
+- Card keys beside the menu: E exhaust, F flip (a stage card with several
+  faces too), X discard (Backspace too), H hand, B bottom of deck (a side
+  card's side deck), V change card (villain / main scheme), A arrow; C is
+  Confused. A card revealed on a deck has no Exhaust (E) and no status or
+  modifier entries; it keeps the token submenu and keys; on an own deck, W
+  draws it (see [[project_deck_reveal]]).
 - Another player's deck or side deck shows "Belongs to …" in its menu
   instead of entries. A click on a selected card opens that card's menu
   and keeps the group selection.

@@ -16,9 +16,9 @@ type: project
   Grande Prêtresse, 65044 Pas le Temps de Réfléchir !); images are the
   mc4db French scans (see [[project_image_cdn]]).
 - English images: Cerebro holds every face.
-- The three scenarios take their recommended modular set, Ninja Swarm,
-  from Cerebro, like every scenario but The Hood; Cerebro's sets require
-  the same sets as the curated scenarios.
+- The three scenarios take their recommended modular set, Ninja Swarm, from
+  Cerebro, like every scenario without a curated `recommended`; Cerebro's sets
+  require the same sets as the curated scenarios.
 - Shadows in the Night `covers` Dark Protégé: its villain stage holds
   the six Dark Protégé villains (65012–65017), starting on 65012; the
   players pick the random villain with "Change card…" and shuffle its

@@ -44,17 +44,16 @@ type: project
   its chip), Foul Play's facedown encounter cards, acceleration tokens,
   threat and counters. Campaign mode is out of scope.
 
-**Why:** the scenario needs its seven sets preselected: a lobby with
-none sets up a game without set-aside sets. User decision: one set-aside
-pile per set, so each random pick is one shuffle-in from that set's
-chip, rather than moving its cards one by one from a shared set-aside
-pile. Curated data could not keep lobby
-modular sets out of the encounter deck, hence the generic
+**Why:** the scenario needs its seven sets preselected: a lobby with none sets
+up a game without set-aside sets. User decision: one set-aside pile per set,
+so each random pick is one shuffle-in from that set's chip, rather than moving
+its cards one by one from a shared set-aside pile. Other curated data cannot
+keep lobby modular sets out of the encounter deck, hence the generic
 `modularsAside` flag; the random pick itself stays manual, as in
 [[project_once_and_future_kang_scenario]].
 
-**How to apply:** a scenario that sets its modular sets aside for later
-sets `modularsAside`; one whose own rules set whole encounter sets aside
-names them in `setsAside` ([[project_next_evolution_scenarios]]); single
-cards go in `setAside`. See [[project_setup_scope]], [[project_scenario_required_sets]] and
-[[project_table_layout]].
+**How to apply:** a scenario that sets its modular sets aside for later sets
+`modularsAside`; one whose own rules set whole encounter sets aside names them
+in `setsAside` ([[project_next_evolution_scenarios]]); single cards go in
+`setAside`. See [[project_setup_scope]], [[project_scenario_required_sets]]
+and [[project_table_layout]].

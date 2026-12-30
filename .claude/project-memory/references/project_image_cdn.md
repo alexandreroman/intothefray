@@ -38,12 +38,12 @@ type: project
   `https://img.intothefray.xyz` only. A CDN image that fails stays
   missing; the browser never requests Cerebro, marvelcdb or mc4db.
 
-**Why:** French scans were unavailable from any hotlinkable host, and one
-host with immutable, optimized images cuts the preload weight several
-times over. One origin of immutable, never-deleted objects keeps players'
-browsers free of third-party requests. A separate private repo keeps the
-credentials and the download-heavy pipeline out of the public app and
-its CI.
+**Why:** the OCTGN French scans come only in archives, which no page can
+hotlink, and one host with immutable, optimized images cuts the preload weight
+several times over. One origin of immutable, never-deleted objects keeps
+players' browsers free of third-party requests. A separate private repo keeps
+the credentials and the download-heavy pipeline out of the public app and its
+CI.
 
 **How to apply:** new or corrected cards need `make publish` in
 intothefray-img, then a commit of the app diff (release and rollback in

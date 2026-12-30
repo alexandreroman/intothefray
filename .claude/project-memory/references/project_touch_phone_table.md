@@ -268,25 +268,23 @@ type: project
   icons' render recipe is in DEVELOPMENT.md (see [[project_favicon]]).
 
 **Why:** designed with the user from phone mockups (direction "camera,
-inspector and dock"): on a phone the table text is unreadable and hover
-does not exist, so cards are read in the inspector, moved by a hold and
-the screen goes to the table. Tablets have the room for the desktop
-layout; what they adapt is what a mouse does and a finger cannot (hover
-to raise the hand or read the history, small targets), and a sheet up to
-760 px wide uses their room to show the card large. Decided with the
-user: a tablet's hand cards play by drag and drop; a tablet on its side
-has width to spare, and a scheme stacked above its actions ran out of
-height there, so every card lies beside its actions; upright, a scheme
-reads best above them; the column is centred on the card. Also decided
-with the user: touch mode follows the screen's main pointer alone, so a
-mouse, trackpad or pen on a touch screen gets no mode of its own (a pen's
-hover moving the hand and a pen tap lifting nothing are accepted); the
-dock zoom ignores owner lines, a simple fit over a slot more in view;
-the "+N" counter opens the inspector like the rest of the card, which
-already shows every counter. The inspector's entries sit in tile grids
-to save height (a deck's eight entries take 227 px, one per line
-367 px), and no entry is set apart: the default action is found by its
-place, first in its group (user decision).
+inspector and dock"): on a phone the table text is unreadable and hover does
+not exist, so cards are read in the inspector, moved by a hold and the screen
+goes to the table. Tablets have the room for the desktop layout; what they
+adapt is what a mouse does and a finger cannot (hover to raise the hand or
+read the history, small targets), and a sheet up to 760 px wide uses their
+room to show the card large. Decided with the user: a tablet's hand cards play
+by drag and drop; a tablet on its side has width to spare, and a scheme
+stacked above its actions runs out of height there, so every card lies beside
+its actions; upright, a scheme reads best above them; the column is centred on
+the card. Also decided with the user: touch mode follows the screen's main
+pointer alone, so a mouse, trackpad or pen on a touch screen gets no mode of
+its own (a pen's hover moving the hand and a pen tap lifting nothing are
+accepted); the dock zoom ignores owner lines, a simple fit over a slot more in
+view; the "+N" counter opens the inspector like the rest of the card, which
+already shows every counter. The inspector's entries sit in tile grids to save
+height (an own deck has nine entries), and no entry is set apart: the default
+action is found by its place, first in its group (user decision).
 
 **How to apply:** gate every touch behaviour on touch mode and every
 phone layout on dock mode, never on width alone; a new card action

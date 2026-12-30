@@ -17,9 +17,9 @@ type: project
   shows its next face, cycling, through the stage choice; a single-faced
   one (a villain stage such as Crossbones I) has no Flip. "Change
   card…" (V) sits beside it and is the way to another stage card.
-- Any player may flip any card in play (the server checks no owner for a
-  table card); spectators get no card actions. Exhaust stays the default
-  action, face down or not.
+- Any player may flip any card in play (the server checks no owner for a table
+  card); spectators get no card actions. A face-down card's default action is
+  Exhaust, whatever its type (see [[project_action_bars]]).
 - Out of a player's deck, or out of a side deck that does not show its
   top card (Weather, Labor, Gift), the Play command (a box tile's Play, in
   a Search or Top X box) puts a card in play face up, its history line

@@ -17,11 +17,11 @@ type: project
   zoom and the dock scale), the piles' `--scale`, the drag layer, and the
   inspector's counters, zoomed to the card's face (`CardCounters.svelte`).
 
-**Why:** measured on an iPad (iPadOS 26.6) against Chrome and desktop
-Safari 27.2: the inspector's tokens, status tabs and modifier badges, and
-every table text at a zoom other than 100 %, drew a font far too small for
-their chips (WebKit bugs 272339, 313905). The zoom itself stays: it keeps
-cards cheap to paint (see [[project_card_paint_cost]]).
+**Why:** measured on an iPad (iPadOS 26.6) against Chrome and desktop Safari
+27.2: the inspector's tokens, status tabs and modifier badges, and all table
+text at a zoom other than 100 %, draw a font far too small for their chips
+(WebKit bugs 272339, 313905). The zoom itself stays: it keeps cards cheap to
+paint (see [[project_card_paint_cost]]).
 
 **How to apply:** keep the declarations on `html`; check text under a new
 CSS zoom on a real iOS device (Web Inspector: compare the computed font size

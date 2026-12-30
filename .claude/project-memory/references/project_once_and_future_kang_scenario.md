@@ -36,11 +36,11 @@ type: project
   under 4A, acceleration on The Master of Time, turning Kang (I) over
   once defeated, threat and counters. Campaign mode is out of scope.
 
-**Why:** user decision: as little automation as possible, the random
-pick through a shuffled scenario deck as for the Sinister Six
-([[project_sinister_motives_scenarios]]). Per-difficulty set-aside cards
-and `noObligations` are generic scenario fields because curated data
-could not express the Expert swap or the obligation removal otherwise.
+**Why:** user decision: as little automation as possible, the random pick
+through a shuffled scenario deck as for the Sinister Six
+([[project_sinister_motives_scenarios]]). Per-difficulty set-aside cards and
+`noObligations` are generic scenario fields because curated data cannot
+otherwise express the Expert swap or the obligation removal.
 
 **How to apply:** a scenario whose Expert mode replaces cards lists each
 difficulty's in `start.<difficulty>.setAside`; a 1A that removes the
