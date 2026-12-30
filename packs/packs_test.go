@@ -562,11 +562,7 @@ func TestEmbeddedRiseOfRedSkull(t *testing.T) {
 					if deck == nil {
 						t.Fatalf("no pile %s", tt.deck)
 					}
-					var codes []string
-					for _, id := range deck.Cards {
-						codes = append(codes, table.Cards[id].Code)
-					}
-					slices.Sort(codes)
+					codes := pileCodes(table, deck.Cards)
 					if !slices.Equal(codes, tt.deckCards) {
 						t.Errorf("%s holds %v, want %v", tt.deck, codes, tt.deckCards)
 					}
@@ -684,10 +680,7 @@ func TestEmbeddedOnceAndFutureKang(t *testing.T) {
 		wantDecks := []pack.ScenarioDeck{
 			{Key: "stage3", Label: "Stage 3 schemes", Cards: stage3, Discard: pack.DiscardNone},
 		}
-		if !slices.EqualFunc(scenario.Decks, wantDecks, func(a, b pack.ScenarioDeck) bool {
-			return a.Key == b.Key && a.Label == b.Label && slices.Equal(a.Cards, b.Cards) && len(a.Sets) == 0 &&
-				a.Discard == b.Discard && a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
-		}) {
+		if !slices.EqualFunc(scenario.Decks, wantDecks, sameScenarioDeck) {
 			t.Errorf("decks = %+v, want %+v", scenario.Decks, wantDecks)
 		}
 		if want := slices.Repeat([]string{kangsDominion}, 4); !slices.Equal(scenario.SetAside, want) {
@@ -1361,11 +1354,7 @@ func TestEmbeddedShadowland(t *testing.T) {
 					if deck == nil {
 						t.Fatalf("no pile %s", tt.deck)
 					}
-					var codes []string
-					for _, id := range deck.Cards {
-						codes = append(codes, table.Cards[id].Code)
-					}
-					slices.Sort(codes)
+					codes := pileCodes(table, deck.Cards)
 					if !slices.Equal(codes, tt.deckCards) {
 						t.Errorf("%s holds %v, want %v", tt.deck, codes, tt.deckCards)
 					}
@@ -1446,11 +1435,7 @@ func checkShadowlandStage(t *testing.T, table *game.Table, key string, top pack.
 	if cards == nil {
 		return
 	}
-	var codes []string
-	for _, id := range stage.Cards {
-		codes = append(codes, table.Cards[id].Code)
-	}
-	slices.Sort(codes)
+	codes := pileCodes(table, stage.Cards)
 	if !slices.Equal(codes, cards) {
 		t.Errorf("stage %s holds %v, want %v", key, codes, cards)
 	}
@@ -1704,11 +1689,7 @@ func checkSetAsideVillains(t *testing.T, cat *pack.Catalog, table *game.Table, d
 	if deck.Kind != game.KindScenarioDeck || deck.TopFaceUp {
 		t.Errorf("%s = kind %s, top face up %v, want a face-down scenario deck", deckID, deck.Kind, deck.TopFaceUp)
 	}
-	var codes []string
-	for _, id := range deck.Cards {
-		codes = append(codes, table.Cards[id].Code)
-	}
-	slices.Sort(codes)
+	codes := pileCodes(table, deck.Cards)
 	if !slices.Equal(codes, villains) {
 		t.Errorf("%s holds %v, want %v", deckID, codes, villains)
 	}
