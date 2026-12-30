@@ -13,7 +13,7 @@
   import HomeScreenDialog from '../components/HomeScreenDialog.svelte';
   import Logo from '../components/Logo.svelte';
   import WhatsNewDialog from '../components/WhatsNewDialog.svelte';
-  import { lastPressByPointer } from '../components/modal.svelte';
+  import { lastPressByPointer, returnFocus } from '../components/modal.svelte';
 
   /** How long a banner takes to come or leave, unfolding as it fades in or folding up as it fades out. */
   const BANNER_FOLD_MS = 220;
@@ -66,7 +66,7 @@
     // or still leaving if the dialog closes at once): the What's new button takes the focus instead,
     // as the dialog would have given it.
     if (openedFromBanner) {
-      focusNewsButton(openedByPointer);
+      returnFocus(newsButton, openedByPointer);
     }
     openedFromBanner = false;
   }
@@ -74,7 +74,7 @@
   /** Dismisses the banner. Its × leaves with it: the What's new button takes the focus instead. */
   function dismissBanner(): void {
     news.dismissBanner();
-    focusNewsButton(lastPressByPointer());
+    returnFocus(newsButton, lastPressByPointer());
   }
 
   // An iPad cannot keep fullscreen (see TopBar): in a browser tab, a banner tells how to add the app
@@ -94,16 +94,7 @@
   function dismissHomeScreenBanner(): void {
     homeScreenBannerDismissed = true;
     setPref(HOME_SCREEN_BANNER_KEY, 'dismissed');
-    focusNewsButton(lastPressByPointer());
-  }
-
-  /** Focuses the What's new button, without a focus ring after a press of the pointer (see Dialog). */
-  function focusNewsButton(byPointer: boolean): void {
-    if (byPointer) {
-      newsButton?.focus({ focusVisible: false });
-    } else {
-      newsButton?.focus();
-    }
+    returnFocus(newsButton, lastPressByPointer());
   }
 
   async function startGame(): Promise<void> {
