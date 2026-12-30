@@ -986,6 +986,13 @@ html.dock-screen .app :is(.surface, .draglayer, .presence) :is(.card, .marker) {
   transition: translate 0.14s ease-out;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app.touch .surface .card,
+  .app.touch .surface .card .shade {
+    transition: none;
+  }
+}
+
 .surface .card.grab:not(.inert) {
   cursor: grab;
 }
