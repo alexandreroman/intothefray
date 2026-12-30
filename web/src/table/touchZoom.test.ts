@@ -1,6 +1,5 @@
+import type { Point } from '../lib/types';
 import { touchZoom, type TouchZoomOptions } from './touchZoom';
-
-type Point = { x: number; y: number };
 
 /** Options with a zoom, a spy for setZoom, and every spot empty unless told otherwise. */
 function options(overrides: Partial<TouchZoomOptions> = {}): TouchZoomOptions {
