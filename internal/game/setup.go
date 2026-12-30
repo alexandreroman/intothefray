@@ -638,10 +638,7 @@ func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (ma
 	for _, ref := range start.InPlay {
 		codes = append(codes, ref.Card)
 	}
-	codes = append(codes, scenario.SetAside...)
-	for _, other := range scenario.Start {
-		codes = append(codes, other.SetAside...)
-	}
+	codes = append(codes, scenario.AllSetAside()...)
 
 	apart := map[string]bool{}
 	for _, code := range codes {

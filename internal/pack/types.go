@@ -3,6 +3,8 @@
 // catalog that loads them.
 package pack
 
+import "slices"
+
 // Size is the physical format of a card face.
 type Size string
 
@@ -366,6 +368,16 @@ type Scenario struct {
 	MainSchemes []string `json:"mainSchemes,omitempty"`
 	// Areas lists the scenario's own out-of-play game areas.
 	Areas []ScenarioArea `json:"areas,omitempty"`
+}
+
+// AllSetAside returns the cards the scenario sets aside at any difficulty: its
+// own, then those of each start, whose order is not defined.
+func (s Scenario) AllSetAside() []string {
+	codes := slices.Clone(s.SetAside)
+	for _, start := range s.Start {
+		codes = append(codes, start.SetAside...)
+	}
+	return codes
 }
 
 // MainSchemeStage is the key of the stage setup makes of the main scheme of

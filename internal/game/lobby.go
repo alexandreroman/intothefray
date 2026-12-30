@@ -344,11 +344,7 @@ func comesWithScenario(cat *pack.Catalog, scenario pack.Scenario, code string) b
 	if slices.Contains(scenario.Sets, code) || slices.Contains(scenario.SetsAside, code) {
 		return true
 	}
-	setAside := slices.Clone(scenario.SetAside)
-	for _, start := range scenario.Start {
-		setAside = append(setAside, start.SetAside...)
-	}
-	for _, aside := range setAside {
+	for _, aside := range scenario.AllSetAside() {
 		card, _, err := cat.Card(aside)
 		if err == nil && card.Set == code {
 			return true
