@@ -9,7 +9,7 @@ import { reloadPage } from '../lib/platform';
 import { IPAD, resetDevice, setDevice, setInstalledApp } from '../lib/platform.testing';
 import { DESKTOP, LANDSCAPE_PHONE, mockScreen, PHONE, TABLET } from '../lib/screen.testing';
 import { TOUCH_MODE_QUERY } from '../lib/screen';
-import { tokensCss } from '../styles/tokens.testing';
+import { cssRule, tokensCss } from '../styles/tokens.testing';
 import { TOP_BAR_HEIGHT } from '../lib/autoHide.svelte';
 
 // Only the reload is faked: jsdom cannot reload the page, nor spy on its location.
@@ -863,7 +863,7 @@ describe('TopBar safe areas', () => {
     // jsdom has no env(): the rule itself is checked. Each edge keeps its gutter, or the safe area
     // when it is wider, unless the screen gives its own inset (--bar-inset-left and -right).
     // Spaces, which the formatter moves, are left out.
-    const bar = /\n {2}\.bar \{([^}]*)\}/.exec(barSource)?.[1] ?? '';
+    const bar = cssRule(barSource, '.bar');
     const padding = (/padding-inline:([^;]*);/.exec(bar)?.[1] ?? '').replace(/\s+/g, '');
     const start = 'max(var(--content-gutter,24px),var(--bar-inset-left,env(safe-area-inset-left)))';
     const end =
@@ -874,11 +874,11 @@ describe('TopBar safe areas', () => {
   it('runs its background up behind the status bar, its row as tall as ever below it', () => {
     // A Home Screen app on iOS draws the page under the status bar, whose room is the top safe
     // area (0 elsewhere). jsdom has no env(): the rule itself is checked.
-    const rule = /\n {2}header \{([^}]*)\}/.exec(barSource)?.[1] ?? '';
+    const rule = cssRule(barSource, 'header');
     expect(rule).toMatch(/height: calc\(var\(--bar-row\) \+ var\(--status-room\)\);/);
     expect(rule).toMatch(/padding-top: var\(--status-room\);/);
     expect(rule).toMatch(/background: var\(--bg\);/);
-    expect(/\n {2}\.bar \{([^}]*)\}/.exec(barSource)?.[1]).toMatch(/height: 100%;/);
+    expect(cssRule(barSource, '.bar')).toMatch(/height: 100%;/);
 
     const { container } = render(TopBar);
     const header = container.querySelector<HTMLElement>('header')!;
@@ -888,10 +888,6 @@ describe('TopBar safe areas', () => {
 
 describe('TopBar control size', () => {
   // jsdom applies no stylesheet: the rules themselves are checked.
-  function barRule(selector: string): string {
-    const escaped = selector.replace(/[.]/g, '\\.');
-    return new RegExp(`\\n {2}${escaped} \\{([^}]*)\\}`).exec(barSource)?.[1] ?? '';
-  }
 
   it('is a shared token: 38px, 44px for a finger in touch mode', () => {
     const root = /^:root \{([^}]*)\}/.exec(tokensCss)?.[1];
@@ -904,11 +900,11 @@ describe('TopBar control size', () => {
   });
 
   it('sizes the icon buttons, the pill and the view switch from it', () => {
-    expect(barRule('.icon-button')).toMatch(/width: var\(--top-bar-control\);/);
-    expect(barRule('.icon-button')).toMatch(/height: var\(--top-bar-control\);/);
-    expect(barRule('.pill')).toMatch(/height: var\(--top-bar-control\);/);
-    expect(barRule('.actions')).toMatch(/--segmented-height: var\(--top-bar-control\);/);
-    expect(barRule('.actions')).toMatch(/gap: var\(--top-bar-gap\);/);
+    expect(cssRule(barSource, '.icon-button')).toMatch(/width: var\(--top-bar-control\);/);
+    expect(cssRule(barSource, '.icon-button')).toMatch(/height: var\(--top-bar-control\);/);
+    expect(cssRule(barSource, '.pill')).toMatch(/height: var\(--top-bar-control\);/);
+    expect(cssRule(barSource, '.actions')).toMatch(/--segmented-height: var\(--top-bar-control\);/);
+    expect(cssRule(barSource, '.actions')).toMatch(/gap: var\(--top-bar-gap\);/);
     // No size of its own: the token alone grows them in touch mode.
     expect(barSource).not.toMatch(/\b(38|44)px\b/);
   });

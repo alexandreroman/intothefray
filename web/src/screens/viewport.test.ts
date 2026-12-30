@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+import { cssRule, tokensCss, tokensRule } from '../styles/tokens.testing';
 
 // The screens' sources, as written: jsdom applies no stylesheet, so their rules themselves are checked.
 const sources = import.meta.glob<string>('./*.svelte', {
@@ -7,15 +6,6 @@ const sources = import.meta.glob<string>('./*.svelte', {
   import: 'default',
   eager: true,
 });
-
-// Read from the disk: Vitest hands a stylesheet over empty, even raw.
-const tokensCss = readFileSync(path.join(import.meta.dirname, '../styles/tokens.css'), 'utf8');
-
-/** The declarations of a top-level rule of tokens.css. */
-function tokensRule(selector: string): string {
-  const pattern = new RegExp(`^${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`, 'm');
-  return pattern.exec(tokensCss)?.[1] ?? '';
-}
 
 /** Whether a screen's markup gives an element the class. */
 function usesClass(file: string, name: string): boolean {
@@ -83,13 +73,13 @@ describe('safe areas', () => {
   );
 
   it('starts the home page below the status bar of a Home Screen app, having no top bar', () => {
-    const home = /\n {2}\.home \{([^}]*)\}/.exec(sources['./Home.svelte']!)?.[1];
+    const home = cssRule(sources['./Home.svelte']!, '.home');
     expect(home).toMatch(/padding-top: var\(--status-room\);/);
   });
 
   it('keeps the end screen and the connection status below the status bar of a Home Screen app', () => {
     expect(sources['./Ended.svelte']!).toContain('max(24px, var(--status-room))');
-    const status = /\n {2}\.status \{([^}]*)\}/.exec(sources['./Game.svelte']!)?.[1];
+    const status = cssRule(sources['./Game.svelte']!, '.status');
     expect(status).toMatch(/top: calc\(12px \+ var\(--status-room\)\);/);
   });
 
