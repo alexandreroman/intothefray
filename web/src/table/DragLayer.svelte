@@ -37,6 +37,7 @@
   import CardView from './CardView.svelte';
   import MarkerToken from './MarkerToken.svelte';
   import {
+    asPlayed,
     dealRecipient,
     DECK_TOP_ID,
     DRAG_THRESHOLD,
@@ -56,6 +57,7 @@
     pileTargets,
     sourceOf,
     stackOf,
+    standInHome,
     SteadyDrop,
     takesHandDrop,
     tucks,
@@ -1233,7 +1235,7 @@
     }
     if (from.kind === 'deck') {
       const shown = shownDeckTop(from.pile);
-      return shown ? [asPlayed(shown, x, y)] : [deckTop(from.pile, x, y)];
+      return shown ? [asPlayed(shown, { x, y })] : [deckTop(from.pile, x, y)];
     }
     const card = cardsById.get(from.card);
     if (!card) {
@@ -1242,10 +1244,10 @@
     if (from.kind === 'hand' && isEncounterCard(card) && !onFaceUpPile) {
       // It lands face down on the table or a card: dragged there, it shows the back it will show
       // there. A discard pile shows it face up.
-      return [{ ...asPlayed(card, x, y), faceDown: true }];
+      return [{ ...asPlayed(card, { x, y }), faceDown: true }];
     }
     if (from.kind !== 'card') {
-      return [asPlayed(card, x, y)];
+      return [asPlayed(card, { x, y })];
     }
     // The cards it carries, and the rest of a group, keep their offsets as drawn. Off the
     // deck it is revealed on, a card lies as the table draws it (boxOf).
@@ -1263,12 +1265,7 @@
   function deckTop(pileId: string, x: number, y: number): TableCard {
     const pile = tablePiles.find((p) => p.id === pileId);
     const back = pile ? pileBack(pile) : DECK_TOP.back;
-    return { ...DECK_TOP, x, y, back, home: pile?.kind === 'sideDeck' ? pile.id : undefined };
-  }
-
-  /** A card from the hand or a pile, drawn as it would lie on the table. */
-  function asPlayed(card: TableCard, x: number, y: number): TableCard {
-    return { ...card, zone: 'table', x, y, onPile: undefined, parent: undefined };
+    return { ...DECK_TOP, x, y, back, home: standInHome(pile) };
   }
 
   /** The top card a side deck shows to everyone (topFaceUp), which its drag shows too. */
