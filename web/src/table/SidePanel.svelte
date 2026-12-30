@@ -345,6 +345,12 @@
     animation: slidein 0.3s ease-out;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .e.new {
+      animation: none;
+    }
+  }
+
   .txt,
   .whole {
     flex: 1;
