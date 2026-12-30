@@ -14,6 +14,7 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
@@ -168,11 +169,6 @@ function tileNames(): string[] {
   return within(box())
     .queryAllByRole('listitem')
     .map((item) => item.getAttribute('aria-label') ?? '');
-}
-
-/** The context menu open, over the box or on the table. */
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 /** Clicks a tile's card as a mouse does, at that point of the screen. */

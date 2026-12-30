@@ -9,6 +9,7 @@ import { mockVisualViewport } from '../lib/visibleArea.testing';
 import type { CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
@@ -110,10 +111,6 @@ async function click(
   await fireEvent.pointerDown(target, { button: 0, clientX: x, clientY: y, ...init });
   await fireEvent.pointerUp(target, { button: 0, clientX: x, clientY: y, ...init });
   await fireEvent.click(target, { clientX: x, clientY: y, altKey: init.altKey ?? false });
-}
-
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 /** The labels of a menu's items, without their keys. */

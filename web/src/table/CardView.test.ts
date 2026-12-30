@@ -2,32 +2,15 @@ import { fireEvent, render, screen } from '@testing-library/svelte';
 import CardView from './CardView.svelte';
 import cardSource from './CardView.svelte?raw';
 import { interaction } from './interaction.svelte';
-import type { CardView as TableCard, PackFace } from '../lib/types';
 import { cardBox } from './layout';
-import { card } from './fixtures.testing';
+import { cardElement, face, tableCard } from './CardView.testing';
 import { cssRule, tokensCss, tokensRule } from '../styles/tokens.testing';
 
 const HERO_BACK = 'https://img.intothefray.xyz/assets/back-player.avif';
 
-function tableCard(extra: Partial<TableCard> = {}): TableCard {
-  return card('c1', { code: '01001a', x: 120, y: 40, z: 7, ...extra });
-}
-
-function face(extra: Partial<PackFace> = {}): PackFace {
-  return { name: 'Spider-Man', type: 'hero', size: 'std', images: ['spidey.png'], ...extra };
-}
-
 /** The declarations of a top-level rule of CardView.svelte's style, by its exact selector. */
 function rule(selector: string): string {
   return cssRule(cardSource, selector);
-}
-
-function cardElement(container: HTMLElement): HTMLElement {
-  const el = container.querySelector<HTMLElement>('.card');
-  if (!el) {
-    throw new Error('no .card element');
-  }
-  return el;
 }
 
 describe('CardView', () => {

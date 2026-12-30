@@ -10,6 +10,7 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { Action, PackFace, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
@@ -49,10 +50,6 @@ function makeView(): View {
       stages: [VILLAIN_STAGE],
     },
   });
-}
-
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 function press(key: string) {

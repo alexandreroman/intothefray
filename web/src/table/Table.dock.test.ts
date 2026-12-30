@@ -28,6 +28,7 @@ import {
   placed,
   playingView,
   seated,
+  tap,
   VILLAIN_STAGE,
   spectatorYou,
 } from './fixtures.testing';
@@ -2101,21 +2102,6 @@ describe('a "+N" on a table card in dock mode', () => {
     const mine = view.table!.cards.find(({ id }) => id === 'mine')!;
     Object.assign(mine, counters);
     return view;
-  }
-
-  /** A tap, as a finger makes it: enters each element, outermost first, presses, lets go and clicks the last. */
-  async function tap(...entered: HTMLElement[]): Promise<void> {
-    const target = entered.at(-1)!;
-    const finger = { pointerType: 'touch', clientX: 50, clientY: 50 };
-    for (const element of entered) {
-      await fireEvent.pointerEnter(element, finger);
-    }
-    await fireEvent.pointerDown(target, { ...finger, button: 0 });
-    await fireEvent.pointerUp(target, { ...finger, button: 0 });
-    await fireEvent.click(target, { clientX: 50, clientY: 50 });
-    for (const element of [...entered].reverse()) {
-      await fireEvent.pointerLeave(element, finger);
-    }
   }
 
   function tokenPill(): HTMLElement | null {
