@@ -1376,7 +1376,7 @@ describe('CardBox', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(victory);
-    expect(focus).toHaveBeenLastCalledWith();
+    expect(focus).toHaveBeenLastCalledWith(undefined);
   });
 
   it('out-of-play piles list their cards by card number, with no place badge', async () => {

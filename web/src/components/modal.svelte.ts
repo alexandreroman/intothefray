@@ -106,10 +106,8 @@ export function returnFocus(
 ): void {
   if (openedByPointer) {
     element?.focus({ ...options, focusVisible: false });
-  } else if (options) {
-    element?.focus(options);
   } else {
-    element?.focus();
+    element?.focus(options);
   }
 }
 
