@@ -491,6 +491,17 @@ function measure(element: HTMLElement, zoom: number): Measured {
   };
 }
 
+/** The box an element is drawn in on the screen, a tilt or a turn included: where a copy lands on a pile. */
+function boxOf(element: HTMLElement): Measured {
+  const rect = element.getBoundingClientRect();
+  return {
+    cx: rect.left + rect.width / 2,
+    cy: rect.top + rect.height / 2,
+    w: rect.width,
+    h: rect.height,
+  };
+}
+
 /**
  * Where a card leaves from (originOf, pilePlace): where it shows, the
  * viewer's own drop at the size it is held up at, or, out of
@@ -2542,13 +2553,7 @@ class TableMotion {
     if (!from || !card || !pile) {
       return null;
     }
-    const rect = pile.getBoundingClientRect();
-    const to = {
-      cx: rect.left + rect.width / 2,
-      cy: rect.top + rect.height / 2,
-      w: rect.width,
-      h: rect.height,
-    };
+    const to = boxOf(pile);
     const under = how.under ?? false;
     return {
       kind: 'toPile',
@@ -2655,19 +2660,13 @@ class TableMotion {
     if (!pile) {
       return null;
     }
-    const rect = pile.getBoundingClientRect();
     return {
       kind: 'pass',
       key: ++this.#nextKey,
       ...backOf(piles.get(anim.fromPile)),
       pile: anim.toPile,
       from,
-      to: {
-        cx: rect.left + rect.width / 2,
-        cy: rect.top + rect.height / 2,
-        w: rect.width,
-        h: rect.height,
-      },
+      to: boxOf(pile),
       delay: 0,
     };
   }
