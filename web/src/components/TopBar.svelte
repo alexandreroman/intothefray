@@ -190,7 +190,7 @@
     {/if}
     <!-- Plain left clicks navigate in place: the router handles every link to an app route. -->
     <a class="home" href={href('/')} aria-label="Into the Fray: home">
-      <span class="fit"><Logo size="inherit" spark={false} /></span>
+      <span class="fit"><Logo /></span>
     </a>
     {#if crumbHead !== undefined}
       <span class="divider" aria-hidden="true"></span>

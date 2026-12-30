@@ -21,13 +21,12 @@ describe('Logo', () => {
     expect(logo.querySelector('svg')?.getAttribute('width')).toBe('40');
   });
 
-  it('takes an inherited size in em, with its spark', () => {
-    const { container } = render(Logo, { variant: 'mark', size: 'inherit' });
+  it('takes its size in em of the inherited font size when it has none', () => {
+    render(Logo, { variant: 'mark' });
 
     const logo = screen.getByRole('img', { name: 'Into the Fray' });
     expect(logo.style.fontSize).toBe('');
     expect(logo.querySelector('svg')?.getAttribute('width')).toBe('1em');
-    expect(container.querySelector('.spark')).not.toBeNull();
   });
 
   it('is one image: its parts are hidden from assistive technologies', () => {
@@ -38,17 +37,13 @@ describe('Logo', () => {
     expect(logo.querySelector('.words')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('drops the spark from a small mark', () => {
-    const { container } = render(Logo, { variant: 'mark', size: 32 });
-    expect(container.querySelector('.spark')).toBeNull();
-
-    render(Logo, { variant: 'mark', size: 48 });
-    expect(document.querySelectorAll('.spark')).toHaveLength(1);
-  });
-
-  it('drops the spark from a mark of inherited size that is known to stay small', () => {
-    const { container } = render(Logo, { size: 'inherit', spark: false });
-    expect(container.querySelector('.spark')).toBeNull();
+  it.each([
+    { variant: 'horizontal', sparks: 0 },
+    { variant: 'stacked', sparks: 1 },
+    { variant: 'mark', sparks: 1 },
+  ] as const)('draws $sparks spark(s) when $variant', ({ variant, sparks }) => {
+    const { container } = render(Logo, { variant });
+    expect(container.querySelectorAll('.spark')).toHaveLength(sparks);
   });
 
   it('gives each logo its own clip paths', () => {

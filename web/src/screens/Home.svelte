@@ -124,7 +124,7 @@
     {/if}
 
     <div class="intro">
-      <h1><Logo variant="stacked" size="inherit" /></h1>
+      <h1><Logo variant="stacked" /></h1>
 
       <div class="pitch">
         <p class="tagline">Play Marvel Champions in your browser.</p>
