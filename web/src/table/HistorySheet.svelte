@@ -11,6 +11,7 @@
   import type { LogView } from '../lib/types';
   import { dockMode } from './dockMode';
   import { historyLines, type NameOf } from './historyLines';
+  import './history.css';
   import HistoryText from './HistoryText.svelte';
   import { NOTHING_TO_UNDO, UNDO_TIP } from './SidePanel.svelte';
 
@@ -87,35 +88,11 @@
     list-style: none;
   }
 
-  .e {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-    padding: 8px 18px;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .e.undone .t,
-  .e.undone .txt {
-    opacity: 0.45;
-    text-decoration: line-through;
-  }
-
   /* No hover to show the rest of a long line on a touch screen: it wraps instead. */
   .txt {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-
-  .t {
-    flex: none;
-    /* Snug around "00:00": tabular digits are each 1ch wide, the colon narrower. */
-    width: 5ch;
-    color: var(--muted);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
   }
 
   /* The sheet's content scrolls: the button stays at its bottom, over the lines. */
