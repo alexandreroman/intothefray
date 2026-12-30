@@ -239,7 +239,7 @@ func (s *Server) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = closeEvents() }()
+	defer closeEvents()
 
 	// The touch and lease rounds run apart from the event loop: their store
 	// calls must not hold up the updates and presence of the games.

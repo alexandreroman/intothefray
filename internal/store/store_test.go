@@ -400,9 +400,7 @@ func TestPublishSubscribe(t *testing.T) {
 		t.Fatal("no event received")
 	}
 
-	if err := closeSub(); err != nil {
-		t.Errorf("close: %v", err)
-	}
+	closeSub()
 	select {
 	case _, ok := <-events:
 		if ok {
@@ -413,7 +411,7 @@ func TestPublishSubscribe(t *testing.T) {
 	}
 }
 
-func subscribe(ctx context.Context, t *testing.T, s *Store) (<-chan Event, func() error) {
+func subscribe(ctx context.Context, t *testing.T, s *Store) (<-chan Event, func()) {
 	t.Helper()
 	events, closeSub, err := s.Subscribe(ctx)
 	if err != nil {
@@ -445,7 +443,7 @@ func TestCloseWithUnreadEvent(t *testing.T) {
 	}
 	time.Sleep(50 * time.Millisecond) // let the forwarder block on the send
 
-	returnsWithin(t, "close", func() { _ = closeSub() })
+	returnsWithin(t, "close", closeSub)
 }
 
 func TestContextCancelClosesChannel(t *testing.T) {
@@ -462,7 +460,7 @@ func TestContextCancelClosesChannel(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("channel not closed after cancel")
 	}
-	returnsWithin(t, "close after cancel", func() { _ = closeSub() })
+	returnsWithin(t, "close after cancel", closeSub)
 }
 
 func TestSubscribeFailsWhenRedisIsDown(t *testing.T) {
