@@ -160,8 +160,9 @@ describe('the table page on a touch screen', () => {
 
     // As heavy as the rules that ease the lift, the block must come after them.
     const afterLift = tokensCss.slice(tokensCss.indexOf(`\n${shade} {`));
-    expect(afterLift).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\.app\.touch \.surface \.card,\s*\.app\.touch \.surface \.card \.shade \{\s*transition: none;\s*\}\s*\}/,
+    const reduced = /@media \(prefers-reduced-motion: reduce\) \{([^]*?)\n\}/.exec(afterLift)?.[1];
+    expect(reduced).toMatch(
+      /^\s*\.app\.touch \.surface \.card,\s*\.app\.touch \.surface \.card \.shade \{\s*transition: none;\s*\}$/,
     );
   });
 
