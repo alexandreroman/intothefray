@@ -131,12 +131,7 @@
 
   const cardsById = $derived(byId(view.table?.cards ?? []));
 
-  // Cards put at the bottom of their deck from this box leave it, though they stay in the pile.
-  let sentDown = $state<string[]>([]);
-
-  const pileCards = $derived(
-    box.kind === 'pile' ? box.cards.filter((id) => !sentDown.includes(id)) : [],
-  );
+  const pileCards = $derived(box.kind === 'pile' ? box.cards : []);
 
   function tilesOf(shown: ShownBox): Tile[] {
     if (shown.kind === 'stage') {
@@ -245,13 +240,6 @@
       return [];
     }
     return tileActions(tile.card, box.pile, { view, selected, sizeOf });
-  }
-
-  function runAction(action: TileAction, tile: Tile): void {
-    const sent = act(action.run());
-    if (action.id === 'bottom' && sent !== null) {
-      sentDown = [...sentDown, tile.card.id];
-    }
   }
 
   function choose(tile: Tile): void {
@@ -478,7 +466,7 @@
     tileMenu = null;
     const action = actionsOf(tile).find((candidate) => candidate.id === item.id);
     if (action) {
-      runAction(action, tile);
+      act(action.run());
     }
   }
 

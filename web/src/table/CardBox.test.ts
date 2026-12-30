@@ -1123,7 +1123,7 @@ describe('CardBox', () => {
   });
 
   it('draws, discards or puts a card at the bottom of the deck from its menu', async () => {
-    const { session } = await renderTable(makeView({ private: SEARCH }));
+    const { session, rerender } = await renderTable(makeView({ private: SEARCH }));
 
     await clickTile('c1');
     await fireEvent.click(menuItem('Draw'));
@@ -1139,8 +1139,11 @@ describe('CardBox', () => {
       { kind: 'toDeck', card: 'c3', where: 'bottom' },
       0,
     );
-    // Put at the bottom, it leaves the box, though it stays in the pile.
-    expect(tileNames()).not.toContain('Backflip');
+    // Its tile stays until the server answers, which may refuse the action. The server gives the
+    // card a new id under the deck, which the box does not list.
+    expect(tileNames()).toContain('Backflip');
+    await rerender(makeView({ private: { ...SEARCH, cards: ['c1', 'c2'] } }));
+    expect(tileNames()).toEqual(['Web-Shooter', 'Swinging Web Kick']);
   });
 
   it('shuffles an out-of-play card into its deck from its menu', async () => {
