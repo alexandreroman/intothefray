@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"net"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -69,4 +71,31 @@ func (PassHook) ProcessHook(next redis.ProcessHook) redis.ProcessHook { return n
 // ProcessPipelineHook returns next.
 func (PassHook) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
 	return next
+}
+
+// BeforePipeline is a redis.Hook that runs Before once, as the first pipeline
+// holding Command is about to reach Redis.
+type BeforePipeline struct {
+	PassHook
+
+	// Command is a command name in lower case, such as "expire".
+	Command string
+	Before  func()
+
+	once sync.Once
+}
+
+// ProcessPipelineHook runs Before ahead of the first pipeline holding Command.
+func (h *BeforePipeline) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
+	return func(ctx context.Context, cmds []redis.Cmder) error {
+		if HasCommand(cmds, h.Command) {
+			h.once.Do(h.Before)
+		}
+		return next(ctx, cmds)
+	}
+}
+
+// HasCommand reports whether cmds holds a command of that name, in lower case.
+func HasCommand(cmds []redis.Cmder, name string) bool {
+	return slices.ContainsFunc(cmds, func(cmd redis.Cmder) bool { return cmd.Name() == name })
 }

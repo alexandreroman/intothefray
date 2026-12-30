@@ -238,24 +238,6 @@ func TestTouchEndedGameKeepsShortTTL(t *testing.T) {
 	assertTTL(t, mr, time.Hour, "game:abc", "game:abc:info")
 }
 
-// beforeExpire is a Redis hook that runs before once, as the first pipeline
-// holding an EXPIRE is about to reach Redis.
-type beforeExpire struct {
-	storetest.PassHook
-
-	once   sync.Once
-	before func()
-}
-
-func (h *beforeExpire) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
-	return func(ctx context.Context, cmds []redis.Cmder) error {
-		if slices.ContainsFunc(cmds, func(cmd redis.Cmder) bool { return cmd.Name() == "expire" }) {
-			h.once.Do(h.before)
-		}
-		return next(ctx, cmds)
-	}
-}
-
 func TestTouchDuringEndKeepsShortTTL(t *testing.T) {
 	s, mr := newTestStore(t)
 	ctx := t.Context()
@@ -264,7 +246,7 @@ func TestTouchDuringEndKeepsShortTTL(t *testing.T) {
 	}
 	// The game ends after Touch read its phase and before it sets the
 	// expiries.
-	hook := &beforeExpire{before: func() {
+	hook := &storetest.BeforePipeline{Command: "expire", Before: func() {
 		_, _, err := s.Update(ctx, "abc", func(g *game.Game) error {
 			g.Phase = game.PhaseEnded
 			return nil
