@@ -310,7 +310,8 @@ func TestScenarioCopiesAreas(t *testing.T) {
 
 func TestScenarioImageFromCoveredVillain(t *testing.T) {
 	cards := map[string][]pack.Card{"p": {
-		singleFaceCard("07010", "wrecker", "minion"), singleFaceCard("07005", "thunderball", "leader"), singleFaceCard("07002", "piledriver", "leader"),
+		singleFaceCard("07010", "wrecker", "minion"), singleFaceCard("07005", "thunderball", "leader"),
+		singleFaceCard("07002", "piledriver", "leader"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "wrecker", Name: "Wrecker", Kind: "villain", Cards: []string{"07010"}},
