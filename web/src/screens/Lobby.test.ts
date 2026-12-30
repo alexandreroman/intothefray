@@ -157,6 +157,7 @@ function renderLive() {
   });
   session.connect();
   FakeWebSocket.last.open();
+  FakeWebSocket.last.receive({ type: 'welcome', token: 'tok', role: 'player' });
   FakeWebSocket.last.receive({ type: 'view', version: 1, view: lobbyView([alex, sam]) });
   const { rerender } = render(Lobby, { session, view: session.view! });
   return {
