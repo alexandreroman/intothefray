@@ -59,12 +59,11 @@
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';
   import { dockMode } from './dockMode';
-  import { modularAsideSet } from './seats';
   import { motionMs } from '../lib/motion';
   import { DRAG_THRESHOLD } from './drag';
   import { interaction, LANDING_MS } from './interaction.svelte';
   import { HOVER_POP_SCALE, isLandscape, isOutOfPlay } from './layout';
-  import { ownerLook, ownSeats } from './seats';
+  import { modularAsideSet, ownerLook, ownSeats } from './seats';
   import './countPill.css';
 
   let {
