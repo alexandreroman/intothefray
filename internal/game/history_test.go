@@ -1557,7 +1557,7 @@ func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
 
 	f.mustDo(t, "h", Action{Kind: ActChooseStage, Stage: stage.Key, Card: next}, at(10))
 
-	if c := f.g.Table.Cards[next]; c.Tokens != nil || !maps.Equal(c.Status, map[string]int{"stunned": 1}) {
+	if c := f.g.Table.Cards[next]; len(c.Tokens) != 0 || !maps.Equal(c.Status, map[string]int{"stunned": 1}) {
 		t.Errorf("Thunderball II tokens = %v, status = %v, want no damage and stunned", c.Tokens, c.Status)
 	}
 	for _, key := range []string{"wrecker", "piledriver", "bulldozer"} {

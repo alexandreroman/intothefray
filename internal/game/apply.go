@@ -1285,11 +1285,10 @@ func (t *Table) showStageCard(stage *Stage, previous, chosen *Card, face int) {
 // over). Undo restores previous through the action history.
 func carryStageCounters(stage *Stage, previous, chosen *Card) {
 	if stage.Villain {
-		tokens := maps.Clone(previous.Tokens)
-		delete(tokens, tokenDamage)
-		chosen.Tokens = nilIfEmpty(tokens)
-		chosen.Status = nilIfEmpty(maps.Clone(previous.Status))
-		chosen.Mods = nilIfEmpty(maps.Clone(previous.Mods))
+		chosen.Tokens = previous.Tokens
+		delete(chosen.Tokens, tokenDamage)
+		chosen.Status = previous.Status
+		chosen.Mods = previous.Mods
 	} else {
 		chosen.Tokens = nil
 		if n := previous.Tokens[tokenAcceleration]; n > 0 {
@@ -1301,15 +1300,6 @@ func carryStageCounters(stage *Stage, previous, chosen *Card) {
 	previous.Tokens = nil
 	previous.Status = nil
 	previous.Mods = nil
-}
-
-// nilIfEmpty returns m, or nil when it has no entry: cards carry no empty
-// counter maps.
-func nilIfEmpty(m map[string]int) map[string]int {
-	if len(m) == 0 {
-		return nil
-	}
-	return m
 }
 
 // stage returns the stage with the given key, or nil.
