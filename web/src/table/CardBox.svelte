@@ -547,6 +547,8 @@
   );
 
   interface TileDrag {
+    /** The pointer that drags: the others neither move the tile nor let go of it. */
+    pointerId: number;
     key: string;
     start: { x: number; y: number };
     lifted: boolean;
@@ -607,12 +609,13 @@
   }
 
   function press(tile: Tile, event: PointerEvent): void {
-    if (!movable || event.button !== 0) {
+    if (!movable || drag || event.button !== 0) {
       return;
     }
     event.preventDefault();
     releaseFocus(event.currentTarget);
     drag = {
+      pointerId: event.pointerId,
       key: tile.key,
       start: { x: event.clientX, y: event.clientY },
       lifted: false,
@@ -625,7 +628,7 @@
 
   async function onPointerMove(event: PointerEvent): Promise<void> {
     pointer = { x: event.clientX, y: event.clientY };
-    if (!drag) {
+    if (!drag || event.pointerId !== drag.pointerId) {
       return;
     }
     if (!drag.lifted) {
@@ -735,10 +738,13 @@
     }
   }
 
-  function onPointerUp(): void {
+  function onPointerUp(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
     const done = drag;
     drag = null;
-    if (!done?.lifted) {
+    if (!done.lifted) {
       return;
     }
     // The click this release fires, on the tile let go over, is the end of the reorder.
@@ -795,9 +801,11 @@
     }
   }
 
-  /** A pointer the browser takes back ends the reorder, and the zoom. */
-  function cancelPointer(): void {
-    drag = null;
+  /** A pointer the browser takes back ends its own reorder, and the zoom. */
+  function cancelPointer(event: PointerEvent): void {
+    if (event.pointerId === drag?.pointerId) {
+      drag = null;
+    }
     zoom = null;
   }
 

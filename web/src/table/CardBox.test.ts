@@ -474,6 +474,48 @@ describe('CardBox', () => {
     expect(tileNames()).toEqual(['Web-Shooter', 'Swinging Web Kick', 'Backflip']);
   });
 
+  it('a reorder follows its own pointer only', async () => {
+    const { session } = await renderTable(makeView({ private: LOOK }));
+    layOutTiles();
+    const imageOf = (id: string) => tile(id).querySelector<HTMLElement>('.img') as HTMLElement;
+    const finger = { pointerId: 1, pointerType: 'touch', button: 0 };
+    const other = { pointerId: 2, pointerType: 'touch', button: 0 };
+    await fireEvent.pointerDown(imageOf('c1'), { ...finger, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...finger, clientX: 400, clientY: 150 });
+    const ghost = document.querySelector<HTMLElement>('.tile-ghost')!;
+    const heldAt = ghost.getAttribute('style');
+
+    // A second finger neither takes the drag over, nor moves it, nor ends it.
+    await fireEvent.pointerDown(imageOf('c2'), { ...other, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...other, clientX: 10, clientY: 150 });
+    expect(document.querySelector('.tile-ghost')?.getAttribute('style')).toBe(heldAt);
+    expect(tileNames()).toEqual(['Swinging Web Kick', 'Backflip', 'Web-Shooter']);
+    await fireEvent.pointerUp(window, { ...other, clientX: 10, clientY: 150 });
+    await fireEvent.pointerCancel(window, other);
+    expect(document.querySelector('.tile-ghost')).not.toBeNull();
+    expect(session.act).not.toHaveBeenCalled();
+
+    await fireEvent.pointerUp(window, { ...finger, clientX: 400, clientY: 150 });
+    expect(session.act).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'reorderTop', pile: 'deck:p0', cards: ['c2', 'c3', 'c1'] },
+      0,
+    );
+    expect(document.querySelector('.tile-ghost')).toBeNull();
+  });
+
+  it('a reorder ends unsent when the browser takes its pointer back', async () => {
+    const { session } = await renderTable(makeView({ private: LOOK }));
+    layOutTiles();
+    const image = tile('c1').querySelector<HTMLElement>('.img') as HTMLElement;
+    const finger = { pointerId: 1, pointerType: 'touch', button: 0 };
+    await fireEvent.pointerDown(image, { ...finger, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...finger, clientX: 400, clientY: 150 });
+
+    await fireEvent.pointerCancel(window, finger);
+    expect(document.querySelector('.tile-ghost')).toBeNull();
+    expect(session.act).not.toHaveBeenCalled();
+  });
+
   it('a reorder starts past the table drag threshold', async () => {
     await renderTable(makeView({ private: LOOK }));
     layOutTiles();
