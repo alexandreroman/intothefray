@@ -105,7 +105,8 @@ export class GameSession {
 
   #socket: WebSocket | null = null;
   #failedAttempts = 0;
-  // Whether the server took the hello of the current connection: it answered with its welcome.
+  // Whether the server took the hello of the last connection opened: it answered with its welcome.
+  // Each connect() starts it over; between two connections, no message comes to read it.
   #welcomed = false;
   #nextActionId = 0;
   // The version of the last view, and the version named by a deckSet that
@@ -552,7 +553,6 @@ export class GameSession {
     // Until the next view tells who is there, nobody watches.
     this.#othersWatching = 0;
     this.#droppedSinceView = true;
-    this.#welcomed = false;
     this.#endDeckLoad(); // Its answer, if any, went with the old socket.
     this.status = 'reconnecting';
     const delay = BACKOFF_MS[Math.min(this.#failedAttempts, BACKOFF_MS.length - 1)] ?? 0;
