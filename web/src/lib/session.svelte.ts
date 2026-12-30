@@ -488,24 +488,27 @@ export class GameSession {
   }
 
   /**
-   * Before the first view, an error means the hello failed. A game-level
-   * notFound (no action id) ends the session; any other error is a failed
-   * attempt, retried with the usual backoff. Afterwards, the first error
-   * without an action id that follows a setDeck answers that deck load,
-   * unless its deckSet came already; other errors only report.
+   * Before the first view of a connection, an error means its hello failed,
+   * even if a view of an earlier connection still shows: the server leaves
+   * the socket open, but the viewer has not joined. A game-level notFound (no
+   * action id) ends the session; any other error is a failed attempt, retried
+   * with the usual backoff. After that view, the first error without an
+   * action id that follows a setDeck answers that deck load, unless its
+   * deckSet came already; other errors only report.
    */
   #handleError(error: SessionError): void {
     const actionId = error.id;
+    const live = this.view !== null && !this.#droppedSinceView;
     // Lobby errors carry no request id: the first one during a load is its
     // answer, until the deckSet that answers it instead.
     const awaitingAnswer = this.deckLoading && this.#deckSetVersion === null;
-    if (awaitingAnswer && this.view !== null && actionId === undefined) {
+    if (awaitingAnswer && live && actionId === undefined) {
       this.#endDeckLoad();
       this.deckLoadError = error;
       return;
     }
     this.lastError = error;
-    if (this.view !== null) {
+    if (live) {
       return;
     }
     if (error.code === 'notFound' && actionId === undefined) {

@@ -237,6 +237,63 @@ describe('GameSession', () => {
     expect(session.lastError?.code).toBe('notFound');
   });
 
+  describe('when the hello of a reconnection fails, the old view still there', () => {
+    /** A session whose connection dropped after a view, and opened again: its hello awaits its answer. */
+    function reopenedSession(): GameSession {
+      const session = newSession();
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive({ type: 'view', version: 1, view: view() });
+      FakeWebSocket.last.drop();
+      vi.advanceTimersByTime(500);
+      FakeWebSocket.last.open();
+      return session;
+    }
+
+    it('retries on a new socket after the backoff', () => {
+      const session = reopenedSession();
+      const failed = FakeWebSocket.last;
+      failed.receive({ type: 'error', code: 'internal', message: 'Failed.' });
+
+      expect(failed.readyState).toBe(3);
+      expect(session.status).toBe('reconnecting');
+      expect(session.lastError).toEqual({ code: 'internal', message: 'Failed.' });
+
+      // The second failed attempt in a row waits longer.
+      vi.advanceTimersByTime(999);
+      expect(FakeWebSocket.last).toBe(failed);
+      vi.advanceTimersByTime(1);
+      expect(FakeWebSocket.last).not.toBe(failed);
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive({ type: 'view', version: 2, view: view() });
+      expect(session.status).toBe('open');
+      expect(session.lastError).toBeNull();
+    });
+
+    it('closes for good on a game-level notFound', () => {
+      const session = reopenedSession();
+      const socket = FakeWebSocket.last;
+      socket.receive({ type: 'error', code: 'notFound', message: 'No such game.' });
+      vi.advanceTimersByTime(60_000);
+
+      expect(socket.readyState).toBe(3);
+      expect(session.status).toBe('closed');
+      expect(session.lastError).toEqual({ code: 'notFound', message: 'No such game.' });
+      expect(FakeWebSocket.last).toBe(socket);
+    });
+
+    it('ends a deck load sent meanwhile unconfirmed, without taking the error as its answer', () => {
+      const session = reopenedSession();
+      expect(session.lobby('setDeck', { url: 'x' })).toBe(true);
+      FakeWebSocket.last.receive({ type: 'error', code: 'internal', message: 'Failed.' });
+
+      expect(session.deckLoadError).toBeNull();
+      expect(session.lastError?.code).toBe('internal');
+      expect(session.status).toBe('reconnecting');
+      expect(session.deckLoading).toBe(false);
+      expect(session.deckLoaded).toBe(0);
+    });
+  });
+
   it('replaces the view and clears the error on the next view', () => {
     const session = newSession();
     FakeWebSocket.last.open();
