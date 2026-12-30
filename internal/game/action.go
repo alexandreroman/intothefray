@@ -219,28 +219,23 @@ func resolveOnTable(original *Table, who actor, a Action, rng *rand.Rand) (Actio
 	if err != nil {
 		return Action{}, err
 	}
-	hiddenRenames := map[string]string{}
+	// The new ids of the whole action: those of the cards covering hides, then
+	// those its kind picks, then those of the cards it takes out of sight.
+	renames := map[string]string{}
 	if len(hidden) > 0 {
 		// t is a copy of original whenever covering hides a card.
-		addFreshIDs(t, hiddenRenames, hidden, rng)
-		renameCards(t, hiddenRenames)
+		addFreshIDs(t, renames, hidden, rng)
+		renameCards(t, renames)
 	}
 	a.Renames = nil
 	resolved, err := resolveKind(original, t, who, a, rng)
 	if err != nil {
 		return resolved, err
 	}
-	if len(hiddenRenames) > 0 {
-		if resolved.Renames == nil {
-			resolved.Renames = make(map[string]string, len(hiddenRenames))
-		}
-		maps.Copy(resolved.Renames, hiddenRenames)
-	}
-	if ids := t.renamedOnTheWay(resolved); len(ids) > 0 {
-		if resolved.Renames == nil {
-			resolved.Renames = make(map[string]string, len(ids))
-		}
-		addFreshIDs(t, resolved.Renames, ids, rng)
+	maps.Copy(renames, resolved.Renames)
+	addFreshIDs(t, renames, t.renamedOnTheWay(resolved), rng)
+	if len(renames) > 0 {
+		resolved.Renames = renames
 	}
 	return resolved, nil
 }
