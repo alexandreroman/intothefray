@@ -3,7 +3,7 @@
 // hovered element, nor the controls in the corners. At home, bottom right, it
 // sits right above the zoom control (and the narrow screen's Undo).
 
-import type { Rect } from '../lib/rect';
+import { intersect, type Rect } from '../lib/rect';
 
 export type Corner = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
 
@@ -72,10 +72,7 @@ export function cornerRect(
  * part inside the play area, entirely under the panel.
  */
 function hidesWhole(panel: Rect, hovered: Rect, area: Rect): boolean {
-  const left = Math.max(hovered.left, area.left);
-  const top = Math.max(hovered.top, area.top);
-  const right = Math.min(hovered.right, area.right);
-  const bottom = Math.min(hovered.bottom, area.bottom);
+  const { left, top, right, bottom } = intersect(hovered, area);
   if (left >= right || top >= bottom) {
     return false;
   }

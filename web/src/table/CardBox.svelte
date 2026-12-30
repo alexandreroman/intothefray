@@ -26,6 +26,7 @@
   import Dialog from '../components/Dialog.svelte';
   import { byId } from '../lib/byId';
   import { overflowTip } from '../lib/overflowTip';
+  import type { Rect } from '../lib/rect';
   import { releaseFocus } from '../lib/releaseFocus';
   import { TOUCH_MODE_QUERY } from '../lib/screen';
   import { scrollFade } from '../lib/scrollFade';
@@ -50,7 +51,6 @@
     shownWhole,
     stageFaceName,
     tileActions,
-    type ScreenBox,
     type ShownBox,
     type TileAction,
   } from './boxes';
@@ -382,7 +382,7 @@
   }
 
   /** The part of the grid that shows, on the screen: its box less its border and scrollbar gutter. */
-  function clientBox(element: HTMLElement): ScreenBox {
+  function clientBox(element: HTMLElement): Rect {
     const r = element.getBoundingClientRect();
     const left = r.left + element.clientLeft;
     const top = r.top + element.clientTop;

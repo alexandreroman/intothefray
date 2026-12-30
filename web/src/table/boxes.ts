@@ -3,6 +3,7 @@
 // tile. As in actions.ts, the client mirrors the server's permissions
 // (internal/game/action.go) only to hide what would be refused.
 
+import type { Rect } from '../lib/rect';
 import type {
   Action,
   CardView,
@@ -370,14 +371,6 @@ export function boxRows(tile: number, windowHeight: number, tablet: boolean): nu
 
 // ---- The hover ----
 
-/** A box on the screen, by its edges, in px: a DOMRect is one. */
-export interface ScreenBox {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
 // A scroll offset may be a fraction of a px: a card within a px of the grid's edge shows in full.
 const SHOWN_SLACK = 1;
 
@@ -386,7 +379,7 @@ const SHOWN_SLACK = 1;
  * client box: its box less its border and scrollbar gutter). A card under one of the grid's faded
  * edges shows in full: scrolled to the end, the first row lies under the top one.
  */
-export function shownWhole(card: ScreenBox, view: ScreenBox): boolean {
+export function shownWhole(card: Rect, view: Rect): boolean {
   return (
     card.left >= view.left - SHOWN_SLACK &&
     card.top >= view.top - SHOWN_SLACK &&

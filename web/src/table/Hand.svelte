@@ -22,6 +22,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { modal } from '../components/modal.svelte';
+  import { contains, union, type Rect } from '../lib/rect';
   import type { CardView as TableCard, PackFace } from '../lib/types';
   import CardBack from './CardBack.svelte';
   import CardFace from './CardFace.svelte';
@@ -179,17 +180,14 @@
     interaction.dropOn?.kind === 'hand' && interaction.dropOn.id === areaOf(seat),
   );
 
-  // A band of the screen the pointer keeps the hand up in (see followBand), down to the bottom of
-  // the window.
-  type Band = { left: number; right: number; top: number };
-
-  // The band of the raised hand, as last measured.
-  let openBand: Band | null = null;
+  // The band of the raised hand, as last measured: the part of the screen the pointer keeps the
+  // hand up in (see bandOf and followBand).
+  let openBand: Rect | null = null;
   // The band of a raised hand some cards left without a drag (played or discarded with a key): the
   // fan closes up behind them, and a pointer resting where they were would be out of the new band.
   // The hand stays up while the pointer is in either band, and lowers once it is out of both. A drag
   // decides on its own, and forgets it.
-  let keptBand: Band | null = null;
+  let keptBand: Rect | null = null;
 
   // The card of this hand a drop would put back in it now, in another place or in its own: once
   // dropped, it is kept focused (see keepReordered).
@@ -440,7 +438,7 @@
       return;
     }
     const band = bandOf(shownCards(), RESTING_MARGIN);
-    if (band !== null && isIn(band, at)) {
+    if (band !== null && contains(band, at)) {
       onactivate?.();
     }
   }
@@ -457,7 +455,7 @@
    * cards at the ends of the arc stick out of it. A card gliding to its slot is measured there, by
    * its hit area.
    */
-  function bandOf(cardsShown: HTMLElement[], margin: number): Band | null {
+  function bandOf(cardsShown: HTMLElement[], margin: number): Rect | null {
     const boxes = cardsShown
       .filter((card) => !isMoving(card))
       .map((card) => {
@@ -471,6 +469,8 @@
       left: Math.min(...boxes.map((box) => box.left)) - margin,
       right: Math.max(...boxes.map((box) => box.right)) + margin,
       top: Math.min(...boxes.map((box) => box.top)) - margin,
+      // Down to the bottom of the window, and past it.
+      bottom: Infinity,
     };
   }
 
@@ -590,10 +590,7 @@
   function isOnCard(id: string, at: { x: number; y: number }): boolean {
     const card = shownCards().find((item) => item.dataset.id === id);
     const areas = [...(card?.querySelectorAll('.hit, .foot') ?? [])];
-    return areas.some((area) => {
-      const box = area.getBoundingClientRect();
-      return at.x >= box.left && at.x <= box.right && at.y >= box.top && at.y <= box.bottom;
-    });
+    return areas.some((area) => contains(area.getBoundingClientRect(), at));
   }
 
   /** Opens the hand while the pointer is in its band, and lowers it once it is out. */
@@ -614,11 +611,11 @@
     if (band === null) {
       return;
     }
-    const inKeptBand = keptBand !== null && isIn(keptBand, at);
+    const inKeptBand = keptBand !== null && contains(keptBand, at);
     if (!inKeptBand) {
       keptBand = null;
     }
-    open = isIn(band, at) || inKeptBand;
+    open = contains(band, at) || inKeptBand;
     openBand = open ? band : null;
   }
 
@@ -655,19 +652,6 @@
     if (active) {
       interaction.press({ kind: 'hand', id }, event);
     }
-  }
-
-  function isIn(band: Band, at: { x: number; y: number }): boolean {
-    return at.x >= band.left && at.x <= band.right && at.y >= band.top;
-  }
-
-  /** The smallest band that holds both. */
-  function union(a: Band, b: Band): Band {
-    return {
-      left: Math.min(a.left, b.left),
-      right: Math.max(a.right, b.right),
-      top: Math.min(a.top, b.top),
-    };
   }
 
   // Cards leaving the raised hand under a mouse or a pen keep its band (see keptBand). A card
