@@ -558,7 +558,7 @@
     if (from.kind === 'card') {
       const card = cardsById.get(from.card);
       const surface = surfaceRect(root);
-      const corner = card && surface ? drawnCorner(card, surface) : null;
+      const corner = card && surface ? onScreen(card, surface, card.id) : null;
       if (card && corner) {
         const slot = slotOf(card);
         const held = {
@@ -596,11 +596,6 @@
     }
     // A pile's card is held by its middle.
     return { x: 0.5, y: 0.5 };
-  }
-
-  /** Where a table card's top-left corner shows on the screen, drawn with its stack or its pile. */
-  function drawnCorner(card: TableCard, surface: Rect): Point | null {
-    return onScreen(card, surface, card.id);
   }
 
   /** The box a card is drawn at on the table: smaller in dock mode. */
@@ -861,7 +856,7 @@
     const spot = surface ? toTable(cornerOf(from, at), surface, zoom) : { x: 0, y: 0 };
     // An encounter card goes to the player whose row the pointer is in.
     const pointed = surface ? onTable(at, surface) : { x: 0, y: 0 };
-    const dealTo = dealRecipient(view.table?.piles ?? [], pointed.y, areaOf(selected));
+    const dealTo = dealRecipient(tablePiles, pointed.y, areaOf(selected));
     // A group tucks under nothing: over a card, it moves there as over the table.
     const onto: DropRect =
       units.length > 0 && target.kind === 'card' ? { kind: 'table', rect: target.rect } : target;
@@ -1179,7 +1174,7 @@
         return interaction.dragging?.lifted ?? [from.card];
       case 'pile': {
         // The view lists a pile's cards only when everybody may see them.
-        const listed = view.table?.piles.find((pile) => pile.id === from.pile)?.cards;
+        const listed = tablePiles.find((pile) => pile.id === from.pile)?.cards;
         return listed ? [from.card] : [HIDDEN_CARD];
       }
       case 'encounter':
@@ -1278,7 +1273,7 @@
 
   /** The top card a side deck shows to everyone (topFaceUp), which its drag shows too. */
   function shownDeckTop(pileId: string): TableCard | undefined {
-    const pile = view.table?.piles.find((p) => p.id === pileId);
+    const pile = tablePiles.find((p) => p.id === pileId);
     const top = pile?.topFaceUp ? pile.cards?.at(-1) : undefined;
     return top === undefined ? undefined : cardsById.get(top);
   }
