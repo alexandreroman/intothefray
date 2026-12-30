@@ -185,7 +185,10 @@
           <button class="theme" aria-pressed={selected} onclick={() => chooseTheme(key)}>
             <!-- Only a picture: the button is named by its label. -->
             <span class="surface table-bg" data-theme={key} aria-hidden="true">
-              <span class="card"><CardBack back="player" theme={key} /></span>
+              <span class="card">
+                <span class="shade"></span>
+                <CardBack back="player" theme={key} />
+              </span>
               <span class="token"><FirstPlayerArt theme={key} /></span>
             </span>
             <span class="theme-label">
@@ -368,23 +371,13 @@
     gap: 16px;
   }
 
-  /* A table card, tilted, with its shadow on the table. */
+  /* A table card, tilted, with its shadow on the table (.shade in tokens.css), kept above the surface. */
   .card {
     position: relative;
     isolation: isolate;
     width: var(--card-w);
     aspect-ratio: var(--card-ratio);
     transform: rotate(-6deg);
-  }
-
-  /* The card's shadow, cast from 2px inside its edge, under its back, as on the table (see --card-shadow). */
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 2px;
-    z-index: -1;
-    border-radius: var(--card-radius);
-    box-shadow: var(--card-shadow);
   }
 
   /* The first player token, in its box from the table, sized against the card as there. */
