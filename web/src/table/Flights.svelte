@@ -156,7 +156,6 @@
     position: fixed;
     z-index: 2900;
     pointer-events: none;
-    transform-origin: center;
   }
 
   .fly.land .shade {
