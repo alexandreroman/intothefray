@@ -16,12 +16,21 @@ http://:8080 {
 	@api path /api/* /ws/*
 	reverse_proxy @api {$API_UPSTREAM}
 
-	# Hashed bundles never change; packs may
-	header /assets/* Cache-Control "public, max-age=31536000, immutable"
-	header /packs/* Cache-Control "public, max-age=300, must-revalidate"
+	# Hashed bundles never change; packs may. Only files that exist get these
+	# headers: a browser must not cache a 404 met while web/dist is rebuilt.
+	@bundle {
+		path /assets/*
+		file
+	}
+	header @bundle Cache-Control "public, max-age=31536000, immutable"
+	@pack {
+		path /packs/*
+		file
+	}
+	header @pack Cache-Control "public, max-age=300, must-revalidate"
 
 	# The SPA's own paths: everything but the proxied API, the health probe
-	# and the bundles and packs, which keep their headers and 404 when missing
+	# and the bundles and packs, which are a plain 404 when missing
 	@spa not path /api/* /ws/* /healthz /assets/* /packs/*
 
 	# The entry point and any other root path: always revalidated. As on
