@@ -45,10 +45,7 @@ func withCurated(
 	packs []marvelcdb.Pack,
 	records []curated.RecordPack,
 ) (merged []marvelcdb.Card, mergedPacks []marvelcdb.Pack, merge curatedMerge) {
-	knownBases := make(map[string]bool, len(cards))
-	for _, card := range cards {
-		knownBases[baseCode(card.Code)] = true
-	}
+	knownBases := knownBasesOf(cards)
 	merged = slices.Clone(cards)
 	mergedPacks = slices.Clone(packs)
 
@@ -91,9 +88,7 @@ func withCurated(
 		}
 	}
 
-	slices.SortFunc(merge.added, func(a, b Fallback) int {
-		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
-	})
+	sortFallbacks(merge.added)
 	slices.Sort(merge.superseded)
 	slices.Sort(merge.imageOnly)
 	return merged, mergedPacks, merge
@@ -130,10 +125,6 @@ func expandRecordCard(file curated.RecordPack, card curated.RecordCard, packCode
 	}
 
 	set := file.Sets[card.Set]
-	quantity := card.Quantity
-	if quantity == 0 {
-		quantity = 1
-	}
 	records := make([]marvelcdb.Card, len(card.Faces))
 	for i, face := range card.Faces {
 		imageHost, imageSrc := splitImageURL(strings.ReplaceAll(file.Image, curated.FacePlaceholder, codes[i]))
@@ -150,7 +141,7 @@ func expandRecordCard(file curated.RecordPack, card curated.RecordCard, packCode
 			Stage:       face.Stage,
 			ImageSrc:    imageSrc,
 			ImageHost:   imageHost,
-			Quantity:    quantity,
+			Quantity:    cmp.Or(card.Quantity, 1),
 		}
 		if i+1 < len(codes) {
 			records[i].LinkedTo = codes[i+1]
