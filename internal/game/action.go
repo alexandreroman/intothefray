@@ -710,7 +710,7 @@ func resolvePlay(t *Table, who actor, a Action) (Action, error) {
 		if err != nil {
 			return a, err
 		}
-		if kind := t.Piles[a.Pile].Kind; kind != KindDeck && kind != KindSideDeck && kind != KindScenarioDeck {
+		if t.Piles[a.Pile].Kind == KindEncounter {
 			return a, invalid("only a deck's top card is played from its pile, not %q's", a.Pile)
 		}
 		a.Card = top
