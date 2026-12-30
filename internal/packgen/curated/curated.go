@@ -242,14 +242,14 @@ func Load(dir string) (Curated, error) {
 // checkScenarioDef rejects the decks, stages and starting layouts that setup
 // could not lay out.
 func checkScenarioDef(def ScenarioDef) error {
-	decks := make(map[string]bool, len(def.Decks))
-	encounterDecks := make(map[string]bool)
+	decks := make(map[string]bool, len(def.Decks)) // by key: is it an encounter deck
 	encounter := false
 	for _, deck := range def.Decks {
+		_, taken := decks[deck.Key]
 		switch {
 		case deck.Key == "":
 			return errors.New("deck has no key")
-		case decks[deck.Key]:
+		case taken:
 			return fmt.Errorf("duplicate deck key %q", deck.Key)
 		case deck.Label == "":
 			return fmt.Errorf("deck %q has no label", deck.Key)
@@ -263,8 +263,7 @@ func checkScenarioDef(def ScenarioDef) error {
 		if err := checkModularCards(deck, def.SelfContained); err != nil {
 			return err
 		}
-		decks[deck.Key] = true
-		encounterDecks[deck.Key] = deck.Encounter
+		decks[deck.Key] = deck.Encounter
 		encounter = encounter || deck.Encounter
 	}
 	if encounter && !def.SelfContained {
@@ -321,7 +320,7 @@ func checkScenarioDef(def ScenarioDef) error {
 		if pile.Deck == "" {
 			continue
 		}
-		if !decks[pile.Deck] {
+		if _, found := decks[pile.Deck]; !found {
 			return fmt.Errorf("stage %q names unknown deck %q", pile.Key, pile.Deck)
 		}
 		if other, taken := linked[pile.Deck]; taken {
@@ -335,7 +334,7 @@ func checkScenarioDef(def ScenarioDef) error {
 	if err := checkShuffleStages(def.ShuffleStages, stages); err != nil {
 		return err
 	}
-	return checkStarts(def.Start, def.Piles, stages, decks, encounterDecks)
+	return checkStarts(def.Start, def.Piles, stages, decks)
 }
 
 // checkShuffleStages rejects a list of stages to shuffle that has fewer than
@@ -507,16 +506,14 @@ func checkDifficulties[V any](byDifficulty map[pack.Difficulty]V) error {
 // existing stages, and starts existing decks on a face that is not negative,
 // an encounter deck on face 0 only: a card dealt face down from it that
 // lacked the start face would enter the table on face 0, and stand out among
-// the others in the views. decks holds the keys of the scenario decks,
-// encounterDecks whether each is an encounter deck. Whether every card of a
-// deck has its start face is checked at build time, against the generated
-// catalog.
+// the others in the views. decks tells, by key, whether each scenario deck is
+// an encounter deck. Whether every card of a deck has its start face is checked
+// at build time, against the generated catalog.
 func checkStarts(
 	starts map[pack.Difficulty]pack.Start,
 	piles []pack.Pile,
 	stages map[string]pack.Pile,
 	decks map[string]bool,
-	encounterDecks map[string]bool,
 ) error {
 	if err := checkDifficulties(starts); err != nil {
 		return err
@@ -548,12 +545,13 @@ func checkStarts(
 		}
 		for _, key := range slices.Sorted(maps.Keys(start.Decks)) {
 			deck := start.Decks[key]
+			encounter, found := decks[key]
 			switch {
-			case !decks[key]:
+			case !found:
 				return fmt.Errorf("%s setup starts unknown deck %q", difficulty, key)
 			case deck.Face < 0:
 				return fmt.Errorf("%s setup starts deck %q on face %d", difficulty, key, deck.Face)
-			case deck.Face != 0 && encounterDecks[key]:
+			case deck.Face != 0 && encounter:
 				return fmt.Errorf("%s setup starts encounter deck %q on face %d, not 0", difficulty, key, deck.Face)
 			}
 		}
