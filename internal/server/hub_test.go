@@ -843,11 +843,10 @@ func TestReconnectResyncsViewers(t *testing.T) {
 	alex.awaitView(func(v game.View) bool { return len(v.Players) == 2 })
 }
 
-// expireBlocker is a Redis hook that holds every EXPIRE of a game key, alone
-// or in a pipeline, such as the MULTI/EXEC a touch round sends, once armed is
-// set and until release is closed. Nothing else is held, so presence commands
-// always go through. It is armed after the viewers joined, as a known token's
-// hello touches the game too.
+// expireBlocker is a Redis hook that holds every pipeline with an EXPIRE, the
+// MULTI/EXEC of a touch, once armed is set and until release is closed.
+// Nothing else is held, so presence commands always go through. It is armed
+// after the viewers joined, as a known token's hello touches the game too.
 type expireBlocker struct {
 	storetest.PassHook
 
@@ -866,15 +865,6 @@ func (b *expireBlocker) ProcessPipelineHook(next redis.ProcessPipelineHook) redi
 	}
 }
 
-func (b *expireBlocker) ProcessHook(next redis.ProcessHook) redis.ProcessHook {
-	return func(ctx context.Context, cmd redis.Cmder) error {
-		if isGameExpire(cmd) {
-			b.block()
-		}
-		return next(ctx, cmd)
-	}
-}
-
 func (b *expireBlocker) block() {
 	if !b.armed.Load() {
 		return
@@ -883,15 +873,10 @@ func (b *expireBlocker) block() {
 	<-b.release
 }
 
-// isGameExpire reports whether cmd is an EXPIRE of a key of a game, game:<id>
-// or game:<id>:info, as a touch round sends. The online: keys of the
-// presence rounds never match.
+// isGameExpire reports whether cmd is an EXPIRE, which only a touch sends: the
+// leases of the connections expire by PEXPIRE.
 func isGameExpire(cmd redis.Cmder) bool {
-	if cmd.Name() != "expire" || len(cmd.Args()) < 2 {
-		return false
-	}
-	key, ok := cmd.Args()[1].(string)
-	return ok && strings.HasPrefix(key, "game:")
+	return cmd.Name() == "expire"
 }
 
 func TestSlowTouchDoesNotDelayPresence(t *testing.T) {
