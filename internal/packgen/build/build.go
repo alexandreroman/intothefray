@@ -552,15 +552,16 @@ func checkHeroes(
 }
 
 // dropInvalidFaceRefs makes a scenario unsupported when one of its start
-// references points at a face the card does not have.
+// references points at a face the card does not have. The problems are ordered
+// by pack code, then as invalidFaceRefs lists them.
 func dropInvalidFaceRefs(
 	scenarios map[string][]pack.Scenario,
 	refs []pack.ScenarioRef,
 	faceCounts map[string]int,
 ) (valid map[string][]pack.Scenario, updatedRefs []pack.ScenarioRef, problems []Unsupported) {
 	valid = make(map[string][]pack.Scenario, len(scenarios))
-	for packCode, packScenarios := range scenarios {
-		for _, scenario := range packScenarios {
+	for _, packCode := range slices.Sorted(maps.Keys(scenarios)) {
+		for _, scenario := range scenarios[packCode] {
 			bad := invalidFaceRefs(scenario, faceCounts)
 			if len(bad) == 0 {
 				valid[packCode] = append(valid[packCode], scenario)
@@ -584,6 +585,9 @@ func dropInvalidFaceRefs(
 	return valid, refs, problems
 }
 
+// invalidFaceRefs returns the start references of the scenario that point at a
+// face the card does not have, ordered by difficulty: the top cards, by stage
+// key, then the in-play cards.
 func invalidFaceRefs(scenario pack.Scenario, faceCounts map[string]int) []pack.FaceRef {
 	var bad []pack.FaceRef
 	check := func(ref pack.FaceRef) {
@@ -591,9 +595,10 @@ func invalidFaceRefs(scenario pack.Scenario, faceCounts map[string]int) []pack.F
 			bad = append(bad, ref)
 		}
 	}
-	for _, start := range scenario.Start {
-		for _, ref := range start.Top {
-			check(ref)
+	for _, difficulty := range slices.Sorted(maps.Keys(scenario.Start)) {
+		start := scenario.Start[difficulty]
+		for _, stage := range slices.Sorted(maps.Keys(start.Top)) {
+			check(start.Top[stage])
 		}
 		for _, ref := range start.InPlay {
 			check(ref)
