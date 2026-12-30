@@ -274,6 +274,8 @@
 
   /** Closes the open submenu, the focus back on its row when it was inside. */
   function closeSubmenu(): void {
+    // A row the pointer rests on opens nothing after that.
+    clearTimeout(hoverTimer);
     const focusRow = !!submenu?.contains(document.activeElement);
     const id = openId;
     openId = null;

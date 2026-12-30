@@ -465,6 +465,22 @@ describe('the context menu', () => {
     expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull();
   });
 
+  it('opens no submenu the pointer rested on once Escape closed the open one', async () => {
+    await renderTable();
+    await rightClick(placed('mine'));
+    vi.useFakeTimers();
+
+    await fireEvent.pointerEnter(menuItem(contextMenu()!, 'Move to'));
+    await vi.advanceTimersByTimeAsync(200);
+    await fireEvent.pointerEnter(menuItem(contextMenu()!, 'Add a status'));
+    await fireEvent.keyDown(contextMenu()!, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(screen.queryByRole('menu', { name: 'Add a status' })).toBeNull();
+    expect(contextMenu()).not.toBeNull();
+  });
+
   it('follows a redraw of its element', async () => {
     const { rerender } = await renderTable();
     await rightClick(placed('mine'));
