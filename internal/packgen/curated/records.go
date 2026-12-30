@@ -149,14 +149,20 @@ func checkRecordPack(record RecordPack) error {
 // checkRecordImage rejects an image URL template that is not an absolute
 // https URL or that has no placeholder for the face code.
 func checkRecordImage(image string) error {
-	u, err := url.Parse(image)
-	if err != nil || u.Scheme != "https" || u.Host == "" {
+	if !IsHTTPSURL(image) {
 		return fmt.Errorf("image %q is not an absolute https URL", image)
 	}
 	if !strings.Contains(image, FacePlaceholder) {
 		return fmt.Errorf("image %q has no %s for the face code", image, FacePlaceholder)
 	}
 	return nil
+}
+
+// IsHTTPSURL reports whether s is an absolute https URL, the only kind the
+// image pipeline fetches.
+func IsHTTPSURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && u.Scheme == "https" && u.Host != ""
 }
 
 // checkRecordCard rejects a card whose code is not 5 digits, without a type
