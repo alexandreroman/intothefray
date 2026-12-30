@@ -941,12 +941,10 @@ function deckItems(
       id: `deckBottom${suffix}`,
       label: `Bottom of ${name}`,
       group: 0,
+      key: bottomKey,
       run: () => actionOver(units, (unit) => toDeck(unit, 'bottom', pile)),
     },
   ];
-  if (bottomKey !== undefined) {
-    items[1] = { ...items[1]!, key: bottomKey };
-  }
   const [card] = units;
   if (card && units.length === 1) {
     items.push({
@@ -1354,16 +1352,16 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
         shuffleItem(pile),
       ];
     case 'sideDeck': {
-      const pileName = `your ${sideLabel(pile)} deck`;
+      const deckLabel = `your ${sideLabel(pile)} deck`;
       const items = [drawOneItem(pile), drawCountItem(pile, context.table)];
       // A side deck showing its top card has nothing to reveal.
       if (!pile.topFaceUp) {
         items.push(revealItem(pile, context));
       }
-      items.push(lookTopItem(pile, pileName, context.table), searchItem(pile));
+      items.push(lookTopItem(pile, deckLabel, context.table), searchItem(pile));
       // Only a side deck whose cards are discarded somewhere discards from the top.
       if (deckDiscardOf(pile, context.table.piles) !== null) {
-        items.push(discardOneItem(pile), discardTopItem(pile, pileName, context.table));
+        items.push(discardOneItem(pile), discardTopItem(pile, deckLabel, context.table));
       }
       items.push(shuffleItem(pile));
       return items;
@@ -1371,17 +1369,17 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
     case 'encounter':
     case 'scenarioDeck': {
       // A scenario deck is named by its label; the classic encounter deck has none.
-      const pileName = pile.label ? `the ${pile.label} deck` : 'the encounter deck';
+      const deckLabel = pile.label ? `the ${pile.label} deck` : 'the encounter deck';
       const items = [
         revealItem(pile, context),
-        lookTopItem(pile, pileName, context.table),
+        lookTopItem(pile, deckLabel, context.table),
         searchItem(pile),
       ];
       // A scenario deck may never discard its cards.
       if (deckDiscardOf(pile, context.table.piles) !== null) {
-        items.push(discardOneItem(pile), discardTopItem(pile, pileName, context.table));
+        items.push(discardOneItem(pile), discardTopItem(pile, deckLabel, context.table));
       }
-      items.push(...asideTopItems(pile, pileName, context.table), shuffleItem(pile));
+      items.push(...asideTopItems(pile, deckLabel, context.table), shuffleItem(pile));
       return items;
     }
     case 'discard':
