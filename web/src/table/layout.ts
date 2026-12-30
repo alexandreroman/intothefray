@@ -281,32 +281,20 @@ export function outOfPlayChips(
   piles: readonly PileView[],
   setNames?: SetNames,
 ): OutOfPlayChip[] {
-  const setAside = { kind: 'aside', label: 'Set-aside cards' } as const;
-  if (owner !== -1) {
-    return chipsOf([{ ...setAside, pile: asideId(owner) }], piles);
-  }
-  const victory = { pile: PILE_VICTORY, kind: 'victory', label: 'Victory display' } as const;
-  const areas = piles
-    .filter((pile) => pile.kind === 'scenarioArea')
-    .map((pile) => ({ pile: pile.id, kind: 'scenarioArea', label: pile.label ?? '' }) as const);
-  const modularSets = piles
-    .filter((pile) => modularAsideSet(pile.id) !== null && pile.count > 0)
-    .map((pile) => ({ pile: pile.id, kind: 'aside', label: pileName(pile, setNames) }) as const);
-  return chipsOf(
-    [...areas, victory, { ...setAside, pile: PILE_SCENARIO_ASIDE }, ...modularSets],
-    piles,
-  );
-}
+  const chipsOf = (kind: OutOfPlayChip['kind'], shown: (pile: PileView) => boolean) =>
+    piles
+      .filter(shown)
+      .map((pile) => ({ pile: pile.id, kind, label: pileName(pile, setNames), count: pile.count }));
 
-/** The chips of the wanted piles the table has, with their counts. */
-function chipsOf(
-  wanted: readonly Omit<OutOfPlayChip, 'count'>[],
-  piles: readonly PileView[],
-): OutOfPlayChip[] {
-  return wanted.flatMap((chip) => {
-    const pile = piles.find((p) => p.id === chip.pile);
-    return pile ? [{ ...chip, count: pile.count }] : [];
-  });
+  if (owner !== -1) {
+    return chipsOf('aside', (pile) => pile.id === asideId(owner));
+  }
+  return [
+    ...chipsOf('scenarioArea', (pile) => pile.kind === 'scenarioArea'),
+    ...chipsOf('victory', (pile) => pile.id === PILE_VICTORY),
+    ...chipsOf('aside', (pile) => pile.id === PILE_SCENARIO_ASIDE),
+    ...chipsOf('aside', (pile) => modularAsideSet(pile.id) !== null && pile.count > 0),
+  ];
 }
 
 /**
