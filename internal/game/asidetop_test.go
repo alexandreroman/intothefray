@@ -206,7 +206,7 @@ func TestAsideTopTakesTheRevealedCardFirst(t *testing.T) {
 			if got := f.g.Table.Piles[asideID].Cards; !slices.Equal(got, want) {
 				t.Errorf("set-aside pile = %v, want %v", got, want)
 			}
-			if got := f.g.Table.revealedOn(deck.pile); len(got) != 0 {
+			if got := f.g.Table.revealedOn(deck.pile); got != nil {
 				t.Errorf("revealed = %v, want none", got)
 			}
 			checkIntegrity(t, f.g.Table)

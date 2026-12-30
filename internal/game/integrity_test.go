@@ -14,8 +14,9 @@ import (
 
 // checkIntegrity verifies that every card of the table is in exactly one
 // place (table, hand, pile or stage zone), that every card id referenced by
-// stages, piles, hands, parents, arrows and views exists, and that the table
-// cards form laid out stacks (see checkStacks).
+// stages, piles, hands, parents, arrows and views exists, that a pile has at
+// most one card revealed on it, and that the table cards form laid out stacks
+// (see checkStacks).
 func checkIntegrity(t *testing.T, table *Table) {
 	t.Helper()
 	checkStacks(t, table)
@@ -40,6 +41,16 @@ func checkIntegrity(t *testing.T, table *Table) {
 		}
 	}
 
+	revealed := map[string]string{} // card id by the id of the pile it lies revealed on
+	for id, c := range table.Cards {
+		if c.OnPile == "" {
+			continue
+		}
+		if other, ok := revealed[c.OnPile]; ok {
+			t.Errorf("cards %s and %s are both revealed on pile %s", id, other, c.OnPile)
+		}
+		revealed[c.OnPile] = id
+	}
 	for id := range listed {
 		if _, ok := table.Cards[id]; !ok {
 			t.Errorf("card %s is listed in %v but does not exist", id, listed[id])
@@ -214,7 +225,7 @@ func TestIntegrityAfterActions(t *testing.T) {
 	f.mustDo(t, "h", Action{Kind: ActPlay, Card: played, X: 400, Y: 200}, at(3))
 	f.mustDo(t, "h", Action{Kind: ActAttach, Card: played, Target: identity}, at(4))
 	f.mustDo(t, "b", Action{Kind: ActReveal}, at(5))
-	revealed := f.g.Table.revealedOn(PileEncounter)[0].ID
+	revealed := f.g.Table.revealedOn(PileEncounter).ID
 	f.mustDo(t, "b", Action{Kind: ActArrowAdd, Card: revealed, Target: played}, at(6))
 	f.mustDo(t, "h", Action{Kind: ActChooseStage, Stage: villain.Key, Card: villain.Cards[1]}, at(7))
 	f.mustDo(t, "h", Action{Kind: ActFlip, Card: scheme.Current}, at(8))

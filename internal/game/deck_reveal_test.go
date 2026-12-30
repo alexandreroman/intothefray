@@ -31,8 +31,10 @@ func checkRevealedOn(t *testing.T, table *Table, id, pile string) {
 	if slices.Contains(deck.Cards, id) {
 		t.Errorf("%s is still in %s", id, pile)
 	}
-	if got := table.revealedOn(pile); len(got) != 1 {
-		t.Errorf("%d cards revealed on %s, want 1", len(got), pile)
+	for otherID, other := range table.Cards {
+		if otherID != id && other.OnPile == pile {
+			t.Errorf("%s is revealed on %s too, want %s alone", otherID, pile, id)
+		}
 	}
 }
 
@@ -219,7 +221,7 @@ func TestTopCountsTakeTheRevealedCard(t *testing.T) {
 		if got := f.g.Table.Piles["deck:p0"].Cards; len(got) != 0 {
 			t.Errorf("%s of %d cards: deck = %v, want it empty", kind, all, got)
 		}
-		if got := f.g.Table.revealedOn("deck:p0"); len(got) != 0 {
+		if got := f.g.Table.revealedOn("deck:p0"); got != nil {
 			t.Errorf("%s of %d cards: revealed = %v, want none", kind, all, got)
 		}
 	}
@@ -292,7 +294,7 @@ func TestReorderOfTheTopPutsTheRevealedCardBack(t *testing.T) {
 					t.Errorf("card %d of the top = %s, want %s", i, got, codes[i])
 				}
 			}
-			if got := f.g.Table.revealedOn(deck.pile); len(got) != 0 {
+			if got := f.g.Table.revealedOn(deck.pile); got != nil {
 				t.Errorf("revealed = %v, want none", got)
 			}
 			// The viewer keeps looking at the reordered cards.
@@ -356,7 +358,7 @@ func TestShuffleGathersTheRevealedCard(t *testing.T) {
 			if _, ok := f.g.Table.Cards[id]; ok {
 				t.Errorf("revealed card %s keeps its id through the shuffle", id)
 			}
-			if got := f.g.Table.revealedOn(deck.pile); len(got) != 0 {
+			if got := f.g.Table.revealedOn(deck.pile); got != nil {
 				t.Errorf("revealed = %v, want none", got)
 			}
 			checkIntegrity(t, f.g.Table)
@@ -592,7 +594,7 @@ func TestShuffleBackGathersTheRevealedCard(t *testing.T) {
 	if got := len(f.g.Table.Piles["deck:p0"].Cards); got != count {
 		t.Errorf("deck holds %d cards, want %d", got, count)
 	}
-	if got := f.g.Table.revealedOn("deck:p0"); len(got) != 0 {
+	if got := f.g.Table.revealedOn("deck:p0"); got != nil {
 		t.Errorf("revealed = %v, want none", got)
 	}
 	checkIntegrity(t, f.g.Table)

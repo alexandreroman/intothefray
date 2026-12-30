@@ -26,7 +26,7 @@ const (
 )
 
 // apply performs a on t. It is all-or-nothing: every check runs before the
-// first mutation, so an error leaves t untouched. A deck action sees the cards
+// first mutation, so an error leaves t untouched. A deck action sees the card
 // revealed on its deck back on top of it, the cards covering hides under their
 // new ids (see coveredFor).
 func apply(t *Table, a Action) error {
@@ -293,12 +293,6 @@ func (t *Table) shuffledIntoDeck(c *Card, deck *Pile) []string {
 		}
 	}
 	return append(cards, c.ID)
-}
-
-// byZThenID orders cards from the lowest Z to the highest, by id when two
-// share a Z, so that the order never depends on map iteration.
-func byZThenID(a, b *Card) int {
-	return cmp.Or(cmp.Compare(a.Z, b.Z), cmp.Compare(a.ID, b.ID))
 }
 
 // A stack is a chain of table cards: its main card, tucked under no card,
@@ -1410,7 +1404,7 @@ func applyReveal(t *Table, a Action) error {
 	if !revealable(deck) {
 		return invalid("the top card of pile %q cannot be revealed", deck.ID)
 	}
-	if len(t.revealedOn(deck.ID)) > 0 {
+	if t.revealedOn(deck.ID) != nil {
 		return invalid("a card is already revealed on pile %q", deck.ID)
 	}
 	if len(a.Cards) != 1 {
@@ -1444,80 +1438,72 @@ func revealable(pile *Pile) bool {
 	}
 }
 
-// revealedOn returns the table cards lying revealed on top of the pile with
-// the given id, from the lowest Z to the highest; none for an empty id.
-func (t *Table) revealedOn(id string) []*Card {
+// revealedOn returns the table card lying revealed on top of the pile with the
+// given id, or nil when there is none or the id is empty. A pile has at most
+// one (see applyReveal).
+func (t *Table) revealedOn(id string) *Card {
 	if id == "" {
 		return nil
 	}
-	var found []*Card
 	for _, c := range t.Cards {
 		if c.Zone == ZoneTable && c.OnPile == id {
-			found = append(found, c)
+			return c
 		}
 	}
-	slices.SortFunc(found, byZThenID)
-	return found
+	return nil
 }
 
 // deckCards returns the cards of pile, bottom to top, as its deck actions
-// see them: the cards revealed on it lie above its top (see coveredFor).
+// see them: the card revealed on it lies above its top (see coveredFor).
 func (t *Table) deckCards(pile *Pile) []string {
 	cards := slices.Clone(pile.Cards)
-	for _, c := range t.revealedOn(pile.ID) {
-		cards = append(cards, c.ID)
+	if revealed := t.revealedOn(pile.ID); revealed != nil {
+		cards = append(cards, revealed.ID)
 	}
 	return cards
 }
 
 // coveredFor returns the table as a sees it. A card revealed on a deck still
 // counts as that deck's top card: when a takes, reorders or shuffles the top
-// of a deck with cards revealed on it (see actedDeck), they lie back on top
-// of that deck, face down, in a copy of t. Otherwise it returns t itself.
+// of a deck with a card revealed on it (see actedDeck), that card lies back on
+// top of the deck, face down, in a copy of t. Otherwise it returns t itself.
 // hand is the hand of the deck a draw naming no pile takes from. It also
 // returns the cards covering hides (see hiddenByCovering), which get new ids
 // before a is performed: resolveOnTable picks them, apply gives them.
 func (t *Table) coveredFor(a Action, hand Area) (*Table, []string, error) {
 	deckID := t.actedDeck(a, hand)
-	covering := t.revealedOn(deckID)
-	if len(covering) == 0 {
+	revealed := t.revealedOn(deckID)
+	if revealed == nil {
 		return t, nil, nil
 	}
 	if _, err := t.pile(deckID); err != nil {
 		return nil, nil, err
 	}
-	for _, c := range covering {
-		if err := t.checkLeave(c); err != nil {
-			return nil, nil, err
-		}
+	if err := t.checkLeave(revealed); err != nil {
+		return nil, nil, err
 	}
 
 	covered := t.clone()
-	deck := covered.Piles[deckID]
-	for _, c := range covering {
-		covered.putOnPile(deck, covered.Cards[c.ID])
-	}
-	return covered, t.hiddenByCovering(a, deckID, covering), nil
+	covered.putOnPile(covered.Piles[deckID], covered.Cards[revealed.ID])
+	return covered, t.hiddenByCovering(a, deckID, revealed), nil
 }
 
-// hiddenByCovering returns the cards that covering deckID for a takes out of
-// sight under ids everybody saw (see renamedOnTheWay): the cards tucked under
-// the covering cards that drop to the bottom of a deck (see tuckedUnderDecks),
-// and the covering cards themselves when a puts cards over them (see
-// putsOnTop). It leaves out a's own card, which a moves on, and the cards a
-// shuffle of the whole of deckID renames anyway.
-func (t *Table) hiddenByCovering(a Action, deckID string, covering []*Card) []string {
+// hiddenByCovering returns the cards that covering deckID with revealed, the
+// card revealed on it, for a takes out of sight under ids everybody saw (see
+// renamedOnTheWay): the cards tucked under revealed that drop to the bottom of
+// a deck (see tuckedUnderDecks), and revealed itself when a puts cards over it
+// (see putsOnTop). It leaves out a's own card, which a moves on, and the cards
+// a shuffle of the whole of deckID renames anyway.
+func (t *Table) hiddenByCovering(a Action, deckID string, revealed *Card) []string {
 	var ids []string
-	for _, c := range covering {
-		if putsOnTop(a) {
-			ids = append(ids, c.ID)
-		}
-		for _, id := range t.tuckedUnderDecks(c) {
-			// A card drops to the bottom of its home deck.
-			shuffled := producesShuffle(a) && !putsOnTop(a) && t.Cards[id].Home == deckID
-			if id != a.Card && !shuffled {
-				ids = append(ids, id)
-			}
+	if putsOnTop(a) {
+		ids = append(ids, revealed.ID)
+	}
+	for _, id := range t.tuckedUnderDecks(revealed) {
+		// A card drops to the bottom of its home deck.
+		shuffled := producesShuffle(a) && !putsOnTop(a) && t.Cards[id].Home == deckID
+		if id != a.Card && !shuffled {
+			ids = append(ids, id)
 		}
 	}
 	return ids

@@ -199,7 +199,7 @@ func withoutUnreadFields(a Action) Action {
 }
 
 // resolveOnTable resolves a, any kind but a group, on the table as apply
-// will see it: with the cards revealed on the deck a acts on back in it and
+// will see it: with the card revealed on the deck a acts on back in it and
 // the cards covering hides renamed (see coveredFor), so that the recorded
 // cards are those apply takes. It picks every new id, a client choosing none:
 // those of the cards covering hides, those of a shuffle, and those of the
@@ -688,7 +688,7 @@ func resolveReveal(t *Table, who actor, a Action) (Action, error) {
 	if !revealable(deck) {
 		return a, invalid("the top card of pile %q cannot be revealed", deck.ID)
 	}
-	if len(t.revealedOn(deck.ID)) > 0 {
+	if t.revealedOn(deck.ID) != nil {
 		return a, invalid("a card is already revealed on pile %q", deck.ID)
 	}
 	if len(deck.Cards) == 0 {
@@ -754,7 +754,7 @@ func resolveReorderTop(original, t *Table, who actor, a Action, rng *rand.Rand) 
 	if _, err := ownPile(t, who, a.Pile); err != nil {
 		return a, err
 	}
-	if len(original.revealedOn(a.Pile)) > 0 {
+	if original.revealedOn(a.Pile) != nil {
 		a.Renames, _ = reidentify(t, a.Cards, rng)
 	}
 	return a, nil

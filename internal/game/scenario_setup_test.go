@@ -1142,7 +1142,7 @@ func TestShuffleInModularSetAside(t *testing.T) {
 	}
 
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-	revealed := table.revealedOn(PileEncounter)[0].ID
+	revealed := table.revealedOn(PileEncounter).ID
 	err := f.do("h", Action{Kind: ActToPile, Card: revealed, Target: beastyBoys}, at(3))
 	if !errors.Is(err, ErrInvalid) {
 		t.Errorf("card put on %s: err = %v, want ErrInvalid", beastyBoys, err)

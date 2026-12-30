@@ -408,7 +408,7 @@ func (t *Table) topBack(pile *Pile) pack.Back {
 	if pile.Kind != KindDeck && pile.Kind != KindEncounter && pile.Kind != KindScenarioDeck {
 		return ""
 	}
-	if len(pile.Cards) == 0 || len(t.revealedOn(pile.ID)) > 0 {
+	if len(pile.Cards) == 0 || t.revealedOn(pile.ID) != nil {
 		return ""
 	}
 	top, ok := t.Cards[topCards(pile, 1)[0]]

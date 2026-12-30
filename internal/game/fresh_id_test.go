@@ -299,7 +299,7 @@ func senseUnderEnemy(t *testing.T) (f *doFixture, sense, enemy string) {
 	f = sideDeckFixture(t)
 	sense = drawSide(t, f, "b", senseDeck, 1)
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-	enemy = f.g.Table.revealedOn(PileEncounter)[0].ID
+	enemy = f.g.Table.revealedOn(PileEncounter).ID
 	f.mustDo(t, "b", Action{Kind: ActPlay, Card: sense, Target: enemy}, at(3))
 	return f, sense, enemy
 }
@@ -457,7 +457,7 @@ func TestApplyRefusesAMissingFreshID(t *testing.T) {
 func revealedEnemy(t *testing.T, f *doFixture) string {
 	t.Helper()
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-	return f.g.Table.revealedOn(PileEncounter)[0].ID
+	return f.g.Table.revealedOn(PileEncounter).ID
 }
 
 // playedFromDeck plays the top card of p0's deck face up and returns it.
