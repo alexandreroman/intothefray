@@ -150,7 +150,7 @@ class TableInteraction {
    */
   contextMenu = $state.raw<ContextMenuAt | null>(null);
 
-  /** The token or status the viewer points at: its − / + pill shows above it. */
+  /** The token, status or modifier the viewer points at: its − / + pill shows above it. */
   counter = $state.raw<CounterTarget | null>(null);
   /**
    * The pointer is within reach of the pill: on it, on its token, or in the
@@ -219,8 +219,9 @@ class TableInteraction {
   // The element whose context menu was open as the current press began: the press closes it
   // (ContextMenu.svelte), and the click it ends must not open it again.
   #menuAtPress: TableElement | null = null;
-  // The token or status the pointer is on while the pill of another is within reach: it takes the
-  // pill if the pointer leaves that reach on it (leavePill), and not if the pointer leaves it first.
+  // The token, status or modifier the pointer is on while the pill of another is within reach: it
+  // takes the pill if the pointer leaves that reach on it (leavePill), and not if the pointer leaves
+  // it first.
   #crossed: CounterTarget | null = null;
   #hideTimer: ReturnType<typeof setTimeout> | undefined;
   #counterTimer: ReturnType<typeof setTimeout> | undefined;
@@ -677,7 +678,7 @@ class TableInteraction {
   }
 
   /**
-   * The pointer entered a token or a status: its pill shows. A finger
+   * The pointer entered a token, a status or a modifier: its pill shows. A finger
    * entering it is a tap, which pins the pill; another token's tap moves it
    * there. A mouse or a pen entering it within reach of another token's pill
    * is crossing it, on its way to that pill: on a tilted card (exhausted), the
@@ -699,7 +700,7 @@ class TableInteraction {
   }
 
   /**
-   * The pointer left a token, a status or the pill's reach: the pill goes
+   * The pointer left a token, a status, a modifier or the pill's reach: the pill goes
    * after the linger, unless the pointer is within its reach or a tap pinned
    * it. A token crossed and left no longer waits for the pill.
    */
