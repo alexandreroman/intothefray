@@ -192,8 +192,7 @@ func TestStageCardToVictoryHistoryLine(t *testing.T) {
 // keeps its acceleration on the way, and that an undo and a replay restore
 // every step exactly.
 func TestShuffledStageCardToVictoryFollowsItsOrder(t *testing.T) {
-	cat := packstest.Catalog(t)
-	f := &doFixture{g: startedGame(t, DefaultConfig(cat, "mansion_attack")), cat: cat}
+	f := startedFixture(t, DefaultConfig(packstest.Catalog(t), "mansion_attack"))
 	stage := f.g.Table.stage(pileKeyScheme)
 	order := slices.Clone(stage.Cards)
 	f.mustDo(t, "h", Action{Kind: ActToken, Card: order[0], Name: "thr", Delta: 3}, at(1))

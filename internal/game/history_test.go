@@ -30,15 +30,14 @@ type doFixture struct {
 
 func newDoFixture(t *testing.T) *doFixture {
 	t.Helper()
-	return &doFixture{g: startedGame(t, rhinoConfig()), cat: packstest.Catalog(t)}
+	return startedFixture(t, rhinoConfig())
 }
 
 // klawFixture is a started Klaw game of two Spider-Man players: its villain
 // and main scheme both have several stages.
 func klawFixture(t *testing.T) *doFixture {
 	t.Helper()
-	cat := packstest.Catalog(t)
-	return &doFixture{g: startedGame(t, DefaultConfig(cat, "klaw")), cat: cat}
+	return startedFixture(t, DefaultConfig(packstest.Catalog(t), "klaw"))
 }
 
 func (f *doFixture) do(token string, a Action, at time.Time) error {
@@ -1543,8 +1542,7 @@ func TestUndoRestoresVillainBeforeStageChange(t *testing.T) {
 }
 
 func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
-	cat := packstest.Catalog(t)
-	f := &doFixture{g: startedGame(t, DefaultConfig(cat, "wrecking_crew")), cat: cat}
+	f := startedFixture(t, DefaultConfig(packstest.Catalog(t), "wrecking_crew"))
 	villains := []string{"wrecker", "thunderball", "piledriver", "bulldozer"}
 	for i, key := range villains {
 		id := f.g.Table.stage(key).Current

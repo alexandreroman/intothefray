@@ -91,11 +91,42 @@ func expectedDeckCodes(t *testing.T, cat *pack.Catalog, deck DeckChoice) []strin
 	return codes
 }
 
-// startedGame returns a started game of two Spider-Man players.
-func startedGame(t *testing.T, cfg LobbyConfig) *Game {
+// startLobby starts the lobby g as a game of cfg played with the cards of cat,
+// its seats holding decks in order.
+func startLobby(t *testing.T, g *Game, cat *pack.Catalog, cfg LobbyConfig, decks ...DeckChoice) *doFixture {
+	t.Helper()
+	if len(decks) != g.seatCount() {
+		t.Fatalf("%d decks for %d seats", len(decks), g.seatCount())
+	}
+	host := g.Players[0].Token
+	if err := g.Configure(host, cfg, cat); err != nil {
+		t.Fatal(err)
+	}
+	seat := 0
+	for _, player := range g.Players {
+		for slot := range player.Decks {
+			seatDeck(t, g, player.Token, slot, decks[seat], cat)
+			seat++
+		}
+	}
+	if err := g.Start(host, cat, testSeed, testNow); err != nil {
+		t.Fatal(err)
+	}
+	return &doFixture{g: g, cat: cat}
+}
+
+// startedFixture is a started game of cfg for two Spider-Man players: "h"
+// (Host, p0) and "b" (Bob, p1).
+func startedFixture(t *testing.T, cfg LobbyConfig) *doFixture {
 	t.Helper()
 	cat := packstest.Catalog(t)
-	return startedWith(t, cfg, spiderManDeck(t, cat), spiderManDeck(t, cat)).g
+	return startedWith(t, cfg, spiderManDeck(t, cat), spiderManDeck(t, cat))
+}
+
+// startedGame returns the game of startedFixture.
+func startedGame(t *testing.T, cfg LobbyConfig) *Game {
+	t.Helper()
+	return startedFixture(t, cfg).g
 }
 
 // startedWith returns a started game of cfg where "h" (Host) plays the first
@@ -109,22 +140,12 @@ func startedWith(t *testing.T, cfg LobbyConfig, decks ...DeckChoice) *doFixture 
 func startedIn(t *testing.T, cat *pack.Catalog, cfg LobbyConfig, decks ...DeckChoice) *doFixture {
 	t.Helper()
 	g := mustNewGame(t, "g1", "h", "Host", testNow)
-	tokens := []string{"h", "b"}[:len(decks)]
 	if len(decks) > 1 {
 		if _, err := g.Join("b", "Bob"); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := g.Configure("h", cfg, cat); err != nil {
-		t.Fatal(err)
-	}
-	for i, token := range tokens {
-		seatDeck(t, g, token, 0, decks[i], cat)
-	}
-	if err := g.Start("h", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
-	return &doFixture{g: g, cat: cat}
+	return startLobby(t, g, cat, cfg, decks...)
 }
 
 func rhinoConfig() LobbyConfig {
@@ -724,22 +745,7 @@ func TestStartRequiresDecks(t *testing.T) {
 // seats 0 and 1 and Sam ("s") seat 2, with the given decks.
 func threeSeatGame(t *testing.T, decks [3]DeckChoice) *Game {
 	t.Helper()
-	cat := packstest.Catalog(t)
-	g := twoSlotLobby(t)
-	if err := g.Configure("a", rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
-	slots := []struct {
-		token string
-		slot  int
-	}{{"a", 0}, {"a", 1}, {"s", 0}}
-	for i, slot := range slots {
-		seatDeck(t, g, slot.token, slot.slot, decks[i], cat)
-	}
-	if err := g.Start("a", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
-	return g
+	return startLobby(t, twoSlotLobby(t), packstest.Catalog(t), rhinoConfig(), decks[:]...).g
 }
 
 // twoDeckGame returns threeSeatGame with a Spider-Man deck at every seat:
@@ -831,16 +837,7 @@ func soloTwoDeckGame(t *testing.T) *Game {
 	if err := g.AddDeck("a"); err != nil {
 		t.Fatal(err)
 	}
-	if err := g.Configure("a", rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
-	for slot := range 2 {
-		seatDeck(t, g, "a", slot, spiderManDeck(t, cat), cat)
-	}
-	if err := g.Start("a", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
-	return g
+	return startLobby(t, g, cat, rhinoConfig(), spiderManDeck(t, cat), spiderManDeck(t, cat)).g
 }
 
 // TestFirstPlayerTokenNeedsTwoSeats checks that the first player token is set
@@ -933,16 +930,7 @@ func gameOfPlayers(t *testing.T, n int) *Game {
 			t.Fatal(err)
 		}
 	}
-	if err := g.Configure("p0", rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
-	for i := range n {
-		seatDeck(t, g, fmt.Sprintf("p%d", i), 0, spiderManDeck(t, cat), cat)
-	}
-	if err := g.Start("p0", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
-	return g
+	return startLobby(t, g, cat, rhinoConfig(), slices.Repeat([]DeckChoice{spiderManDeck(t, cat)}, n)...).g
 }
 
 // faceHeight returns the height a face up card takes on the table, in table units.

@@ -300,7 +300,12 @@ func scenarioTable(t *testing.T, id string) (*tableBuilder, error) {
 // scenarioTableAt runs the scenario setup of the in-test catalog at the given difficulty on a table of one seat.
 func scenarioTableAt(t *testing.T, id string, difficulty pack.Difficulty) (*tableBuilder, error) {
 	t.Helper()
-	b := &tableBuilder{cat: setupCatalog(t), rng: newTestRNG(), table: newEmptyTable(1)}
+	return buildScenario(setupCatalog(t), id, difficulty)
+}
+
+// buildScenario runs the setup of the scenario of cat with the given id, its decks included, on a table of one seat.
+func buildScenario(cat *pack.Catalog, id string, difficulty pack.Difficulty) (*tableBuilder, error) {
+	b := &tableBuilder{cat: cat, rng: newTestRNG(), table: newEmptyTable(1)}
 	scenario, err := b.setupScenario(LobbyConfig{Scenario: id, Difficulty: difficulty})
 	if err != nil {
 		return b, err
@@ -317,15 +322,10 @@ func mustScenarioTable(t *testing.T, id string) *Table {
 	return b.table
 }
 
+// stageX returns the x of the card on the table of the stage with the given key.
 func stageX(t *testing.T, table *Table, key string) int {
 	t.Helper()
-	for _, s := range table.Stages {
-		if s.Key == key {
-			return table.Cards[s.Current].X
-		}
-	}
-	t.Fatalf("no stage %q", key)
-	return 0
+	return table.Cards[mustStage(t, table, key).Current].X
 }
 
 func TestClassicLayoutUnchanged(t *testing.T) {
