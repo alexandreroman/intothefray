@@ -552,6 +552,10 @@ func TestScenarioDeckStartSkipsPlacedCards(t *testing.T) {
 func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 	modularCards := deckStartDef(nil, []string{"01001"}, pack.DeckStart{Face: 1})
 	modularCards.Decks[0].ModularCards = []string{"01109"}
+	drawnCards := deckStartDef(nil, nil, pack.DeckStart{Face: 1})
+	drawnCards.Decks[0].Drawn = &pack.DrawnCards{From: "other", OneOf: [][]string{{"01001", "01102"}}}
+	drawnCards.Decks = append(drawnCards.Decks,
+		pack.ScenarioDeck{Key: "other", Label: "Other", Cards: []string{"01001", "01102"}})
 	tests := []struct {
 		name     string
 		def      curated.ScenarioDef
@@ -577,6 +581,12 @@ func TestScenarioWithBadDeckStartIsUnsupported(t *testing.T) {
 			def:      modularCards,
 			wantCode: "01109",
 			want:     "deck d starts on face 1 in expert, which card 01109 does not have",
+		},
+		{
+			name:     "face a card it may draw lacks",
+			def:      drawnCards,
+			wantCode: "01102",
+			want:     "deck d starts on face 1 in expert, which card 01102 does not have",
 		},
 	}
 	for _, tt := range tests {

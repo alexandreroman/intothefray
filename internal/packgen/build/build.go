@@ -241,6 +241,9 @@ func applySetDefs(
 			return fmt.Errorf("curated set %s is not in the catalog", code)
 		}
 		def := defs[code]
+		if def.Name != "" {
+			set.Name = def.Name
+		}
 		// The sources mistype some sets, e.g. list a main scheme set or an
 		// underling set as a villain set: the curated kind is set first, for
 		// the checks below that depend on it.

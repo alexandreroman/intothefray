@@ -32,7 +32,7 @@ type frenchSources struct {
 // nameSource holds the names one source gives in French, by marvelcdb code.
 // fr.marvelcdb and mc4db list untranslated content under its English name, so a
 // name of a source counts only where it differs from English by more than case,
-// spacing or the kind of apostrophe.
+// spacing, the kind of apostrophe or a last full stop.
 type nameSource struct {
 	cards map[string]faceNames // by face code
 	packs map[string]string    // by pack code

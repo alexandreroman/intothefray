@@ -107,6 +107,10 @@ type ScenarioDef struct {
 
 // SetDef completes a generated set with hand-written setup data.
 type SetDef struct {
+	// Name is the English name to use instead of the one the sources give, for
+	// the sets they misspell (marvelcdb's "M.O.D.O.K"). Cerebro's
+	// recommendations are matched by this name.
+	Name string `json:"name,omitempty"`
 	// InPlay lists, per difficulty, the cards of the set that start in play
 	// instead of in the encounter deck (the "Setup." keyword, or the cards a
 	// main scheme set's 1A Setup puts in play: Daily Bugle, Out Front, Master
@@ -253,8 +257,8 @@ func checkScenarioDef(def ScenarioDef) error {
 			return fmt.Errorf("duplicate deck key %q", deck.Key)
 		case deck.Label == "":
 			return fmt.Errorf("deck %q has no label", deck.Key)
-		case len(deck.Sets) == 0 && len(deck.Cards) == 0 && len(deck.ModularCards) == 0:
-			return fmt.Errorf("deck %q has no sets, cards or modularCards", deck.Key)
+		case len(deck.Sets) == 0 && len(deck.Cards) == 0 && len(deck.ModularCards) == 0 && deck.Drawn == nil:
+			return fmt.Errorf("deck %q has no sets, cards, modularCards or drawn", deck.Key)
 		case !deck.Discard.Valid():
 			return fmt.Errorf("deck %q has an unknown discard rule %q", deck.Key, deck.Discard)
 		case deck.Encounter && deck.Discard == pack.DiscardBottom:
@@ -265,6 +269,9 @@ func checkScenarioDef(def ScenarioDef) error {
 		}
 		decks[deck.Key] = deck.Encounter
 		encounter = encounter || deck.Encounter
+	}
+	if err := checkDrawnCards(def.Decks); err != nil {
+		return err
 	}
 	if encounter && !def.SelfContained {
 		return errors.New("an encounter deck needs a selfContained scenario")
@@ -375,6 +382,57 @@ func checkModularCards(deck pack.ScenarioDeck, selfContained bool) error {
 		if slices.Contains(deck.Cards, code) {
 			return fmt.Errorf("deck %q lists card %q in both cards and modularCards", deck.Key, code)
 		}
+	}
+	return nil
+}
+
+// checkDrawnCards rejects the cards drawn from a deck the scenario does not
+// have, from a deck that draws cards itself, to or from an encounter deck, or to
+// an ordered deck, where a random card has no place in the listed order, and
+// the groups to draw from that setup could not follow: a deck with none, a
+// group with fewer than two cards, which leaves nothing to chance, a card the
+// other deck does not list, and a card listed twice, in one group or in two,
+// which could leave a group without any card to draw.
+func checkDrawnCards(decks []pack.ScenarioDeck) error {
+	decksByKey := make(map[string]pack.ScenarioDeck, len(decks))
+	for _, deck := range decks {
+		decksByKey[deck.Key] = deck
+	}
+
+	var drawnCodes []string
+	for _, deck := range decks {
+		if deck.Drawn == nil {
+			continue
+		}
+		from, found := decksByKey[deck.Drawn.From]
+		switch {
+		case deck.Encounter:
+			return fmt.Errorf("deck %q: an encounter deck cannot draw cards", deck.Key)
+		case deck.Ordered:
+			return fmt.Errorf("deck %q: an ordered deck cannot draw cards", deck.Key)
+		case !found:
+			return fmt.Errorf("deck %q draws cards from unknown deck %q", deck.Key, deck.Drawn.From)
+		case from.Encounter:
+			return fmt.Errorf("deck %q draws cards from encounter deck %q", deck.Key, from.Key)
+		case from.Drawn != nil:
+			return fmt.Errorf("deck %q draws cards from deck %q, which draws cards too", deck.Key, from.Key)
+		case len(deck.Drawn.OneOf) == 0:
+			return fmt.Errorf("deck %q draws cards from no group", deck.Key)
+		}
+		for _, group := range deck.Drawn.OneOf {
+			if len(group) < 2 {
+				return fmt.Errorf("deck %q draws from a group of %d cards, want at least 2", deck.Key, len(group))
+			}
+			for _, code := range group {
+				if !slices.Contains(from.Cards, code) {
+					return fmt.Errorf("deck %q draws card %q, which deck %q does not list", deck.Key, code, from.Key)
+				}
+			}
+			drawnCodes = append(drawnCodes, group...)
+		}
+	}
+	if code, found := firstDuplicate(drawnCodes); found {
+		return fmt.Errorf("card %q is drawn twice", code)
 	}
 	return nil
 }

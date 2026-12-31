@@ -280,6 +280,10 @@ type ScenarioDeck struct {
 	// the encounter deck and of their set's set-aside pile; a listed card whose
 	// set is not picked is not in the game.
 	ModularCards []string `json:"modularCards,omitempty"`
+	// Drawn has setup take cards at random from another scenario deck, on top
+	// of the cards above: Baron Zemo's hidden evidence. Nil for a deck that
+	// draws none, as an ordered or an encounter deck.
+	Drawn *DrawnCards `json:"drawn,omitempty"`
 	// Ordered keeps the listed order instead of shuffling the deck at setup.
 	Ordered bool `json:"ordered,omitempty"`
 	// Discard tells where the deck's cards are discarded.
@@ -290,6 +294,15 @@ type ScenarioDeck struct {
 	// Compact draws the deck and its own discard pile compact (80 x 112), for
 	// a scenario that lays many decks out on the villain's row.
 	Compact bool `json:"compact,omitempty"`
+}
+
+// DrawnCards are the cards a scenario deck draws at random from another one at
+// setup, in secret: for each group of OneOf, one card of the group leaves the
+// deck From for the deck that draws it, where it is at home from then on. The
+// other cards of the groups stay in From.
+type DrawnCards struct {
+	From  string     `json:"from"`  // scenario deck key
+	OneOf [][]string `json:"oneOf"` // groups of card codes, all among the Cards of From
 }
 
 // ScenarioArea is an out-of-play game area a scenario adds to the table, such

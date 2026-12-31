@@ -57,6 +57,7 @@ func TestLoad(t *testing.T) {
 		"morlock_siege":      {Villains: []string{"marauders"}},
 		"on_the_run":         {Villains: []string{"marauders"}, ImageCard: "40074"},
 		"bullseye":           {Kind: pack.SetKindUnderling},
+		"m.o.d.o.k.":         {Name: "M.O.D.O.K."},
 	}
 	if !reflect.DeepEqual(loaded.Sets, wantSets) {
 		t.Errorf("got sets %+v, want %+v", loaded.Sets, wantSets)
@@ -307,7 +308,11 @@ func TestLoadRejectsBadDecks(t *testing.T) {
 		{"duplicate key", `{"id":"x","villainSet":"x","decks":[` + deckA + `,` + deckA + `]}`, "duplicate deck key"},
 		{"empty key", `{"id":"x","villainSet":"x","decks":[{"label":"A","sets":["s"]}]}`, "no key"},
 		{"empty label", `{"id":"x","villainSet":"x","decks":[{"key":"a","sets":["s"]}]}`, "no label"},
-		{"empty deck", `{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A"}]}`, "no sets, cards or modularCards"},
+		{
+			"empty deck",
+			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A"}]}`,
+			"no sets, cards, modularCards or drawn",
+		},
 		{
 			"unknown discard rule",
 			`{"id":"x","villainSet":"x","decks":[{"key":"a","label":"A","sets":["s"],"discard":"victory"}]}`,
@@ -594,6 +599,80 @@ func TestLoadAcceptsModularCards(t *testing.T) {
 		`{"key":"a","label":"A","modularCards":["1","2"],"discard":"bottom"}],`+emptyStart+`}`); err != nil {
 		t.Errorf("got error %v, want none", err)
 	}
+}
+
+func TestLoadReadsDrawnCards(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "scenarios"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	content := drawnCards(`{"from":"s","oneOf":[["1","2"],["3","4"]]}`)
+	if err := os.WriteFile(filepath.Join(dir, "scenarios", "x.json"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	loaded, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := &pack.DrawnCards{From: "s", OneOf: [][]string{{"1", "2"}, {"3", "4"}}}
+	if got := loaded.Scenarios[0].Decks[0].Drawn; !reflect.DeepEqual(got, want) {
+		t.Errorf("got drawn cards %+v, want %+v", got, want)
+	}
+}
+
+func TestLoadRejectsBadDrawnCards(t *testing.T) {
+	const encounterDecks = `{"id":"x","villainSet":"x","selfContained":true,` + emptyStart + `,"decks":[`
+	tests := []struct{ name, content, want string }{
+		{
+			"unknown deck", drawnCards(`{"from":"z","oneOf":[["1","2"]]}`),
+			`deck "a" draws cards from unknown deck "z"`,
+		},
+		{
+			"the deck itself", drawnCards(`{"from":"a","oneOf":[["1","2"]]}`),
+			`deck "a" draws cards from deck "a", which draws cards too`,
+		},
+		{"no group", drawnCards(`{"from":"s","oneOf":[]}`), `deck "a" draws cards from no group`},
+		{
+			"group of one card", drawnCards(`{"from":"s","oneOf":[["1","2"],["3"]]}`),
+			`deck "a" draws from a group of 1 cards, want at least 2`,
+		},
+		{
+			"card the other deck does not list", drawnCards(`{"from":"s","oneOf":[["1","9"]]}`),
+			`deck "a" draws card "9", which deck "s" does not list`,
+		},
+		{"card twice in a group", drawnCards(`{"from":"s","oneOf":[["1","1"]]}`), `card "1" is drawn twice`},
+		{"card in two groups", drawnCards(`{"from":"s","oneOf":[["1","2"],["3","2"]]}`), `card "2" is drawn twice`},
+		{
+			"to an encounter deck",
+			encounterDecks + `{"key":"s","label":"S","cards":["1","2"],"discard":"none"},` +
+				`{"key":"a","label":"A","encounter":true,"discard":"own","drawn":{"from":"s","oneOf":[["1","2"]]}}]}`,
+			`deck "a": an encounter deck cannot draw cards`,
+		},
+		{
+			"to an ordered deck",
+			`{"id":"x","villainSet":"x",` + emptyStart + `,"decks":[{"key":"s","label":"S","cards":["1","2"]},` +
+				`{"key":"a","label":"A","ordered":true,"drawn":{"from":"s","oneOf":[["1","2"]]}}]}`,
+			`deck "a": an ordered deck cannot draw cards`,
+		},
+		{
+			"from an encounter deck",
+			encounterDecks + `{"key":"s","label":"S","cards":["1","2"],"encounter":true,"discard":"own"},` +
+				`{"key":"a","label":"A","discard":"none","drawn":{"from":"s","oneOf":[["1","2"]]}}]}`,
+			`deck "a" draws cards from encounter deck "s"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) { wantScenarioError(t, tt.content, tt.want) })
+	}
+}
+
+// drawnCards is a scenario with deck s of cards 1 to 4 and, listed before it,
+// deck a, which only holds the cards the JSON object drawn describes.
+func drawnCards(drawn string) string {
+	return `{"id":"x","villainSet":"x",` + emptyStart + `,"decks":[` +
+		`{"key":"a","label":"A","drawn":` + drawn + `},{"key":"s","label":"S","cards":["1","2","3","4"]}]}`
 }
 
 func TestLoadReadsModularsAside(t *testing.T) {
