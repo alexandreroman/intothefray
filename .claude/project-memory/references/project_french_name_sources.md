@@ -11,8 +11,8 @@ type: project
   (`cards`, by marvelcdb face code) > mc4db FR > fr.marvelcdb.
   Subnames: mc4db FR > fr.marvelcdb.
 - A source name counts only when it differs from English by more than
-  case, spacing or apostrophe kind; an empty name never hides a lower
-  source.
+  case, spacing, apostrophe kind or a last full stop; an empty name
+  never hides a lower source.
 - A French subname counts on a face without an English subname:
   fr.marvelcdb names alter egos that marvelcdb leaves bare (Amadeus Cho
   10011, Piotr Rasputin 32048).
