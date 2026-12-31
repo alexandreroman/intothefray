@@ -240,6 +240,54 @@ func TestBuildRejectsScenarioWithInvalidFace(t *testing.T) {
 	}
 }
 
+func TestBuildReportsInvalidFacesInOrder(t *testing.T) {
+	def := rhinoDef()
+	def.Start = map[pack.Difficulty]pack.Start{
+		pack.Standard: {
+			Top: map[string]pack.FaceRef{
+				"villain":   {Card: "01094", Face: 3},
+				"encounter": {Card: "01098", Face: 4},
+			},
+			InPlay: []pack.FaceRef{{Card: "01107", Face: 5}},
+		},
+		pack.Expert: {
+			Top: map[string]pack.FaceRef{
+				"villain":   {Card: "01095", Face: 6},
+				"encounter": {Card: "01104", Face: 7},
+			},
+		},
+	}
+	in := withManifest(t, Inputs{
+		MC:      setsFixture(t),
+		MCPacks: corePacks,
+		Curated: curated.Curated{Scenarios: []curated.ScenarioDef{def}},
+	})
+	// Difficulties, then stage keys, sorted; the in-play cards come last.
+	want := []string{
+		"scenario rhino uses face 7, which card 01104 does not have",
+		"scenario rhino uses face 6, which card 01095 does not have",
+		"scenario rhino uses face 4, which card 01098 does not have",
+		"scenario rhino uses face 3, which card 01094 does not have",
+		"scenario rhino uses face 5, which card 01107 does not have",
+	}
+
+	for range 20 { // map iteration order is random
+		result, err := Build(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, problem := range result.Report {
+			if strings.Contains(problem.Reason, "uses face") {
+				got = append(got, problem.Reason)
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("got problems %q, want %q", got, want)
+		}
+	}
+}
+
 func TestBuildKeepsValidScenario(t *testing.T) {
 	in := withManifest(t, Inputs{
 		MC:      setsFixture(t),

@@ -59,6 +59,19 @@ export function unknownTopId(pile: Pick<PileView, 'kind'>): string {
   return pile.kind === 'encounter' ? ENCOUNTER_TOP_ID : DECK_TOP_ID;
 }
 
+/** A card from a hand or a pile, drawn as it would lie at that spot of the table. */
+export function asPlayed(card: CardView, { x, y }: Point): CardView {
+  return { ...card, zone: 'table', x, y, onPile: undefined, parent: undefined };
+}
+
+/**
+ * The home of the stand-in for a pile's unknown card: a side deck, whose own back is captioned with
+ * its label (backCaption); none for any other pile.
+ */
+export function standInHome(pile: PileView | undefined): string | undefined {
+  return pile?.kind === 'sideDeck' ? pile.id : undefined;
+}
+
 /** A drop this close to a pile, in screen pixels, goes onto it. */
 const PILE_MARGIN = 20;
 
@@ -272,12 +285,17 @@ function onCard(drag: CardSource, card: string, dealTo: Area): Action | null {
       // card, which the client may not know, and chooses its facing, face down out of a main deck.
       return { kind: 'play', pile: drag.pile, target: card };
     case 'encounter':
-      // Dealt face down and tucked in one action. The classic encounter deck is the
-      // default: only a scenario deck names itself.
-      return drag.pile === PILE_ENCOUNTER
-        ? { kind: 'deal', area: dealTo, target: card }
-        : { kind: 'deal', pile: drag.pile, area: dealTo, target: card };
+      // Dealt face down and tucked in one action.
+      return dealTop(drag.pile, dealTo, { target: card });
   }
+}
+
+/** The top card of an encounter deck dealt to `area`, at a spot of the table or under a card. */
+function dealTop(deck: string, area: Area, to: Point | { target: string }): Action {
+  // The classic encounter deck is the default: only a scenario deck names itself.
+  return deck === PILE_ENCOUNTER
+    ? { kind: 'deal', area, ...to }
+    : { kind: 'deal', pile: deck, area, ...to };
 }
 
 /** Whether the action tucks a card under another: attach, or a play or a deal with a target. */
@@ -367,10 +385,7 @@ function place(drag: DragSource, { x, y }: Point, dealTo: Area): Action | null {
     case 'pile':
       return { kind: 'play', card: drag.card, x, y };
     case 'encounter':
-      // The classic encounter deck is the default: only a scenario deck names itself.
-      return drag.pile === PILE_ENCOUNTER
-        ? { kind: 'deal', area: dealTo, x, y }
-        : { kind: 'deal', pile: drag.pile, area: dealTo, x, y };
+      return dealTop(drag.pile, dealTo, { x, y });
     case 'deck':
       // The server plays the deck's top card, which the client does not know.
       return { kind: 'play', pile: drag.pile, x, y };
@@ -490,7 +505,7 @@ export function handAreaOf(drag: DragSource, view: View): Area | null {
 
 /**
  * Whether a drop on a hand takes what is dragged: `units` are the units of a
- * group drag (selection.ts, groupUnits), empty when one card or stack is
+ * group drag (selection.ts, dragUnits), empty when one card or stack is
  * dragged. Each card of a group goes to its owner's hand, which must be one of
  * the viewer's (handAreaOf).
  */

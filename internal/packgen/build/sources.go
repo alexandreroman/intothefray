@@ -31,18 +31,12 @@ const (
 // another face of its card, names an image Cerebro does not have, or gives an
 // image that is not an absolute https URL.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
-	// The same merged records as Build, so every face it builds is listed.
-	mc, mcPacks, _, _ := withFallback(in.MC, in.MCPacks, in.MC4DB, in.MC4DBPacks)
-	mc, _, _ = withCurated(mc, mcPacks, in.Curated.Records)
-	mc, err := relinkFaces(mc, in.Curated.Cards)
+	merged, err := mergeRecords(in)
 	if err != nil {
 		return nil, err
 	}
-	if err := checkCardOverrides(in.Curated.Cards, mc, in.CB); err != nil {
-		return nil, err
-	}
 	cerebroIDs := cerebroIDsOf(in.CB)
-	entriesByCard, _, _ := groupEntries(mc)
+	entriesByCard, _, _ := groupEntries(merged.cards)
 	octgnFaces := octgnFaceCounts(entriesByCard)
 	frenchScans := frenchScanURLs(in.MC4DB)
 

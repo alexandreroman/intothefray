@@ -77,7 +77,9 @@ URL of the web app, base path included, with no trailing slash; the build
 writes it into the share previews, `robots.txt` and `sitemap.xml`.
 `REDIS_PORT` only publishes the local Redis: set `REDIS_URL` to the same
 port. Set variables in `.env`, or in `.env.local` for the development
-targets only.
+targets only. The server container of `make app-up` runs with the server
+defaults: `GAME_TTL`, `MARVELCDB_URL` and `ALLOWED_ORIGINS` only reach the
+server that `make dev` runs on the host.
 
 ## Card packs
 

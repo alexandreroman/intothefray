@@ -36,7 +36,7 @@
   } from '../lib/types';
   import { MARKERS, markerPoint } from '../lib/types';
   import CardView from './CardView.svelte';
-  import { HIDDEN_ENCOUNTER_CARD } from './drag';
+  import { asPlayed, HIDDEN_ENCOUNTER_CARD, standInHome } from './drag';
   import MarkerToken from './MarkerToken.svelte';
   import { backCaption, pileBack } from './face';
   import { interaction, LANDING_MS } from './interaction.svelte';
@@ -430,8 +430,7 @@
       face: 0,
       faceDown: true,
       back,
-      // A side deck's own back is captioned with the deck's label.
-      home: pile?.kind === 'sideDeck' ? pile.id : undefined,
+      home: standInHome(pile),
       owner: -1,
       zone: 'table',
       x,
@@ -465,7 +464,7 @@
         const offset = drawnDelta(tableMap, first, card);
         return { ...card, x: x + offset.x, y: y + offset.y, onPile: undefined };
       }
-      return { ...card, zone: 'table', x, y, onPile: undefined, parent: undefined };
+      return asPlayed(card, corner);
     });
   }
 
@@ -784,7 +783,10 @@
     opacity: 0.35;
   }
 
-  /* Two rings, the second a little later, both within the 1.2 s of a ping. */
+  /*
+   * Two rings, the second a little later, both within the 1.2 s of a ping. They play under reduced
+   * motion too: the rings are the message itself.
+   */
   .ping {
     position: absolute;
     width: 18px;

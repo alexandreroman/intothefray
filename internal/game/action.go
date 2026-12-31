@@ -199,7 +199,7 @@ func withoutUnreadFields(a Action) Action {
 }
 
 // resolveOnTable resolves a, any kind but a group, on the table as apply
-// will see it: with the cards revealed on the deck a acts on back in it and
+// will see it: with the card revealed on the deck a acts on back in it and
 // the cards covering hides renamed (see coveredFor), so that the recorded
 // cards are those apply takes. It picks every new id, a client choosing none:
 // those of the cards covering hides, those of a shuffle, and those of the
@@ -219,28 +219,23 @@ func resolveOnTable(original *Table, who actor, a Action, rng *rand.Rand) (Actio
 	if err != nil {
 		return Action{}, err
 	}
-	hiddenRenames := map[string]string{}
+	// The new ids of the whole action: those of the cards covering hides, then
+	// those its kind picks, then those of the cards it takes out of sight.
+	renames := map[string]string{}
 	if len(hidden) > 0 {
 		// t is a copy of original whenever covering hides a card.
-		addFreshIDs(t, hiddenRenames, hidden, rng)
-		renameCards(t, hiddenRenames)
+		addFreshIDs(t, renames, hidden, rng)
+		renameCards(t, renames)
 	}
 	a.Renames = nil
 	resolved, err := resolveKind(original, t, who, a, rng)
 	if err != nil {
 		return resolved, err
 	}
-	if len(hiddenRenames) > 0 {
-		if resolved.Renames == nil {
-			resolved.Renames = make(map[string]string, len(hiddenRenames))
-		}
-		maps.Copy(resolved.Renames, hiddenRenames)
-	}
-	if ids := t.renamedOnTheWay(resolved); len(ids) > 0 {
-		if resolved.Renames == nil {
-			resolved.Renames = make(map[string]string, len(ids))
-		}
-		addFreshIDs(t, resolved.Renames, ids, rng)
+	maps.Copy(renames, resolved.Renames)
+	addFreshIDs(t, renames, t.renamedOnTheWay(resolved), rng)
+	if len(renames) > 0 {
+		resolved.Renames = renames
 	}
 	return resolved, nil
 }
@@ -494,8 +489,9 @@ func resolveExhaust(t *Table, who actor, a Action) (Action, error) {
 }
 
 // resolveReadyAll records the cards to ready: every exhausted table card,
-// whoever owns it, but the locked ones, in id order. A rebuild readies those
-// cards, whatever lies on the table then.
+// whoever owns it, but the locked ones, in id order. A rebuild readies exactly
+// those cards, and drops the event when one of them is not in play then (see
+// applyReadyAll).
 func resolveReadyAll(t *Table, a Action) (Action, error) {
 	for _, id := range slices.Sorted(maps.Keys(t.Cards)) {
 		c := t.Cards[id]
@@ -692,7 +688,7 @@ func resolveReveal(t *Table, who actor, a Action) (Action, error) {
 	if !revealable(deck) {
 		return a, invalid("the top card of pile %q cannot be revealed", deck.ID)
 	}
-	if len(t.revealedOn(deck.ID)) > 0 {
+	if t.revealedOn(deck.ID) != nil {
 		return a, invalid("a card is already revealed on pile %q", deck.ID)
 	}
 	if len(deck.Cards) == 0 {
@@ -715,7 +711,7 @@ func resolvePlay(t *Table, who actor, a Action) (Action, error) {
 		if err != nil {
 			return a, err
 		}
-		if kind := t.Piles[a.Pile].Kind; kind != KindDeck && kind != KindSideDeck && kind != KindScenarioDeck {
+		if t.Piles[a.Pile].Kind == KindEncounter {
 			return a, invalid("only a deck's top card is played from its pile, not %q's", a.Pile)
 		}
 		a.Card = top
@@ -758,7 +754,7 @@ func resolveReorderTop(original, t *Table, who actor, a Action, rng *rand.Rand) 
 	if _, err := ownPile(t, who, a.Pile); err != nil {
 		return a, err
 	}
-	if len(original.revealedOn(a.Pile)) > 0 {
+	if original.revealedOn(a.Pile) != nil {
 		a.Renames, _ = reidentify(t, a.Cards, rng)
 	}
 	return a, nil

@@ -8,15 +8,8 @@ import { DOCK_MODE_KEY } from './dockMode';
 import { DOCK_SCALE } from './dockLayout';
 import type { CardView as TableCard, PackFace } from '../lib/types';
 import { cardBox, SLOT_GAP } from './layout';
-import { card, ghostCorner } from './fixtures.testing';
-
-function tableCard(extra: Partial<TableCard> = {}): TableCard {
-  return card('c1', { code: '01001a', x: 120, y: 40, z: 7, ...extra });
-}
-
-function face(extra: Partial<PackFace> = {}): PackFace {
-  return { name: 'Spider-Man', type: 'hero', size: 'std', images: ['spidey.png'], ...extra };
-}
+import { cardElement, face, tableCard } from './CardView.testing';
+import { ghostCorner } from './fixtures.testing';
 
 /** Renders the card as the table does in dock mode, or out of it. */
 function renderCard(
@@ -24,14 +17,6 @@ function renderCard(
   dock = true,
 ) {
   return render(CardView, { props, context: new Map([[DOCK_MODE_KEY, { current: dock }]]) });
-}
-
-function cardElement(container: HTMLElement): HTMLElement {
-  const el = container.querySelector<HTMLElement>('.card');
-  if (!el) {
-    throw new Error('no .card element');
-  }
-  return el;
 }
 
 /** The element's box, in table units, as its style places it: a ghost by its translate. */

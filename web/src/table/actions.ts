@@ -210,7 +210,7 @@ export function statusCount(name: string, count: number): string | null {
  * The stats a modifier changes, in the order cards print them: the stat column, then the hit
  * points. Mirrors modifierNames in internal/game/apply.go.
  */
-export const MODIFIERS = ['atk', 'thw', 'def', 'sch', 'rec', 'hp'] as const;
+const MODIFIERS = ['atk', 'thw', 'def', 'sch', 'rec', 'hp'] as const;
 
 /**
  * The order the modifier badges show on a card, from the bottom up (in a row, from the left): the
@@ -737,7 +737,7 @@ export function staysOnTable(card: CardView, table: TableView): string | undefin
  * stage shows leaves the table, while the stage holds another card to show instead. It mirrors
  * victoryStage in internal/game/apply.go.
  */
-export function victoryStageOf(card: CardView, table: TableView): Stage | undefined {
+function victoryStageOf(card: CardView, table: TableView): Stage | undefined {
   return table.stages.find((stage) => stage.current === card.id && stage.cards.length > 1);
 }
 
@@ -941,12 +941,10 @@ function deckItems(
       id: `deckBottom${suffix}`,
       label: `Bottom of ${name}`,
       group: 0,
+      key: bottomKey,
       run: () => actionOver(units, (unit) => toDeck(unit, 'bottom', pile)),
     },
   ];
-  if (bottomKey !== undefined) {
-    items[1] = { ...items[1]!, key: bottomKey };
-  }
   const [card] = units;
   if (card && units.length === 1) {
     items.push({
@@ -963,7 +961,7 @@ function deckItems(
  * How one of the viewer's own decks reads: "your deck", or after its hero when they play several
  * decks, "your Iron Man deck".
  */
-export function yourDeckName(view: View, seat: number): string {
+function yourDeckName(view: View, seat: number): string {
   return `your ${heroNoun(view, seat, 'deck')}`;
 }
 
@@ -1354,16 +1352,16 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
         shuffleItem(pile),
       ];
     case 'sideDeck': {
-      const pileName = `your ${sideLabel(pile)} deck`;
+      const deckLabel = `your ${sideLabel(pile)} deck`;
       const items = [drawOneItem(pile), drawCountItem(pile, context.table)];
       // A side deck showing its top card has nothing to reveal.
       if (!pile.topFaceUp) {
         items.push(revealItem(pile, context));
       }
-      items.push(lookTopItem(pile, pileName, context.table), searchItem(pile));
+      items.push(lookTopItem(pile, deckLabel, context.table), searchItem(pile));
       // Only a side deck whose cards are discarded somewhere discards from the top.
       if (deckDiscardOf(pile, context.table.piles) !== null) {
-        items.push(discardOneItem(pile), discardTopItem(pile, pileName, context.table));
+        items.push(discardOneItem(pile), discardTopItem(pile, deckLabel, context.table));
       }
       items.push(shuffleItem(pile));
       return items;
@@ -1371,17 +1369,17 @@ function pileActions(pile: PileView, context: Context): ActionItem[] | { text: s
     case 'encounter':
     case 'scenarioDeck': {
       // A scenario deck is named by its label; the classic encounter deck has none.
-      const pileName = pile.label ? `the ${pile.label} deck` : 'the encounter deck';
+      const deckLabel = pile.label ? `the ${pile.label} deck` : 'the encounter deck';
       const items = [
         revealItem(pile, context),
-        lookTopItem(pile, pileName, context.table),
+        lookTopItem(pile, deckLabel, context.table),
         searchItem(pile),
       ];
       // A scenario deck may never discard its cards.
       if (deckDiscardOf(pile, context.table.piles) !== null) {
-        items.push(discardOneItem(pile), discardTopItem(pile, pileName, context.table));
+        items.push(discardOneItem(pile), discardTopItem(pile, deckLabel, context.table));
       }
-      items.push(...asideTopItems(pile, pileName, context.table), shuffleItem(pile));
+      items.push(...asideTopItems(pile, deckLabel, context.table), shuffleItem(pile));
       return items;
     }
     case 'discard':

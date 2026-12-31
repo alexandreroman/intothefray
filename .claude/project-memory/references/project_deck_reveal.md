@@ -15,22 +15,22 @@ type: project
   A side deck showing its top card (Invocation, Sense) has no Reveal.
 - Only the deck's owner reveals a player deck; one revealed card per deck
   at a time.
-- On every deck, the encounter deck included, a revealed card counts
-  strictly as the deck's top card for every deck action: Draw 1 / X,
-  Discard 1 / X, Deal, Top X, Search, Shuffle (and shuffles into the
-  deck), playing the top, putting a card on top, every count limit and
-  the menu header's count.
+- On every deck, the encounter deck included, a revealed card counts strictly
+  as the deck's top card for every deck action: Draw 1 / X, Discard 1 / X, Set
+  aside X, Deal, Top X, Search, Shuffle (and shuffles into the deck), playing
+  the top, putting a card on top, every count limit and the menu header's
+  count.
 - Played as the deck's top (a deck-top play, or Play from a card box),
   the revealed card is taken as it lies, as a move takes it: it keeps its
   face (a flipped face stays), its tokens and the cards tucked under it,
   nothing is renamed, and its history line names it (see
   [[project_face_down_cards]] for the other cards of a hidden deck).
-- Every deck action that covers a revealed card (a draw, a discard of
-  the top, a deal, a Top X reorder, a shuffle, a shuffle in, a card put
-  on top of the deck or shuffled into it) gives new ids to the cards
-  that covering hides: the cards tucked under the revealed card that drop
-  to the bottom of a deck, and the revealed card itself under a card put
-  on top of it. A shuffle of the deck they drop into renames them anyway.
+- Every deck action that covers a revealed card (a draw, a discard or a
+  set-aside of the top, a deal, a Top X reorder, a shuffle, a shuffle in, a
+  card put on top of the deck or shuffled into it) gives new ids to the cards
+  that covering hides: the cards tucked under the revealed card that drop to
+  the bottom of a deck, and the revealed card itself under a card put on top
+  of it. A shuffle of the deck they drop into renames them anyway.
 - An open Look (Top X) or Search box keeps following a revealed card
   covered by a card put on top, under its new id. Only a view that
   already holds the card gets that id; the cards tucked under it leave
@@ -76,7 +76,7 @@ so every deck action treats it as such; once picked up, it is a card in
 play and shows as one.
 
 **How to apply:** one generic rule in internal/game: `coveredFor`
-(apply.go) puts the revealed cards back on top of the deck an action acts
+(apply.go) puts the revealed card back on top of the deck an action acts
 on (`actedDeck`), in a copy of the table, and names the cards covering
 hides (`hiddenByCovering`). `resolveOnTable` picks their new ids and
 renames them before resolving the kind, `apply` gives them before

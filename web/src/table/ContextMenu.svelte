@@ -18,7 +18,7 @@
 -->
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { focusAfterPress, lastPressByPointer } from '../components/modal.svelte';
+  import { focusAfterPress, lastPressByPointer, returnFocus } from '../components/modal.svelte';
   import { overflowTip } from '../lib/overflowTip';
   import './countPill.css';
   import { keyLabel, type ActionItem } from './actions';
@@ -161,13 +161,8 @@
     // Unless what was chosen took the focus elsewhere (a dialog).
     const active = document.activeElement;
     const left = active === null || active === document.body || isInside(active);
-    if (!left) {
-      return;
-    }
-    if (openedByPointer) {
-      focusedBefore?.focus({ preventScroll: true, focusVisible: false });
-    } else {
-      focusedBefore?.focus({ preventScroll: true });
+    if (left) {
+      returnFocus(focusedBefore, openedByPointer, { preventScroll: true });
     }
   });
 
@@ -279,6 +274,8 @@
 
   /** Closes the open submenu, the focus back on its row when it was inside. */
   function closeSubmenu(): void {
+    // A row the pointer rests on opens nothing after that.
+    clearTimeout(hoverTimer);
     const focusRow = !!submenu?.contains(document.activeElement);
     const id = openId;
     openId = null;

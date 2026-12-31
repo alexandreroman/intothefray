@@ -22,11 +22,11 @@ type: project
 - "The top 10 cards of the encounter deck" (Double-Cross) is not modelled:
   the cards are shuffled into the whole deck.
 
-**Why:** user decision for Double-Cross (63034), whose When Defeated
-shuffles its Linked player treacheries Backstab, Misdirect and Sabotage
-into the encounter deck. It mirrors Mysterio's encounter cards in a
-player's deck (see [[project_encounter_cards_in_player_cards]]) so later
-cards need no code. A "Move to" entry on every player card was too noisy.
+**Why:** user decision for Double-Cross (63034), whose When Defeated shuffles
+its Linked player treacheries Backstab, Misdirect and Sabotage into the
+encounter deck. It mirrors Mysterio's encounter cards in a player's deck (see
+[[project_encounter_cards_in_player_cards]]) so later cards need no code. A
+"Move to" entry on every player card would be too noisy.
 
 **How to apply:** keep player cards' ownership and home as they are; the
 rules live in `checkTakes` / `takesForeignCard` (internal/game/apply.go),

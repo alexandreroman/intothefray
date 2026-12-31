@@ -56,25 +56,19 @@ func newViewFixture(t *testing.T) *viewFixture {
 	if _, err := g.Join(bobToken, "Bob"); err != nil {
 		t.Fatal(err)
 	}
-	if err := g.Configure(hostToken, rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
 	base := spiderManDeck(t, cat)
 	extra := uniqueBasics(t, cat, base, 2)
-	for i, token := range []string{hostToken, bobToken} {
-		deck := base
-		deck.Cards = append(slices.Clone(base.Cards), DeckEntry{Code: extra[i], Qty: 1})
-		seatDeck(t, g, token, 0, deck, cat)
+	decks := []DeckChoice{base, base}
+	for i := range decks {
+		decks[i].Cards = append(slices.Clone(base.Cards), DeckEntry{Code: extra[i], Qty: 1})
 	}
-	if err := g.Start(hostToken, cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
+	started := startLobby(t, g, cat, rhinoConfig(), decks...)
 	if _, err := g.Join(specToken, "Sam"); err != nil {
 		t.Fatal(err)
 	}
 
 	f := &viewFixture{
-		doFixture: &doFixture{g: g, cat: cat},
+		doFixture: started,
 		hostCode:  extra[0],
 		bobCode:   extra[1],
 	}

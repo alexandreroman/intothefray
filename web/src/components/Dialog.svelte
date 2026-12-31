@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
   import { onDestroy, onMount, type Snippet } from 'svelte';
-  import { focusables, lastPressByPointer, openModal, trapTab } from './modal.svelte';
+  import { focusables, lastPressByPointer, openModal, returnFocus, trapTab } from './modal.svelte';
 
   let {
     title,
@@ -58,21 +58,11 @@
   // is shown must see it open.
   onDestroy(openModal());
 
-  // The focus goes back where it was when the dialog closes. A dialog opened by
-  // the pointer gives it back without a focus ring: browsers would draw one on
-  // the button that opened it once a text field of the box (the card boxes'
-  // name filter) has had the focus. Opened from the keyboard, the ring shows
-  // where the focus lands, as the browser decides.
+  // The focus goes back where it was when the dialog closes.
   const focusedBefore =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const openedByPointer = lastPressByPointer();
-  onDestroy(() => {
-    if (openedByPointer) {
-      focusedBefore?.focus({ focusVisible: false });
-    } else {
-      focusedBefore?.focus();
-    }
-  });
+  onDestroy(() => returnFocus(focusedBefore, openedByPointer));
 
   // The focus moves in without a focus ring, whether the pointer or a shortcut
   // opened the dialog: nothing in the box has been reached by the keyboard yet.

@@ -239,7 +239,7 @@ func (s *Server) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = closeEvents() }()
+	defer closeEvents()
 
 	// The touch and lease rounds run apart from the event loop: their store
 	// calls must not hold up the updates and presence of the games.
@@ -422,7 +422,7 @@ func (s *Server) renewOnline(ctx context.Context) {
 			online = append(online, c.online())
 		}
 		s.keepOnline(ctx, id, online)
-		s.forgetClosed(ctx, id, conns)
+		s.forgetClosed(ctx, conns)
 		if err := s.sendStoredGame(ctx, id); err != nil {
 			s.deps.Logger.Warn("load game to tell who is connected", "game_id", id, "error", err)
 		}
@@ -452,23 +452,10 @@ func (s *Server) keepOnline(ctx context.Context, gameID string, conns []store.Co
 // and been undone by it. A connection leaves the hub before it sets itself
 // offline, so one that closed too late to be seen here sets itself offline
 // after the renewal.
-func (s *Server) forgetClosed(ctx context.Context, gameID string, conns []*conn) {
-	forgotten := false
+func (s *Server) forgetClosed(ctx context.Context, conns []*conn) {
 	for _, c := range conns {
-		if s.hub.registered(c) {
-			continue
+		if !s.hub.registered(c) {
+			s.setOffline(ctx, c)
 		}
-		storeCtx, cancel := context.WithTimeout(ctx, storeCallTimeout)
-		err := s.deps.Store.SetOffline(storeCtx, gameID, c.online())
-		cancel()
-		if err != nil {
-			// Its lease passes in time: the count corrects itself then.
-			s.deps.Logger.Warn("set closed connection offline", "game_id", gameID, "error", err)
-			continue
-		}
-		forgotten = true
-	}
-	if forgotten {
-		s.publish(ctx, gameID, onlineEvent{Kind: eventOnline})
 	}
 }

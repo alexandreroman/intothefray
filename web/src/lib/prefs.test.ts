@@ -35,6 +35,41 @@ describe('prefs', () => {
     expect(getPref('itf-memory')).toBeNull();
   });
 
+  describe('when the storage is full', () => {
+    beforeEach(() => {
+      setPref('itf-name', 'Alex');
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+      setPref('itf-name', 'Sam');
+      setItem.mockRestore();
+    });
+
+    it('reads the value just set, not the older one still stored', () => {
+      expect(localStorage.getItem('itf-name')).toBe('Alex');
+      expect(getPref('itf-name')).toBe('Sam');
+    });
+
+    it('reads the storage again, and so the writes of other tabs, once a write succeeds', () => {
+      setPref('itf-name', 'Kim');
+      localStorage.setItem('itf-name', 'From another tab');
+      expect(getPref('itf-name')).toBe('From another tab');
+    });
+
+    it('reads the storage again once the preference is removed', () => {
+      removePref('itf-name');
+      expect(getPref('itf-name')).toBeNull();
+      localStorage.setItem('itf-name', 'From another tab');
+      expect(getPref('itf-name')).toBe('From another tab');
+    });
+
+    it('still reads the writes of other tabs to the other preferences', () => {
+      setPref('itf-zoom', '1');
+      localStorage.setItem('itf-zoom', '2');
+      expect(getPref('itf-zoom')).toBe('2');
+    });
+  });
+
   it('removes a preference, from the storage and the memory', () => {
     setPref('itf-zoom', '1.5');
     removePref('itf-zoom');

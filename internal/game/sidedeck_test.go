@@ -545,7 +545,7 @@ func TestTuckedSideCardGoesUnderItsDeck(t *testing.T) {
 			f := heroGame(t, heroDeck(t, packstest.Catalog(t), identity, identity))
 			side := drawSide(t, f, "h", "side:p0:0", 1)
 			f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-			enemy := f.g.Table.revealedOn(PileEncounter)[0].ID
+			enemy := f.g.Table.revealedOn(PileEncounter).ID
 			f.mustDo(t, "h", Action{Kind: ActPlay, Card: side, Target: enemy}, at(3))
 
 			f.mustDo(t, "h", Action{Kind: ActDiscard, Card: enemy}, at(4))

@@ -62,14 +62,8 @@ func schemeStageCodes(t *testing.T, id string, seed uint64) (codes []string, cur
 	if _, err := b.setupScenario(LobbyConfig{Scenario: id, Difficulty: pack.Standard}); err != nil {
 		t.Fatal(err)
 	}
-	stage := b.table.stage(pileKeyScheme)
-	if stage == nil {
-		t.Fatal("no main scheme stage")
-	}
-	for _, id := range stage.Cards {
-		codes = append(codes, b.table.Cards[id].Code)
-	}
-	return codes, b.table.Cards[stage.Current].Code
+	stage := mustStage(t, b.table, pileKeyScheme)
+	return stageCodes(b.table, stage), b.table.Cards[stage.Current].Code
 }
 
 // TestStageShuffleKeepsTheFirstCardFirst checks that a shuffled stage keeps
@@ -127,7 +121,7 @@ func TestStageShuffleMarksTheStage(t *testing.T) {
 		if got := b.table.stage(pileKeyScheme).Shuffled; got != tc.want {
 			t.Errorf("%s: stage shuffled = %v, want %v", tc.id, got, tc.want)
 		}
-		for _, stage := range b.table.viewFor(nil, -1).Stages {
+		for _, stage := range b.table.viewFor(nil).Stages {
 			if stage.Key == pileKeyScheme && stage.Shuffled != tc.want {
 				t.Errorf("%s: viewed stage shuffled = %v, want %v", tc.id, stage.Shuffled, tc.want)
 			}
@@ -139,8 +133,7 @@ func TestStageShuffleMarksTheStage(t *testing.T) {
 // scheme, undoing the change and replaying the game leave the order its rooms
 // were shuffled in as it is: the order players advance in.
 func TestShuffledStageKeepsItsOrder(t *testing.T) {
-	cat := packstest.Catalog(t)
-	f := &doFixture{g: startedGame(t, DefaultConfig(cat, "mansion_attack")), cat: cat}
+	f := startedFixture(t, DefaultConfig(packstest.Catalog(t), "mansion_attack"))
 	stage := f.g.Table.stage(pileKeyScheme)
 	if !stage.Shuffled {
 		t.Fatal("Mansion Attack's main scheme stage is not shuffled")

@@ -8,12 +8,14 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
   placed,
   playingView,
   seated,
+  tap,
   VILLAIN_STAGE,
   spectatorYou,
 } from './fixtures.testing';
@@ -82,30 +84,6 @@ function noPreview(): boolean {
 /** The inspector of a table card or pile (touch mode), if open: a bottom sheet in place of the menu. */
 function inspector(): HTMLElement | null {
   return screen.queryByRole('dialog');
-}
-
-/** The context menu of a table card or pile, if open. */
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
-}
-
-/**
- * A tap, as a finger makes it: it enters each element it lands in, outermost
- * first (a card, then its token), presses, lets go and clicks the innermost,
- * then leaves them all as it lifts.
- */
-async function tap(...entered: HTMLElement[]): Promise<void> {
-  const target = entered.at(-1)!;
-  const touch = { pointerType: 'touch', clientX: 50, clientY: 50 };
-  for (const element of entered) {
-    await fireEvent.pointerEnter(element, touch);
-  }
-  await fireEvent.pointerDown(target, { ...touch, button: 0 });
-  await fireEvent.pointerUp(target, { ...touch, button: 0 });
-  await fireEvent.click(target, { clientX: 50, clientY: 50 });
-  for (const element of [...entered].reverse()) {
-    await fireEvent.pointerLeave(element, touch);
-  }
 }
 
 beforeEach(() => {

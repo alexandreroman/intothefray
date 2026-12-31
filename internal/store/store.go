@@ -10,7 +10,6 @@ import (
 	"math/rand/v2"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -364,24 +363,24 @@ func (s *Store) Online(ctx context.Context, gameID string, now time.Time) (map[s
 // every local game again, which heals a lost update. The subscription
 // survives a lost connection: once it is back, the reader gets an Event with
 // Resync set.
-func (s *Store) Subscribe(ctx context.Context) (<-chan Event, func() error, error) {
+func (s *Store) Subscribe(ctx context.Context) (<-chan Event, func(), error) {
+	ctx, cancel := context.WithCancel(ctx)
 	sub := s.rdb.PSubscribe(ctx, eventsPattern)
 	// Wait for the subscription to be active so that an event published
 	// right after Subscribe returns is not lost.
 	if _, err := sub.Receive(ctx); err != nil {
+		cancel()
 		_ = sub.Close()
 		return nil, nil, fmt.Errorf("subscribe to game events: %w", err)
 	}
 
 	events := make(chan Event)
-	quit := make(chan struct{})
 	done := make(chan struct{})
-	release := sync.OnceValue(sub.Close)
 
 	go func() {
 		defer close(events)
 		defer close(done)
-		defer func() { _ = release() }()
+		defer func() { _ = sub.Close() }()
 		// The subscription messages show when go-redis subscribes again after
 		// a lost connection; the first one was read above.
 		messages := sub.ChannelWithSubscriptions()
@@ -393,8 +392,6 @@ func (s *Store) Subscribe(ctx context.Context) (<-chan Event, func() error, erro
 					return
 				}
 				message = m
-			case <-quit:
-				return
 			case <-ctx.Done():
 				return
 			}
@@ -404,20 +401,15 @@ func (s *Store) Subscribe(ctx context.Context) (<-chan Event, func() error, erro
 			}
 			select {
 			case events <- ev:
-			case <-quit:
-				return
 			case <-ctx.Done():
 				return
 			}
 		}
 	}()
 
-	var quitOnce sync.Once
-	closeSub := func() error {
-		quitOnce.Do(func() { close(quit) })
-		err := release()
+	closeSub := func() {
+		cancel()
 		<-done
-		return err
 	}
 	return events, closeSub, nil
 }

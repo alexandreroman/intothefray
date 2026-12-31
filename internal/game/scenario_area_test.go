@@ -17,8 +17,7 @@ const collectionID = "area:collection"
 // Spider-Man players: "h" (Host, p0) and "b" (Bob, p1).
 func collectionFixture(t *testing.T) *doFixture {
 	t.Helper()
-	cat := packstest.Catalog(t)
-	return &doFixture{g: startedGame(t, DefaultConfig(cat, "infiltrate_the_museum")), cat: cat}
+	return startedFixture(t, DefaultConfig(packstest.Catalog(t), "infiltrate_the_museum"))
 }
 
 // drawOne has the player of token draw the top card of their deck, and

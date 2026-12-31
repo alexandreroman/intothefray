@@ -9,7 +9,6 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
-	"net/url"
 	"slices"
 	"strings"
 	"unicode"
@@ -134,7 +133,7 @@ func checkCardOverrides(
 		if !faceCodes[code] {
 			return fmt.Errorf("curated card %s: size, Cerebro, OCTGN and image overrides need the code of a face", code)
 		}
-		if override.Image != "" && !isHTTPSURL(override.Image) {
+		if override.Image != "" && !curated.IsHTTPSURL(override.Image) {
 			return fmt.Errorf("curated card %s: image %q is not an absolute https URL", code, override.Image)
 		}
 		if override.Cerebro == "" {
@@ -174,13 +173,6 @@ func relinkFaces(mc []marvelcdb.Card, overrides map[string]curated.CardOverride)
 		}
 	}
 	return records, nil
-}
-
-// isHTTPSURL reports whether s is an absolute https URL, the only kind the
-// image pipeline fetches.
-func isHTTPSURL(s string) bool {
-	u, err := url.Parse(s)
-	return err == nil && u.Scheme == "https" && u.Host != ""
 }
 
 // canonicalCodes maps the code of each marvelcdb record that is a card or a

@@ -172,21 +172,23 @@ func TestScenarioRefsFollowVillainCardOrder(t *testing.T) {
 
 	_, refs, _ := buildScenarios(nil, nil, f.cards, f.sets, f.cb)
 
-	var ids []string
-	for _, ref := range refs {
-		ids = append(ids, ref.ID)
+	want := []string{"rhino", "klaw"}
+	if got := refIDs(refs); !reflect.DeepEqual(got, want) {
+		t.Errorf("got order %v, want %v", got, want)
 	}
-	if want := []string{"rhino", "klaw"}; !reflect.DeepEqual(ids, want) {
-		t.Errorf("got order %v, want %v", ids, want)
-	}
+}
+
+// singleFaceCard returns a card of the set whose one face is of type kind, with
+// the image https://x/<code>.
+func singleFaceCard(code, set, kind string) pack.Card {
+	return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
 }
 
 // leaderFixture has two leader sets, each with a leader card, in pack p.
 func leaderFixture() (map[string][]pack.Card, map[string][]pack.Set) {
-	leader := func(code, set string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: "leader", Images: []string{"https://x/" + code}}}}
-	}
-	cards := map[string][]pack.Card{"p": {leader("50001", "boss"), leader("50002", "lieutenant")}}
+	cards := map[string][]pack.Card{"p": {
+		singleFaceCard("50001", "boss", "leader"), singleFaceCard("50002", "lieutenant", "leader"),
+	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "boss", Name: "Boss", Kind: "leader", Cards: []string{"50001"}},
 		{Code: "lieutenant", Name: "Lieutenant", Kind: "leader", Cards: []string{"50002"}},
@@ -307,11 +309,9 @@ func TestScenarioCopiesAreas(t *testing.T) {
 }
 
 func TestScenarioImageFromCoveredVillain(t *testing.T) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	cards := map[string][]pack.Card{"p": {
-		card("07010", "wrecker", "minion"), card("07005", "thunderball", "leader"), card("07002", "piledriver", "leader"),
+		singleFaceCard("07010", "wrecker", "minion"), singleFaceCard("07005", "thunderball", "leader"),
+		singleFaceCard("07002", "piledriver", "leader"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "wrecker", Name: "Wrecker", Kind: "villain", Cards: []string{"07010"}},
@@ -331,13 +331,10 @@ func TestScenarioImageFromCoveredVillain(t *testing.T) {
 }
 
 func TestScenarioImageFromCuratedVillainSets(t *testing.T) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	// As Morlock Siege, whose villains are the Marauders of another set.
 	cards := map[string][]pack.Card{"p": {
-		card("40077", "morlock_siege", "main_scheme"), card("40071", "marauders", "villain"),
-		card("40070", "marauders", "villain"),
+		singleFaceCard("40077", "morlock_siege", "main_scheme"), singleFaceCard("40071", "marauders", "villain"),
+		singleFaceCard("40070", "marauders", "villain"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "morlock_siege", Name: "Morlock Siege", Kind: "villain", Cards: []string{"40077"}},
@@ -363,13 +360,10 @@ func TestScenarioImageFromCuratedVillainSets(t *testing.T) {
 }
 
 func TestScenarioImageFromCuratedImageCard(t *testing.T) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	// As On the Run, which shows Harpoon rather than the lowest-code Marauder.
 	cards := map[string][]pack.Card{"p": {
-		card("40084", "on_the_run", "main_scheme"), card("40070", "marauders", "villain"),
-		card("40074", "marauders", "villain"),
+		singleFaceCard("40084", "on_the_run", "main_scheme"), singleFaceCard("40070", "marauders", "villain"),
+		singleFaceCard("40074", "marauders", "villain"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "on_the_run", Name: "On the Run", Kind: "villain", Cards: []string{"40084"}},
@@ -394,13 +388,10 @@ func refIDs(refs []pack.ScenarioRef) []string {
 }
 
 func TestScenarioWithoutVillainCardSortsByItsCoveredVillain(t *testing.T) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	// As Shadows in the Night, whose villain is Dark Protégé, in a set of its own.
 	cards := map[string][]pack.Card{"p": {
-		card("65001", "shadows_in_the_night", "main_scheme"), card("65012", "dark_protege", "villain"),
-		card("65037", "shadow_labyrinth", "villain"), card("65057", "heart_of_shadow", "villain"),
+		singleFaceCard("65001", "shadows_in_the_night", "main_scheme"), singleFaceCard("65012", "dark_protege", "villain"),
+		singleFaceCard("65037", "shadow_labyrinth", "villain"), singleFaceCard("65057", "heart_of_shadow", "villain"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "shadows_in_the_night", Name: "Shadows in the Night", Kind: "villain", Cards: []string{"65001"}},
@@ -422,15 +413,12 @@ func TestScenarioWithoutVillainCardSortsByItsCoveredVillain(t *testing.T) {
 }
 
 func TestScenarioWithoutVillainCardSortsByItsImageCard(t *testing.T) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	// As Morlock Siege and On the Run, whose villains are the Marauders: both
 	// sort by the card of their image, among the other villains of the pack.
 	cards := map[string][]pack.Card{"p": {
-		card("40077", "morlock_siege", "main_scheme"), card("40084", "on_the_run", "main_scheme"),
-		card("40070", "marauders", "villain"), card("40074", "marauders", "villain"),
-		card("40072", "sabretooth", "villain"),
+		singleFaceCard("40077", "morlock_siege", "main_scheme"), singleFaceCard("40084", "on_the_run", "main_scheme"),
+		singleFaceCard("40070", "marauders", "villain"), singleFaceCard("40074", "marauders", "villain"),
+		singleFaceCard("40072", "sabretooth", "villain"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "morlock_siege", Name: "Morlock Siege", Kind: "villain", Cards: []string{"40077"}},
@@ -764,12 +752,9 @@ func TestScenarioWithUnknownSetIsUnsupported(t *testing.T) {
 // underlingFixture has an underling set with two villain cards and a main
 // scheme set, in pack p.
 func underlingFixture() (map[string][]pack.Card, map[string][]pack.Set) {
-	card := func(code, set, kind string) pack.Card {
-		return pack.Card{Code: code, Set: set, Faces: []pack.Face{{Type: kind, Images: []string{"https://x/" + code}}}}
-	}
 	cards := map[string][]pack.Card{"p": {
-		card("60065", "bullseye", "villain"), card("60066", "bullseye", "villain"),
-		card("60121", "heist", "main_scheme"),
+		singleFaceCard("60065", "bullseye", "villain"), singleFaceCard("60066", "bullseye", "villain"),
+		singleFaceCard("60121", "heist", "main_scheme"),
 	}}
 	sets := map[string][]pack.Set{"p": {
 		{Code: "bullseye", Name: "Bullseye", Kind: "underling", Cards: []string{"60065", "60066"}},
@@ -881,7 +866,7 @@ func TestScenarioRecommendedOverride(t *testing.T) {
 	}
 }
 
-func TestScenarioRecommendedEmpty(t *testing.T) {
+func TestScenarioRecommendedAbsent(t *testing.T) {
 	f := withNinjaSwarm(newScenarioFixture(t))
 
 	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{rhinoDef()}, nil, f.cards, f.sets, f.cb)
@@ -896,6 +881,26 @@ func TestScenarioRecommendedEmpty(t *testing.T) {
 	}
 	if got := scenarios["core"]; len(got) != 1 || !reflect.DeepEqual(got[0].Recommended, want) {
 		t.Errorf("got scenarios %+v, want rhino with recommended %v", got, want)
+	}
+}
+
+func TestScenarioRecommendedEmpty(t *testing.T) {
+	f := newScenarioFixture(t)
+	def := rhinoDef()
+	def.Recommended = []string{}
+
+	scenarios, refs, problems := buildScenarios([]curated.ScenarioDef{def}, nil, f.cards, f.sets, f.cb)
+
+	if len(problems) != 0 {
+		t.Fatalf("got problems %+v, want none", problems)
+	}
+	// An empty list replaces Cerebro's, and is not nil, for stable JSON.
+	want := []string{}
+	if ref := findRef(t, refs, "rhino"); !ref.Supported || !reflect.DeepEqual(ref.Recommended, want) {
+		t.Errorf("got ref %+v, want supported with an empty recommended list", ref)
+	}
+	if got := scenarios["core"]; len(got) != 1 || !reflect.DeepEqual(got[0].Recommended, want) {
+		t.Errorf("got scenarios %+v, want rhino with an empty recommended list", got)
 	}
 }
 

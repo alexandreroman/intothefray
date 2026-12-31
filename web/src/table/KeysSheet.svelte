@@ -11,7 +11,7 @@
 
   let {
     anchor,
-    alignTo = anchor,
+    alignTo,
     severalDecks = false,
     severalHeroes = false,
     onclose,

@@ -151,14 +151,10 @@ type View struct {
 // gets the view of a spectator, with an empty role.
 func (g *Game) ViewFor(token string) View {
 	player := g.player(token)
-	// The viewer's own seats, and the home seat that holds the private view;
-	// none and -1 for someone who does not play.
+	// The viewer's own seats, none for someone who does not play.
 	var seats []int
-	home := -1
 	if player != nil {
-		index := slices.Index(g.Players, player)
-		seats = g.seatsOf(index)
-		home = g.homeSeat(index)
+		seats = g.seatsOf(slices.Index(g.Players, player))
 	}
 
 	v := View{
@@ -174,7 +170,7 @@ func (g *Game) ViewFor(token string) View {
 		v.Players = append(v.Players, g.playerView(p, g.seatsOf(i)))
 	}
 	if g.Table != nil {
-		v.Table = g.Table.viewFor(seats, home)
+		v.Table = g.Table.viewFor(seats)
 	}
 	v.Log = g.logViews(v.Table)
 	if player != nil && g.History != nil {
@@ -290,11 +286,11 @@ func (g *Game) logViews(table *TableView) []LogView {
 }
 
 // viewFor builds the table as seen by the player at seats, whose private view
-// lives in the area of home; seats is empty and home -1 for someone who does
-// not play. Three kinds of cards are listed: those lying on the table or in a
-// stage zone, those piles show (see Pile.shownCards), and the viewer's own
-// hands and open view.
-func (t *Table) viewFor(seats []int, home int) *TableView {
+// lives in the area of the first one, their home seat; seats is empty for
+// someone who does not play. Three kinds of cards are listed: those lying on
+// the table or in a stage zone, those piles show (see Pile.shownCards), and
+// the viewer's own hands and open view.
+func (t *Table) viewFor(seats []int) *TableView {
 	tv := &TableView{
 		Cards:       []CardView{},
 		Piles:       []PileView{},
@@ -338,8 +334,8 @@ func (t *Table) viewFor(seats []int, home int) *TableView {
 			listed[id] = true
 		}
 	}
-	if home >= 0 {
-		if private := t.privateView(PlayerArea(home)); private != nil {
+	if len(seats) > 0 {
+		if private := t.privateView(PlayerArea(seats[0])); private != nil {
 			tv.Private = private
 			for _, id := range private.Cards {
 				listed[id] = true
@@ -412,7 +408,7 @@ func (t *Table) topBack(pile *Pile) pack.Back {
 	if pile.Kind != KindDeck && pile.Kind != KindEncounter && pile.Kind != KindScenarioDeck {
 		return ""
 	}
-	if len(pile.Cards) == 0 || len(t.revealedOn(pile.ID)) > 0 {
+	if len(pile.Cards) == 0 || t.revealedOn(pile.ID) != nil {
 		return ""
 	}
 	top, ok := t.Cards[topCards(pile, 1)[0]]

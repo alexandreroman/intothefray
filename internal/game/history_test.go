@@ -30,15 +30,14 @@ type doFixture struct {
 
 func newDoFixture(t *testing.T) *doFixture {
 	t.Helper()
-	return &doFixture{g: startedGame(t, rhinoConfig()), cat: packstest.Catalog(t)}
+	return startedFixture(t, rhinoConfig())
 }
 
 // klawFixture is a started Klaw game of two Spider-Man players: its villain
 // and main scheme both have several stages.
 func klawFixture(t *testing.T) *doFixture {
 	t.Helper()
-	cat := packstest.Catalog(t)
-	return &doFixture{g: startedGame(t, DefaultConfig(cat, "klaw")), cat: cat}
+	return startedFixture(t, DefaultConfig(packstest.Catalog(t), "klaw"))
 }
 
 func (f *doFixture) do(token string, a Action, at time.Time) error {
@@ -597,7 +596,7 @@ func TestRebuildRevealsTheRecordedCard(t *testing.T) {
 
 	f.mustDo(t, "h", Action{Kind: ActUndo}, at(3))
 
-	if got := f.g.Table.revealedOn(PileEncounter); len(got) != 1 || got[0].ID != revealed {
+	if got := f.g.Table.revealedOn(PileEncounter); got == nil || got.ID != revealed {
 		t.Errorf("revealed after undo = %v, want Bob's card %s", got, revealed)
 	}
 	if got := topCards(f.g.Table.Piles[PileEncounter], 1)[0]; got != discarded {
@@ -679,7 +678,7 @@ func TestUndoKeepsOwnUntrackedActions(t *testing.T) {
 func TestUndoOfDealPutsTheRevealedCardBack(t *testing.T) {
 	f := newDoFixture(t)
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(1))
-	revealed := *f.g.Table.revealedOn(PileEncounter)[0]
+	revealed := *f.g.Table.revealedOn(PileEncounter)
 	f.mustDo(t, "b", Action{Kind: ActDeal, Area: "p1", X: 400, Y: 200}, at(2))
 
 	f.mustDo(t, "b", Action{Kind: ActUndo}, at(3))
@@ -711,7 +710,7 @@ func TestUndoOnSharedPileLosesNoCard(t *testing.T) {
 	if got := f.g.Table.Piles[PileEncounterDiscard].Cards; len(got) != 0 {
 		t.Errorf("encounter discard = %v, want empty", got)
 	}
-	if got := f.g.Table.revealedOn(PileEncounter); len(got) != 0 {
+	if got := f.g.Table.revealedOn(PileEncounter); got != nil {
 		t.Errorf("revealed = %v, want none", got)
 	}
 }
@@ -899,7 +898,7 @@ func TestShuffleActionsThroughDo(t *testing.T) {
 			"shuffleIn",
 			func(t *testing.T, f *doFixture) (string, []string) {
 				f.mustDo(t, "h", Action{Kind: ActReveal}, at(1))
-				id := f.g.Table.revealedOn(PileEncounter)[0].ID
+				id := f.g.Table.revealedOn(PileEncounter).ID
 				f.mustDo(t, "h", Action{Kind: ActToPile, Card: id, Target: PileScenarioAside}, at(2))
 				return PileEncounter, []string{id}
 			},
@@ -1244,17 +1243,17 @@ func TestTwoRevealsSurviveAnotherUndo(t *testing.T) {
 	f := newDoFixture(t)
 	f.mustDo(t, "b", Action{Kind: ActExhaust, Card: f.villain()}, at(1))
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-	first := f.g.Table.revealedOn(PileEncounter)[0].ID
+	first := f.g.Table.revealedOn(PileEncounter).ID
 	f.mustDo(t, "h", Action{Kind: ActMove, Card: first, X: 600, Y: 300}, at(3))
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(4))
-	second := f.g.Table.revealedOn(PileEncounter)[0].ID
+	second := f.g.Table.revealedOn(PileEncounter).ID
 
 	f.mustDo(t, "b", Action{Kind: ActUndo}, at(5))
 
 	if c := f.g.Table.Cards[first]; c.Zone != ZoneTable || c.X != 600 || c.Y != 300 {
 		t.Errorf("first revealed card = %+v, want it where Host moved it", c)
 	}
-	if got := f.g.Table.revealedOn(PileEncounter); len(got) != 1 || got[0].ID != second {
+	if got := f.g.Table.revealedOn(PileEncounter); got == nil || got.ID != second {
 		t.Errorf("revealed = %v, want the second card %s", got, second)
 	}
 	checkIntegrity(t, f.g.Table)
@@ -1303,14 +1302,14 @@ func TestUndoAfterReshuffleKeepsLaterActions(t *testing.T) {
 	f.mustDo(t, "h", Action{Kind: ActShuffle, Pile: PileEncounter}, at(40))
 	f.mustDo(t, "h", Action{Kind: ActUndo}, at(41))
 	f.mustDo(t, "b", Action{Kind: ActReveal}, at(42))
-	revealed := f.g.Table.revealedOn(PileEncounter)[0].ID
+	revealed := f.g.Table.revealedOn(PileEncounter).ID
 
 	f.mustDo(t, "h", Action{Kind: ActUndo}, at(43))
 
 	if f.g.Table.Cards[f.villain()].Exhausted {
 		t.Error("the villain is still exhausted")
 	}
-	if got := f.g.Table.revealedOn(PileEncounter); len(got) != 1 || got[0].ID != revealed {
+	if got := f.g.Table.revealedOn(PileEncounter); got == nil || got.ID != revealed {
 		t.Errorf("revealed = %v, want Bob's card %s", got, revealed)
 	}
 	checkIntegrity(t, f.g.Table)
@@ -1543,8 +1542,7 @@ func TestUndoRestoresVillainBeforeStageChange(t *testing.T) {
 }
 
 func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
-	cat := packstest.Catalog(t)
-	f := &doFixture{g: startedGame(t, DefaultConfig(cat, "wrecking_crew")), cat: cat}
+	f := startedFixture(t, DefaultConfig(packstest.Catalog(t), "wrecking_crew"))
 	villains := []string{"wrecker", "thunderball", "piledriver", "bulldozer"}
 	for i, key := range villains {
 		id := f.g.Table.stage(key).Current
@@ -1557,7 +1555,7 @@ func TestStageChangeOfOneWreckingCrewVillainLeavesTheOthers(t *testing.T) {
 
 	f.mustDo(t, "h", Action{Kind: ActChooseStage, Stage: stage.Key, Card: next}, at(10))
 
-	if c := f.g.Table.Cards[next]; c.Tokens != nil || !maps.Equal(c.Status, map[string]int{"stunned": 1}) {
+	if c := f.g.Table.Cards[next]; len(c.Tokens) != 0 || !maps.Equal(c.Status, map[string]int{"stunned": 1}) {
 		t.Errorf("Thunderball II tokens = %v, status = %v, want no damage and stunned", c.Tokens, c.Status)
 	}
 	for _, key := range []string{"wrecker", "piledriver", "bulldozer"} {

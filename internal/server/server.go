@@ -214,17 +214,15 @@ func (s *Server) readCreateRequest(w http.ResponseWriter, r *http.Request) (crea
 }
 
 // createGame stores a new game under a fresh id and returns that id. A taken
-// id is retried with another one; the game keeps the statistics reference
-// drawn for it, which no stored game depends on.
+// id is retried with another one.
 func (s *Server) createGame(ctx context.Context, hostToken, hostName string) (string, error) {
-	statsRef := newStatsRef()
 	for range maxCreateAttempts {
 		id := s.newID()
 		g, err := game.NewGame(id, hostToken, hostName, s.deps.Now())
 		if err != nil {
 			return "", err
 		}
-		g.StatsRef = statsRef
+		g.StatsRef = newStatsRef()
 		err = s.deps.Store.Create(ctx, g)
 		if errors.Is(err, store.ErrExists) {
 			continue

@@ -665,28 +665,11 @@ func TestLeasesKeepOnlyLiveConnections(t *testing.T) {
 	}
 }
 
-// beforeRenewal is a Redis hook that runs before once, as the first lease
-// renewal (a pipeline holding a ZADD) is about to reach Redis.
-type beforeRenewal struct {
-	storetest.PassHook
-
-	once   sync.Once
-	before func()
-}
-
-func (h *beforeRenewal) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
-	return func(ctx context.Context, cmds []redis.Cmder) error {
-		if slices.ContainsFunc(cmds, func(cmd redis.Cmder) bool { return cmd.Name() == "zadd" }) {
-			h.once.Do(h.before)
-		}
-		return next(ctx, cmds)
-	}
-}
-
 func TestConnectionClosedDuringRenewalStopsCounting(t *testing.T) {
 	mr := miniredis.RunT(t)
 	srv := newServerOn(t, mr)
-	hook := &beforeRenewal{}
+	// Only a lease renewal sends ZADD.
+	hook := &storetest.BeforePipeline{Command: "zadd"}
 	rdb := storetest.Client(t, mr, hook)
 	srv.deps.Store = store.New(rdb, time.Hour)
 
@@ -705,7 +688,7 @@ func TestConnectionClosedDuringRenewalStopsCounting(t *testing.T) {
 	// renews her lease: she leaves the hub and sets herself offline, as
 	// serveConn does, and the renewal then records her again.
 	closed := false
-	hook.before = func() {
+	hook.Before = func() {
 		srv.hub.remove(carol)
 		srv.setOffline(t.Context(), carol)
 		closed = true
@@ -843,11 +826,11 @@ func TestReconnectResyncsViewers(t *testing.T) {
 	alex.awaitView(func(v game.View) bool { return len(v.Players) == 2 })
 }
 
-// expireBlocker is a Redis hook that holds every EXPIRE of a game key, alone
-// or in a pipeline, such as the MULTI/EXEC a touch round sends, once armed is
-// set and until release is closed. Nothing else is held, so presence commands
-// always go through. It is armed after the viewers joined, as a known token's
-// hello touches the game too.
+// expireBlocker is a Redis hook that holds every pipeline with an EXPIRE, the
+// MULTI/EXEC of a touch, once armed is set and until release is closed.
+// Nothing else is held, so presence commands always go through: the leases of
+// the connections expire by PEXPIRE. It is armed after the viewers joined, as
+// a known token's hello touches the game too.
 type expireBlocker struct {
 	storetest.PassHook
 
@@ -859,19 +842,10 @@ type expireBlocker struct {
 
 func (b *expireBlocker) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
 	return func(ctx context.Context, cmds []redis.Cmder) error {
-		if slices.ContainsFunc(cmds, isGameExpire) {
+		if storetest.HasCommand(cmds, "expire") {
 			b.block()
 		}
 		return next(ctx, cmds)
-	}
-}
-
-func (b *expireBlocker) ProcessHook(next redis.ProcessHook) redis.ProcessHook {
-	return func(ctx context.Context, cmd redis.Cmder) error {
-		if isGameExpire(cmd) {
-			b.block()
-		}
-		return next(ctx, cmd)
 	}
 }
 
@@ -881,17 +855,6 @@ func (b *expireBlocker) block() {
 	}
 	b.enteredOnce.Do(func() { close(b.entered) })
 	<-b.release
-}
-
-// isGameExpire reports whether cmd is an EXPIRE of a key of a game, game:<id>
-// or game:<id>:info, as a touch round sends. The online: keys of the
-// presence rounds never match.
-func isGameExpire(cmd redis.Cmder) bool {
-	if cmd.Name() != "expire" || len(cmd.Args()) < 2 {
-		return false
-	}
-	key, ok := cmd.Args()[1].(string)
-	return ok && strings.HasPrefix(key, "game:")
 }
 
 func TestSlowTouchDoesNotDelayPresence(t *testing.T) {
@@ -940,7 +903,7 @@ type loadBlocker struct {
 func (b *loadBlocker) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
 	return func(ctx context.Context, cmds []redis.Cmder) error {
 		err := next(ctx, cmds)
-		if slices.ContainsFunc(cmds, func(cmd redis.Cmder) bool { return cmd.Name() == "zadd" }) {
+		if storetest.HasCommand(cmds, "zadd") {
 			b.leased.Store(true)
 		}
 		return err

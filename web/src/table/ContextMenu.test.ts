@@ -9,6 +9,7 @@ import { mockVisualViewport } from '../lib/visibleArea.testing';
 import type { CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
@@ -110,10 +111,6 @@ async function click(
   await fireEvent.pointerDown(target, { button: 0, clientX: x, clientY: y, ...init });
   await fireEvent.pointerUp(target, { button: 0, clientX: x, clientY: y, ...init });
   await fireEvent.click(target, { clientX: x, clientY: y, altKey: init.altKey ?? false });
-}
-
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 /** The labels of a menu's items, without their keys. */
@@ -463,6 +460,22 @@ describe('the context menu', () => {
     await fireEvent.pointerEnter(menuItem(contextMenu()!, 'Discard'));
     await vi.advanceTimersByTimeAsync(200);
     expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull();
+  });
+
+  it('opens no submenu the pointer rested on once Escape closed the open one', async () => {
+    await renderTable();
+    await rightClick(placed('mine'));
+    vi.useFakeTimers();
+
+    await fireEvent.pointerEnter(menuItem(contextMenu()!, 'Move to'));
+    await vi.advanceTimersByTimeAsync(200);
+    await fireEvent.pointerEnter(menuItem(contextMenu()!, 'Add a status'));
+    await fireEvent.keyDown(contextMenu()!, { key: 'Escape' });
+    expect(screen.queryByRole('menu', { name: 'Move to' })).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(screen.queryByRole('menu', { name: 'Add a status' })).toBeNull();
+    expect(contextMenu()).not.toBeNull();
   });
 
   it('follows a redraw of its element', async () => {

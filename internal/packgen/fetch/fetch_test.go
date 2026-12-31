@@ -133,8 +133,12 @@ func TestBytesUsesCacheAndUserAgent(t *testing.T) {
 	url := server.URL + "/cycle/"
 
 	for range 2 {
-		got, err := client.Bytes(context.Background(), url, acceptAll)
-		if err != nil {
+		var got []byte
+		keep := func(body []byte) error {
+			got = body
+			return nil
+		}
+		if err := client.Bytes(context.Background(), url, keep); err != nil {
 			t.Fatal(err)
 		}
 		if string(got) != "<html>Rhino</html>" {
@@ -167,7 +171,7 @@ func TestBytesHTTPError(t *testing.T) {
 	client := &Client{HTTP: server.Client(), CacheDir: cacheDir}
 	url := server.URL + "/liste_carte/99/"
 
-	if _, err := client.Bytes(context.Background(), url, acceptAll); err == nil || !strings.Contains(err.Error(), "404") {
+	if err := client.Bytes(context.Background(), url, acceptAll); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("error = %v, want one naming the status", err)
 	}
 	entries, err := os.ReadDir(cacheDir)
@@ -194,7 +198,7 @@ func TestBytesDoesNotCacheRejectedBody(t *testing.T) {
 	reject := func([]byte) error { return errRejected }
 
 	for range 2 {
-		if _, err := client.Bytes(context.Background(), url, reject); !errors.Is(err, errRejected) {
+		if err := client.Bytes(context.Background(), url, reject); !errors.Is(err, errRejected) {
 			t.Fatalf("error = %v, want the check error", err)
 		}
 	}

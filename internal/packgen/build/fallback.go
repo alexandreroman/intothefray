@@ -51,10 +51,7 @@ func withFallback(
 	mc4dbCards []mc4db.Card,
 	mc4dbPacks []marvelcdb.Pack,
 ) (cards []marvelcdb.Card, packs []marvelcdb.Pack, added []Fallback, unsupported []Unsupported) {
-	knownBases := make(map[string]bool, len(mc))
-	for _, card := range mc {
-		knownBases[baseCode(card.Code)] = true
-	}
+	knownBases := knownBasesOf(mc)
 	mapper := newPackMapper(mcPacks, mc4dbPacks)
 
 	cards = slices.Clone(mc)
@@ -85,11 +82,25 @@ func withFallback(
 		added = append(added, Fallback{Pack: packCode, Code: record.Code})
 	}
 
+	sortFallbacks(added)
+	slices.SortFunc(unsupported, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
+	return cards, mapper.allPacks(), added, unsupported
+}
+
+// knownBasesOf returns the base codes of the records.
+func knownBasesOf(cards []marvelcdb.Card) map[string]bool {
+	bases := make(map[string]bool, len(cards))
+	for _, card := range cards {
+		bases[baseCode(card.Code)] = true
+	}
+	return bases
+}
+
+// sortFallbacks sorts the added records by pack and code.
+func sortFallbacks(added []Fallback) {
 	slices.SortFunc(added, func(a, b Fallback) int {
 		return cmp.Or(cmp.Compare(a.Pack, b.Pack), cmp.Compare(a.Code, b.Code))
 	})
-	slices.SortFunc(unsupported, func(a, b Unsupported) int { return cmp.Compare(a.Code, b.Code) })
-	return cards, mapper.allPacks(), added, unsupported
 }
 
 // officialImages maps the code of each official mc4db record that has an

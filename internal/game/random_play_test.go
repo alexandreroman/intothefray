@@ -351,17 +351,7 @@ func fourPlayerGame(t *testing.T) *doFixture {
 		t.Fatalf("deck lists %d cards, want 39", size)
 	}
 
-	g := lobbyOfFour(t)
-	if err := g.Configure("h", rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range g.Players {
-		seatDeck(t, g, p.Token, 0, deck, cat)
-	}
-	if err := g.Start("h", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
-	return &doFixture{g: g, cat: cat}
+	return startLobby(t, lobbyOfFour(t), cat, rhinoConfig(), deck, deck, deck, deck)
 }
 
 // maxGameJSON bounds the JSON form of a long four-player game, history

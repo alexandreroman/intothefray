@@ -30,19 +30,6 @@ func doubleCrossFixture(t *testing.T) *doFixture {
 	return heroGame(t, deck, spiderManDeck(t, cat))
 }
 
-// setAsideCard returns the id of the card with code on the set-aside pile of
-// seat.
-func (f *doFixture) setAsideCard(t *testing.T, seat int, code string) string {
-	t.Helper()
-	for _, id := range f.g.Table.Piles[playerAsideID(PlayerArea(seat))].Cards {
-		if f.g.Table.Cards[id].Code == code {
-			return id
-		}
-	}
-	t.Fatalf("no %s on the set-aside pile of p%d", code, seat)
-	return ""
-}
-
 // checkPlayerCardIn fails unless card id, owned by p0 and still at home in
 // p0's deck, lies in pile.
 func checkPlayerCardIn(t *testing.T, tb *Table, id, pile string) {
@@ -72,7 +59,7 @@ func TestPlayerCardIntoEncounterDeck(t *testing.T) {
 		t.Run(tt.where, func(t *testing.T) {
 			f := doubleCrossFixture(t)
 			tb := f.g.Table
-			aside := f.setAsideCard(t, 0, backstab)
+			aside := asideCard(t, f.g.Table, 0, backstab)
 			deckSize := len(tb.Piles[PileEncounter].Cards)
 
 			f.mustDo(t, "h", Action{Kind: ActToDeck, Card: aside, Pile: PileEncounter, Where: tt.where}, at(1))
@@ -110,7 +97,7 @@ func TestPlayerCardIntoEncounterDeck(t *testing.T) {
 func TestPlayerCardInEncounterDeckIsDiscardedToItsOwner(t *testing.T) {
 	f := doubleCrossFixture(t)
 	tb := f.g.Table
-	aside := f.setAsideCard(t, 0, backstab)
+	aside := asideCard(t, f.g.Table, 0, backstab)
 	f.mustDo(t, "h", Action{Kind: ActToDeck, Card: aside, Pile: PileEncounter, Where: whereTop}, at(1))
 	id := f.renamedID(t, aside)
 
@@ -140,7 +127,7 @@ func TestPlayerCardInEncounterDeckIsDiscardedToItsOwner(t *testing.T) {
 func TestPlayerCardDiscardedFromEncounterDeckTop(t *testing.T) {
 	f := doubleCrossFixture(t)
 	tb := f.g.Table
-	aside := f.setAsideCard(t, 0, backstab)
+	aside := asideCard(t, f.g.Table, 0, backstab)
 	f.mustDo(t, "h", Action{Kind: ActToDeck, Card: aside, Pile: PileEncounter, Where: whereTop}, at(1))
 	id := f.renamedID(t, aside)
 

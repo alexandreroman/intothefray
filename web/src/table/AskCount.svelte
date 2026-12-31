@@ -99,19 +99,24 @@
     '−': -1,
   };
 
-  /** A digit key, of the main row or the numeric keypad, with no shortcut modifier. */
+  /** A digit key, of the main row or the numeric keypad. */
   function isDigit(event: KeyboardEvent): boolean {
-    const modified = event.ctrlKey || event.metaKey || event.altKey;
-    return /^[0-9]$/.test(event.key) && !modified && !event.isComposing;
+    return /^[0-9]$/.test(event.key) && !event.isComposing;
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    const by = KEY_STEPS[event.key];
     // Enter on a button presses that button (Cancel, − or +), as the browser has it.
     if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
       confirm();
-    } else if (by !== undefined) {
+      return;
+    }
+    // A shortcut of the browser's, such as its zoom with Ctrl and +.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    const by = KEY_STEPS[event.key];
+    if (by !== undefined) {
       event.preventDefault();
       step(by);
     } else if (event.key === 'Home' || event.key === 'End') {

@@ -30,6 +30,9 @@ const view = (players: PlayerView[] = [player()]): View => ({
   log: [],
 });
 
+/** The answer to a hello the server took: it comes before the first view of a connection. */
+const welcome = { type: 'welcome', token: 'tok', role: 'player' };
+
 function newSession(gameId = 'g1'): GameSession {
   const session = new GameSession(gameId, 'Alex', {
     WebSocket: FakeWebSocket as unknown as typeof WebSocket,
@@ -225,6 +228,7 @@ describe('GameSession', () => {
   it('keeps the session on notFound once a view arrived', () => {
     const session = newSession();
     FakeWebSocket.last.open();
+    FakeWebSocket.last.receive(welcome);
     FakeWebSocket.last.receive({ type: 'view', version: 1, view: view() });
     FakeWebSocket.last.receive({
       type: 'error',
@@ -235,6 +239,129 @@ describe('GameSession', () => {
 
     expect(session.status).toBe('open');
     expect(session.lastError?.code).toBe('notFound');
+  });
+
+  describe('when the hello of a reconnection fails, the old view still there', () => {
+    /** A session whose connection dropped after a view, and opened again: its hello awaits its answer. */
+    function reopenedSession(): GameSession {
+      const session = newSession();
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive({ type: 'view', version: 1, view: view() });
+      FakeWebSocket.last.drop();
+      vi.advanceTimersByTime(500);
+      FakeWebSocket.last.open();
+      return session;
+    }
+
+    it('retries on a new socket after the backoff', () => {
+      const session = reopenedSession();
+      const failed = FakeWebSocket.last;
+      failed.receive({ type: 'error', code: 'internal', message: 'Failed.' });
+
+      expect(failed.readyState).toBe(3);
+      expect(session.status).toBe('reconnecting');
+      expect(session.lastError).toEqual({ code: 'internal', message: 'Failed.' });
+
+      // The second failed attempt in a row waits longer.
+      vi.advanceTimersByTime(999);
+      expect(FakeWebSocket.last).toBe(failed);
+      vi.advanceTimersByTime(1);
+      expect(FakeWebSocket.last).not.toBe(failed);
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive({ type: 'view', version: 2, view: view() });
+      expect(session.status).toBe('open');
+      expect(session.lastError).toBeNull();
+    });
+
+    it('closes for good on a game-level notFound', () => {
+      const session = reopenedSession();
+      const socket = FakeWebSocket.last;
+      socket.receive({ type: 'error', code: 'notFound', message: 'No such game.' });
+      vi.advanceTimersByTime(60_000);
+
+      expect(socket.readyState).toBe(3);
+      expect(session.status).toBe('closed');
+      expect(session.lastError).toEqual({ code: 'notFound', message: 'No such game.' });
+      expect(FakeWebSocket.last).toBe(socket);
+    });
+
+    it('ends a deck load sent meanwhile unconfirmed, without taking the error as its answer', () => {
+      const session = reopenedSession();
+      expect(session.lobby('setDeck', { url: 'x' })).toBe(true);
+      FakeWebSocket.last.receive({ type: 'error', code: 'internal', message: 'Failed.' });
+
+      expect(session.deckLoadError).toBeNull();
+      expect(session.lastError?.code).toBe('internal');
+      expect(session.status).toBe('reconnecting');
+      expect(session.deckLoading).toBe(false);
+      expect(session.deckLoaded).toBe(0);
+    });
+  });
+
+  describe('when an error comes between the welcome and the first view of a connection', () => {
+    /** A session back after a drop: the server took its hello, and the new view is still to come. */
+    function welcomedBackSession(): GameSession {
+      const session = newSession();
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive(welcome);
+      FakeWebSocket.last.receive({ type: 'view', version: 1, view: view() });
+      FakeWebSocket.last.drop();
+      vi.advanceTimersByTime(500);
+      FakeWebSocket.last.open();
+      FakeWebSocket.last.receive(welcome);
+      return session;
+    }
+
+    it.each([
+      { type: 'error', id: 1, code: 'notFound', message: 'No such card.' },
+      { type: 'error', code: 'forbidden', message: 'Nope.' },
+    ])('reports it and keeps the socket after a reconnection: $message', ({ type, ...error }) => {
+      const session = welcomedBackSession();
+      const socket = FakeWebSocket.last;
+      socket.receive({ type, ...error });
+      vi.advanceTimersByTime(60_000);
+
+      expect(session.lastError).toEqual(error);
+      expect(session.status).toBe('open');
+      expect(socket.readyState).toBe(1);
+      expect(FakeWebSocket.last).toBe(socket);
+    });
+
+    it('reports it and keeps the socket on the first connection', () => {
+      const session = newSession();
+      const socket = FakeWebSocket.last;
+      socket.open();
+      socket.receive(welcome);
+      socket.receive({ type: 'error', code: 'forbidden', message: 'Nope.' });
+
+      expect(session.lastError).toEqual({ code: 'forbidden', message: 'Nope.' });
+      expect(session.status).toBe('open');
+      expect(socket.readyState).toBe(1);
+    });
+
+    it('takes one without an action id as the answer of a pending deck load', () => {
+      const session = welcomedBackSession();
+      expect(session.lobby('setDeck', { url: 'x' })).toBe(true);
+      FakeWebSocket.last.receive({ type: 'error', code: 'deck', message: 'Nope.' });
+
+      expect(session.deckLoadError).toEqual({ code: 'deck', message: 'Nope.' });
+      expect(session.deckLoading).toBe(false);
+      expect(session.lastError).toBeNull();
+      expect(session.status).toBe('open');
+      expect(FakeWebSocket.last.readyState).toBe(1);
+    });
+
+    it('still takes an error as a failed hello once that connection dropped', () => {
+      const session = welcomedBackSession();
+      FakeWebSocket.last.drop();
+      vi.advanceTimersByTime(1000);
+      const socket = FakeWebSocket.last;
+      socket.open();
+      socket.receive({ type: 'error', code: 'internal', message: 'Failed.' });
+
+      expect(socket.readyState).toBe(3);
+      expect(session.status).toBe('reconnecting');
+    });
   });
 
   it('replaces the view and clears the error on the next view', () => {
@@ -310,6 +437,7 @@ describe('GameSession', () => {
   it('keeps the action id of an error', () => {
     const session = newSession();
     FakeWebSocket.last.open();
+    FakeWebSocket.last.receive(welcome);
     FakeWebSocket.last.receive({ type: 'view', version: 1, view: view() });
     const id = session.act({ kind: 'draw', n: 1 });
     expect(id).toBe(1);
@@ -436,6 +564,7 @@ describe('GameSession', () => {
     function sessionWithView(): GameSession {
       const session = newSession();
       FakeWebSocket.last.open();
+      FakeWebSocket.last.receive(welcome);
       FakeWebSocket.last.receive({
         type: 'view',
         version: 1,
@@ -546,6 +675,7 @@ describe('GameSession', () => {
       FakeWebSocket.last.drop();
       vi.advanceTimersByTime(500);
       FakeWebSocket.last.open();
+      FakeWebSocket.last.receive(welcome);
       FakeWebSocket.last.receive({
         type: 'view',
         version: 2,
@@ -573,6 +703,7 @@ describe('GameSession', () => {
     function loadingSession(): GameSession {
       const session = newSession();
       FakeWebSocket.last.open();
+      FakeWebSocket.last.receive(welcome);
       FakeWebSocket.last.receive(unchanged(1));
       session.lobby('setDeck', { url: 'x' });
       return session;

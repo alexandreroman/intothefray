@@ -4,6 +4,7 @@ import { modal } from './modal.svelte';
 import { motionMs } from '../lib/motion';
 import Sheet from './Sheet.svelte';
 import sheetSource from './Sheet.svelte?raw';
+import { cssRule } from '../styles/tokens.testing';
 
 // Whether the viewer prefers reduced motion; the tests of the motion turn it on and off.
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -20,12 +21,6 @@ vi.mock('svelte/motion', async (importOriginal) => ({
 const content = createRawSnippet(() => ({
   render: () => '<div><button type="button">Play</button></div>',
 }));
-
-/** The declarations of a rule of the sheet's stylesheet, at the given indent. */
-function rule(selector: string, indent = 2): string {
-  const pattern = new RegExp(`\\n {${indent}}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-  return pattern.exec(sheetSource)?.[1] ?? '';
-}
 
 type TouchType = 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel';
 
@@ -185,8 +180,8 @@ describe('Sheet', () => {
       expect(sheet.style.transform).toBe('');
       expect(sheet.classList).not.toContain('dragging');
       // It glides back in 160 ms, and follows the finger at once while dragged.
-      expect(rule('.sheet')).toContain('transition: transform 0.16s ease-out;');
-      expect(rule('.sheet.dragging')).toContain('transition: none;');
+      expect(cssRule(sheetSource, '.sheet')).toContain('transition: transform 0.16s ease-out;');
+      expect(cssRule(sheetSource, '.sheet.dragging')).toContain('transition: none;');
     });
 
     it('closes on a fast fling down, however short', async () => {
@@ -387,14 +382,14 @@ describe('Sheet', () => {
       expect(sheet.classList).toContain('dock');
       // Its content decides its height under that limit: no limit of its own.
       expect(sheet.style.maxHeight).toBe('');
-      const dock = rule('.sheet.dock');
+      const dock = cssRule(sheetSource, '.sheet.dock');
       expect(dock).toContain('--sheet-max: calc(100dvh - var(--status-room));');
       expect(dock).toContain('max-height: var(--sheet-max);');
       expect(dock).toContain('max-width: none;');
     });
 
     it('pads its content 12 px, the safe areas kept', () => {
-      const dock = rule('.sheet.dock');
+      const dock = cssRule(sheetSource, '.sheet.dock');
 
       expect(dock).toMatch(/padding:\s*0 calc\(12px \+ env\(safe-area-inset-right\)\)/);
       expect(dock).toContain('calc(12px + env(safe-area-inset-bottom))');
@@ -421,14 +416,16 @@ describe('Sheet', () => {
       const { sheet } = renderSheet({ wide: true });
 
       expect(sheet.classList).toContain('wide');
-      expect(rule('.sheet.wide', 4)).toContain('max-width: min(760px, calc(100% - 32px));');
+      expect(cssRule(sheetSource, '.sheet.wide', 4)).toContain(
+        'max-width: min(760px, calc(100% - 32px));',
+      );
     });
 
     it('fits its content when asked, never nearer than 16 px to the sides', () => {
       const { sheet } = renderSheet({ wide: true, fit: true });
 
       expect(sheet.classList).toContain('fit');
-      const fit = rule('.sheet.wide.fit', 4);
+      const fit = cssRule(sheetSource, '.sheet.wide.fit', 4);
       expect(fit).toContain('width: fit-content;');
       expect(fit).toContain('max-width: calc(100% - 32px);');
     });
@@ -446,7 +443,7 @@ describe('Sheet', () => {
       const { sheet } = renderSheet();
 
       expect(sheet.classList).not.toContain('wide');
-      expect(rule('.sheet', 4)).toContain('max-width: 480px;');
+      expect(cssRule(sheetSource, '.sheet', 4)).toContain('max-width: 480px;');
     });
   });
 

@@ -1,10 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { tick } from 'svelte';
 import Hand from './Hand.svelte';
 import handSource from './Hand.svelte?raw';
-import { cssRule, hasNoTapHighlight } from '../styles/tokens.testing';
+import { cssRule, hasNoTapHighlight, tokensRule } from '../styles/tokens.testing';
 import { interaction } from './interaction.svelte';
 import {
   fanExtent,
@@ -518,8 +516,7 @@ describe('Hand', () => {
     expect(container.querySelector('.hcard.gap .shade')).toBeNull();
     // The app's shade (tokens.css), which a hand card's fan gives the held card's shadow.
     expect(rule('.fan')).toMatch(/--shade-shadow: var\(--held-card-shadow\);/);
-    const tokens = readFileSync(path.join(import.meta.dirname, '../styles/tokens.css'), 'utf8');
-    const shade = /\n\.shade \{([^}]*)\}/.exec(tokens)?.[1] ?? '';
+    const shade = tokensRule('.shade');
     expect(shade).toMatch(/box-shadow: var\(--shade-shadow, var\(--card-shadow\)\);/);
     expect(shade).toMatch(/pointer-events: none;/);
     expect(handSource).not.toMatch(/filter:/);

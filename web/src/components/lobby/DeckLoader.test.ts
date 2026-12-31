@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import DeckLoader from './DeckLoader.svelte';
 import deckLoaderSource from './DeckLoader.svelte?raw';
+import { animate, animated, mockAnimations, settle } from './animations.testing';
 import type { DeckView } from '../../lib/types';
 import { cutShort } from '../../lib/overflowTip.testing';
 import { declarations } from '../../styles/tokens.testing';
@@ -413,34 +414,11 @@ describe('DeckLoader', () => {
 });
 
 describe('DeckLoader in motion', () => {
-  // jsdom has no Web Animations: each animation finishes on the next task.
-  const animate = vi.fn(() => {
-    const animation = { onfinish: null as (() => void) | null, cancel: () => {}, effect: null };
-    setTimeout(() => animation.onfinish?.());
-    return animation as unknown as Animation;
-  });
-  const originalAnimate = Element.prototype.animate;
-
-  beforeEach(() => {
-    Element.prototype.animate = animate;
-  });
-
-  afterEach(() => {
-    Element.prototype.animate = originalAnimate;
-    animate.mockClear();
-  });
-
-  /** The elements that played a 200 ms animation. */
-  function faded(): Element[] {
-    return animate.mock.calls.flatMap((call: unknown[], i) => {
-      const options = call[1] as KeyframeAnimationOptions | undefined;
-      return options?.duration === 200 ? [animate.mock.contexts[i] as Element] : [];
-    });
-  }
+  mockAnimations();
 
   it('shows its first state at once', async () => {
     renderLoader(ready);
-    await new Promise((resolve) => setTimeout(resolve));
+    await settle();
 
     expect(animate).not.toHaveBeenCalled();
   });
@@ -453,7 +431,7 @@ describe('DeckLoader in motion', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Change deck' }));
 
     const form = screen.getByRole('textbox', { name: 'Deck link' }).closest('.pane');
-    await vi.waitFor(() => expect(new Set(faded())).toEqual(new Set([loaded, form])));
+    await vi.waitFor(() => expect(new Set(animated(200))).toEqual(new Set([loaded, form])));
     expect(form?.parentElement).toBe(slot);
   });
 });

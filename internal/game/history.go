@@ -57,11 +57,11 @@ func (g *Game) Do(token string, seat int, a Action, cat *pack.Catalog, now time.
 	if g.Phase != PhasePlaying || g.Table == nil || g.History == nil {
 		return fmt.Errorf("%w: the game is not being played", ErrPhase)
 	}
-	index := slices.Index(g.Players, player)
-	if seat < 0 {
-		seat = g.homeSeat(index)
+	seats := g.seatsOf(slices.Index(g.Players, player))
+	if seat < 0 && len(seats) > 0 {
+		seat = seats[0]
 	}
-	if g.seatPlayer(seat) != index {
+	if !slices.Contains(seats, seat) {
 		return forbidden("seat %d is not yours", seat)
 	}
 	return g.do(g.actorOf(seat), a, cat, now)

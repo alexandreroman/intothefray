@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # A release run is a push or a manual run on main:
-#   github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+#   github.ref == 'refs/heads/main'
 # It publishes the image, deploys the frontend to GitHub Pages, then the
 # backend; a manual run on main republishes them. The web job computes it
 # once as RELEASE for its steps; the publish job repeats it, since a job
@@ -50,7 +50,7 @@ jobs:
       # configure-pages reads the site settings to find its base path.
       pages: read
     env:
-      RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      RELEASE: ${{ github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -146,7 +146,7 @@ jobs:
   # Publishes the image only once every check of the commit has passed.
   publish:
     needs: [go, web, docker]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read

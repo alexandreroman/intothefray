@@ -119,8 +119,8 @@ func TestDeckTopOnEncounterDeckTakesTheRevealedCard(t *testing.T) {
 	}
 	moved := f.renamedID(t, revealed)
 	checkNinjaCard(t, f.g.Table, moved, PileEncounter, PileEncounter)
-	if got := f.g.Table.revealedOn(ninjaDeck); len(got) != 0 {
-		t.Errorf("%d cards still revealed on the Ninja deck", len(got))
+	if got := f.g.Table.revealedOn(ninjaDeck); got != nil {
+		t.Errorf("card %s is still revealed on the Ninja deck", got.ID)
 	}
 	checkIntegrity(t, f.g.Table)
 	checkHistory(t, f.g)

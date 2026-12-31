@@ -515,7 +515,7 @@
   /** The image of the current villain's face, the villain frame's avatar in dock mode; null when none shows. */
   const villainImage = $derived.by((): string | null => {
     const stage = view.table?.stages.find((s) => s.villain);
-    const villain = stage && cards.find((c) => c.id === stage.current);
+    const villain = stage && cardsById.get(stage.current);
     return faceOf(villain)?.images[0] ?? null;
   });
 
@@ -1387,7 +1387,8 @@
 
   // Found again by names at every view, so the pill follows its token through
   // redraws; it goes with the token (zero) or the card (off the table). Touch mode has no pill:
-  // a tap on a token opens its card's inspector, which has the steppers.
+  // a tap on a token opens its card's inspector, which draws the counters on the card,
+  // each with its − / + pill.
   const counterShown = $derived.by(() => {
     const target = interaction.counter;
     if (!target || view.you.role !== 'player' || interaction.dragging || touchMode.current) {
@@ -1818,8 +1819,8 @@
   }
 
   // The submenus of actionsFor whose entries add to a card's counters: the inspector stays open on
-  // them, on the submenu's page (`staysOpen`); back on its main page, it shows the new counter with
-  // its steppers.
+  // them, on the submenu's page (`staysOpen`); back on its main page, it shows the new counter on
+  // the card, with its − / + pill.
   const COUNTER_SUBMENUS: readonly string[] = ['tokens', 'statuses', 'modifiers'];
 
   /** Whether the item is an entry of the inspector's token, status or modifier submenu. */
@@ -1859,9 +1860,9 @@
   /**
    * A chosen entry runs on the inspector's element, as the menu's does. It closes the inspector
    * first, but for an entry that adds a token, a status or a modifier: the inspector stays open,
-   * as for a stepper, for a card's Exhaust or Ready, which it shows tilting, and for a card's Flip,
-   * which it shows turning over. A deck's Reveal keeps it open too, and switches it to the revealed
-   * card once the view shows it.
+   * as for a counter's − / + pill, for a card's Exhaust or Ready, which it shows tilting, and for
+   * a card's Flip, which it shows turning over. A deck's Reveal keeps it open too, and switches it
+   * to the revealed card once the view shows it.
    */
   function runInspectorItem(item: ActionItem): void {
     const element = sheetElement;
@@ -1885,7 +1886,7 @@
     runItem(item, element);
   }
 
-  /** A stepper of the inspector: sends what the token pill's − / + sends (stepCounter). */
+  /** The − / + pill of a counter on the inspector's card: sends what the token pill's − / + sends (stepCounter). */
   function stepInspected(counter: SheetCounter, delta: -1 | 1): void {
     if (sheetElement?.kind === 'card') {
       act(
@@ -3590,6 +3591,8 @@
     pointer-events: none;
     /* In a top corner, it follows the top bar as it slides (focusShift). */
     transition: translate 0.2s ease;
+    /* It fades in as it shows, or at its new corner, and out as it goes (onPreviewAnimationEnd). */
+    animation: fadein 0.11s ease-out;
   }
 
   /* A landscape card: 498 px wide. */
@@ -3608,19 +3611,8 @@
     align-self: end;
   }
 
-  /* It fades in as it shows, or at its new corner, and out as it goes (onPreviewAnimationEnd). */
-  .peek {
-    animation: focus-in 0.11s ease-out;
-  }
-
   .peek.leaving {
     animation: focus-out 0.11s ease-in forwards;
-  }
-
-  @keyframes focus-in {
-    from {
-      opacity: 0;
-    }
   }
 
   @keyframes focus-out {
@@ -3635,12 +3627,9 @@
       animation: none;
     }
 
+    .app,
     .peek,
     .notice {
-      transition: none;
-    }
-
-    .app {
       transition: none;
     }
   }

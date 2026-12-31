@@ -281,6 +281,7 @@
 
   {#if open && onstep}
     {@const counter = open}
+    {@const signed = counter.kind === 'modifier'}
     <div
       class="tokpill"
       class:placed={pillAt !== null}
@@ -295,15 +296,15 @@
         type="button"
         class="btn-ghost"
         aria-label={stepLabel(counter, -1)}
-        disabled={counter.signed && counter.value <= -MAX_COUNT}
+        disabled={signed && counter.value <= -MAX_COUNT}
         onclick={() => onstep(counter, -1)}>−</button
       >
-      <span class="value">{counter.signed ? withSign(counter.value) : counter.value}</span>
+      <span class="value">{signed ? withSign(counter.value) : counter.value}</span>
       <button
         type="button"
         class="btn-ghost"
         aria-label={stepLabel(counter, 1)}
-        disabled={counter.signed && counter.value >= MAX_COUNT}
+        disabled={signed && counter.value >= MAX_COUNT}
         onclick={() => onstep(counter, 1)}>+</button
       >
     </div>

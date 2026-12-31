@@ -185,6 +185,11 @@ export function inHand(id: string): HTMLElement {
   return element;
 }
 
+/** The context menu open, over a box or on the table. */
+export function contextMenu(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.table-menu.context');
+}
+
 /** The cards drawn in the drag layer: the ghosts of what is dragged. */
 export function ghostCards(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('.draglayer .card')];
@@ -226,4 +231,23 @@ export async function moveTo(
 /** Lets go of the pointer over the window. */
 export async function releaseAt(x: number, y: number, pointer: Pointer = {}): Promise<void> {
   await fireEvent.pointerUp(window, { clientX: x, clientY: y, ...pointer });
+}
+
+/**
+ * A tap, as a finger makes it: it enters each element it lands in, outermost
+ * first (a card, then its token), presses, lets go and clicks the innermost,
+ * then leaves them all as it lifts.
+ */
+export async function tap(...entered: HTMLElement[]): Promise<void> {
+  const target = entered.at(-1)!;
+  const touch = { pointerType: 'touch', clientX: 50, clientY: 50 };
+  for (const element of entered) {
+    await fireEvent.pointerEnter(element, touch);
+  }
+  await fireEvent.pointerDown(target, { ...touch, button: 0 });
+  await fireEvent.pointerUp(target, { ...touch, button: 0 });
+  await fireEvent.click(target, { clientX: 50, clientY: 50 });
+  for (const element of [...entered].reverse()) {
+    await fireEvent.pointerLeave(element, touch);
+  }
 }

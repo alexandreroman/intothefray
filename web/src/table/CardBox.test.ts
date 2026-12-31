@@ -14,6 +14,7 @@ import { mockScreen, PHONE } from '../lib/screen.testing';
 import type { CardView as TableCard, PackFace, PileView, PrivateView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
@@ -168,11 +169,6 @@ function tileNames(): string[] {
   return within(box())
     .queryAllByRole('listitem')
     .map((item) => item.getAttribute('aria-label') ?? '');
-}
-
-/** The context menu open, over the box or on the table. */
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 /** Clicks a tile's card as a mouse does, at that point of the screen. */
@@ -472,6 +468,48 @@ describe('CardBox', () => {
 
     await refuse(7, view);
     expect(tileNames()).toEqual(['Web-Shooter', 'Swinging Web Kick', 'Backflip']);
+  });
+
+  it('a reorder follows its own pointer only', async () => {
+    const { session } = await renderTable(makeView({ private: LOOK }));
+    layOutTiles();
+    const imageOf = (id: string) => tile(id).querySelector<HTMLElement>('.img') as HTMLElement;
+    const finger = { pointerId: 1, pointerType: 'touch', button: 0 };
+    const other = { pointerId: 2, pointerType: 'touch', button: 0 };
+    await fireEvent.pointerDown(imageOf('c1'), { ...finger, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...finger, clientX: 400, clientY: 150 });
+    const ghost = document.querySelector<HTMLElement>('.tile-ghost')!;
+    const heldAt = ghost.getAttribute('style');
+
+    // A second finger neither takes the drag over, nor moves it, nor ends it.
+    await fireEvent.pointerDown(imageOf('c2'), { ...other, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...other, clientX: 10, clientY: 150 });
+    expect(document.querySelector('.tile-ghost')?.getAttribute('style')).toBe(heldAt);
+    expect(tileNames()).toEqual(['Swinging Web Kick', 'Backflip', 'Web-Shooter']);
+    await fireEvent.pointerUp(window, { ...other, clientX: 10, clientY: 150 });
+    await fireEvent.pointerCancel(window, other);
+    expect(document.querySelector('.tile-ghost')).not.toBeNull();
+    expect(session.act).not.toHaveBeenCalled();
+
+    await fireEvent.pointerUp(window, { ...finger, clientX: 400, clientY: 150 });
+    expect(session.act).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'reorderTop', pile: 'deck:p0', cards: ['c2', 'c3', 'c1'] },
+      0,
+    );
+    expect(document.querySelector('.tile-ghost')).toBeNull();
+  });
+
+  it('a reorder ends unsent when the browser takes its pointer back', async () => {
+    const { session } = await renderTable(makeView({ private: LOOK }));
+    layOutTiles();
+    const image = tile('c1').querySelector<HTMLElement>('.img') as HTMLElement;
+    const finger = { pointerId: 1, pointerType: 'touch', button: 0 };
+    await fireEvent.pointerDown(image, { ...finger, clientX: 60, clientY: 150 });
+    await fireEvent.pointerMove(window, { ...finger, clientX: 400, clientY: 150 });
+
+    await fireEvent.pointerCancel(window, finger);
+    expect(document.querySelector('.tile-ghost')).toBeNull();
+    expect(session.act).not.toHaveBeenCalled();
   });
 
   it('a reorder starts past the table drag threshold', async () => {
@@ -1081,7 +1119,7 @@ describe('CardBox', () => {
   });
 
   it('draws, discards or puts a card at the bottom of the deck from its menu', async () => {
-    const { session } = await renderTable(makeView({ private: SEARCH }));
+    const { session, rerender } = await renderTable(makeView({ private: SEARCH }));
 
     await clickTile('c1');
     await fireEvent.click(menuItem('Draw'));
@@ -1097,8 +1135,11 @@ describe('CardBox', () => {
       { kind: 'toDeck', card: 'c3', where: 'bottom' },
       0,
     );
-    // Put at the bottom, it leaves the box, though it stays in the pile.
-    expect(tileNames()).not.toContain('Backflip');
+    // Its tile stays until the server answers, which may refuse the action. The server gives the
+    // card a new id under the deck, which the box does not list.
+    expect(tileNames()).toContain('Backflip');
+    await rerender(makeView({ private: { ...SEARCH, cards: ['c1', 'c2'] } }));
+    expect(tileNames()).toEqual(['Web-Shooter', 'Swinging Web Kick']);
   });
 
   it('shuffles an out-of-play card into its deck from its menu', async () => {
@@ -1335,7 +1376,7 @@ describe('CardBox', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(victory);
-    expect(focus).toHaveBeenLastCalledWith();
+    expect(focus).toHaveBeenLastCalledWith(undefined);
   });
 
   it('out-of-play piles list their cards by card number, with no place badge', async () => {

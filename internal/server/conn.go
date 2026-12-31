@@ -456,8 +456,9 @@ func (s *Server) join(ctx context.Context, gameID, token, name string) (string, 
 }
 
 // setOffline forgets c among the connections of its game, and tells every
-// instance so that the viewers stop counting it. It runs as c closes, so its
-// store call outlives c's context, like publish.
+// instance so that the viewers stop counting it. It runs as c closes, or in a
+// lease round that finds c closed (see forgetClosed): its store call outlives
+// ctx, like publish.
 func (s *Server) setOffline(ctx context.Context, c *conn) {
 	storeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), storeCallTimeout)
 	defer cancel()

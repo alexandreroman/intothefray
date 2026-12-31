@@ -26,6 +26,7 @@
   import Dialog from '../components/Dialog.svelte';
   import { byId } from '../lib/byId';
   import { overflowTip } from '../lib/overflowTip';
+  import type { Rect } from '../lib/rect';
   import { releaseFocus } from '../lib/releaseFocus';
   import { TOUCH_MODE_QUERY } from '../lib/screen';
   import { scrollFade } from '../lib/scrollFade';
@@ -50,7 +51,6 @@
     shownWhole,
     stageFaceName,
     tileActions,
-    type ScreenBox,
     type ShownBox,
     type TileAction,
   } from './boxes';
@@ -59,12 +59,11 @@
   import ContextMenu from './ContextMenu.svelte';
   import { tileEntries, type ContextHeader } from './contextItems';
   import { dockMode } from './dockMode';
-  import { modularAsideSet } from './seats';
   import { motionMs } from '../lib/motion';
   import { DRAG_THRESHOLD } from './drag';
   import { interaction, LANDING_MS } from './interaction.svelte';
   import { HOVER_POP_SCALE, isLandscape, isOutOfPlay } from './layout';
-  import { ownerLook, ownSeats } from './seats';
+  import { modularAsideSet, ownerLook, ownSeats } from './seats';
   import './countPill.css';
 
   let {
@@ -131,12 +130,7 @@
 
   const cardsById = $derived(byId(view.table?.cards ?? []));
 
-  // Cards put at the bottom of their deck from this box leave it, though they stay in the pile.
-  let sentDown = $state<string[]>([]);
-
-  const pileCards = $derived(
-    box.kind === 'pile' ? box.cards.filter((id) => !sentDown.includes(id)) : [],
-  );
+  const pileCards = $derived(box.kind === 'pile' ? box.cards : []);
 
   function tilesOf(shown: ShownBox): Tile[] {
     if (shown.kind === 'stage') {
@@ -245,13 +239,6 @@
       return [];
     }
     return tileActions(tile.card, box.pile, { view, selected, sizeOf });
-  }
-
-  function runAction(action: TileAction, tile: Tile): void {
-    const sent = act(action.run());
-    if (action.id === 'bottom' && sent !== null) {
-      sentDown = [...sentDown, tile.card.id];
-    }
   }
 
   function choose(tile: Tile): void {
@@ -395,7 +382,7 @@
   }
 
   /** The part of the grid that shows, on the screen: its box less its border and scrollbar gutter. */
-  function clientBox(element: HTMLElement): ScreenBox {
+  function clientBox(element: HTMLElement): Rect {
     const r = element.getBoundingClientRect();
     const left = r.left + element.clientLeft;
     const top = r.top + element.clientTop;
@@ -478,7 +465,7 @@
     tileMenu = null;
     const action = actionsOf(tile).find((candidate) => candidate.id === item.id);
     if (action) {
-      runAction(action, tile);
+      act(action.run());
     }
   }
 
@@ -547,6 +534,8 @@
   );
 
   interface TileDrag {
+    /** The pointer that drags: the others neither move the tile nor let go of it. */
+    pointerId: number;
     key: string;
     start: { x: number; y: number };
     lifted: boolean;
@@ -607,12 +596,13 @@
   }
 
   function press(tile: Tile, event: PointerEvent): void {
-    if (!movable || event.button !== 0) {
+    if (!movable || drag || event.button !== 0) {
       return;
     }
     event.preventDefault();
     releaseFocus(event.currentTarget);
     drag = {
+      pointerId: event.pointerId,
       key: tile.key,
       start: { x: event.clientX, y: event.clientY },
       lifted: false,
@@ -625,7 +615,7 @@
 
   async function onPointerMove(event: PointerEvent): Promise<void> {
     pointer = { x: event.clientX, y: event.clientY };
-    if (!drag) {
+    if (!drag || event.pointerId !== drag.pointerId) {
       return;
     }
     if (!drag.lifted) {
@@ -735,10 +725,13 @@
     }
   }
 
-  function onPointerUp(): void {
+  function onPointerUp(event: PointerEvent): void {
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
     const done = drag;
     drag = null;
-    if (!done?.lifted) {
+    if (!done.lifted) {
       return;
     }
     // The click this release fires, on the tile let go over, is the end of the reorder.
@@ -795,9 +788,11 @@
     }
   }
 
-  /** A pointer the browser takes back ends the reorder, and the zoom. */
-  function cancelPointer(): void {
-    drag = null;
+  /** A pointer the browser takes back ends its own reorder, and the zoom. */
+  function cancelPointer(event: PointerEvent): void {
+    if (event.pointerId === drag?.pointerId) {
+      drag = null;
+    }
     zoom = null;
   }
 

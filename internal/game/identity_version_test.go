@@ -240,18 +240,10 @@ func TestPlayedCardThatIsNoVersionGivesNoIdentity(t *testing.T) {
 
 func TestVersionTakesOverOnlyItsSeatIdentity(t *testing.T) {
 	cat := packstest.Catalog(t)
-	g := twoSlotLobby(t)
-	if err := g.Configure("a", rhinoConfig(), cat); err != nil {
-		t.Fatal(err)
-	}
 	// Alex plays Spider-Man at seat 0 and Ironheart at seat 1, Sam Spider-Man
 	// at seat 2.
-	seatDeck(t, g, "a", 0, spiderManDeck(t, cat), cat)
-	seatDeck(t, g, "a", 1, heroDeck(t, cat, ironheartIdentity, "Ironheart"), cat)
-	seatDeck(t, g, "s", 0, spiderManDeck(t, cat), cat)
-	if err := g.Start("a", cat, testSeed, testNow); err != nil {
-		t.Fatal(err)
-	}
+	ironheart := heroDeck(t, cat, ironheartIdentity, "Ironheart")
+	g := threeSeatGame(t, [3]DeckChoice{spiderManDeck(t, cat), ironheart, spiderManDeck(t, cat)})
 	f := &doFixture{g: g, cat: cat}
 	identities := []string{identityOf(t, g, 0), identityOf(t, g, 1), identityOf(t, g, 2)}
 	version := asideCard(t, g.Table, 1, ironheartSecondVersion)

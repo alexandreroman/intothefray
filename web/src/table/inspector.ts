@@ -1,8 +1,8 @@
 // What the inspector (CardSheet.svelte) shows of a card or a pile on a touch
 // screen, beside the entries of its context menu (contextItems.ts): the
-// counters a card carries, with steppers, the entries it shows, in their
-// groups, and the stack the card belongs to, shown as a carousel in place of
-// it. Pure.
+// counters a card carries, drawn on it, each with its − / + pill, the entries
+// it shows, in their groups, and the stack the card belongs to, shown as a
+// carousel in place of it. Pure.
 
 import type { CardView } from '../lib/types';
 import {
@@ -18,7 +18,7 @@ import {
 import type { ContextAction, ContextEntry, ContextSeparator, ContextSubmenu } from './contextItems';
 import { mainCardOf, stackOf } from './drag';
 
-/** A token, status or modifier a card carries, as the inspector shows it with its steppers. */
+/** A token, status or modifier a card carries, as the inspector draws it on the card, with its − / + pill. */
 export interface SheetCounter {
   kind: CounterKind;
   /** Its name in the card's counters and in the actions: 'dmg', 'stunned', 'def'. */
@@ -26,8 +26,6 @@ export interface SheetCounter {
   /** What the row says: "Damage", "Stunned", "DEF". */
   label: string;
   value: number;
-  /** A modifier: shown with its sign, "+1", "−2". */
-  signed: boolean;
 }
 
 /** A card of the inspected card's stack, as the inspector's carousel draws it. */
@@ -76,7 +74,6 @@ function carried(card: CardView, kind: CounterKind, names: readonly string[]): S
         name,
         label: counterLabel(kind, name),
         value,
-        signed: kind === 'modifier',
       });
     }
   }

@@ -3,6 +3,7 @@ import { createRawSnippet } from 'svelte';
 import ConfirmDialog from './ConfirmDialog.svelte';
 import Dialog from './Dialog.svelte';
 import dialogSource from './Dialog.svelte?raw';
+import { cssRule } from '../styles/tokens.testing';
 
 function renderConfirm(question: string) {
   render(ConfirmDialog, {
@@ -95,12 +96,6 @@ describe('Dialog', () => {
   describe('filling the screen', () => {
     const content = createRawSnippet(() => ({ render: () => '<p>Cards</p>' }));
 
-    /** The declarations of a rule of the dialog's stylesheet. */
-    function rule(selector: string): string {
-      const pattern = new RegExp(`\\n {2}${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`);
-      return pattern.exec(dialogSource)?.[1] ?? '';
-    }
-
     it('takes the whole screen, within its safe areas, with no margin', () => {
       render(Dialog, {
         title: 'Search',
@@ -113,11 +108,11 @@ describe('Dialog', () => {
       const box = screen.getByRole('dialog', { name: 'Search' });
       expect(box.classList).toContain('fill');
       expect(box.parentElement?.classList).toContain('fill');
-      expect(rule('.backdrop.fill')).toContain(
+      expect(cssRule(dialogSource, '.backdrop.fill')).toContain(
         'padding: var(--status-room) env(safe-area-inset-right) env(safe-area-inset-bottom)',
       );
-      expect(rule('.backdrop.fill')).toContain('display: flex;');
-      const fill = rule('.box.fill');
+      expect(cssRule(dialogSource, '.backdrop.fill')).toContain('display: flex;');
+      const fill = cssRule(dialogSource, '.box.fill');
       expect(fill).toContain('min-width: 0;');
       expect(fill).toContain('width: 100%;');
       expect(fill).toContain('height: 100%;');

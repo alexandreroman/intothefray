@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import SidePanel from './SidePanel.svelte';
+import panelSource from './SidePanel.svelte?raw';
 import { interaction } from './interaction.svelte';
 import { at, historyLines, line, LOG } from './history.testing';
 
@@ -115,6 +116,16 @@ describe('SidePanel', () => {
     expect(undo.dataset.tip).toBe('Undo last action');
     await fireEvent.click(undo);
     expect(onundo).toHaveBeenCalledOnce();
+  });
+
+  it('shows a new line at once under a reduced-motion preference', () => {
+    const slideIn = panelSource.indexOf('\n  .e.new {\n    animation: slidein');
+    expect(slideIn).toBeGreaterThan(-1);
+
+    // As heavy as the rule that slides the line in, the block must come after it.
+    expect(panelSource.slice(slideIn)).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.e\.new \{\s*animation: none;\s*\}\s*\}/,
+    );
   });
 
   describe('the focus after a toggle', () => {

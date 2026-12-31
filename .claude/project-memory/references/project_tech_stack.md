@@ -22,8 +22,8 @@ type: project
 - Real time over WebSocket; clients send intents, the server applies them.
 
 **Why:** Go, Redis, TypeScript and separate static hosting are the user's
-requirements; Svelte was picked for fine-grained updates on a table with
-many small changes and animations.
+requirements; Svelte suits fine-grained updates on a table with many small
+changes and animations.
 
 **How to apply:** keep the backend free of in-process game state; never
 serve the frontend from the Go binary.

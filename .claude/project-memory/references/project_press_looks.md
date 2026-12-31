@@ -30,8 +30,8 @@ type: project
   document: Safari on iOS applies `:active` only under one.
 
 **Why:** the native tap highlight is a square over the tapped element and
-cannot be rounded; it clashed with every rounded control. A press equal to
-the hover keeps one look per control and no visible change on desktop.
+cannot be rounded; it clashes with every rounded control. A press equal to the
+hover keeps one look per control and no visible change on desktop.
 
 **How to apply:** a new tappable control gives its press the look of its
 hover (add `:active` beside the hover, outside `(hover: hover)`), or none

@@ -16,6 +16,7 @@ import { motion } from './motion.svelte';
 import { diffViews, type Anim } from './animate';
 import type { CardView, PileView, TableView } from '../lib/types';
 import { card, playingView } from './fixtures.testing';
+import { box, fakeRect } from './motion.testing';
 
 const reducedMotion = vi.hoisted(() => ({ on: false }));
 
@@ -50,17 +51,6 @@ function drawOf(ids: string[], held: string[] = []) {
   const after = table(heldCards([...held, ...ids]), { p0: [...held, ...ids] }, 30 - ids.length);
   const anims: Anim[] = ids.map((id) => ({ kind: 'draw', id, fromPile: 'deck:p0', faceUp: false }));
   return { anims, tables: { before, after } };
-}
-
-/** An element of the page, placed (jsdom lays nothing out: see fakeRect). */
-function box(className: string, at: { left: number; top: number; width: number; height: number }) {
-  const element = document.createElement('div');
-  element.className = className;
-  element.style.left = `${at.left}px`;
-  element.style.top = `${at.top}px`;
-  element.style.width = `${at.width}px`;
-  element.style.height = `${at.height}px`;
-  return element;
 }
 
 /** The deck's box on the surface, where a copy leaves from. */
@@ -161,14 +151,6 @@ function portraitOn(at: { left: number; top: number; width: number; height: numb
     w: (at.height * PORTRAIT_CARD.w) / PORTRAIT_CARD.h,
     h: at.height,
   };
-}
-
-function fakeRect(this: HTMLElement): DOMRect {
-  const left = Number.parseFloat(this.style.left) || 0;
-  const top = Number.parseFloat(this.style.top) || 0;
-  const width = Number.parseFloat(this.style.width) || 0;
-  const height = Number.parseFloat(this.style.height) || 0;
-  return { left, top, width, height, right: left + width, bottom: top + height } as DOMRect;
 }
 
 /** A Web Animation as the stub starts it: it ends when a test finishes it, or once cancelled. */

@@ -1,0 +1,32 @@
+/*
+  The lines of the history, the same in the side column (SidePanel.svelte) and the history sheet
+  (HistorySheet.svelte). Every rule names `.log`, the class of their list, which stands for a
+  component's scope: it weighs what it would scoped in one.
+*/
+.log .e,
+.log .full {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 8px 18px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/*
+  On the contents rather than the line: the column's full text must hide the lines below, and a
+  strike-through does not reach it as it is out of flow.
+*/
+.log .e.undone :is(.t, .txt, .whole) {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.log .t {
+  flex: none;
+  /* Snug around "00:00": tabular digits are each 1ch wide, the colon narrower. */
+  width: 5ch;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

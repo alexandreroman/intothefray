@@ -118,7 +118,7 @@ func TestDealUnderACardTheCardRevealedOnTheDeck(t *testing.T) {
 	f, sense := tuckedSenseFixture(t)
 	villain := f.villain()
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(2))
-	revealed := f.g.Table.revealedOn(PileEncounter)[0].ID
+	revealed := f.g.Table.revealedOn(PileEncounter).ID
 	f.mustDo(t, "h", Action{Kind: ActPlay, Card: sense, Target: revealed}, at(3))
 	before := mustJSON(t, f.g.Table)
 
@@ -169,7 +169,7 @@ func TestDealUnderABadTargetIsRefused(t *testing.T) {
 		}},
 		{"card revealed on the deck", func(t *testing.T, f *doFixture) string {
 			f.mustDo(t, "h", Action{Kind: ActReveal}, at(1))
-			return f.g.Table.revealedOn(PileEncounter)[0].ID
+			return f.g.Table.revealedOn(PileEncounter).ID
 		}},
 	}
 	for _, tt := range tests {

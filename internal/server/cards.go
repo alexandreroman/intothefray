@@ -63,26 +63,19 @@ func (s *Server) handleGameCards(w http.ResponseWriter, r *http.Request) {
 	}
 
 	etag := strongETag(body)
+	h := w.Header()
+	h.Set("ETag", etag)
+	h.Set("Cache-Control", cardPoolCacheControl)
 	if etagMatches(r.Header.Get("If-None-Match"), etag) {
-		setCardPoolCaching(w.Header(), etag)
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
 
-	h := w.Header()
-	setCardPoolCaching(h, etag)
 	h.Set("Content-Type", "application/json")
 	h.Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(http.StatusOK)
 	// A failed write means the client is gone: there is nobody left to report it to.
 	_, _ = w.Write(body) //nolint:gosec // JSON built from the catalog, served as application/json
-}
-
-// setCardPoolCaching sets the caching headers shared by the 200 and 304
-// replies of the card pool.
-func setCardPoolCaching(h http.Header, etag string) {
-	h.Set("ETag", etag)
-	h.Set("Cache-Control", cardPoolCacheControl)
 }
 
 // cardPool returns the JSON pool of the table's cards, resolved through the

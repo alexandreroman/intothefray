@@ -243,7 +243,7 @@ describe('Home', () => {
       expect(dismiss.isConnected).toBe(false);
       expect(document.activeElement).toBe(newsButton());
       // From the keyboard, the browser shows the focus ring.
-      expect(focus).toHaveBeenCalledExactlyOnceWith();
+      expect(focus).toHaveBeenCalledExactlyOnceWith(undefined);
     });
 
     it("gives the focus to the What's new button without a ring once the banner is dismissed by a click", async () => {

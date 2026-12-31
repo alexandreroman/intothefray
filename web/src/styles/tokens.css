@@ -58,7 +58,7 @@
     than a drop-shadow filter (which draws the card offscreen), for a box 2px inside the card's edge with the card's
     corners (--card-radius), hidden under the card: its 2px spread brings the shadow back to the card's outline. A
     box-shadow is cut away inside its box, so one cast by the card's own box would let the card underneath show through
-    the anti-aliased edge of its rounded corners. The values match the former stacked drop-shadows, whose blur Chrome
+    the anti-aliased edge of its rounded corners. The values match three stacked drop-shadows, whose blur Chrome
     takes as a standard deviation (half a box-shadow's blur).
   */
   --card-shadow:
@@ -984,6 +984,13 @@ html.dock-screen .app :is(.surface, .draglayer, .presence) :is(.card, .marker) {
 
 .app.touch .surface .card .shade {
   transition: translate 0.14s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.touch .surface .card,
+  .app.touch .surface .card .shade {
+    transition: none;
+  }
 }
 
 .surface .card.grab:not(.inert) {

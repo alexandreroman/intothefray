@@ -105,6 +105,9 @@ export class GameSession {
 
   #socket: WebSocket | null = null;
   #failedAttempts = 0;
+  // Whether the server took the hello of the last connection opened: it answered with its welcome.
+  // Each connect() starts it over; between two connections, no message comes to read it.
+  #welcomed = false;
   #nextActionId = 0;
   // The version of the last view, and the version named by a deckSet that
   // came before its view: the deck load ends with that view.
@@ -142,6 +145,7 @@ export class GameSession {
   connect(): void {
     const socket = new this.#WebSocketImpl(wsUrl(this.#gameId));
     this.#socket = socket;
+    this.#welcomed = false;
     this.status = this.#failedAttempts === 0 ? 'connecting' : 'reconnecting';
 
     // Events of a replaced socket must not touch the session.
@@ -391,6 +395,7 @@ export class GameSession {
 
     switch (message.type) {
       case 'welcome':
+        this.#welcomed = true;
         setToken(this.#gameId, message.token);
         break;
       case 'view':
@@ -488,24 +493,26 @@ export class GameSession {
   }
 
   /**
-   * Before the first view, an error means the hello failed. A game-level
-   * notFound (no action id) ends the session; any other error is a failed
-   * attempt, retried with the usual backoff. Afterwards, the first error
-   * without an action id that follows a setDeck answers that deck load,
-   * unless its deckSet came already; other errors only report.
+   * Before the welcome of a connection, an error means its hello failed, even
+   * if a view of an earlier connection still shows: the server leaves the
+   * socket open, but the viewer has not joined. A game-level notFound (no
+   * action id) ends the session; any other error is a failed attempt, retried
+   * with the usual backoff. Once welcomed, even before the first view, the
+   * first error without an action id that follows a setDeck answers that deck
+   * load, unless its deckSet came already; other errors only report.
    */
   #handleError(error: SessionError): void {
     const actionId = error.id;
     // Lobby errors carry no request id: the first one during a load is its
     // answer, until the deckSet that answers it instead.
     const awaitingAnswer = this.deckLoading && this.#deckSetVersion === null;
-    if (awaitingAnswer && this.view !== null && actionId === undefined) {
+    if (awaitingAnswer && this.#welcomed && actionId === undefined) {
       this.#endDeckLoad();
       this.deckLoadError = error;
       return;
     }
     this.lastError = error;
-    if (this.view !== null) {
+    if (this.#welcomed) {
       return;
     }
     if (error.code === 'notFound' && actionId === undefined) {

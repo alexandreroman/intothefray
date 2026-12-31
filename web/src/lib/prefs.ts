@@ -7,8 +7,14 @@ const TOKENS_KEY = 'itf-tokens';
 const MAX_TOKENS = 50;
 
 const memory = new Map<string, string>();
+// The keys whose last write failed (a full storage, say): the storage may still hold an older value,
+// so they are read from memory. The others are read from the storage, which other tabs write too.
+const unsavedKeys = new Set<string>();
 
 export function getPref(key: string): string | null {
+  if (unsavedKeys.has(key)) {
+    return memory.get(key) ?? null;
+  }
   try {
     const stored = localStorage.getItem(key);
     if (stored !== null) {
@@ -24,13 +30,16 @@ export function setPref(key: string, value: string): void {
   memory.set(key, value);
   try {
     localStorage.setItem(key, value);
+    unsavedKeys.delete(key);
   } catch {
-    // Storage is unavailable: the value lasts for this page only.
+    // Storage is unavailable or full: the value lasts for this page only.
+    unsavedKeys.add(key);
   }
 }
 
 export function removePref(key: string): void {
   memory.delete(key);
+  unsavedKeys.delete(key);
   try {
     localStorage.removeItem(key);
   } catch {
@@ -41,6 +50,7 @@ export function removePref(key: string): void {
 /** Forgets the in-memory copies; with localStorage cleared too, a test starts with no preference. Test-only. */
 export function clearPrefMemory(): void {
   memory.clear();
+  unsavedKeys.clear();
 }
 
 function readTokens(): Record<string, string> {

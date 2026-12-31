@@ -5,47 +5,33 @@
   "Into the Fray". A place can hide the wordmark with --logo-words-display: none.
 -->
 <script lang="ts">
-  /**
-   * In pixels: the mark's size for the mark alone, else the font size of "FRAY". 'inherit' takes
-   * the parent's font size instead, for a size set in CSS.
-   */
-  type Size = number | 'inherit';
-
   type Props = {
     /**
-     * The mark with the wordmark on one line (the top bars), on two lines (home), or alone. Each
-     * place sets its size.
+     * The mark with the wordmark on one line (the top bars), on two lines (home), or alone.
+     * Only the bars' mark, too small for it, has no spark.
      */
     variant?: 'horizontal' | 'stacked' | 'mark';
-    size: Size;
     /**
-     * Whether the mark shows its spark. By default it does when the mark is large enough, which
-     * a mark of inherited size is taken to be: a place that knows its mark stays small says so.
+     * In pixels: the mark's size for the mark alone, else the font size of "FRAY". Without it, the
+     * logo takes its parent's font size, for a size set in CSS.
      */
-    spark?: boolean;
+    size?: number;
   };
 
-  let { variant = 'horizontal', size, spark: sparkWanted }: Props = $props();
+  let { variant = 'horizontal', size }: Props = $props();
 
   // The mark's size for a "FRAY" of 1px, from the approved lockups.
   const MARK_RATIO = { horizontal: 32 / 28, stacked: 190 / 172, mark: 1 };
-  // The spark is lost in a small mark.
-  const SPARK_MIN_SIZE = 48;
 
   const uid = $props.id();
   const topClipId = `${uid}-top`;
   const bottomClipId = `${uid}-bottom`;
 
-  // Unset when inherited: the size is then unknown here.
-  const fontSize = $derived(size === 'inherit' ? undefined : size);
   // In pixels, or in em of the inherited font size.
   const markSize = $derived(
-    fontSize === undefined ? `${MARK_RATIO[variant]}em` : fontSize * MARK_RATIO[variant],
+    size === undefined ? `${MARK_RATIO[variant]}em` : size * MARK_RATIO[variant],
   );
-  // A mark of unknown size is taken as a large one, with its spark.
-  const spark = $derived(
-    sparkWanted ?? (typeof markSize === 'string' || markSize >= SPARK_MIN_SIZE),
-  );
+  const spark = $derived(variant !== 'horizontal');
   // A small mark needs a wider fracture to show it.
   const offset = $derived(spark ? 1.6 : 1.8);
 </script>
@@ -54,7 +40,7 @@
   class="logo {variant}"
   role="img"
   aria-label="Into the Fray"
-  style:font-size={fontSize === undefined ? undefined : `${fontSize}px`}
+  style:font-size={size === undefined ? undefined : `${size}px`}
 >
   <svg width={markSize} height={markSize} viewBox="0 0 64 64" aria-hidden="true">
     <defs>

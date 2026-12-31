@@ -45,12 +45,7 @@ func buildScenarios(
 	sets map[string][]pack.Set,
 	cb []cerebro.Set,
 ) (scenarios map[string][]pack.Scenario, refs []pack.ScenarioRef, problems []Unsupported) {
-	cardsByCode := make(map[string]pack.Card)
-	for _, packCards := range cards {
-		for _, card := range packCards {
-			cardsByCode[card.Code] = card
-		}
-	}
+	cardsByCode := cardsByCodeOf(cards)
 	setKinds := make(map[string]string)
 	setCards := make(map[string][]string)
 	for _, packSets := range sets {
@@ -113,62 +108,34 @@ func buildScenarios(
 			if len(def.MainSchemes) > 0 {
 				ref.Recommended = []string{}
 			}
-			missing := missingCards(def, cardsByCode)
-			for _, code := range missing {
+			reported := len(problems)
+			report := func(code, reason string) {
 				problems = append(problems, Unsupported{
 					Code:   code,
 					Name:   villain.set.Name,
 					Pack:   villain.pack,
-					Reason: fmt.Sprintf("scenario %s names unknown card %s", def.ID, code),
+					Reason: reason,
 				})
 			}
-			missingSets := missingSetCodes(def, setKinds)
-			for _, code := range missingSets {
-				problems = append(problems, Unsupported{
-					Code:   code,
-					Name:   villain.set.Name,
-					Pack:   villain.pack,
-					Reason: fmt.Sprintf("scenario %s names unknown set %s", def.ID, code),
-				})
+			for _, code := range missingCards(def, cardsByCode) {
+				report(code, fmt.Sprintf("scenario %s names unknown card %s", def.ID, code))
 			}
-			badSchemes := badMainSchemes(def, setKinds)
-			for _, code := range badSchemes {
-				problems = append(problems, Unsupported{
-					Code:   code,
-					Name:   villain.set.Name,
-					Pack:   villain.pack,
-					Reason: fmt.Sprintf("scenario %s names %s, which is not a main scheme set", def.ID, code),
-				})
+			for _, code := range missingSetCodes(def, setKinds) {
+				report(code, fmt.Sprintf("scenario %s names unknown set %s", def.ID, code))
 			}
-			badRecommended := badRecommendedSets(def, setKinds)
-			for _, code := range badRecommended {
-				problems = append(problems, Unsupported{
-					Code:   code,
-					Name:   villain.set.Name,
-					Pack:   villain.pack,
-					Reason: fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code),
-				})
+			for _, code := range badMainSchemes(def, setKinds) {
+				report(code, fmt.Sprintf("scenario %s names %s, which is not a main scheme set", def.ID, code))
 			}
-			badModular := badModularCards(def, cardsByCode, setKinds)
-			for _, code := range badModular {
-				problems = append(problems, Unsupported{
-					Code:   code,
-					Name:   villain.set.Name,
-					Pack:   villain.pack,
-					Reason: fmt.Sprintf("scenario %s names modular card %s, which is not in a modular set", def.ID, code),
-				})
+			for _, code := range badRecommendedSets(def, setKinds) {
+				report(code, fmt.Sprintf("scenario %s recommends %s, which is not a modular set", def.ID, code))
 			}
-			badStarts := badDeckStarts(def, cardsByCode, setCards)
-			for _, bad := range badStarts {
-				problems = append(problems, Unsupported{
-					Code:   bad.code,
-					Name:   villain.set.Name,
-					Pack:   villain.pack,
-					Reason: bad.reason,
-				})
+			for _, code := range badModularCards(def, cardsByCode, setKinds) {
+				report(code, fmt.Sprintf("scenario %s names modular card %s, which is not in a modular set", def.ID, code))
 			}
-			if len(missing) == 0 && len(missingSets) == 0 && len(badSchemes) == 0 && len(badRecommended) == 0 &&
-				len(badModular) == 0 && len(badStarts) == 0 {
+			for _, bad := range badDeckStarts(def, cardsByCode, setCards) {
+				report(bad.code, bad.reason)
+			}
+			if len(problems) == reported {
 				ref.Supported = true
 				scenarios[villain.pack] = append(scenarios[villain.pack], pack.Scenario{
 					ID:            def.ID,

@@ -15,8 +15,9 @@ func (g *Game) seatCount() int {
 	return count
 }
 
-// seatsOf returns the seats of the player at index player, in order. It is
-// empty for an unknown player.
+// seatsOf returns the seats of the player at index player, in order. The first
+// one is their home seat, whose area holds their private view. It is empty for
+// an unknown player.
 func (g *Game) seatsOf(player int) []int {
 	if player < 0 || player >= len(g.Players) {
 		return nil
@@ -46,14 +47,4 @@ func (g *Game) seatPlayer(seat int) int {
 		first += len(p.Decks)
 	}
 	return -1
-}
-
-// homeSeat returns the first seat of the player at index player, or -1 for an
-// unknown player. The player's private view lives in its area.
-func (g *Game) homeSeat(player int) int {
-	seats := g.seatsOf(player)
-	if len(seats) == 0 {
-		return -1
-	}
-	return seats[0]
 }

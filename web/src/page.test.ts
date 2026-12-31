@@ -152,6 +152,20 @@ describe('the table page on a touch screen', () => {
     expect(outweighs(specificity(dockSelector), specificity(touchSelector))).toBe(true);
   });
 
+  it('lifts a held card or pile at once under a reduced-motion preference', () => {
+    const card = '.app.touch .surface .card';
+    const shade = '.app.touch .surface .card .shade';
+    expect(tokensRule(card)).toContain('transition:');
+    expect(tokensRule(shade)).toContain('transition:');
+
+    // As heavy as the rules that ease the lift, the block must come after them.
+    const afterLift = tokensCss.slice(tokensCss.indexOf(`\n${shade} {`));
+    const reduced = /@media \(prefers-reduced-motion: reduce\) \{([^]*?)\n\}/.exec(afterLift)?.[1];
+    expect(reduced).toMatch(
+      /^\s*\.app\.touch \.surface \.card,\s*\.app\.touch \.surface \.card \.shade \{\s*transition: none;\s*\}$/,
+    );
+  });
+
   it('leaves no hover look on the button tapped last, which a touch screen keeps hovered', () => {
     expect(tokensCss).toMatch(/@media \(hover: hover\) \{\s*button:hover/);
     expect(tokensCss).toMatch(/@media \(hover: hover\) \{\s*\.btn-ghost:hover/);

@@ -166,7 +166,6 @@
   max-width: calc(100% + 1px);
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: flex-start;
 }
 
 /*
@@ -181,7 +180,6 @@
   left: -6px;
   max-width: none;
   flex-direction: column;
-  align-items: flex-start;
 }
 
 /*
@@ -273,7 +271,6 @@
   right: -6px;
   /* The second column goes to the left; wrap-reverse swaps the cross axis: flex-start is right. */
   flex-wrap: wrap-reverse;
-  align-items: flex-start;
 }
 
 /*
@@ -292,7 +289,6 @@
   left: 5px;
   max-width: calc(100% - 59px);
   max-height: none;
-  justify-content: flex-start;
   flex-direction: row;
   flex-wrap: wrap-reverse;
   align-items: flex-end;

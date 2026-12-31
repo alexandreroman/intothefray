@@ -20,6 +20,7 @@
   import type { LogView } from '../lib/types';
   import { mergedLines } from './animate';
   import { historyLines, type NameOf } from './historyLines';
+  import './history.css';
   import HistoryText from './HistoryText.svelte';
   import { interaction } from './interaction.svelte';
 
@@ -324,16 +325,6 @@
     min-height: 0;
   }
 
-  .e,
-  .full {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-    padding: 8px 18px;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
   .e {
     position: relative;
     cursor: pointer;
@@ -354,13 +345,10 @@
     animation: slidein 0.3s ease-out;
   }
 
-  /* On the contents rather than the line: the full text must hide the lines below, and a
-     strike-through does not reach it as it is out of flow. */
-  .e.undone .t,
-  .e.undone .txt,
-  .e.undone .whole {
-    opacity: 0.45;
-    text-decoration: line-through;
+  @media (prefers-reduced-motion: reduce) {
+    .e.new {
+      animation: none;
+    }
   }
 
   .txt,
@@ -373,15 +361,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .t {
-    flex: none;
-    /* Snug around "00:00": tabular digits are each 1ch wide, the colon narrower. */
-    width: 5ch;
-    color: var(--muted);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
   }
 
   /*

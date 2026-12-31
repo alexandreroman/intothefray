@@ -6,14 +6,14 @@ type: project
 
 # Pile counts step aside during animations
 
-- A table pile's count badge (`PileView.svelte`) fades out (opacity only,
-  0.12 s) while an animation plays on the pile: a card flying to it or out
-  of it (`fly`, `under`, `arrive`, `draw`, `drawAway`), a card entering
-  the table from it (`enter`), a riffle (`shuffle`) or a top card turning
-  face up (`reveal`). The viewer's own drop leaves its source pile in
-  sight: its copy starts from the landed ghost, and the pile already
-  counted the card out during the drag. `settle` and `move` hush nothing.
-  Out-of-play chips keep their count.
+- A table pile's count badge (`PileView.svelte`) fades out (opacity only, 0.12
+  s) while an animation plays on the pile: a card flying to it or out of it
+  (`fly`, `pass`, `under`, `arrive`, `draw`, `drawAway`), a card entering the
+  table from it (`enter`), a riffle (`shuffle`) or a top card turning face up
+  (`reveal`). The viewer's own drop leaves its source pile in sight: its copy
+  starts from the landed ghost, and the pile already counted the card out
+  during the drag. `settle` and `move` hush nothing. Out-of-play chips keep
+  their count.
 - While hidden, the badge keeps the number it showed as the fade began and
   is `aria-hidden`. It fades back in with the final count once the last
   thing on the pile has ended: every view playing on it, landed or

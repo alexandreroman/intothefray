@@ -908,7 +908,7 @@ func TestChooseStageReplacesCountersOfChosenCard(t *testing.T) {
 
 	mustApply(t, table, Action{Kind: ActChooseStage, Stage: "villain", Card: "c22", Face: 0})
 
-	if next.Tokens != nil {
+	if len(next.Tokens) != 0 {
 		t.Errorf("c22 tokens = %v, want none", next.Tokens)
 	}
 	if want := map[string]int{"tough": 1}; !maps.Equal(next.Status, want) {

@@ -459,7 +459,7 @@ func (b *tableBuilder) setupScenario(cfg LobbyConfig) (pack.Scenario, error) {
 			b.addDeckGroup(deck, start.Decks[deck.Key].Face)
 			home, _ = scenarioDeckIDs(deck.Key, deck.Encounter)
 		}
-		stageCard, err := b.setupStage(pile, home, start.Top[pile.Key], apart)
+		stageCard, err := b.setupStage(pile, home, start.Top[pile.Key])
 		if err != nil {
 			return pack.Scenario{}, err
 		}
@@ -638,10 +638,7 @@ func (b *tableBuilder) placedApart(scenario pack.Scenario, start pack.Start) (ma
 	for _, ref := range start.InPlay {
 		codes = append(codes, ref.Card)
 	}
-	codes = append(codes, scenario.SetAside...)
-	for _, other := range scenario.Start {
-		codes = append(codes, other.SetAside...)
-	}
+	codes = append(codes, scenario.AllSetAside()...)
 
 	apart := map[string]bool{}
 	for _, code := range codes {
@@ -728,6 +725,7 @@ func (b *tableBuilder) setupMainScheme(setCode string) (map[string]bool, error) 
 		return nil, invalid("unknown set %q", setCode)
 	}
 	var codes []string
+	schemes := map[string]bool{}
 	for _, code := range set.Cards {
 		def, err := b.def(code)
 		if err != nil {
@@ -735,13 +733,13 @@ func (b *tableBuilder) setupMainScheme(setCode string) (map[string]bool, error) 
 		}
 		if len(def.Faces) > 0 && def.Faces[0].Type == pack.FaceTypeMainScheme {
 			codes = append(codes, def.Code)
+			schemes[def.Code] = true
 		}
 	}
 	if len(codes) == 0 {
 		return nil, invalid("set %q has no main scheme", setCode)
 	}
 
-	schemes := map[string]bool{}
 	if len(codes) > 1 {
 		for _, code := range codes {
 			c, _, err := b.newEncounterCard(code)
@@ -749,14 +747,13 @@ func (b *tableBuilder) setupMainScheme(setCode string) (map[string]bool, error) 
 				return nil, err
 			}
 			b.pushToPile(PileScenarioAside, c)
-			schemes[c.Code] = true
 		}
 		return schemes, nil
 	}
 
 	pile := pack.Pile{Key: pack.MainSchemeStage, Label: mainSchemeStageLabel, Cards: codes}
 	top := pack.FaceRef{Card: codes[0], Face: 0}
-	if _, err := b.setupStage(pile, PileEncounter, top, schemes); err != nil {
+	if _, err := b.setupStage(pile, PileEncounter, top); err != nil {
 		return nil, err
 	}
 	return schemes, nil
@@ -903,9 +900,9 @@ func (b *tableBuilder) placeSetCards(set pack.Set, inPlay []pack.FaceRef) (map[s
 // that shuffles (see pack.Pile.Shuffle) is marked Shuffled and has its cards
 // after the first in an order the builder's rng draws; one that does not draws
 // no random number for it, so the card ids of the other scenarios stay the
-// same for a seed. Its cards have home as their home, and their codes join
-// apart. It returns the card on the table.
-func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef, apart map[string]bool) (*Card, error) {
+// same for a seed. Its cards have home as their home. It returns the card on
+// the table.
+func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef) (*Card, error) {
 	topCode, err := b.canonical(top.Card)
 	if err != nil {
 		return nil, err
@@ -918,7 +915,6 @@ func (b *tableBuilder) setupStage(pile pack.Pile, home string, top pack.FaceRef,
 		if err != nil {
 			return nil, err
 		}
-		apart[c.Code] = true
 		stage.Cards = append(stage.Cards, c.ID)
 
 		if c.Code != topCode {

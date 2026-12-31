@@ -12,8 +12,9 @@ type: project
   Standard and II in Expert; main schemes start on their first card,
   face 0. None is self-contained; the modular sets come from Cerebro.
 - Morlock Siege and On the Run have no villain stage. The seven
-  Marauders (set `marauders`) form the shuffled "Villain deck"
-  (`discard: "none"`), on side B in Expert through
+  Marauders (set `marauders`) form the shuffled scenario deck labelled
+  "Villains" (the encounter frame is captioned "Villain";
+  `discard: "none"`), on side B in Expert through
   `start.expert.decks`; setup puts none in play: players reveal the
   first one. On the Run uses one villain only: the others stay in the
   deck, and players take the minion with the same title out of the

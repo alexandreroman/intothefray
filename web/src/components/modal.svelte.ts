@@ -93,6 +93,25 @@ export function focusAfterPress(
 }
 
 /**
+ * Focuses `element` as a dialog or a menu closes, usually the one that had the
+ * focus before it opened. Opened by the pointer, it hands the focus over
+ * without a focus ring: browsers would draw one once a text field inside has
+ * had the focus. Opened from the keyboard, the ring shows where the focus
+ * lands, as the browser decides. Does nothing without an element.
+ */
+export function returnFocus(
+  element: HTMLElement | null | undefined,
+  openedByPointer: boolean,
+  options?: FocusOptions,
+): void {
+  if (openedByPointer) {
+    element?.focus({ ...options, focusVisible: false });
+  } else {
+    element?.focus(options);
+  }
+}
+
+/**
  * The element a dialog's content wants focused as it opens, as an attachment
  * (`{@attach focusOnOpen}`). It takes the focus without a focus ring, whatever
  * opened the dialog: the ring shows once the keyboard moves within the box.

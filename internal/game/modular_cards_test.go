@@ -158,7 +158,7 @@ func TestScenarioDeckDiscardsToItsBottom(t *testing.T) {
 func TestScenarioCardDiscardGoesUnderItsDeck(t *testing.T) {
 	f := showGame(t, "show", "crime", "horror")
 	f.mustDo(t, "h", Action{Kind: ActReveal, Pile: showDeck}, at(1))
-	card := f.g.Table.revealedOn(showDeck)[0].ID
+	card := f.g.Table.revealedOn(showDeck).ID
 	f.mustDo(t, "h", Action{Kind: ActPlay, Card: card, X: 900, Y: 300}, at(2))
 	name := f.nameOf(t, card)
 
@@ -194,7 +194,7 @@ func TestScenarioCardDiscardGoesUnderItsDeck(t *testing.T) {
 func TestTuckedScenarioCardGoesUnderItsDeck(t *testing.T) {
 	f := showGame(t, "show", "crime", "horror")
 	f.mustDo(t, "h", Action{Kind: ActReveal}, at(1))
-	enemy := f.g.Table.revealedOn(PileEncounter)[0].ID
+	enemy := f.g.Table.revealedOn(PileEncounter).ID
 	f.mustDo(t, "h", Action{Kind: ActPlay, Card: enemy, X: 900, Y: 300}, at(2))
 	show := topCards(f.g.Table.Piles[showDeck], 1)[0]
 	f.mustDo(t, "h", Action{Kind: ActPlay, Pile: showDeck, Target: enemy}, at(3))

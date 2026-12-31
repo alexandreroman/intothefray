@@ -3,6 +3,7 @@
 // (150 %). Where they apply, the page does not pinch-zoom over the scroller: iOS's gesturestart is prevented.
 
 import type { Attachment } from 'svelte/attachments';
+import type { Point } from '../lib/types';
 import { doubleTapZoom, HOLD_SLOP, isDoubleTap, pinchZoom, type Tap } from './gestures';
 
 /** What the touch zoom needs from the table. */
@@ -16,8 +17,6 @@ export type TouchZoomOptions = {
   /** Whether a touch on `target` is on an empty spot of the table, where a double tap zooms. */
   isEmptySpot: (target: EventTarget | null) => boolean;
 };
-
-type Point = { x: number; y: number };
 
 /** A pinch under way: the zoom and finger distance it started from, and the last midpoint of the fingers. */
 type Pinch = { startZoom: number; startDistance: number; mid: Point };

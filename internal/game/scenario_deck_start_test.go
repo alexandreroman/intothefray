@@ -86,12 +86,8 @@ func deckStartCatalog(t *testing.T) *pack.Catalog {
 // difficulty on a table of one seat.
 func deckStartTable(t *testing.T, id string, difficulty pack.Difficulty) *Table {
 	t.Helper()
-	b := &tableBuilder{cat: deckStartCatalog(t), rng: newTestRNG(), table: newEmptyTable(1)}
-	scenario, err := b.setupScenario(LobbyConfig{Scenario: id, Difficulty: difficulty})
+	b, err := buildScenario(deckStartCatalog(t), id, difficulty)
 	if err != nil {
-		t.Fatal(err)
-	}
-	if err := b.setupScenarioDecks(scenario); err != nil {
 		t.Fatal(err)
 	}
 	return b.table

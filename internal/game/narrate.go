@@ -353,12 +353,11 @@ func (n narrator) describe(a Action) (logLine, bool) {
 // resolveReorderTop). Any other reorder only arranges the deck: no line. Like
 // a card put on a deck, the line does not follow the card into the deck.
 func (n narrator) reorderEvent(a Action) (logLine, bool) {
-	covered := n.before.revealedOn(a.Pile)
-	if a.Renames == nil || len(covered) == 0 {
+	revealed := n.before.revealedOn(a.Pile)
+	if a.Renames == nil || revealed == nil {
 		return logLine{}, false
 	}
-	top := covered[len(covered)-1].ID
-	return logLine{text: join(words("put "), n.name(top), words(" back into "), n.pile(a.Pile))}, true
+	return logLine{text: join(words("put "), n.name(revealed.ID), words(" back into "), n.pile(a.Pile))}, true
 }
 
 // discardEvent narrates a discard: "discarded Black Cat", "discarded a card

@@ -87,14 +87,12 @@ const DAMAGE: SheetCounter = {
   name: 'dmg',
   label: 'Damage',
   value: 3,
-  signed: false,
 };
 const STUNNED: SheetCounter = {
   kind: 'status',
   name: 'stunned',
   label: 'Stunned',
   value: 1,
-  signed: false,
 };
 
 const TOUGH: SheetCounter = {
@@ -102,11 +100,10 @@ const TOUGH: SheetCounter = {
   name: 'tough',
   label: 'Tough',
   value: 1,
-  signed: false,
 };
 
 function modifier(value: number): SheetCounter {
-  return { kind: 'modifier', name: 'def', label: 'DEF', value, signed: true };
+  return { kind: 'modifier', name: 'def', label: 'DEF', value };
 }
 
 function renderSheet(
@@ -769,7 +766,6 @@ describe('CardSheet', () => {
         name,
         label: name.toUpperCase(),
         value: 1,
-        signed: true,
       });
       // In the order of the menu: the face draws them ATK, SCH, THW, from the bottom up (counters.css).
       renderSheet({ counters: [badge('atk'), badge('thw'), badge('sch')] });
@@ -788,7 +784,6 @@ describe('CardSheet', () => {
         name: 'thr',
         label: 'Threat',
         value: 5,
-        signed: false,
       };
       renderSheet({
         header: { ...HEADER, scheme: true },

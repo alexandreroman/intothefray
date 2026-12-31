@@ -202,6 +202,25 @@ describe('AskCount', () => {
     expect(shown(value)).toBe('5');
   });
 
+  it.each(['+', '-', '=', 'ArrowUp', 'ArrowLeft', 'Home', 'End', 'Backspace'])(
+    '%s with Ctrl, Meta or Alt is left to the browser',
+    async (key) => {
+      const { value } = renderAsk();
+
+      for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
+        expect(await fireEvent.keyDown(value, { key, [modifier]: true })).toBe(true);
+      }
+      expect(shown(value)).toBe('5');
+    },
+  );
+
+  it('Enter confirms with a modifier too', async () => {
+    const { value, onconfirm } = renderAsk();
+
+    expect(await fireEvent.keyDown(value, { key: 'Enter', ctrlKey: true })).toBe(false);
+    expect(onconfirm).toHaveBeenCalledExactlyOnceWith(5);
+  });
+
   it('quick clicks on − and + start no text selection', async () => {
     const { dialog } = renderAsk();
     for (const name of ['One less', 'One more']) {

@@ -153,9 +153,9 @@
     counters: SheetCounter[];
     /** The stack the card belongs to, its main card first (inspector.stackCardsOf); none for a card on its own. */
     stack?: StackCard[];
-    /** The id of the table card shown, which the strip rings; none for a pile. */
+    /** The id of the table card shown, which the carousel centres; none for a pile. */
     cardId?: string;
-    /** Runs a chosen item; the caller closes the sheet. */
+    /** Runs a chosen item; the caller closes the sheet or keeps it open. */
     onrun: (item: ActionItem) => void;
     /** Adds one to a counter, or takes one away. */
     onstep: (counter: SheetCounter, delta: -1 | 1) => void;
@@ -1053,6 +1053,16 @@
   }
 
   /*
+    The ratio of the main card's portrait box, tilted when it can tilt, which the layout sizes the
+    carousel by: a landscape box's ratio is its inverse, as a landscape card's.
+  */
+  .visual.stacked {
+    --slide-max: 82%;
+    --card-ratio: 5 / 7;
+    --face-ratio: var(--card-ratio);
+  }
+
+  /*
     The stack's carousel, in place of the face: sideways only, each card snapping to the middle.
     Padded above and below for the cards' shadows. --slide-h and --slide-max size the cards: the
     shown one is as large as a card alone would be, with room left for its neighbours to peek.
@@ -1065,16 +1075,6 @@
     carousel's width in the gradient and of its content box in a card's width, the same width for a
     carousel without inline padding.
   */
-  /*
-    The ratio of the main card's portrait box, tilted when it can tilt, which the layout sizes the
-    carousel by: a landscape box's ratio is its inverse, as a landscape card's.
-  */
-  .visual.stacked {
-    --slide-max: 82%;
-    --card-ratio: 5 / 7;
-    --face-ratio: var(--card-ratio);
-  }
-
   .carousel {
     --gap: 12px;
     --dim-scale: 0.9;

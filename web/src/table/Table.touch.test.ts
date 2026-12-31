@@ -17,12 +17,14 @@ import { knownCard, loadGameCards } from '../lib/catalog';
 import type { CardView as TableCard, PackFace, PileView, View } from '../lib/types';
 import {
   card,
+  contextMenu,
   fakeSession,
   infoFrom,
   pile,
   placed,
   playingView,
   seated,
+  tap,
   VILLAIN_STAGE,
 } from './fixtures.testing';
 import { storedZoom } from './zoom';
@@ -79,28 +81,9 @@ async function renderTable(view = makeView()) {
   return { session, ...result };
 }
 
-/** A tap, as a finger makes it: enters each element, outermost first, presses, lets go and clicks the last. */
-async function tap(...entered: HTMLElement[]): Promise<void> {
-  const target = entered.at(-1)!;
-  const touch = { pointerType: 'touch', clientX: 50, clientY: 50 };
-  for (const element of entered) {
-    await fireEvent.pointerEnter(element, touch);
-  }
-  await fireEvent.pointerDown(target, { ...touch, button: 0 });
-  await fireEvent.pointerUp(target, { ...touch, button: 0 });
-  await fireEvent.click(target, { clientX: 50, clientY: 50 });
-  for (const element of [...entered].reverse()) {
-    await fireEvent.pointerLeave(element, touch);
-  }
-}
-
 /** The inspector, if open. */
 function sheet(): HTMLElement | null {
   return screen.queryByRole('dialog');
-}
-
-function contextMenu(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.table-menu.context');
 }
 
 function tokenPill(): HTMLElement | null {

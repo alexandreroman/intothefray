@@ -36,6 +36,12 @@ type: project
 - A hand the viewer does not see stays subtle: a card going into it slides
   down and fades out where it was; a card coming out of it rises into its
   pile, or turns face up where it lands on the table.
+- A card passed between two piles that both hide their cards (the Ninja
+  deck's top dropped on the encounter deck) has no id either side can
+  follow: `pass` pairs the count one hidden pile lost with the count
+  another gained, once draws and the other kinds have taken theirs, and
+  flies a back with the source deck's back and caption from one pile to
+  the other.
 - At most 5 cards fly between the same two piles in one view (a discard
   shuffled back), the top ones.
 - Cards flying onto a pile that shows its cards land in the order they
@@ -161,16 +167,10 @@ the sheet covers the table: the copy flying into the carousel over it is
 the simplest motion that still lands where the card shows, or on the
 count when that card is out of sight.
 
-A card passed between two piles that both hide their cards (the Ninja
-deck's top dropped on the encounter deck) has no id either side can follow:
-`pass` pairs the count one hidden pile lost with the count another gained,
-once draws and the other kinds have taken theirs, and flies a back with the
-source deck's back and caption from one pile to the other.
-
 **How to apply:** a new way for a card to change place needs its motion in
 `animate.ts` and `motion.svelte.ts`, reusing the kinds of `Anim` (`move`,
 `fly`, `enter`, `draw`, `drawAway`, `under`, `away`, `arrive`, `flip`,
 `tilt`, `turnIn`, `reveal`, `shuffle`, `marker`, `glow`, `settle`, `pass`), the
 existing timing constants and `LIFT_SCALE` / `LIFT_SHADE` for a card held
-up. Reduced motion keeps only the change glow and the static lift of a drag
-ghost.
+up. Reduced motion keeps only the change glow, the static lift of a drag
+ghost and the ping rings of the presence layer, which are the message itself.
