@@ -5196,7 +5196,7 @@
     },
     {
       "code": "m.o.d.o.k.",
-      "name": "M.O.D.O.K",
+      "name": "M.O.D.O.K.",
       "kind": "villain",
       "cards": [
         "50103",
@@ -5328,7 +5328,37 @@
         "50184a",
         "50184b",
         "50184c"
-      ]
+      ],
+      "inPlay": {
+        "expert": [
+          {
+            "card": "50181",
+            "face": 0
+          },
+          {
+            "card": "50182",
+            "face": 0
+          },
+          {
+            "card": "50183",
+            "face": 0
+          }
+        ],
+        "standard": [
+          {
+            "card": "50181",
+            "face": 0
+          },
+          {
+            "card": "50182",
+            "face": 0
+          },
+          {
+            "card": "50183",
+            "face": 0
+          }
+        ]
+      }
     },
     {
       "code": "scientist_supreme",
@@ -5394,6 +5424,393 @@
       "set": "nick_fury",
       "obligation": "50059",
       "nemesis": "nick_fury_nemesis"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "black_widow_villain",
+      "name": "Black Widow",
+      "pack": "aos",
+      "villainSet": "black_widow_villain",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "50064",
+            "50065",
+            "50066"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "50067"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "50067",
+              "face": 0
+            },
+            "villain": {
+              "card": "50065",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "50067",
+              "face": 0
+            },
+            "villain": {
+              "card": "50064",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "a.i.m._abduction",
+        "a.i.m._science"
+      ]
+    },
+    {
+      "id": "batroc",
+      "name": "Batroc",
+      "pack": "aos",
+      "villainSet": "batroc",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "50086"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "50087",
+            "50088",
+            "50089"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "50087",
+              "face": 0
+            },
+            "villain": {
+              "card": "50086",
+              "face": 1
+            }
+          },
+          "inPlay": [
+            {
+              "card": "50090",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "50087",
+              "face": 0
+            },
+            "villain": {
+              "card": "50086",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "50090",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "setAside": [
+        "50091",
+        "50091",
+        "50091",
+        "50091"
+      ],
+      "recommended": [
+        "a.i.m._science",
+        "batrocs_brigade"
+      ]
+    },
+    {
+      "id": "m.o.d.o.k.",
+      "name": "M.O.D.O.K.",
+      "pack": "aos",
+      "villainSet": "m.o.d.o.k.",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "50103"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "50104"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "50104",
+              "face": 0
+            },
+            "villain": {
+              "card": "50103",
+              "face": 1
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "50104",
+              "face": 0
+            },
+            "villain": {
+              "card": "50103",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "scientist_supreme"
+      ],
+      "decks": [
+        {
+          "key": "cells",
+          "label": "Holding Cell",
+          "cards": [
+            "50105",
+            "50106",
+            "50107",
+            "50108"
+          ],
+          "discard": "bottom"
+        },
+        {
+          "key": "upgrades",
+          "label": "Adaptoid environment",
+          "cards": [
+            "50109",
+            "50110",
+            "50111",
+            "50112"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "thunderbolts",
+      "name": "Thunderbolts",
+      "pack": "aos",
+      "villainSet": "thunderbolts",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "50129"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "50130"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "50130",
+              "face": 0
+            },
+            "villain": {
+              "card": "50129",
+              "face": 1
+            }
+          },
+          "inPlay": [
+            {
+              "card": "50131",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "50130",
+              "face": 0
+            },
+            "villain": {
+              "card": "50129",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "50131",
+              "face": 0
+            }
+          ]
+        }
+      },
+      "recommended": [
+        "gravitational_pull",
+        "hard_sound"
+      ],
+      "decks": [
+        {
+          "key": "thunderbolts",
+          "label": "Thunderbolts",
+          "modularCards": [
+            "50139",
+            "50143",
+            "50148",
+            "50152",
+            "50156",
+            "50161",
+            "51039",
+            "52035",
+            "53038",
+            "54034",
+            "57022"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baron_zemo",
+      "name": "Baron Zemo",
+      "pack": "aos",
+      "villainSet": "baron_zemo",
+      "sets": [
+        "s.h.i.e.l.d._executive_board"
+      ],
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "50165",
+            "50166"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "50167",
+            "50168",
+            "50169"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "50167",
+              "face": 0
+            },
+            "villain": {
+              "card": "50166",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "50167",
+              "face": 0
+            },
+            "villain": {
+              "card": "50165",
+              "face": 0
+            }
+          }
+        }
+      },
+      "recommended": [
+        "s.h.i.e.l.d.",
+        "scientist_supreme"
+      ],
+      "decks": [
+        {
+          "key": "shield",
+          "label": "S.H.I.E.L.D. evidence",
+          "cards": [
+            "50185",
+            "50186",
+            "50187",
+            "50188",
+            "50189",
+            "50190",
+            "50191",
+            "50192",
+            "50193"
+          ],
+          "discard": "none"
+        },
+        {
+          "key": "aim",
+          "label": "A.I.M. evidence",
+          "drawn": {
+            "from": "shield",
+            "oneOf": [
+              [
+                "50185",
+                "50186",
+                "50187"
+              ],
+              [
+                "50188",
+                "50189",
+                "50190"
+              ],
+              [
+                "50191",
+                "50192",
+                "50193"
+              ]
+            ]
+          },
+          "discard": "none"
+        }
+      ]
     }
   ]
 }

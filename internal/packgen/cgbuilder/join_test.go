@@ -139,6 +139,8 @@ func TestSameName(t *testing.T) {
 		{"Magog", "MaGog", true},
 		{"Lady Deathstrike", "Lady  DeathStrike", true},
 		{"Soudard de l’A.I.M.", "Soudard de l'A.I.M.", true},
+		{"M.O.D.O.K.", "M.O.D.O.K", true},
+		{"M.O.D.O.K.", "MODOK", false},
 		{"Bomb Scare", "Alerte à la Bombe", false},
 	}
 	for _, tt := range tests {

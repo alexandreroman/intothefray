@@ -337,11 +337,12 @@ type deckStartProblem struct {
 // badDeckStarts returns the deck starts of the definition, difficulties and
 // deck keys sorted, that name a face a card of the deck lacks, the first such
 // card reported. The deck holds the cards of its sets, then those it lists,
-// then its modular cards, all of them here since the host may pick any set, but
-// those the scenario places itself at that difficulty (see placedCodes), which
-// setup leaves out of it; missingCards and missingSetCodes report the unknown
-// cards, left out here. setCards maps a set code to the codes of its cards.
-// Load has rejected the starts of unknown decks and the negative faces.
+// then its modular cards, all of them here since the host may pick any set, then
+// the cards it may draw from another deck, but those the scenario places itself
+// at that difficulty (see placedCodes), which setup leaves out of it;
+// missingCards and missingSetCodes report the unknown cards, left out here.
+// setCards maps a set code to the codes of its cards. Load has rejected the
+// starts of unknown decks and the negative faces.
 func badDeckStarts(
 	def curated.ScenarioDef,
 	cardsByCode map[string]pack.Card,
@@ -362,6 +363,9 @@ func badDeckStarts(
 			}
 			codes = append(codes, deck.Cards...)
 			codes = append(codes, deck.ModularCards...)
+			if deck.Drawn != nil {
+				codes = append(codes, slices.Concat(deck.Drawn.OneOf...)...)
+			}
 			for _, code := range codes {
 				card, found := cardsByCode[code]
 				if !found || placed[code] || start.Face < len(card.Faces) {

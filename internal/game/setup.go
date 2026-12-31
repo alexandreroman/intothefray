@@ -832,30 +832,90 @@ func (b *tableBuilder) slot(w, gap int) int {
 	return x
 }
 
-// setupScenarioDecks creates the cards of the scenario decks: every copy of the
-// cards of the deck's sets, then of the cards it lists (see listedDeckCards),
-// but those the scenario placed apart. A deck is shuffled unless it is
-// ordered, in which case its first listed card ends on top.
+// setupScenarioDecks fills the scenario decks (see fillScenarioDeck). Once they
+// all hold their cards, those that draw cards from another one do so (see
+// drawCards) and are shuffled with them.
 func (b *tableBuilder) setupScenarioDecks(scenario pack.Scenario) error {
 	for _, deck := range scenario.Decks {
+		if err := b.fillScenarioDeck(deck); err != nil {
+			return err
+		}
+	}
+	for _, deck := range scenario.Decks {
+		if deck.Drawn == nil {
+			continue
+		}
 		deckID, _ := scenarioDeckIDs(deck.Key, deck.Encounter)
-		for _, setCode := range deck.Sets {
-			if err := b.addSetCards(setCode, NoOwner, deckID, deckID, b.apart); err != nil {
+		if err := b.drawCards(*deck.Drawn, deckID); err != nil {
+			return err
+		}
+		b.shuffle(deckID)
+	}
+	return nil
+}
+
+// fillScenarioDeck creates the cards of a scenario deck: every copy of the
+// cards of its sets, then of the cards it lists (see listedDeckCards), but
+// those the scenario placed apart. The deck is shuffled unless it is ordered,
+// in which case its first listed card ends on top.
+func (b *tableBuilder) fillScenarioDeck(deck pack.ScenarioDeck) error {
+	deckID, _ := scenarioDeckIDs(deck.Key, deck.Encounter)
+	for _, setCode := range deck.Sets {
+		if err := b.addSetCards(setCode, NoOwner, deckID, deckID, b.apart); err != nil {
+			return err
+		}
+	}
+	listed, err := b.listedDeckCards(deck)
+	if err != nil {
+		return err
+	}
+	if err := b.addCards(listed, NoOwner, deckID, deckID, b.apart); err != nil {
+		return err
+	}
+	if deck.Ordered {
+		slices.Reverse(b.table.Piles[deckID].Cards)
+	} else {
+		b.shuffle(deckID)
+	}
+	return nil
+}
+
+// drawCards moves the cards drawn describes to the scenario deck with pile id
+// deckID, where they are at home from then on: one card of each group, picked
+// at random among those the deck they come from holds. Nothing tells the
+// players which cards were drawn. Only a deck that draws cards calls it, so the
+// scenarios without any draw no random number for it and keep the same card ids
+// for a seed.
+func (b *tableBuilder) drawCards(drawn pack.DrawnCards, deckID string) error {
+	// Packgen lets no encounter deck draw cards or have cards drawn from it.
+	fromID, _ := scenarioDeckIDs(drawn.From, false)
+	from, ok := b.table.Piles[fromID]
+	if !ok {
+		return invalid("no scenario deck %q to draw cards from", drawn.From)
+	}
+	for _, group := range drawn.OneOf {
+		var codes []string
+		for _, code := range group {
+			canonical, err := b.canonical(code)
+			if err != nil {
 				return err
 			}
+			codes = append(codes, canonical)
 		}
-		listed, err := b.listedDeckCards(deck)
-		if err != nil {
-			return err
+		var candidates []string
+		for _, id := range from.Cards {
+			if slices.Contains(codes, b.table.Cards[id].Code) {
+				candidates = append(candidates, id)
+			}
 		}
-		if err := b.addCards(listed, NoOwner, deckID, deckID, b.apart); err != nil {
-			return err
+		if len(candidates) == 0 {
+			return invalid("scenario deck %q holds none of the cards %v to draw", drawn.From, group)
 		}
-		if deck.Ordered {
-			slices.Reverse(b.table.Piles[deckID].Cards)
-		} else {
-			b.shuffle(deckID)
-		}
+
+		card := b.table.Cards[candidates[b.rng.IntN(len(candidates))]]
+		from.Cards = slices.DeleteFunc(from.Cards, func(id string) bool { return id == card.ID })
+		card.Home = deckID
+		b.pushToPile(deckID, card)
 	}
 	return nil
 }

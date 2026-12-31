@@ -192,9 +192,10 @@ func (k knownIndex) setCodes(cards []Card, packMatches map[int]string) map[int]s
 }
 
 // SameName reports whether two spellings of a name differ only by case,
-// spacing or the kind of apostrophe, e.g. "Magog" and "MaGog".
+// spacing, the kind of apostrophe or a last full stop, e.g. "Magog" and "MaGog",
+// or "M.O.D.O.K." and "M.O.D.O.K".
 func SameName(a, b string) bool {
-	return normalize(a) == normalize(b)
+	return strings.TrimSuffix(normalize(a), ".") == strings.TrimSuffix(normalize(b), ".")
 }
 
 // normalize makes two spellings of a name compare equal when they differ only

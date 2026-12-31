@@ -127,6 +127,13 @@
       "expert": [{"card": "45139", "face": 0}]
     }
   },
+  "s.h.i.e.l.d._executive_board": {
+    "inPlay": {
+      "standard": [{"card": "50181", "face": 0}, {"card": "50182", "face": 0}, {"card": "50183", "face": 0}],
+      "expert": [{"card": "50181", "face": 0}, {"card": "50182", "face": 0}, {"card": "50183", "face": 0}]
+    }
+  },
+  "m.o.d.o.k.": {"name": "M.O.D.O.K."},
   "the_market": {"unlisted": true},
   "challenge": {"unlisted": true},
   "badoon_headhunter": {"unlisted": true},

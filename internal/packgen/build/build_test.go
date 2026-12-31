@@ -581,6 +581,48 @@ func TestBuildAppliesCuratedSetKinds(t *testing.T) {
 	}
 }
 
+// TestBuildRenamesCuratedSets checks that a curated name replaces the one the
+// source misspells, in the set and in its scenario, and brings back the modular
+// sets Cerebro recommends, which are matched by name.
+func TestBuildRenamesCuratedSets(t *testing.T) {
+	tests := []struct {
+		name            string
+		defs            map[string]curated.SetDef
+		wantName        string
+		wantRecommended []string
+	}{
+		{"source name", nil, "Rhinno", []string{}},
+		{"curated name", map[string]curated.SetDef{"rhino": {Name: "Rhino"}}, "Rhino", []string{"bomb_scare"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := standardSetsInputs(t, tt.defs)
+			in.CBSets = readJSON[cerebro.Set](t, "testdata/sets_cerebro.json")
+			for i := range in.MC {
+				if in.MC[i].SetCode == "rhino" {
+					in.MC[i].SetName = "Rhinno"
+				}
+			}
+
+			result, err := Build(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			sets := result.Packs[0].Sets
+			i := slices.IndexFunc(sets, func(set pack.Set) bool { return set.Code == "rhino" })
+			if sets[i].Name != tt.wantName {
+				t.Errorf("got set name %q, want %q", sets[i].Name, tt.wantName)
+			}
+			ref := findRef(t, result.Index.Scenarios, "rhino")
+			if ref.Name != tt.wantName || !slices.Equal(ref.Recommended, tt.wantRecommended) {
+				t.Errorf("got scenario %q with %v recommended, want %q with %v",
+					ref.Name, ref.Recommended, tt.wantName, tt.wantRecommended)
+			}
+		})
+	}
+}
+
 // heroSetsInputs returns the core fixture plus two hero_special sets of
 // Spider-Man and a card of his hero set, for the side-deck and set-aside data.
 func heroSetsInputs(t *testing.T, defs map[string]curated.SetDef) Inputs {

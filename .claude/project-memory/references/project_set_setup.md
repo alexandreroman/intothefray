@@ -13,8 +13,9 @@ in play automatically, described in `packs/curated/sets.json`: Formidable Foe
 obligation) is an ordinary encounter card and goes into the encounter deck.
 The modular sets with a Setup-keyword card follow the same rule: Ship Command,
 Power Stone, Hope Summers, Flight, Super Strength, Telepathy, Infinites, Clan
-Akkaba, Savage Land, Genosha and Blue Moon. Standard PvP (Civil War) is
-unlisted: the lobby does not offer it and lobby validation rejects it.
+Akkaba, Savage Land, Genosha, Blue Moon and S.H.I.E.L.D. Executive Board.
+Standard PvP (Civil War) is unlisted: the lobby does not offer it and lobby
+validation rejects it.
 Campaign-only sets are unlisted too (campaign mode is out of scope): Hydra
 Campaign and Expert Campaign (trors), Galaxy's Most Wanted's The Market,
 Challenge and Badoon Headhunter, Sinister Motives' SHIELD Tech, Bad Publicity,

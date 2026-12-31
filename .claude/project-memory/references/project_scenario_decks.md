@@ -57,6 +57,10 @@ type: project
   [[project_mojo_mania_scenarios]]). They stay out of the encounter deck
   and of their set's set-aside pile; a listed card whose set is not
   picked is not in the game. Packgen wants each one in a modular set.
+- A deck's `drawn` (`from`, `oneOf`) has setup move one random card of
+  each group from another deck of the scenario to this one, in secret:
+  Baron Zemo's hidden evidence (see
+  [[project_agents_of_shield_scenarios]]).
 - A self-contained scenario uses only its own cards: the lobby offers no
   modular, Standard or Expert set, and setup adds no obligation and no
   nemesis set.

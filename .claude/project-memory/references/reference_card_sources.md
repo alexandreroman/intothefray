@@ -123,6 +123,9 @@ type: reference
   other side, The Towering Citadel (45104b). A `linked` override in
   `packs/curated/cards.json`, on a face code, gives the right face, so
   that packgen builds one two-sided card.
+- marvelcdb names the M.O.D.O.K. set "M.O.D.O.K", without its last dot,
+  while Cerebro joins its recommended sets by name. A `name` in
+  `packs/curated/sets.json` gives a set its right English name.
 - Reprint codes (marvelcdb `duplicate_of_code`, e.g. 61018 of 12031) are
   not faces of `sources.json`: they use the original card's images, and
   their files in the OCTGN packs match no face.

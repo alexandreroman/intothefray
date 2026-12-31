@@ -1,0 +1,70 @@
+{
+  "id": "m.o.d.o.k.",
+  "villainSet": "m.o.d.o.k.",
+  "decks": [
+    {
+      "key": "cells",
+      "label": "Holding Cell",
+      "cards": [
+        "50105",
+        "50106",
+        "50107",
+        "50108"
+      ],
+      "discard": "bottom"
+    },
+    {
+      "key": "upgrades",
+      "label": "Adaptoid environment",
+      "cards": [
+        "50109",
+        "50110",
+        "50111",
+        "50112"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "50103"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "50104"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "50103",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50104",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "50103",
+          "face": 1
+        },
+        "scheme": {
+          "card": "50104",
+          "face": 0
+        }
+      }
+    }
+  }
+}
