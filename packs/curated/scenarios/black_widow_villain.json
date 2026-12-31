@@ -1,0 +1,48 @@
+{
+  "id": "black_widow_villain",
+  "villainSet": "black_widow_villain",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "50064",
+        "50065",
+        "50066"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "50067"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "50064",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50067",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "50065",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50067",
+          "face": 0
+        }
+      }
+    }
+  }
+}

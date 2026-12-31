@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"maps"
 	"os"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -151,8 +152,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 55 {
-			t.Errorf("supported scenarios = %d, want 55", supported)
+		if supported != 60 {
+			t.Errorf("supported scenarios = %d, want 60", supported)
 		}
 	})
 }
@@ -1913,7 +1914,7 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 					checkStageCards(t, table, stage)
 				}
 				for _, deck := range tt.decks {
-					checkFaceDownDeck(t, table, deck, deckStarts[deck.Key])
+					checkFaceDownDeck(t, table, deck, deckStarts[deck.Key], deck.Cards)
 				}
 
 				// Each card lies in one place only: a card in play (the one
@@ -1958,26 +1959,34 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 	}
 }
 
-// checkFaceDownDeck verifies the villain deck of Mansion Attack or of the
-// Marauders scenarios, or Apocalypse's Prelate deck: a face-down scenario deck
-// that never discards its cards, enters them on the face of its start, and
-// holds every one of them, none in play.
-func checkFaceDownDeck(t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart) {
+// checkFaceDownDeck verifies a scenario deck that is not an encounter deck, as
+// the villain deck of Mansion Attack or Apocalypse's Prelate deck: it is face
+// down, follows its discard rule, enters its cards on the face of its start, and
+// holds the cards with the given codes, one copy of each, none in play.
+func checkFaceDownDeck(
+	t *testing.T, table *game.Table, deck pack.ScenarioDeck, start pack.DeckStart, cards []string,
+) {
 	t.Helper()
 	id := "sdeck:" + deck.Key
+	discard := map[pack.DiscardRule]string{
+		pack.DiscardNone:   "",
+		pack.DiscardBottom: id,
+		pack.DiscardOwner:  game.PileEncounterDiscard,
+		pack.DiscardOwn:    "sdisc:" + deck.Key,
+	}[deck.Discard]
 	pile := table.Piles[id]
 	if pile == nil {
 		t.Fatalf("no pile %s", id)
 	}
-	if pile.Kind != game.KindScenarioDeck || pile.TopFaceUp || pile.Discard != "" || pile.Face != start.Face {
+	if pile.Kind != game.KindScenarioDeck || pile.TopFaceUp || pile.Discard != discard || pile.Face != start.Face {
 		t.Errorf("%s = kind %s, top face up %v, discard %q, face %d, want a face-down scenario deck "+
-			"discarded nowhere, entering its cards on face %d",
-			id, pile.Kind, pile.TopFaceUp, pile.Discard, pile.Face, start.Face)
+			"with discard %q, entering its cards on face %d",
+			id, pile.Kind, pile.TopFaceUp, pile.Discard, pile.Face, discard, start.Face)
 	}
-	if len(pile.Cards) != len(deck.Cards) {
-		t.Errorf("%s holds %d cards, want %d", id, len(pile.Cards), len(deck.Cards))
+	if len(pile.Cards) != len(cards) {
+		t.Errorf("%s holds %d cards, want %d", id, len(pile.Cards), len(cards))
 	}
-	for _, code := range deck.Cards {
+	for _, code := range cards {
 		if places := placesOf(table, code); !slices.Equal(places, []string{id}) {
 			t.Errorf("copies of %s lie in %v, want one in %s", code, places, id)
 		}
@@ -2027,11 +2036,57 @@ func tuckedUnder(table *game.Table, id string) *game.Card {
 	return nil
 }
 
+// deckContents returns the codes of the cards each of decks must hold, by deck
+// key, when the host picked the given modular sets: the cards the deck lists,
+// its modular cards of the picked sets, and the cards it drew, which left the
+// deck they come from. It checks on table that a deck drew one card of each
+// group.
+func deckContents(
+	t *testing.T, cat *pack.Catalog, table *game.Table, decks []pack.ScenarioDeck, modulars []string,
+) map[string][]string {
+	t.Helper()
+	contents := map[string][]string{}
+	for _, deck := range decks {
+		contents[deck.Key] = slices.Clone(deck.Cards)
+		for _, code := range deck.ModularCards {
+			card, _, err := cat.Card(code)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if slices.Contains(modulars, card.Set) {
+				contents[deck.Key] = append(contents[deck.Key], code)
+			}
+		}
+	}
+	for _, deck := range decks {
+		if deck.Drawn == nil {
+			continue
+		}
+		id, from := "sdeck:"+deck.Key, deck.Drawn.From
+		for _, group := range deck.Drawn.OneOf {
+			var drawn []string
+			for _, code := range group {
+				if slices.Contains(placesOf(table, code), id) {
+					drawn = append(drawn, code)
+				}
+			}
+			if len(drawn) != 1 {
+				t.Errorf("%s drew %v, want one card of %v", id, drawn, group)
+			}
+			contents[deck.Key] = append(contents[deck.Key], drawn...)
+			contents[from] = slices.DeleteFunc(contents[from], func(code string) bool {
+				return slices.Contains(drawn, code)
+			})
+		}
+	}
+	return contents
+}
+
 // sameScenarioDeck tells whether two scenario decks have the same key, label,
-// cards, modular cards, sets and rules.
+// cards, modular cards, drawn cards, sets and rules.
 func sameScenarioDeck(a, b pack.ScenarioDeck) bool {
 	return a.Key == b.Key && a.Label == b.Label && slices.Equal(a.Cards, b.Cards) && slices.Equal(a.Sets, b.Sets) &&
-		slices.Equal(a.ModularCards, b.ModularCards) && a.Discard == b.Discard &&
+		slices.Equal(a.ModularCards, b.ModularCards) && reflect.DeepEqual(a.Drawn, b.Drawn) && a.Discard == b.Discard &&
 		a.Ordered == b.Ordered && a.Encounter == b.Encounter && a.Compact == b.Compact
 }
 
@@ -2482,23 +2537,239 @@ func TestEmbeddedAgeOfApocalypse(t *testing.T) {
 		"infinites": "45071", "clan_akkaba": "45163", "savage_land": "45127", "genosha": "45133", "blue_moon": "45139",
 	}
 	for setCode, setupCard := range setupCards {
-		for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
-			t.Run("modular "+setCode+"/"+string(difficulty), func(t *testing.T) {
-				cfg := game.DefaultConfig(cat, "rhino")
+		checkModularSetupCards(t, cat, setCode, setupCard)
+	}
+}
+
+// checkModularSetupCards checks that the set setCode, picked as a modular set of
+// Rhino, starts the cards setupCards in play at both difficulties and the
+// others in the encounter deck.
+func checkModularSetupCards(t *testing.T, cat *pack.Catalog, setCode string, setupCards ...string) {
+	t.Helper()
+	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+		t.Run("modular "+setCode+"/"+string(difficulty), func(t *testing.T) {
+			cfg := game.DefaultConfig(cat, "rhino")
+			cfg.Difficulty = difficulty
+			cfg.Modulars = []string{setCode}
+			table := startEmbeddedGame(t, cat, cfg, "01001a").Table
+
+			places := encounterPlaces(t, cat, []string{setCode})
+			for _, code := range setupCards {
+				places[code] = []string{"table"}
+			}
+			for code, want := range places {
+				if got := placesOf(table, code); !slices.Equal(got, want) {
+					t.Errorf("copies of %s lie in %v, want %v", code, got, want)
+				}
+			}
+		})
+	}
+}
+
+// TestEmbeddedAgentsOfShield checks the five scenarios of Agents of
+// S.H.I.E.L.D.: their stages, the cards they start in play and set aside,
+// M.O.D.O.K.'s two decks, the Thunderbolts deck of the picked modular sets,
+// Baron Zemo's hidden evidence, and the S.H.I.E.L.D. Executive Board in play.
+func TestEmbeddedAgentsOfShield(t *testing.T) {
+	cat := packstest.Catalog(t)
+	board := []string{"50181", "50182", "50183"}
+	means := []string{"50185", "50186", "50187"}
+	motives := []string{"50188", "50189", "50190"}
+	opportunities := []string{"50191", "50192", "50193"}
+	evidence := slices.Concat(means, motives, opportunities)
+	// tops is a start with the given faces of the villain and of the first main scheme.
+	tops := func(villain pack.FaceRef, scheme string) map[string]pack.FaceRef {
+		return map[string]pack.FaceRef{"villain": villain, "scheme": {Card: scheme}}
+	}
+
+	checkScenarioSetups(t, cat, "aos", []scenarioSetup{
+		{
+			scenario:    "black_widow_villain",
+			recommended: []string{"a.i.m._abduction", "a.i.m._science"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"50064", "50065", "50066"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"50067"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: tops(pack.FaceRef{Card: "50064"}, "50067")},
+				pack.Expert:   {tops: tops(pack.FaceRef{Card: "50065"}, "50067")},
+			},
+		},
+		{
+			scenario:    "batroc",
+			recommended: []string{"a.i.m._science", "batrocs_brigade"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"50086"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"50087", "50088", "50089"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {
+					tops:   tops(pack.FaceRef{Card: "50086", Face: 0}, "50087"),
+					inPlay: []pack.FaceRef{{Card: "50090"}},
+				},
+				pack.Expert: {
+					tops:   tops(pack.FaceRef{Card: "50086", Face: 1}, "50087"),
+					inPlay: []pack.FaceRef{{Card: "50090"}},
+				},
+			},
+			setAside: []string{"50091", "50091", "50091", "50091"},
+		},
+		{
+			// Players reveal the first Holding Cell and Adaptoid upgrades.
+			scenario:    "m.o.d.o.k.",
+			recommended: []string{"scientist_supreme"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"50103"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"50104"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: tops(pack.FaceRef{Card: "50103", Face: 0}, "50104")},
+				pack.Expert:   {tops: tops(pack.FaceRef{Card: "50103", Face: 1}, "50104")},
+			},
+			decks: []pack.ScenarioDeck{
+				{
+					Key: "cells", Label: "Holding Cell",
+					Cards: []string{"50105", "50106", "50107", "50108"}, Discard: pack.DiscardBottom,
+				},
+				{
+					Key: "upgrades", Label: "Adaptoid upgrade",
+					Cards: []string{"50109", "50110", "50111", "50112"}, Discard: pack.DiscardNone,
+				},
+			},
+		},
+		{
+			// The modular cards are the Elite Thunderbolt minions of every
+			// modular set, traits the packs do not hold. Jolt, of the villain
+			// set, is not Elite: she stays in the encounter deck.
+			scenario:    "thunderbolts",
+			recommended: []string{"gravitational_pull", "hard_sound"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"50129"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"50130"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {
+					tops:   tops(pack.FaceRef{Card: "50129", Face: 0}, "50130"),
+					inPlay: []pack.FaceRef{{Card: "50131"}},
+				},
+				pack.Expert: {
+					tops:   tops(pack.FaceRef{Card: "50129", Face: 1}, "50130"),
+					inPlay: []pack.FaceRef{{Card: "50131"}},
+				},
+			},
+			decks: []pack.ScenarioDeck{{
+				Key: "thunderbolts", Label: "Thunderbolts",
+				ModularCards: []string{
+					"50139", "50143", "50148", "50152", "50156", "50161", "51039", "52035", "53038", "54034", "57022",
+				},
+			}},
+		},
+		{
+			scenario:    "baron_zemo",
+			recommended: []string{"s.h.i.e.l.d.", "scientist_supreme"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"50165", "50166"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"50167", "50168", "50169"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: tops(pack.FaceRef{Card: "50165"}, "50167")},
+				pack.Expert:   {tops: tops(pack.FaceRef{Card: "50166"}, "50167")},
+			},
+			sets:       []string{"s.h.i.e.l.d._executive_board"},
+			setsInPlay: []pack.FaceRef{{Card: board[0]}, {Card: board[1]}, {Card: board[2]}},
+			decks: []pack.ScenarioDeck{
+				{Key: "shield", Label: "S.H.I.E.L.D. evidence", Cards: evidence, Discard: pack.DiscardNone},
+				{
+					Key: "aim", Label: "A.I.M. evidence", Discard: pack.DiscardNone,
+					Drawn: &pack.DrawnCards{From: "shield", OneOf: [][]string{means, motives, opportunities}},
+				},
+			},
+		},
+	})
+
+	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
+		t.Run("thunderbolts/"+string(difficulty)+"/decks", func(t *testing.T) {
+			tests := []struct {
+				modulars []string
+				want     []string // the sorted codes of the Thunderbolts deck
+			}{
+				{[]string{"gravitational_pull", "hard_sound"}, []string{"50139", "50143"}},
+				// Whiteout, of another pack, brings Blizzard.
+				{[]string{"gravitational_pull", "hard_sound", "whiteout"}, []string{"50139", "50143", "54034"}},
+			}
+			for _, tt := range tests {
+				cfg := game.DefaultConfig(cat, "thunderbolts")
 				cfg.Difficulty = difficulty
-				cfg.Modulars = []string{setCode}
+				cfg.Modulars = tt.modulars
 				table := startEmbeddedGame(t, cat, cfg, "01001a").Table
 
-				places := encounterPlaces(t, cat, []string{setCode})
-				places[setupCard] = []string{"table"}
+				if got := pileCodes(table, table.Piles["sdeck:thunderbolts"].Cards); !slices.Equal(got, tt.want) {
+					t.Errorf("with %v, the Thunderbolts deck holds %v, want %v", tt.modulars, got, tt.want)
+				}
+				places := encounterPlaces(t, cat, append([]string{"thunderbolts"}, tt.modulars...))
+				for _, code := range tt.want {
+					places[code] = []string{"sdeck:thunderbolts"}
+				}
+				for _, code := range []string{"50129", "50130", "50131"} { // villain, main scheme and environment
+					places[code] = []string{"table"}
+				}
 				for code, want := range places {
 					if got := placesOf(table, code); !slices.Equal(got, want) {
-						t.Errorf("copies of %s lie in %v, want %v", code, got, want)
+						t.Errorf("with %v, copies of %s lie in %v, want %v", tt.modulars, code, got, want)
 					}
 				}
-			})
-		}
+			}
+		})
+
+		t.Run("baron_zemo/"+string(difficulty)+"/evidence", func(t *testing.T) {
+			cfg := game.DefaultConfig(cat, "baron_zemo")
+			cfg.Difficulty = difficulty
+			combinations := map[string]bool{}
+			for seed := range uint64(300) {
+				table := startSeededDecks(t, cat, cfg, seed, game.DeckChoice{Name: "Deck", Hero: "01001a"}).Table
+				aim := pileCodes(table, table.Piles["sdeck:aim"].Cards)
+				combinations[strings.Join(aim, " ")] = true
+
+				// Sorted by code, the means come first, then the motive.
+				if len(aim) != 3 || !slices.Contains(means, aim[0]) || !slices.Contains(motives, aim[1]) ||
+					!slices.Contains(opportunities, aim[2]) {
+					t.Fatalf("seed %d: the A.I.M. deck holds %v, want a means, a motive and an opportunity", seed, aim)
+				}
+				others := slices.DeleteFunc(slices.Clone(evidence), func(code string) bool {
+					return slices.Contains(aim, code)
+				})
+				if got := pileCodes(table, table.Piles["sdeck:shield"].Cards); !slices.Equal(got, others) {
+					t.Errorf("seed %d: the S.H.I.E.L.D. deck holds %v, want %v", seed, got, others)
+				}
+				for _, code := range board {
+					if got := placesOf(table, code); !slices.Equal(got, []string{"table"}) {
+						t.Errorf("seed %d: copies of %s lie in %v, want one in play", seed, code, got)
+					}
+				}
+			}
+			if len(combinations) != 27 {
+				t.Errorf("the A.I.M. deck holds %d combinations over the seeds, want all 27", len(combinations))
+			}
+		})
 	}
+
+	t.Run("evidence types", func(t *testing.T) {
+		for faceType, codes := range map[string][]string{
+			"evidence_means": means, "evidence_motive": motives, "evidence_opportunity": opportunities,
+		} {
+			for _, code := range codes {
+				card, _, err := cat.Card(code)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := card.Faces[0].Type; got != faceType {
+					t.Errorf("%s is of type %s, want %s", code, got, faceType)
+				}
+			}
+		}
+	})
+
+	checkModularSetupCards(t, cat, "s.h.i.e.l.d._executive_board", board...)
 }
 
 // checkHorsemenRow verifies the villain's row of the Four Horsemen: the four
@@ -2617,17 +2888,23 @@ func checkScenarioSetups(t *testing.T, cat *pack.Catalog, packCode string, tests
 				if !maps.Equal(shown, want.tops) {
 					t.Errorf("stages show %v, want %v", shown, want.tops)
 				}
+				contents := deckContents(t, cat, table, tt.decks, tt.recommended)
 				for _, deck := range tt.decks {
-					checkFaceDownDeck(t, table, deck, want.decks[deck.Key])
+					checkFaceDownDeck(t, table, deck, want.decks[deck.Key], contents[deck.Key])
 				}
 
 				// Each card of the villain set, of the required and
 				// recommended sets and of the sets set aside lies in one place
-				// only; the stage cards are checked above.
+				// only; the stage cards and the decks are checked above.
 				inPlay := slices.Concat(want.inPlay, tt.setsInPlay)
 				places := encounterPlaces(t, cat, slices.Concat([]string{tt.scenario}, tt.sets, tt.recommended))
 				for _, stage := range tt.stages {
 					for _, code := range stage.Cards {
+						delete(places, code)
+					}
+				}
+				for _, codes := range contents {
+					for _, code := range codes {
 						delete(places, code)
 					}
 				}

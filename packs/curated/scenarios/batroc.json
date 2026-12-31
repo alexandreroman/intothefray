@@ -1,0 +1,66 @@
+{
+  "id": "batroc",
+  "villainSet": "batroc",
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "50086"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "50087",
+        "50088",
+        "50089"
+      ]
+    }
+  ],
+  "setAside": [
+    "50091",
+    "50091",
+    "50091",
+    "50091"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "50086",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50087",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "50090",
+          "face": 0
+        }
+      ]
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "50086",
+          "face": 1
+        },
+        "scheme": {
+          "card": "50087",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "50090",
+          "face": 0
+        }
+      ]
+    }
+  }
+}

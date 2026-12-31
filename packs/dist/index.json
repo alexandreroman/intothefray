@@ -1251,7 +1251,7 @@
       "name": "Black Widow",
       "pack": "aos",
       "image": "https://img.intothefray.xyz/cards/en/50064.0295d1607346.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "a.i.m._abduction",
         "a.i.m._science"
@@ -1262,7 +1262,7 @@
       "name": "Batroc",
       "pack": "aos",
       "image": "https://img.intothefray.xyz/cards/en/50086a.3aca90a4d50a.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "a.i.m._science",
         "batrocs_brigade"
@@ -1270,29 +1270,37 @@
     },
     {
       "id": "m.o.d.o.k.",
-      "name": "M.O.D.O.K",
+      "name": "M.O.D.O.K.",
       "pack": "aos",
       "image": "https://img.intothefray.xyz/cards/en/50103a.d76630cc3384.avif",
-      "supported": false,
-      "recommended": []
+      "supported": true,
+      "recommended": [
+        "scientist_supreme"
+      ]
     },
     {
       "id": "thunderbolts",
       "name": "Thunderbolts",
       "pack": "aos",
       "image": "https://img.intothefray.xyz/cards/en/50129a.9435b866a073.avif",
-      "supported": false,
-      "recommended": []
+      "supported": true,
+      "recommended": [
+        "gravitational_pull",
+        "hard_sound"
+      ]
     },
     {
       "id": "baron_zemo",
       "name": "Baron Zemo",
       "pack": "aos",
       "image": "https://img.intothefray.xyz/cards/en/50165a.bcbe24eb4a89.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "s.h.i.e.l.d.",
         "scientist_supreme"
+      ],
+      "sets": [
+        "s.h.i.e.l.d._executive_board"
       ]
     },
     {

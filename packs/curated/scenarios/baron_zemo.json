@@ -1,0 +1,95 @@
+{
+  "id": "baron_zemo",
+  "villainSet": "baron_zemo",
+  "sets": [
+    "s.h.i.e.l.d._executive_board"
+  ],
+  "decks": [
+    {
+      "key": "shield",
+      "label": "S.H.I.E.L.D. evidence",
+      "cards": [
+        "50185",
+        "50186",
+        "50187",
+        "50188",
+        "50189",
+        "50190",
+        "50191",
+        "50192",
+        "50193"
+      ],
+      "discard": "none"
+    },
+    {
+      "key": "aim",
+      "label": "A.I.M. evidence",
+      "drawn": {
+        "from": "shield",
+        "oneOf": [
+          [
+            "50185",
+            "50186",
+            "50187"
+          ],
+          [
+            "50188",
+            "50189",
+            "50190"
+          ],
+          [
+            "50191",
+            "50192",
+            "50193"
+          ]
+        ]
+      },
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "50165",
+        "50166"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "50167",
+        "50168",
+        "50169"
+      ]
+    }
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "50165",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50167",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "50166",
+          "face": 0
+        },
+        "scheme": {
+          "card": "50167",
+          "face": 0
+        }
+      }
+    }
+  }
+}
