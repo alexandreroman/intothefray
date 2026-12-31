@@ -1800,7 +1800,7 @@ func TestEmbeddedMutantGenesis(t *testing.T) {
 			sets:     []string{"brotherhood"},
 			decks: []pack.ScenarioDeck{
 				{
-					Key: "villains", Label: "Villain", Cards: []string{"32121", "32122", "32123", "32124"},
+					Key: "villains", Label: "Villains", Cards: []string{"32121", "32122", "32123", "32124"},
 					Discard: pack.DiscardNone,
 				},
 			},
@@ -2212,7 +2212,7 @@ func TestEmbeddedNextEvolution(t *testing.T) {
 	const hopeSummers = "40130"
 	cat := packstest.Catalog(t)
 	villainDeck := []pack.ScenarioDeck{{
-		Key: "villains", Label: "Villain",
+		Key: "villains", Label: "Villains",
 		Cards:   []string{"40070", "40071", "40072", "40073", "40074", "40075", "40076"},
 		Discard: pack.DiscardNone,
 	}}

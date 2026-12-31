@@ -23,10 +23,11 @@ type: project
 - Set aside: the four Captive allies (Project Wideawake), Orbital Decay
   (Magneto).
 - Mansion Attack has no villain stage. Its four villains form the
-  shuffled scenario deck labelled "Villain" (`discard: "none"`, villain
-  backs); setup puts none in play: players reveal the first one. Menus
-  and the history add "deck" to the label. In Expert every villain
-  enters the table on side B, through `start.expert.decks` (see
+  shuffled scenario deck labelled "Villains" (`discard: "none"`, villain
+  backs); setup puts none in play: players reveal the first one. The
+  label is plural because the encounter frame is captioned "Villain",
+  and carries no "deck": menus and the history add it. In Expert every
+  villain enters the table on side B, through `start.expert.decks` (see
   [[project_scenario_decks]]). The "Main scheme" stage holds 1A/1B,
   then the four 2A rooms (their common 2A side is "Attack on Xavier's")
   in a random order (`shuffle` on the stage), which its "Change card…"
