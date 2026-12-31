@@ -783,7 +783,10 @@
     opacity: 0.35;
   }
 
-  /* Two rings, the second a little later, both within the 1.2 s of a ping. */
+  /*
+   * Two rings, the second a little later, both within the 1.2 s of a ping. They play under reduced
+   * motion too: the rings are the message itself.
+   */
   .ping {
     position: absolute;
     width: 18px;

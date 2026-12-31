@@ -172,5 +172,5 @@ count when that card is out of sight.
 `fly`, `enter`, `draw`, `drawAway`, `under`, `away`, `arrive`, `flip`,
 `tilt`, `turnIn`, `reveal`, `shuffle`, `marker`, `glow`, `settle`, `pass`), the
 existing timing constants and `LIFT_SCALE` / `LIFT_SHADE` for a card held
-up. Reduced motion keeps only the change glow and the static lift of a drag
-ghost.
+up. Reduced motion keeps only the change glow, the static lift of a drag
+ghost and the ping rings of the presence layer, which are the message itself.
