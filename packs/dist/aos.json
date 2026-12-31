@@ -5617,7 +5617,7 @@
         },
         {
           "key": "upgrades",
-          "label": "Adaptoid upgrade",
+          "label": "Adaptoid environment",
           "cards": [
             "50109",
             "50110",

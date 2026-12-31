@@ -2615,7 +2615,7 @@ func TestEmbeddedAgentsOfShield(t *testing.T) {
 			setAside: []string{"50091", "50091", "50091", "50091"},
 		},
 		{
-			// Players reveal the first Holding Cell and Adaptoid upgrades.
+			// Players reveal the first Holding Cell and Adaptoid environments.
 			scenario:    "m.o.d.o.k.",
 			recommended: []string{"scientist_supreme"},
 			stages: []pack.Pile{
@@ -2632,7 +2632,7 @@ func TestEmbeddedAgentsOfShield(t *testing.T) {
 					Cards: []string{"50105", "50106", "50107", "50108"}, Discard: pack.DiscardBottom,
 				},
 				{
-					Key: "upgrades", Label: "Adaptoid upgrade",
+					Key: "upgrades", Label: "Adaptoid environment",
 					Cards: []string{"50109", "50110", "50111", "50112"}, Discard: pack.DiscardNone,
 				},
 			},

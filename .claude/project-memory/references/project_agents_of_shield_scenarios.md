@@ -19,9 +19,10 @@ type: project
 - Set aside: the four Rescued Captive allies (Batroc).
 - M.O.D.O.K. has two shuffled decks: "Holding Cell" (`discard:
   "bottom"`, as a rescued Inhuman leaving play goes back under it) and
-  "Adaptoid upgrade" (`discard: "none"`). Setup reveals no card of them:
-  the players reveal the first Holding Cell, which holds its lock
-  counters on the deck, and one Adaptoid environment, two in Expert.
+  "Adaptoid environment" (`discard: "none"`), named as the main scheme
+  names its cards: "upgrade" is another card type. Setup reveals no card
+  of them: the players reveal the first Holding Cell, which holds its
+  lock counters on the deck, and one Adaptoid environment, two in Expert.
 - Thunderbolts has a "Thunderbolts" deck made of the Elite Thunderbolt
   minion of each modular set the host picks (`modularCards`, which lists
   those of every pack); the rest of each set joins the encounter deck,
