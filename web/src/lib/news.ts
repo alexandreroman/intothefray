@@ -18,6 +18,7 @@ import mutantGenesis from '../assets/news/2026-12-21-mutant-genesis.webp';
 import mojoMania from '../assets/news/2026-12-22-mojo-mania.webp';
 import nextEvolution from '../assets/news/2026-12-22-next-evolution.webp';
 import ageOfApocalypse from '../assets/news/2026-12-23-age-of-apocalypse.webp';
+import agentsOfShield from '../assets/news/2026-12-31-agents-of-shield.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -36,6 +37,15 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2026-12-31-agents-of-shield',
+    title: 'The Agents of S.H.I.E.L.D. scenarios',
+    text:
+      'Uncover a conspiracy inside S.H.I.E.L.D.: outwit Black Widow, sneak past Batroc to free his captives, ' +
+      "break the Inhumans out of M.O.D.O.K.'s cells, take on the Thunderbolts, then gather the evidence, hidden " +
+      "anew each game, that unmasks Baron Zemo's mole.",
+    image: { src: agentsOfShield, alt: 'The M.O.D.O.K. villain card on the table' },
+  },
   {
     id: '2026-12-23-age-of-apocalypse',
     title: 'The Age of Apocalypse scenarios',
