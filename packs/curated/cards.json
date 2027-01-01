@@ -1,6 +1,6 @@
 {
   "12001c": {"size": "dstd"},
-  "42001c": {"size": "dland"},
+  "42001c": {"size": "dland", "englishImage": true},
   "16001a": {"cerebro": "16001B"},
   "16001b": {"cerebro": "16001A"},
   "16029a": {"cerebro": "16029B"},

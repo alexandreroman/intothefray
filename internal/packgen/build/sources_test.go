@@ -174,6 +174,7 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 		{"unknown face code", "01097c", curated.CardOverride{Octgn: "8646001097c"}},
 		{"card code of a multi-face card", "01097", curated.CardOverride{Size: pack.SizeLand}},
 		{"image on the card code", "01097", curated.CardOverride{Image: "https://example.test/01097.png"}},
+		{"English image on the card code", "01097", curated.CardOverride{EnglishImage: true}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -184,7 +185,8 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 
 			_, err := Sources(in)
 
-			want := "curated card " + tt.code + ": size, Cerebro, OCTGN and image overrides need the code of a face"
+			want := "curated card " + tt.code +
+				": size, Cerebro, OCTGN, image and English image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("Sources error = %v, want one containing %q", err, want)
 			}

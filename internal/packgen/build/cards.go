@@ -113,10 +113,11 @@ func cerebroIDsOf(cb []cerebro.Card) map[string]string {
 }
 
 // checkCardOverrides fails when a curated card override would silently do
-// nothing or list an unusable image: its size, Cerebro, OCTGN or image
-// override is keyed by a code that is not the code of a face of the records (a
-// misspelt code, or the card code of a multi-face card), it names a Cerebro
-// image that Cerebro does not have, or its image is not an absolute https URL.
+// nothing or list an unusable image: its size, Cerebro, OCTGN, image or English
+// image override is keyed by a code that is not the code of a face of the
+// records (a misspelt code, or the card code of a multi-face card), it names a
+// Cerebro image that Cerebro does not have, or its image is not an absolute
+// https URL.
 func checkCardOverrides(
 	overrides map[string]curated.CardOverride,
 	mc []marvelcdb.Card,
@@ -127,11 +128,13 @@ func checkCardOverrides(
 
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
 		override := overrides[code]
-		if override.Size == "" && override.Cerebro == "" && override.Octgn == "" && override.Image == "" {
+		if override.Size == "" && override.Cerebro == "" && override.Octgn == "" && override.Image == "" &&
+			!override.EnglishImage {
 			continue
 		}
 		if !faceCodes[code] {
-			return fmt.Errorf("curated card %s: size, Cerebro, OCTGN and image overrides need the code of a face", code)
+			return fmt.Errorf(
+				"curated card %s: size, Cerebro, OCTGN, image and English image overrides need the code of a face", code)
 		}
 		if override.Image != "" && !curated.IsHTTPSURL(override.Image) {
 			return fmt.Errorf("curated card %s: image %q is not an absolute https URL", code, override.Image)

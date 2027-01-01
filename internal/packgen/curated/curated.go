@@ -37,6 +37,11 @@ type CardOverride struct {
 	// sources have no image or a low-resolution one. It is only valid on the
 	// code of a face.
 	Image string `json:"image,omitempty"`
+	// EnglishImage makes the face show its English image in every language,
+	// for faces whose localized scan has another layout than the official card
+	// (Archangel's French scan is a portrait card, the face a landscape one).
+	// The localized names stay. It is only valid on the code of a face.
+	EnglishImage bool `json:"englishImage,omitempty"`
 	// Linked is the code of the face this face links to, instead of the one its
 	// source record gives, for records whose wrong link splits one card into
 	// several (Heart of the Empire). It is only valid on the code of a face, and

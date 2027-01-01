@@ -3660,6 +3660,35 @@ func TestEmbeddedImagesOnCDN(t *testing.T) {
 	}
 }
 
+// TestEmbeddedArchangelEnglishImage checks that Archangel, a landscape face whose only French scan is a portrait card,
+// shows its English image in French too, while the two other faces of Angel's card keep their French scans.
+func TestEmbeddedArchangelEnglishImage(t *testing.T) {
+	card, _, err := packstest.Catalog(t).Card("42001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(card.Faces) != 3 {
+		t.Fatalf("card 42001 has %d faces, want 3", len(card.Faces))
+	}
+
+	archangel := card.Faces[2]
+	if archangel.Name != "Archangel" || archangel.Size != pack.SizeDoubleLand {
+		t.Errorf("third face = %s of size %q, want Archangel of size %q",
+			archangel.Name, archangel.Size, pack.SizeDoubleLand)
+	}
+	if len(archangel.Images) == 0 {
+		t.Error("Archangel has no English image")
+	}
+	if images := archangel.Localized["fr"].Images; len(images) > 0 {
+		t.Errorf("Archangel has French images %v, want none", images)
+	}
+	for _, face := range card.Faces[:2] {
+		if len(face.Localized["fr"].Images) == 0 {
+			t.Errorf("%s has no French image", face.Name)
+		}
+	}
+}
+
 // TestEmbeddedStartingCards checks that exactly the cards with the Starting
 // keyword are marked Starting: the four Innate upgrades.
 func TestEmbeddedStartingCards(t *testing.T) {

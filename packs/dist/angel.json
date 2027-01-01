@@ -45,14 +45,7 @@
           "images": [
             "https://img.intothefray.xyz/cards/en/42001c.b6a2b55f9032.avif"
           ],
-          "handSize": 5,
-          "localized": {
-            "fr": {
-              "images": [
-                "https://img.intothefray.xyz/cards/fr/42001c.5f85cfad9dbe.avif"
-              ]
-            }
-          }
+          "handSize": 5
         }
       ],
       "set": "angel",

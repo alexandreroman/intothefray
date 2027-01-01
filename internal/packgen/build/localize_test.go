@@ -130,6 +130,41 @@ func TestBuildLocalizesFaces(t *testing.T) {
 	}
 }
 
+func TestLocalizeCardsEnglishImageOverride(t *testing.T) {
+	mc := marvelcdbCards(t, "12001a", "12001b", "12001c")
+	manifest := manifestFor(mc)
+	for _, record := range mc {
+		addImage(manifest, record.Code, "fr")
+	}
+	overrides := map[string]curated.CardOverride{"12001c": {EnglishImage: true}}
+	fr := frenchSourcesOf(Inputs{
+		Manifest: manifest,
+		FrenchMC: []marvelcdb.Card{{Code: "12001b", Name: "Face B (FR)"}, {Code: "12001c", Name: "Face C (FR)"}},
+		Curated:  curated.Curated{Cards: overrides},
+	})
+	cards, _ := buildCards(mc, overrides, manifest)
+
+	localizeCards(cards, faceCodesOf(mc), fr)
+
+	want := []map[string]pack.Localized{
+		{"fr": {Images: []string{imageURL("12001a", "fr")}}},
+		{"fr": {Name: "Face B (FR)", Images: []string{imageURL("12001b", "fr")}}},
+		{"fr": {Name: "Face C (FR)"}}, // the override ignores the French scan only
+	}
+	faces := findCard(t, cards, "ant", "12001").Faces
+	if len(faces) != len(want) {
+		t.Fatalf("faces = %+v, want %d", faces, len(want))
+	}
+	for i, face := range faces {
+		if !reflect.DeepEqual(face.Localized, want[i]) {
+			t.Errorf("face %d localized = %+v, want %+v", i, face.Localized, want[i])
+		}
+	}
+	if want := []string{imageURL("12001c", "en")}; !reflect.DeepEqual(faces[2].Images, want) {
+		t.Errorf("face 2 images = %v, want %v", faces[2].Images, want)
+	}
+}
+
 func TestBuildNoFrenchKeepsNames(t *testing.T) {
 	result, err := Build(frenchInputs(t))
 	if err != nil {
