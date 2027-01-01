@@ -154,6 +154,8 @@ type: project
   when exhausted, on a pile, sliding or settling in the same view, or when
   both sides or neither are double. The size is the viewer's: French
   Archangel is `std` (see [[project_localized_cards]]) and does not fold.
+- A card picked up ends its own motion (`endMotion`), copies included, so
+  that nothing plays on where it lay.
 - A side held edge-on is hidden by opacity: WebKit still paints a sliver
   of it.
 - A card exhausted or readied on the table tilts to its new angle
