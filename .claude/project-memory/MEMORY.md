@@ -96,7 +96,7 @@
 - [Lobby layout](references/project_lobby_layout.md) — one column: Players (seat per deck, 32px .btn-icon tools), Scenario, Start
 - [Add a set menu groups modular sets by pack](references/project_modular_menu.md) — sticky pack names; ★ in their pack; name filter
 - [Close is the main button of a card box](references/project_card_box_close.md) — Close is primary in every card box footer; other buttons secondary
-- [Face-down cards](references/project_face_down_cards.md) — Flip toggles single-faced cards, turns stage cards over; hidden-deck Play lands face up
+- [Face-down cards](references/project_face_down_cards.md) — Flip: single-faced toggles, identities go B, A, C; hidden-deck Play lands face up
 - [Revealed card is its deck's top card](references/project_deck_reveal.md) — encounter, scenario, own hidden decks reveal; top card; drags landscape
 - [No compatibility for games in progress](references/feedback_no_live_game_compat.md) — action changes ignore stored histories; simplest design
 - [Memory notes carry no dates](references/feedback_timeless_memory.md) — timeless notes: decisions and reasons, no dates
