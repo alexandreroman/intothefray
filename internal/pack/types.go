@@ -123,7 +123,7 @@ func IsPlayerCardType(typeCode string) bool {
 type Face struct {
 	Name           string   `json:"name"`
 	Subname        string   `json:"subname,omitempty"`
-	Type           string   `json:"type"`            // marvelcdb type_code
+	Type           string   `json:"type"`            // marvelcdb type_code, or "rules" for a rules card
 	Stage          string   `json:"stage,omitempty"` // "I", "1A"...
 	Size           Size     `json:"size"`
 	Images         []string `json:"images"` // tried in order

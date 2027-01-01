@@ -1948,6 +1948,50 @@
       "set": "trickster_magic",
       "back": "encounter",
       "quantity": 1
+    },
+    {
+      "code": "55067",
+      "faces": [
+        {
+          "name": "Shatter the Illusion",
+          "type": "rules",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/55067a.887c21ef5723.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Briser l'Illusion",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/55067a.3c268e2e16cf.avif"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Epic Multiplayer Reminder",
+          "type": "rules",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/55067b.4ba4a717fb12.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Mode Multijoueur Épique",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/55067b.4d386b5390f0.avif"
+              ]
+            }
+          }
+        }
+      ],
+      "set": "god_of_lies",
+      "back": "encounter",
+      "quantity": 1,
+      "aliases": [
+        "55067a",
+        "55067b"
+      ]
     }
   ],
   "sets": [
@@ -2017,7 +2061,8 @@
         "55052",
         "55053",
         "55054",
-        "55055"
+        "55055",
+        "55067"
       ]
     },
     {
@@ -2241,6 +2286,9 @@
           ]
         }
       },
+      "setAside": [
+        "55067"
+      ],
       "recommended": [
         "trickster_magic"
       ]

@@ -167,15 +167,27 @@ func TestLoadRecordsRejects(t *testing.T) {
 }
 
 func TestLoadRecordsAcceptsValidFile(t *testing.T) {
-	dir := t.TempDir()
-	records := filepath.Join(dir, "records")
-	if err := os.Mkdir(records, 0o750); err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name    string
+		content string
+	}{
+		{"the file the rejection cases break", validRecords},
+		{"without image", strings.Replace(validRecords, `"image":"https://x/{face}.png",`, "", 1)},
+		{"rules card", strings.Replace(validRecords, `"type":"minion"`, `"type":"rules"`, 1)},
 	}
-	if err := os.WriteFile(filepath.Join(records, "a.json"), []byte(validRecords), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := Load(dir); err != nil {
-		t.Fatalf("got error %v, want none for the file the rejection cases break", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			records := filepath.Join(dir, "records")
+			if err := os.Mkdir(records, 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(records, "a.json"), []byte(tt.content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := Load(dir); err != nil {
+				t.Fatalf("got error %v, want none", err)
+			}
+		})
 	}
 }

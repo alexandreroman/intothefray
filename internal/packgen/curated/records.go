@@ -16,17 +16,23 @@ import (
 // build replaces with the face code.
 const FacePlaceholder = "{face}"
 
-// RecordPack is a hand-written file of card records, for a pack the sources
-// do not hold yet. The build expands each card into marvelcdb records, and
-// drops it once a source holds its code.
+// recordTypeRules is the type of a rules card. No source gives it: only
+// hand-written records hold such cards.
+const recordTypeRules = "rules"
+
+// RecordPack is a hand-written file of card records, for the cards of a pack
+// the sources do not hold yet. The build expands each card into marvelcdb
+// records, and drops it once a source holds its code.
 type RecordPack struct {
 	// Source credits where the records were transcribed from.
 	Source string         `json:"source"`
 	Pack   RecordPackInfo `json:"pack"`
 	// Image is the absolute https URL template of the face images, where
 	// {face} stands for the face code, e.g.
-	// "https://example.test/scans.zip#{face}.png".
-	Image string `json:"image"`
+	// "https://example.test/scans.zip#{face}.png". Without it, the faces
+	// have no record image, and take theirs from the overrides of cards.json,
+	// such as CardOverride.Octgn.
+	Image string `json:"image,omitempty"`
 	// Sets is keyed by set code.
 	Sets  map[string]RecordSet `json:"sets"`
 	Cards []RecordCard         `json:"cards"`
@@ -56,7 +62,7 @@ type RecordCard struct {
 	Code string `json:"code"`
 	// Set is a key of the file's sets.
 	Set string `json:"set"`
-	// Type is the marvelcdb type_code of the card's faces.
+	// Type is the marvelcdb type_code of the card's faces, or "rules".
 	Type     string       `json:"type"`
 	Quantity int          `json:"quantity,omitempty"`
 	Faction  string       `json:"faction,omitempty"` // marvelcdb faction_code
@@ -68,8 +74,8 @@ type RecordFace struct {
 	Name    string `json:"name"`
 	Subname string `json:"subname,omitempty"`
 	Stage   string `json:"stage,omitempty"`
-	// Type is the marvelcdb type_code of the face, when it differs from the
-	// card's.
+	// Type is the marvelcdb type_code of the face, or "rules", when it differs
+	// from the card's.
 	Type string `json:"type,omitempty"`
 }
 
@@ -108,9 +114,9 @@ func loadRecords(dir string) ([]RecordPack, error) {
 	return records, nil
 }
 
-// checkRecordPack rejects a record file with an incomplete pack, an image
-// template without the face code, an incomplete set, or a card that
-// checkRecordCard rejects or that the file defines twice.
+// checkRecordPack rejects a record file with an incomplete pack, an unusable
+// image template, an incomplete set, or a card that checkRecordCard rejects or
+// that the file defines twice.
 func checkRecordPack(record RecordPack) error {
 	info := record.Pack
 	switch {
@@ -121,8 +127,10 @@ func checkRecordPack(record RecordPack) error {
 	case info.Position < 1:
 		return fmt.Errorf("pack %q: position %d is below 1", info.Code, info.Position)
 	}
-	if err := checkRecordImage(record.Image); err != nil {
-		return err
+	if record.Image != "" {
+		if err := checkRecordImage(record.Image); err != nil {
+			return err
+		}
 	}
 	for _, code := range slices.Sorted(maps.Keys(record.Sets)) {
 		set := record.Sets[code]
@@ -209,8 +217,8 @@ func validRecordSetType(setType string) bool {
 }
 
 // validRecordType reports whether typeCode is a marvelcdb type_code the
-// build knows: the face types it reads, the player card types and the other
-// encounter card types.
+// build knows, the face types it reads, the player card types and the other
+// encounter card types, or the type of a rules card.
 func validRecordType(typeCode string) bool {
 	if pack.IsSchemeFace(typeCode) || pack.IsPlayerCardType(typeCode) {
 		return true
@@ -218,7 +226,8 @@ func validRecordType(typeCode string) bool {
 	switch typeCode {
 	case pack.FaceTypeHero, pack.FaceTypeAlterEgo, pack.FaceTypeVillain, pack.FaceTypeLeader, pack.FaceTypeObligation,
 		"attachment", "environment", "minion", "treachery",
-		"evidence_means", "evidence_motive", "evidence_opportunity":
+		"evidence_means", "evidence_motive", "evidence_opportunity",
+		recordTypeRules:
 		return true
 	default:
 		return false

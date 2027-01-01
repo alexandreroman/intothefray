@@ -38,8 +38,8 @@ type curatedMerge struct {
 // pack, added to the packs.
 //
 // A source record without an image borrows the image of the superseded
-// hand-written face of exactly its code, so a source arriving without images
-// loses no card. A record with an image keeps it.
+// hand-written face of exactly its code, when its file gives one, so a source
+// arriving without images loses no card. A record with an image keeps it.
 func withCurated(
 	cards []marvelcdb.Card,
 	packs []marvelcdb.Pack,
@@ -114,7 +114,8 @@ func sourcePackCode(packs []marvelcdb.Pack, info curated.RecordPackInfo) (string
 // expandRecordCard turns a hand-written card into one marvelcdb record per
 // face, in pack packCode. A single face keeps the card code; the faces of a
 // multi-face card add a, b, and so on, in file order, and each links to the
-// next one, as marvelcdb records do.
+// next one, as marvelcdb records do. Without an image template in the file,
+// the records have no image.
 func expandRecordCard(file curated.RecordPack, card curated.RecordCard, packCode string) []marvelcdb.Card {
 	codes := make([]string, len(card.Faces))
 	for i := range card.Faces {
@@ -127,7 +128,10 @@ func expandRecordCard(file curated.RecordPack, card curated.RecordCard, packCode
 	set := file.Sets[card.Set]
 	records := make([]marvelcdb.Card, len(card.Faces))
 	for i, face := range card.Faces {
-		imageHost, imageSrc := splitImageURL(strings.ReplaceAll(file.Image, curated.FacePlaceholder, codes[i]))
+		var imageHost, imageSrc string
+		if file.Image != "" {
+			imageHost, imageSrc = splitImageURL(strings.ReplaceAll(file.Image, curated.FacePlaceholder, codes[i]))
+		}
 		records[i] = marvelcdb.Card{
 			Code:        codes[i],
 			Name:        face.Name,
@@ -162,13 +166,13 @@ func splitImageURL(imageURL string) (host, src string) {
 }
 
 // borrowRecordImages gives each record without an image the image of the
-// hand-written face of the same code, when there is one. It returns the base
-// codes of the hand-written cards that lent an image.
+// hand-written face of the same code, when that face has one. It returns the
+// base codes of the hand-written cards that lent an image.
 func borrowRecordImages(cards []marvelcdb.Card, handWritten map[string]marvelcdb.Card) map[string]bool {
 	lenders := make(map[string]bool)
 	for i := range cards {
 		face, found := handWritten[cards[i].Code]
-		if cards[i].ImageSrc != "" || !found {
+		if cards[i].ImageSrc != "" || !found || face.ImageSrc == "" {
 			continue
 		}
 		cards[i].ImageSrc = face.ImageSrc

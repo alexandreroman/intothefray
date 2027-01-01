@@ -2783,8 +2783,9 @@ func TestEmbeddedAgentsOfShield(t *testing.T) {
 
 // TestEmbeddedTricksterTakeover checks the two scenarios of Trickster Takeover:
 // their stages, the cards they start in play and set aside, Enchantress's
-// Hypnotic Gaze deck, God of Lies' Intense Focus, in play in Expert only, and
-// the Linked allies of Trickster Magic set aside wherever its set is used.
+// Hypnotic Gaze deck, God of Lies' Intense Focus, in play in Expert only, its
+// rules card, Shatter the Illusion, set aside at both difficulties, and the
+// Linked allies of Trickster Magic set aside wherever its set is used.
 func TestEmbeddedTricksterTakeover(t *testing.T) {
 	cat := packstest.Catalog(t)
 	linkedAllies := []string{"55063", "55064", "55065", "55066"}
@@ -2833,6 +2834,7 @@ func TestEmbeddedTricksterTakeover(t *testing.T) {
 				pack.Standard: {tops: godOfLiesTops, inPlay: synergies, setAside: []string{intenseFocus.Card}},
 				pack.Expert:   {tops: godOfLiesTops, inPlay: slices.Concat([]pack.FaceRef{intenseFocus}, synergies)},
 			},
+			setAside:     []string{"55067"},
 			setsSetAside: linkedAllies,
 		},
 	})

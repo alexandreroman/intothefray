@@ -1,0 +1,30 @@
+{
+  "source": "OCTGN image packs",
+  "pack": {
+    "code": "tt",
+    "name": "Trickster Takeover",
+    "position": 56
+  },
+  "sets": {
+    "god_of_lies": {
+      "name": "God of Lies",
+      "type": "villain"
+    }
+  },
+  "cards": [
+    {
+      "code": "55067",
+      "set": "god_of_lies",
+      "type": "rules",
+      "quantity": 1,
+      "faces": [
+        {
+          "name": "Shatter the Illusion"
+        },
+        {
+          "name": "Epic Multiplayer Reminder"
+        }
+      ]
+    }
+  ]
+}
