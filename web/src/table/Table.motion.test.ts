@@ -2428,7 +2428,7 @@ describe('Table animations', () => {
     const copy = container.querySelector<HTMLElement>('.surface .card[aria-hidden="true"]');
     expect(copy).not.toBeNull();
     expect(copy?.hasAttribute('data-id')).toBe(false);
-    expect(copy?.style.pointerEvents).toBe('none');
+    expect(copy?.hasAttribute('inert')).toBe(true);
     const [[away]] = animationsOf('.surface .card[aria-hidden="true"]') as [
       [Keyframe[], KeyframeAnimationOptions],
     ];
@@ -2628,6 +2628,58 @@ describe('Table animations', () => {
     await settle();
     expect(copies()).toEqual([]);
     expect(motion.isTurning('a')).toBe(false);
+  });
+
+  describe('a card picked up as it turns over', () => {
+    const copies = () => document.querySelectorAll('.surface .card[aria-hidden="true"]');
+    const placedA = () => document.querySelector<HTMLElement>('.surface .card[data-id="a"]')!;
+
+    /** Card a turns over while card b slides. */
+    async function turnOver() {
+      const session = { ...fakeSession(), presence: new SvelteMap<number, PresenceState>() };
+      const { rerender } = render(Table, {
+        session,
+        view: makeView([card('a', { x: 40 }), card('b', { x: 200 })]),
+      });
+      await settle();
+      await rerender({
+        session,
+        view: makeView([
+          card('a', { x: 40, faceDown: true, code: undefined }),
+          card('b', { x: 400 }),
+        ]),
+      });
+      await waitFor(() => expect(copies()).toHaveLength(1));
+      return session;
+    }
+
+    /** Its copy went with its motion; the other card still slides. */
+    async function expectStopped(): Promise<void> {
+      await waitFor(() => expect(placedA().classList).toContain('lifted'));
+      expect(copies()).toHaveLength(0);
+      expect(motion.isTurning('a')).toBe(false);
+      expect(runningOn(placedA())).toEqual([]);
+      expect(runningOn(document.querySelector('.surface .card[data-id="b"]')!)).toHaveLength(1);
+    }
+
+    it('by the viewer leaves no copy behind', async () => {
+      await turnOver();
+      const mouse = { pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 };
+      await fireEvent.pointerDown(placedA(), { ...mouse, clientX: 60, clientY: 40 });
+      await fireEvent.pointerMove(window, { ...mouse, clientX: 120, clientY: 90 });
+      await expectStopped();
+    });
+
+    it('by another player leaves no copy behind', async () => {
+      const session = await turnOver();
+      session.presence.set(0, {
+        color: 0,
+        name: 'Alex',
+        at: Date.now(),
+        drag: { cards: ['a'], x: 150, y: 20 },
+      });
+      await expectStopped();
+    });
   });
 
   it('a card come face up from a deck onto the table slides out of it and turns in', async () => {

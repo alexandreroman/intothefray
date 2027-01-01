@@ -104,6 +104,7 @@ export interface TileContext {
   view: View;
   /** The viewer's selected deck: a card of a pile that is not one of theirs is played to its row. */
   selected: number;
+  /** The size a card takes in a row, whatever the viewer's language: Play chooses its spot with it. */
   sizeOf: (card: CardView) => Size;
 }
 

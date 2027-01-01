@@ -100,6 +100,12 @@
   const hovered = $derived(!ghost && interaction.isHovered(element));
   // While dragged, the card on the table makes way for its ghost.
   const lifted = $derived(!ghost && interaction.isLifted(card.id));
+  // Picked up as it turns over, by the viewer or another player, its copies make way too.
+  $effect(() => {
+    if (lifted) {
+      motion.endMotion(card.id);
+    }
+  });
   // A finger held it still long enough (touch mode): it lifts in place, ready to be dragged.
   const armed = $derived(!ghost && interaction.isArmed(element));
   // A drop would tuck the dragged card under this one, or go onto the pile this card is revealed on.

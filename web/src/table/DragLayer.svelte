@@ -446,7 +446,7 @@
   function start(from: DragSource, pressedAt: Point): void {
     if (from.kind === 'hand') {
       // Grabbed again as it glides to its slot, it is measured there, where it was pressed.
-      motion.endGlide(from.card);
+      motion.endMotion(from.card);
     }
     grab = grabOf(from, pressedAt);
     keptHandBand = null;

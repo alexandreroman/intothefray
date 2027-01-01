@@ -243,7 +243,7 @@ it('the copies are pictures only, and the card holds no last frame', async () =>
   const { element } = await turnOver('std', 'dland');
   for (const copy of copies()) {
     expect(copy.hasAttribute('data-id')).toBe(false);
-    expect(copy.style.pointerEvents).toBe('none');
+    expect(copy.hasAttribute('inert')).toBe(true);
   }
   for (const { element: target, options } of played) {
     const held = element.contains(target) ? 'none' : 'forwards';

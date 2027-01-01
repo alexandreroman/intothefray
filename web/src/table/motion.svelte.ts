@@ -1917,8 +1917,11 @@ class TableMotion {
     );
   }
 
-  /** Ends the glide of a hand card, if one plays: the card shows on its place, to be measured there. */
-  endGlide(id: string): void {
+  /**
+   * Ends what plays on a card picked up: a hand card's glide, so that it is measured on its place, or
+   * a table card's own motion, whose copies (#flip, #fold) would play on where it lay.
+   */
+  endMotion(id: string): void {
     this.#stopWhere(
       (subject) => subject === cardSubject(id),
       () => false,
@@ -2331,10 +2334,11 @@ class TableMotion {
 
   /** Draws a copy of a side of a turning card beside it: a picture only, which #removeAfter takes away. */
   #addCopy(copy: HTMLElement, element: HTMLElement, id: string): void {
-    // It neither takes the pointer nor answers to the card's id.
+    // It does not answer to the card's id, nor takes the pointer: inert, unlike pointer-events, holds
+    // for its counters too, which take it on their own in dock mode (CardView.svelte).
     copy.removeAttribute('data-id');
     copy.setAttribute('aria-hidden', 'true');
-    copy.style.pointerEvents = 'none';
+    copy.setAttribute('inert', '');
     // At the end of the surface, clear of the cards Svelte lays out; its own z-index stacks it.
     element.parentElement?.append(copy);
     this.#copies.set(copy, cardSubject(id));

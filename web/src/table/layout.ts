@@ -831,7 +831,8 @@ type SlotTable = Pick<TableView, 'cards' | 'piles' | 'firstPlayer' | 'active'>;
  * than that, so the card lands after the identity. The row is the height of
  * the player's deck (the top of the table, from x 0, without one). Every
  * table card and pile reaching into the row is in the way, and so is every
- * marker the table has.
+ * marker the table has. The spot goes to the server: sizeOf gives the sizes
+ * every player shares, not the viewer's language's.
  */
 export function freeSlot(
   played: CardView,

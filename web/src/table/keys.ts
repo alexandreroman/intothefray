@@ -38,6 +38,7 @@ export interface KeyTable {
   canStepHero: boolean;
   /** Picks the previous (-1) or next (1) hero: in the hero selector, else among the viewer's decks. */
   stepHero: (step: -1 | 1) => void;
+  /** The size a card takes in a row, whatever the viewer's language: Play chooses its spot with it. */
   sizeOf: (card: CardView) => Size;
 }
 

@@ -88,6 +88,7 @@
     facesOf: (card: CardView) => PackFace[];
     /** The English name of a card's face, which the filter matches too; undefined while unknown. */
     englishName: (card: CardView, face: number) => string | undefined;
+    /** The size a card takes in a row, whatever the viewer's language: Play chooses its spot with it. */
     sizeOf: (card: CardView) => Size;
     /** A spectator's box: it shows the cards and offers nothing. */
     readOnly: boolean;
