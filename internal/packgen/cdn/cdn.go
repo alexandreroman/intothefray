@@ -38,9 +38,12 @@ type ManifestImage struct {
 type SourceFace struct {
 	Code      string `json:"code"`
 	Landscape bool   `json:"landscape"`
-	Cerebro   string `json:"cerebro,omitempty"`
-	Record    string `json:"record,omitempty"`
-	Octgn     string `json:"octgn,omitempty"`
+	// LandscapeFr tells whether the French scan is landscape. It is listed only when it differs from Landscape,
+	// which holds for the French scan otherwise.
+	LandscapeFr *bool  `json:"landscapeFr,omitempty"`
+	Cerebro     string `json:"cerebro,omitempty"`
+	Record      string `json:"record,omitempty"`
+	Octgn       string `json:"octgn,omitempty"`
 	// RecordFr is the absolute URL of a French scan of the face, for the faces the OCTGN FR packs lack.
 	RecordFr string `json:"recordFr,omitempty"`
 }

@@ -100,6 +100,9 @@ Card images are served from `https://img.intothefray.xyz`.
 and, for the faces whose official mc4db record has its image in mc4db's EN
 folder, its French scan (`recordFr`), which intothefray-img takes when the
 OCTGN FR packs lack the face.
+`landscapeFr` tells how the French scan lies, when it is not as the card:
+a curated `localizedSize` in `packs/curated/cards.json` gives the size of
+a scan with another layout.
 `packs/images/manifest.json` gives each face its image URLs on the CDN.
 `make packs` fails without the manifest and drops a card that has a face
 without an English image. Its report lists the French coverage and the

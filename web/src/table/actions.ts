@@ -288,7 +288,7 @@ export function counterName(kind: CounterKind, name: string): string {
 /**
  * What a touch screen's inspector offers beyond the menu and the keys: Detach,
  * which a mouse or a pen does by dragging the card off its stack. The card
- * sizes place the detached card in its row.
+ * sizes, whatever the viewer's language, place the detached card in its row.
  */
 export interface TouchOptions {
   sizeOf: (card: CardView) => Size;

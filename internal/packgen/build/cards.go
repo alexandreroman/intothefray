@@ -113,10 +113,12 @@ func cerebroIDsOf(cb []cerebro.Card) map[string]string {
 }
 
 // checkCardOverrides fails when a curated card override would silently do
-// nothing or list an unusable image: its size, Cerebro, OCTGN or image
-// override is keyed by a code that is not the code of a face of the records (a
-// misspelt code, or the card code of a multi-face card), it names a Cerebro
-// image that Cerebro does not have, or its image is not an absolute https URL.
+// nothing or give an unusable value: its size, localized size, Cerebro, OCTGN
+// or image override is keyed by a code that is not the code of a face of the
+// records (a misspelt code, or the card code of a multi-face card), it names a
+// Cerebro image that Cerebro does not have, its image is not an absolute https
+// URL, or its localized size is unknown or in a language the build does not
+// localize.
 func checkCardOverrides(
 	overrides map[string]curated.CardOverride,
 	mc []marvelcdb.Card,
@@ -127,11 +129,16 @@ func checkCardOverrides(
 
 	for _, code := range slices.Sorted(maps.Keys(overrides)) {
 		override := overrides[code]
-		if override.Size == "" && override.Cerebro == "" && override.Octgn == "" && override.Image == "" {
+		if override.Size == "" && len(override.LocalizedSize) == 0 && override.Cerebro == "" &&
+			override.Octgn == "" && override.Image == "" {
 			continue
 		}
 		if !faceCodes[code] {
-			return fmt.Errorf("curated card %s: size, Cerebro, OCTGN and image overrides need the code of a face", code)
+			return fmt.Errorf(
+				"curated card %s: size, localized size, Cerebro, OCTGN and image overrides need the code of a face", code)
+		}
+		if err := checkLocalizedSize(override.LocalizedSize); err != nil {
+			return fmt.Errorf("curated card %s: %w", code, err)
 		}
 		if override.Image != "" && !curated.IsHTTPSURL(override.Image) {
 			return fmt.Errorf("curated card %s: image %q is not an absolute https URL", code, override.Image)
@@ -141,6 +148,20 @@ func checkCardOverrides(
 		}
 		if _, found := cerebroIDs[strings.ToUpper(override.Cerebro)]; !found {
 			return fmt.Errorf("curated card %s: Cerebro image %s is not a Cerebro card", code, override.Cerebro)
+		}
+	}
+	return nil
+}
+
+// checkLocalizedSize fails when a curated size is in a language the build does
+// not localize, or is not a supported size.
+func checkLocalizedSize(sizes map[string]pack.Size) error {
+	for _, lang := range slices.Sorted(maps.Keys(sizes)) {
+		if lang != french {
+			return fmt.Errorf("localized size: language %q is not localized", lang)
+		}
+		if size := sizes[lang]; !size.Valid() {
+			return fmt.Errorf("localized size: unknown %s size %q", lang, size)
 		}
 	}
 	return nil

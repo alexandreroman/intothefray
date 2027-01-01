@@ -3,6 +3,7 @@ package build
 import (
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -174,6 +175,10 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 		{"unknown face code", "01097c", curated.CardOverride{Octgn: "8646001097c"}},
 		{"card code of a multi-face card", "01097", curated.CardOverride{Size: pack.SizeLand}},
 		{"image on the card code", "01097", curated.CardOverride{Image: "https://example.test/01097.png"}},
+		{
+			"localized size on the card code", "01097",
+			curated.CardOverride{LocalizedSize: map[string]pack.Size{"fr": pack.SizeStd}},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -184,7 +189,8 @@ func TestSourcesRejectsOverrideOfNoFace(t *testing.T) {
 
 			_, err := Sources(in)
 
-			want := "curated card " + tt.code + ": size, Cerebro, OCTGN and image overrides need the code of a face"
+			want := "curated card " + tt.code +
+				": size, localized size, Cerebro, OCTGN and image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("Sources error = %v, want one containing %q", err, want)
 			}
@@ -310,6 +316,48 @@ func TestSourcesLandscape(t *testing.T) {
 			t.Errorf("face %s landscape = %v, want %v", code, got, landscape)
 		}
 	}
+}
+
+func TestSourcesLandscapeFr(t *testing.T) {
+	landscape, portrait := true, false
+	tests := []struct {
+		name       string
+		size       pack.Size
+		frenchSize pack.Size // "" for none
+		want       *bool
+	}{
+		{"no French size", pack.SizeDoubleLand, "", nil},
+		{"portrait scan of a landscape face", pack.SizeDoubleLand, pack.SizeStd, &portrait},
+		{"landscape scan of a portrait face", pack.SizeStd, pack.SizeLand, &landscape},
+		{"landscape scan of another size", pack.SizeDoubleLand, pack.SizeLand, nil},
+		{"portrait scan of another size", pack.SizeDoubleStd, pack.SizeStd, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			override := curated.CardOverride{Size: tt.size}
+			if tt.frenchSize != "" {
+				override.LocalizedSize = map[string]pack.Size{"fr": tt.frenchSize}
+			}
+			in := Inputs{
+				MC:      []marvelcdb.Card{{Code: "01003", TypeCode: "ally", PackCode: "core"}},
+				Curated: curated.Curated{Cards: map[string]curated.CardOverride{"01003": override}},
+			}
+
+			got := sourceOf(t, sourcesOf(t, in), "01003").LandscapeFr
+
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("LandscapeFr = %s, want %s", optionalBool(got), optionalBool(tt.want))
+			}
+		})
+	}
+}
+
+// optionalBool spells an optional boolean for a test message.
+func optionalBool(b *bool) string {
+	if b == nil {
+		return "none"
+	}
+	return strconv.FormatBool(*b)
 }
 
 func TestSourcesRecordImage(t *testing.T) {

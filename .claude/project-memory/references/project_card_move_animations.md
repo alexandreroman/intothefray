@@ -145,6 +145,19 @@ type: project
   and comes back down; one that slides in the same view is not lifted, as
   both play on `scale`. Copies flying to a pile (not under it) or into the
   hand rise to 1.06 at 45 % of the way.
+- A double-size card is a card folded in two (`#fold`, `fold.ts`): turned
+  over from a normal side, it opens like a book, and turned to a normal
+  side, it closes on the same keyframes in reverse. The normal side is the
+  cover, which swings about the crease (480 ms); the crease is vertical for
+  `dland` (Archangel), horizontal for `dstd` (giant Ant-Man and Wasp),
+  whose cover first turns a quarter (180 ms). It turns over as any card
+  when exhausted, on a pile, sliding or settling in the same view, or when
+  both sides or neither are double. The size is the viewer's: French
+  Archangel is `std` (see [[project_localized_cards]]) and does not fold.
+- A card picked up ends its own motion (`endMotion`), copies included, so
+  that nothing plays on where it lay.
+- A side held edge-on is hidden by opacity: WebKit still paints a sliver
+  of it.
 - A card exhausted or readied on the table tilts to its new angle
   (`tilt`, 180 ms) through the same diff, so a view after a reconnection
   gap, or under reduced motion, plays nothing. The tilt plays on the CSS

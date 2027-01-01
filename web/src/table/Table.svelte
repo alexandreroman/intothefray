@@ -234,13 +234,18 @@
     };
   });
 
-  /** The face a card shows, in the viewer's language; none while hidden or while the catalog loads. */
-  function faceOf(card: TableCard | undefined): PackFace | null {
+  /** The face a card shows, in English; none while hidden or while the catalog loads. */
+  function englishFaceOf(card: TableCard | undefined): PackFace | null {
     if (catalog !== 'ready' || !card?.code || isHidden(card)) {
       return null;
     }
-    const face = knownCard(card.code)?.card.faces[card.face];
-    return face ? localizedFace(face, lang) : null;
+    return knownCard(card.code)?.card.faces[card.face] ?? null;
+  }
+
+  /** The face a card shows, in the viewer's language; none while hidden or while the catalog loads. */
+  function faceOf(card: TableCard | undefined): PackFace | null {
+    const face = englishFaceOf(card);
+    return face && localizedFace(face, lang);
   }
 
   /** The caption of a card's back: its side deck's label, when that deck has its own back. */
@@ -274,8 +279,17 @@
     return face ? localizedFace(face, lang).name : undefined;
   }
 
+  /** The size a card is drawn at, in the viewer's language. */
   function sizeOf(card: TableCard): Size {
     return faceOf(card)?.size ?? 'std';
+  }
+
+  /**
+   * The size that places cards on the table (Play, Detach): the server's and every player's, whatever
+   * the viewer's language, so that a card never lands under one that others see larger.
+   */
+  function sharedSizeOf(card: TableCard): Size {
+    return englishFaceOf(card)?.size ?? 'std';
   }
 
   // The pack index names the scenario in the top bar's crumb, and the modular sets set aside whole.
@@ -1614,7 +1628,7 @@
    * a mouse drags), and Select for a card in play.
    */
   function inspectorContentOf(element: TableElement): ContextContent | null {
-    const content = contextContentOf(element, { sizeOf });
+    const content = contextContentOf(element, { sizeOf: sharedSizeOf });
     const card = element.kind === 'card' ? cardsById.get(element.id) : undefined;
     if (content === null || content.entries.length === 0 || !card || !isFree(card)) {
       return content;
@@ -2026,13 +2040,13 @@
 
   /** Whether a hand card may be discarded: handActions offers its Discard and does not refuse it. */
   function handCanDiscard(id: string): boolean {
-    const discard = handActions(id, view, sizeOf).find((item) => item.id === 'discard');
+    const discard = handActions(id, view, sharedSizeOf).find((item) => item.id === 'discard');
     return discard !== undefined && !discard.disabled;
   }
 
   /** Play or Discard on a card of the hand sheet (handActions): sends what its key sends (keys.ts). */
   function runHandAction(id: string, action: 'play' | 'discard'): void {
-    const item = handActions(id, view, sizeOf).find((candidate) => candidate.id === action);
+    const item = handActions(id, view, sharedSizeOf).find((candidate) => candidate.id === action);
     if (!item || item.disabled) {
       return;
     }
@@ -2481,7 +2495,7 @@
       canStepHero,
       stepHero,
       canReadyAll,
-      sizeOf,
+      sizeOf: sharedSizeOf,
     });
   }
 
@@ -3015,7 +3029,7 @@
         {setNames}
         {facesOf}
         {englishName}
-        {sizeOf}
+        sizeOf={sharedSizeOf}
         readOnly={view.you.role !== 'player'}
         {selected}
         act={actInBox}

@@ -18170,6 +18170,7 @@
     {
       "code": "42001c",
       "landscape": true,
+      "landscapeFr": false,
       "cerebro": "https://pub-d27e6715f4ba4529bc9d8fd13938a5a1.r2.dev/cerebro-cards/official/42001C.jpg",
       "record": "https://marvelcdb.com/bundles/cards/42001c.png",
       "octgn": "cbfcb70f-a855-4068-b02f-816804042001.c"

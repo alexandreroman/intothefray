@@ -24,6 +24,9 @@ const (
 // frenchSources indexes the French sources for the build.
 type frenchSources struct {
 	images cdn.Manifest // the French scans, by face code
+	// overrides holds the curated overrides, by face code: they give the size of
+	// the French scans whose layout differs from the official card's.
+	overrides map[string]curated.CardOverride
 	// names lists the sources of French names, highest precedence first:
 	// curated, mc4db, fr.marvelcdb, then cgbuilder.
 	names []nameSource
@@ -55,7 +58,7 @@ func frenchSourcesOf(in Inputs) frenchSources {
 		marvelcdbFrenchNames(in),
 	}}
 	names := slices.Concat(cardSources.names, []nameSource{cgbuilderNames(in, cardSources)})
-	return frenchSources{images: in.Manifest, names: names}
+	return frenchSources{images: in.Manifest, overrides: in.Curated.Cards, names: names}
 }
 
 // curatedFrenchNames returns the hand-written French names. A curated card
@@ -200,8 +203,8 @@ func (fr frenchSources) setName(code, english string) string {
 
 // localizeCards adds the French overrides to the faces of the cards, which are
 // keyed by pack code: the names that differ from English, and the French scan
-// of the manifest. faceCodes maps a card code to the marvelcdb code of each of
-// its faces.
+// of the manifest, with its size when a curated override gives one. faceCodes
+// maps a card code to the marvelcdb code of each of its faces.
 func localizeCards(cards map[string][]pack.Card, faceCodes map[string][]string, fr frenchSources) {
 	for _, packCards := range cards {
 		for _, card := range packCards {
@@ -218,7 +221,8 @@ func localizeCards(cards map[string][]pack.Card, faceCodes map[string][]string, 
 }
 
 // faceOverride returns the French override of one face, empty when the face
-// has no French data. Without a French scan, the face shows its English image.
+// has no French data. Without a French scan, the face shows its English image,
+// so the curated size of the French scan does not apply.
 func (fr frenchSources) faceOverride(face pack.Face, faceCode string) pack.Localized {
 	override := pack.Localized{
 		Name:    fr.faceName(faceCode, face.Name),
@@ -226,6 +230,7 @@ func (fr frenchSources) faceOverride(face pack.Face, faceCode string) pack.Local
 	}
 	if image, found := fr.images.Image(faceCode, french); found {
 		override.Images = []string{image}
+		override.Size = fr.overrides[faceCode].LocalizedSize[french]
 	}
 	return override
 }

@@ -22,6 +22,7 @@
   import { dockMode } from './dockMode';
   import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, SCHEME_TYPES } from './face';
+  import { creaseOf } from './fold';
   import { interaction } from './interaction.svelte';
   import { cardBox, SLOT_GAP } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
@@ -53,6 +54,9 @@
   const hidden = $derived(isHidden(card));
   const box = $derived(cardBox(face?.size ?? 'std', { faceDown: hidden, onPile: !!card.onPile }));
   const landscape = $derived(!box.rotated && box.w > box.h);
+  // Drawn at its double size, it is a card folded in two: turned over, it opens or closes (fold.ts).
+  // On a pile, it turns over as any card.
+  const crease = $derived(hidden || card.onPile ? undefined : creaseOf(face?.size ?? 'std'));
   // In dock mode the card is drawn whole at a smaller scale, from its top-left
   // corner, which the table hands already projected (dockLayout.ts). The element is the drawn box: it
   // takes the presses and the drops, the rings go round it, it tilts about its middle and the flights
@@ -96,6 +100,12 @@
   const hovered = $derived(!ghost && interaction.isHovered(element));
   // While dragged, the card on the table makes way for its ghost.
   const lifted = $derived(!ghost && interaction.isLifted(card.id));
+  // Picked up as it turns over, by the viewer or another player, its copies make way too.
+  $effect(() => {
+    if (lifted) {
+      motion.endMotion(card.id);
+    }
+  });
   // A finger held it still long enough (touch mode): it lifts in place, ready to be dragged.
   const armed = $derived(!ghost && interaction.isArmed(element));
   // A drop would tuck the dragged card under this one, or go onto the pile this card is revealed on.
@@ -132,6 +142,7 @@
   class="card counters"
   role="presentation"
   data-id={card.id}
+  data-crease={crease}
   class:exhausted={card.exhausted}
   class:highlighted={interaction.highlighted.has(card.id)}
   class:hovered

@@ -18,6 +18,13 @@ type: project
   `packs/images/manifest.json` (see [[project_image_cdn]]). A face
   without a French scan has no French image override and shows its
   English image.
+- `localized.<lang>.size` is the size of a localized scan with another
+  layout than the official card (Archangel: `dland`, `std` in French). The
+  client draws the card at that size, with the localized images only: the
+  English image would not fit the box. The server lays the table out with
+  the face's own size, so players of two languages may see that one card
+  at different widths. Play and Detach choose their spot with the face's
+  own size too (`sharedSizeOf`), clear of the card as every player sees it.
 - The client tries the localized images first, then the English ones,
   URL by URL; a missing override falls back to English.
 - The card language is the `itf-lang` pref, English by default. The

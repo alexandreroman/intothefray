@@ -4,6 +4,7 @@ import cardSource from './CardView.svelte?raw';
 import { interaction } from './interaction.svelte';
 import { cardBox } from './layout';
 import { cardElement, face, tableCard } from './CardView.testing';
+import type { Size } from '../lib/types';
 import { cssRule, tokensCss, tokensRule } from '../styles/tokens.testing';
 
 const HERO_BACK = 'https://img.intothefray.xyz/assets/back-player.avif';
@@ -64,6 +65,25 @@ describe('CardView', () => {
     expect(el.style.height).toBe(`${land.h}px`);
     expect(land.w).toBeGreaterThan(land.h);
     expect(el.dataset.id).toBe('c1');
+  });
+
+  it('tells how a card drawn at its double size folds, not its back nor a card on a pile', () => {
+    const creaseOn = (card: Partial<Parameters<typeof tableCard>[0]>, size: Size) => {
+      const { container, unmount } = render(CardView, {
+        card: tableCard(card),
+        face: face({ size }),
+      });
+      const { crease } = cardElement(container).dataset;
+      unmount();
+      return crease;
+    };
+    expect(creaseOn({}, 'dland')).toBe('vertical');
+    expect(creaseOn({}, 'dstd')).toBe('horizontal');
+    expect(creaseOn({}, 'std')).toBeUndefined();
+    expect(creaseOn({}, 'land')).toBeUndefined();
+    expect(creaseOn({ faceDown: true }, 'dland')).toBeUndefined();
+    expect(creaseOn({ onPile: 'deck' }, 'dland')).toBeUndefined();
+    expect(creaseOn({ onPile: 'deck' }, 'dstd')).toBeUndefined();
   });
 
   it('places a ghost on translate from its layer corner, so that following the pointer lays nothing out', () => {

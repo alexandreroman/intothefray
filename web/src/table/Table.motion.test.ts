@@ -2428,7 +2428,7 @@ describe('Table animations', () => {
     const copy = container.querySelector<HTMLElement>('.surface .card[aria-hidden="true"]');
     expect(copy).not.toBeNull();
     expect(copy?.hasAttribute('data-id')).toBe(false);
-    expect(copy?.style.pointerEvents).toBe('none');
+    expect(copy?.hasAttribute('inert')).toBe(true);
     const [[away]] = animationsOf('.surface .card[aria-hidden="true"]') as [
       [Keyframe[], KeyframeAnimationOptions],
     ];
@@ -2584,6 +2584,102 @@ describe('Table animations', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it('a double-size card turned over opens out of its old side, and closes back on an undo', async () => {
+    vi.mocked(knownCard).mockImplementation(
+      infoFrom({
+        '42030': [{ name: 'Archangel' }, { name: 'Archangel, unfolded', size: 'dland' }],
+      }),
+    );
+    const session = fakeSession();
+    const closed = makeView([card('a', { code: '42030', x: 40 })]);
+    const open = makeView([card('a', { code: '42030', x: 40, face: 1 })], {
+      log: [START, line('flipped Archangel')],
+    });
+    const { rerender, container } = render(Table, { session, view: closed });
+    await settle();
+    const copies = () =>
+      [...container.querySelectorAll<HTMLElement>('.surface .card[aria-hidden="true"]')].map(
+        (copy) => copy.style.width,
+      );
+    const turns = () =>
+      animationsOf('.surface .card[data-id="a"]').filter(
+        ([[first]]) => first?.transform !== undefined || first?.clipPath !== undefined,
+      );
+
+    await rerender({ session, view: open });
+    await waitFor(() => expect(copies()).toEqual(['112px', '224px']));
+    expect(turns()).toHaveLength(1);
+    expect(turns()[0]?.[1]).toMatchObject({ duration: 480, direction: 'normal' });
+    expect(motion.isTurning('a')).toBe(true);
+
+    // Undone while it opens: the opening stops, and it closes from its double side.
+    animate.mockClear();
+    await rerender({ session, view: closed });
+    await waitFor(() => expect(copies()).toEqual(['224px', '224px']));
+    expect(turns()).toHaveLength(1);
+    expect(turns()[0]?.[1]).toMatchObject({ duration: 480, direction: 'reverse' });
+    expect(motion.isTurning('a')).toBe(true);
+
+    for (const animation of started) {
+      animation.finish();
+    }
+    await settle();
+    expect(copies()).toEqual([]);
+    expect(motion.isTurning('a')).toBe(false);
+  });
+
+  describe('a card picked up as it turns over', () => {
+    const copies = () => document.querySelectorAll('.surface .card[aria-hidden="true"]');
+    const placedA = () => document.querySelector<HTMLElement>('.surface .card[data-id="a"]')!;
+
+    /** Card a turns over while card b slides. */
+    async function turnOver() {
+      const session = { ...fakeSession(), presence: new SvelteMap<number, PresenceState>() };
+      const { rerender } = render(Table, {
+        session,
+        view: makeView([card('a', { x: 40 }), card('b', { x: 200 })]),
+      });
+      await settle();
+      await rerender({
+        session,
+        view: makeView([
+          card('a', { x: 40, faceDown: true, code: undefined }),
+          card('b', { x: 400 }),
+        ]),
+      });
+      await waitFor(() => expect(copies()).toHaveLength(1));
+      return session;
+    }
+
+    /** Its copy went with its motion; the other card still slides. */
+    async function expectStopped(): Promise<void> {
+      await waitFor(() => expect(placedA().classList).toContain('lifted'));
+      expect(copies()).toHaveLength(0);
+      expect(motion.isTurning('a')).toBe(false);
+      expect(runningOn(placedA())).toEqual([]);
+      expect(runningOn(document.querySelector('.surface .card[data-id="b"]')!)).toHaveLength(1);
+    }
+
+    it('by the viewer leaves no copy behind', async () => {
+      await turnOver();
+      const mouse = { pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 };
+      await fireEvent.pointerDown(placedA(), { ...mouse, clientX: 60, clientY: 40 });
+      await fireEvent.pointerMove(window, { ...mouse, clientX: 120, clientY: 90 });
+      await expectStopped();
+    });
+
+    it('by another player leaves no copy behind', async () => {
+      const session = await turnOver();
+      session.presence.set(0, {
+        color: 0,
+        name: 'Alex',
+        at: Date.now(),
+        drag: { cards: ['a'], x: 150, y: 20 },
+      });
+      await expectStopped();
+    });
   });
 
   it('a card come face up from a deck onto the table slides out of it and turns in', async () => {

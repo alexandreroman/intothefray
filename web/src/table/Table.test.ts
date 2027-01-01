@@ -1174,6 +1174,44 @@ describe('Table', () => {
     });
   });
 
+  it.each(['en', 'fr'] as const)(
+    'plays past a card of the row at its shared size, whatever its size in the language (%s)',
+    async (lang) => {
+      cardLang.current = lang;
+      // Archangel: twice as wide on the table as its French scan.
+      const archangel: Partial<PackFace> = {
+        name: 'Archangel',
+        size: 'dland',
+        localized: { fr: { size: 'std', images: ['fr/42030.webp'] } },
+      };
+      const faces = infoFrom({ ...FACES, '42030': [archangel] });
+      const infos = new Map(['01094', '01097', '01001', '42030'].map((c) => [c, faces(c)]));
+      vi.mocked(knownCard).mockImplementation((code) => infos.get(code) ?? null);
+      const view = makeView({
+        cards: [
+          card('v', { code: '01094', owner: -1, back: 'villain', x: 300, y: 30 }),
+          card('b', { code: '42030', owner: 1, x: 300, y: 690 }),
+          card('h', { code: '01001', owner: 1, zone: 'hand', x: 0, y: 0 }),
+        ],
+      });
+      view.table!.hands = { p1: ['h'] };
+      const session = fakeSession();
+      render(Table, { session, view });
+      await catalogLoaded();
+      const drawn = surface().querySelector<HTMLElement>('.card[data-id="b"]');
+      expect(drawn?.style.width).toBe(lang === 'fr' ? '112px' : '224px');
+
+      await fireEvent.pointerEnter(document.querySelector<HTMLElement>('.hand [data-id="h"]')!);
+      await fireEvent.keyDown(window, { key: 'p' });
+
+      // 40 past the 224 wide card, on the grid.
+      expect(session.act).toHaveBeenCalledExactlyOnceWith(
+        { kind: 'play', card: 'h', x: 570, y: 690 },
+        1,
+      );
+    },
+  );
+
   it('shows no crumb when the pack index cannot be loaded', async () => {
     vi.mocked(loadIndex).mockRejectedValue(new Error('offline'));
     const { container } = render(Table, { session: fakeSession(), view: makeView() });

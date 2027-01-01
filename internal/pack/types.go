@@ -16,6 +16,16 @@ const (
 	SizeDoubleLand Size = "dland"
 )
 
+// Valid reports whether s is one of the supported card sizes.
+func (s Size) Valid() bool {
+	switch s {
+	case SizeStd, SizeLand, SizeDoubleStd, SizeDoubleLand:
+		return true
+	default:
+		return false
+	}
+}
+
 // Back is the kind of card back shared by a card's faces.
 type Back string
 
@@ -126,15 +136,22 @@ type Face struct {
 // Localized holds the overrides of a face or an index entry in one language;
 // empty fields fall back to English. Index entries only use Name.
 type Localized struct {
-	Name    string   `json:"name,omitempty"`
-	Subname string   `json:"subname,omitempty"`
-	Images  []string `json:"images,omitempty"` // tried before the English images
+	Name    string `json:"name,omitempty"`
+	Subname string `json:"subname,omitempty"`
+	// Images are tried before the English images, or instead of them when Size
+	// is set: the English images have another layout.
+	Images []string `json:"images,omitempty"`
+	// Size is the size of the face in this language, set when its scan has
+	// another layout than the English card. Only the display uses it: the
+	// server lays the table out with Face.Size, since all the players share one
+	// geometry whatever their language.
+	Size Size `json:"size,omitempty"`
 }
 
 // IsZero reports whether the override has nothing to override, so it would
 // only add an empty entry to the JSON.
 func (l Localized) IsZero() bool {
-	return l.Name == "" && l.Subname == "" && len(l.Images) == 0
+	return l.Name == "" && l.Subname == "" && len(l.Images) == 0 && l.Size == ""
 }
 
 // Card is a physical card with one or more faces.

@@ -32,6 +32,14 @@ type: project
   are the official `.o8c` archives (`NNN` below 997, no "FM") of the EN
   and FR Google Drive folders of the OCTGN plugin; card images are named
   by the card's `octgn_id`, which marvelcdb and mc4db records carry.
+- The pipeline forces the orientation the face declares: a portrait image
+  of a landscape face is turned a quarter, whatever it shows. That is
+  right for schemes, stored on their side. A French scan that lies
+  another way than the official card, as Archangel's (`42001c`), is
+  declared by `landscapeFr` in `sources.json`, which packgen derives from
+  the curated `localizedSize` (see [[reference_card_sources]]). The size
+  of a published image proves nothing about its orientation: judge by
+  looking at it.
 - Format: AVIF only.
 - Single origin: the app loads every image (card faces, localized faces,
   scenario images, backs, first player token) from

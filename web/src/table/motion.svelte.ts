@@ -30,6 +30,7 @@ import type { Anim, Tuck, Turn } from './animate';
 import { DOCK_SCALE } from './dockLayout';
 import { unknownTopId } from './drag';
 import { isHidden, pileBack, pileCaption } from './face';
+import { foldBetween, type Fold } from './fold';
 import {
   EXHAUST_DEGREES,
   FAN_PIVOT,
@@ -94,6 +95,8 @@ const TURN_IN_MS = 420;
 export const FLIP_MS = 360;
 /** The depth from which a card turning about its vertical axis is seen: turned over, or turning in. */
 export const FLIP_PERSPECTIVE = 'perspective(700px)';
+/** What CardView draws over a card's face: its tokens, tabs and badges. */
+const COUNTERS = ':scope > :is(.tokens, .statuses, .mods, .dock-counters)';
 /** The soft flash on a card that just changed. */
 const GLOW_MS = 1100;
 /**
@@ -449,6 +452,11 @@ function hasMoved(was: Measured, now: Measured): boolean {
 /** What is left of a tilt still playing on a card, in degrees (its rotate property): 0 at rest. */
 function playingTilt(element: HTMLElement): number {
   return rotateDegrees(getComputedStyle(element).rotate);
+}
+
+/** The selector of the other half of an opening card, a copy (#fold). */
+function leafOf(id: string): string {
+  return `.surface .card[data-leaf="${CSS.escape(id)}"]`;
 }
 
 /**
@@ -1211,9 +1219,9 @@ class TableMotion {
   #running = new Map<Animation, Subject>();
   // The animations that move cards on the screen, which the frame counter follows.
   #moving = new Set<Animation>();
-  // The table cards turned over (#flip) or turned in (#turnIn), by the animation that turns each one.
+  // The table cards turned over (#flip, #fold) or turned in (#turnIn), by the animation that turns each one.
   #turning = new Map<Animation, string>();
-  // The riffle copies added to piles, with their pile.
+  // The copies added to the table, with what they belong to: a turning card's sides, a pile's riffle.
   #copies = new Map<HTMLElement, Subject>();
   #raf = 0;
   #nextKey = 0;
@@ -1909,8 +1917,11 @@ class TableMotion {
     );
   }
 
-  /** Ends the glide of a hand card, if one plays: the card shows on its place, to be measured there. */
-  endGlide(id: string): void {
+  /**
+   * Ends what plays on a card picked up: a hand card's glide, so that it is measured on its place, or
+   * a table card's own motion, whose copies (#flip, #fold) would play on where it lay.
+   */
+  endMotion(id: string): void {
     this.#stopWhere(
       (subject) => subject === cardSubject(id),
       () => false,
@@ -2189,10 +2200,12 @@ class TableMotion {
    * Turns a card over around its vertical axis: a copy of its old side turns
    * away to edge-on, then the card, drawn with its new side, turns back flat.
    * Without an old side (a hidden card come onto the table, or one taken face
-   * down into the hand), only the second half plays. An exhausted card keeps
-   * its tilt; a hand card keeps its place. A table card is lifted as it turns,
-   * highest edge-on (lifts), unless it slides or settles meanwhile, which
-   * plays on the same scale property. Its own transform is measured when
+   * down into the hand), only the second half plays. A table card with one
+   * double side opens into it, or closes back out of it, instead (#fold). An
+   * exhausted card keeps its tilt; a hand card keeps its place. A table card
+   * is lifted as it turns, highest edge-on (lifts), unless it slides or
+   * settles meanwhile, which plays on the same scale property, and never
+   * folds then. Its own transform is measured when
    * called, before the start runs; the start returned turns it. A hand
    * card's turn and its slot on the fan (its --x transition) share the
    * transform property: should its --x change while it turns, the turn
@@ -2205,6 +2218,10 @@ class TableMotion {
     if (!element || typeof element.animate !== 'function') {
       return START_NOTHING;
     }
+    const folding = onTable && oldSide && lifts && foldBetween(oldSide, onTable, FLIP_PERSPECTIVE);
+    if (folding) {
+      return () => this.#fold(onTable, oldSide, id, folding);
+    }
     const own = ownTransform(element);
     return () => {
       // A table card's tilt turns with it; a hand card turns about its middle (its transform-origin).
@@ -2213,14 +2230,8 @@ class TableMotion {
       const edgeOn = turned('90deg');
       const half = FLIP_MS / 2;
 
-      if (oldSide && element.parentElement) {
-        // A picture only: it neither takes the pointer nor answers to the card's id.
-        oldSide.removeAttribute('data-id');
-        oldSide.setAttribute('aria-hidden', 'true');
-        oldSide.style.pointerEvents = 'none';
-        // At the end of the surface, clear of the cards Svelte lays out; its own z-index stacks it.
-        element.parentElement.append(oldSide);
-        this.#copies.set(oldSide, cardSubject(id));
+      if (oldSide) {
+        this.#addCopy(oldSide, element, id);
         const away = this.#run(
           oldSide,
           [{ transform: flat }, { transform: edgeOn }],
@@ -2230,11 +2241,9 @@ class TableMotion {
         if (onTable && lifts) {
           this.#lift(oldSide, 'up', { duration: half, fill: 'forwards' }, cardSubject(id));
         }
-        const remove = () => {
-          oldSide.remove();
-          this.#copies.delete(oldSide);
-        };
-        void away?.finished.then(remove, remove);
+        this.#removeAfter(away, [oldSide]);
+        // WebKit still paints a sliver of a card held edge-on.
+        this.#run(element, [{ opacity: 0 }, { opacity: 0 }], { duration: half }, cardSubject(id));
       }
       // Edge-on, the card is not seen while its old side turns away.
       const keyframes: Keyframe[] = oldSide
@@ -2258,6 +2267,92 @@ class TableMotion {
         this.#lift(element, lift, { duration: oldSide ? FLIP_MS : half }, cardSubject(id));
       }
     };
+  }
+
+  /**
+   * Opens a card into its double side like a book, or closes it back (fold.ts). The open card shows
+   * as two halves: itself and a copy, the leaf, each clipped to its own; the normal side is the
+   * cover. Opening, the card is the base, its old side the cover; closing, its old side is the base,
+   * the card the cover. All three are lifted as one, highest half way.
+   */
+  #fold(
+    element: HTMLElement,
+    oldSide: HTMLElement,
+    id: string,
+    { opens, fold }: { opens: boolean; fold: Fold },
+  ): void {
+    const subject = cardSubject(id);
+    const [base, cover] = opens ? [element, oldSide] : [oldSide, element];
+    const leaf = base.cloneNode(true) as HTMLElement;
+    leaf.style.clipPath = fold.leafClip;
+    if (opens) {
+      // Half of the card as it is now: a change glows around it too (#glow).
+      leaf.dataset.leaf = id;
+    } else {
+      // At the end of the surface, a copy at the card's own z-index would cover the closing card.
+      oldSide.style.zIndex = `${Number(oldSide.style.zIndex) - 1}`;
+    }
+    this.#addCopy(oldSide, element, id);
+    this.#addCopy(leaf, element, id);
+
+    // The copies hold their last frame until they are removed; the card goes back to its own style.
+    const held = (side: HTMLElement): KeyframeAnimationOptions => ({
+      duration: fold.duration,
+      fill: side === element ? 'none' : 'forwards',
+    });
+    const play = (side: HTMLElement, keyframes: Keyframe[], target = side) =>
+      this.#run(
+        target,
+        keyframes,
+        { ...held(side), direction: opens ? 'normal' : 'reverse' },
+        subject,
+        // The arrows follow the closing card from the crease to its own middle.
+        target === element && !opens,
+      );
+
+    const baseTurn = play(base, fold.base);
+    for (const shade of base.querySelectorAll<HTMLElement>(':scope > .shade')) {
+      play(base, fold.baseShade, shade);
+    }
+    for (const counters of base.querySelectorAll<HTMLElement>(COUNTERS)) {
+      play(base, fold.baseCounters, counters);
+    }
+    play(leaf, fold.leaf);
+    const coverTurn = play(cover, fold.cover);
+    const { coverOrigin } = fold;
+    play(cover, [{ transformOrigin: coverOrigin }, { transformOrigin: coverOrigin }]);
+    for (const side of [base, leaf, cover]) {
+      this.#lift(side, 'upAndDown', held(side), subject);
+    }
+
+    const turn = opens ? baseTurn : coverTurn;
+    if (turn) {
+      this.#turning.set(turn, id);
+    }
+    this.#removeAfter(turn, [oldSide, leaf]);
+  }
+
+  /** Draws a copy of a side of a turning card beside it: a picture only, which #removeAfter takes away. */
+  #addCopy(copy: HTMLElement, element: HTMLElement, id: string): void {
+    // It does not answer to the card's id, nor takes the pointer: inert, unlike pointer-events, holds
+    // for its counters too, which take it on their own in dock mode (CardView.svelte).
+    copy.removeAttribute('data-id');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.setAttribute('inert', '');
+    // At the end of the surface, clear of the cards Svelte lays out; its own z-index stacks it.
+    element.parentElement?.append(copy);
+    this.#copies.set(copy, cardSubject(id));
+  }
+
+  /** Removes a turning card's copies once the animation has finished, or was cancelled. */
+  #removeAfter(animation: Animation | null, copies: HTMLElement[]): void {
+    const remove = () => {
+      for (const copy of copies) {
+        copy.remove();
+        this.#copies.delete(copy);
+      }
+    };
+    void animation?.finished.then(remove, remove);
   }
 
   /**
@@ -2439,7 +2534,10 @@ class TableMotion {
     );
   }
 
-  /** Reads the player's colour, and returns what flashes it around the card. */
+  /**
+   * Reads the player's colour, and returns what flashes it around the card, and around the other half
+   * of a card that opens meanwhile: its turn starts first (#fold).
+   */
   #glow(root: HTMLElement, id: string, color: number): Start {
     const element = root.querySelector<HTMLElement>(tableCard(id));
     if (!element) {
@@ -2447,18 +2545,20 @@ class TableMotion {
     }
     const glow = playerColor(color);
     return () => {
-      this.#run(
-        element,
-        [
-          {
-            boxShadow: `0 0 0 1.5px ${glow}, 0 0 10px 1px color-mix(in srgb, ${glow} 55%, transparent)`,
-          },
-          { boxShadow: '0 0 0 0 transparent' },
-        ],
-        // CardView draws an empty ::after around the card for it.
-        { duration: GLOW_MS, easing: 'ease-out', pseudoElement: '::after' },
-        cardSubject(id),
-      );
+      for (const side of root.querySelectorAll<HTMLElement>(`${tableCard(id)}, ${leafOf(id)}`)) {
+        this.#run(
+          side,
+          [
+            {
+              boxShadow: `0 0 0 1.5px ${glow}, 0 0 10px 1px color-mix(in srgb, ${glow} 55%, transparent)`,
+            },
+            { boxShadow: '0 0 0 0 transparent' },
+          ],
+          // CardView draws an empty ::after around the card for it.
+          { duration: GLOW_MS, easing: 'ease-out', pseudoElement: '::after' },
+          cardSubject(id),
+        );
+      }
     };
   }
 

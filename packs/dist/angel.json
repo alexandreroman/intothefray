@@ -49,8 +49,9 @@
           "localized": {
             "fr": {
               "images": [
-                "https://img.intothefray.xyz/cards/fr/42001c.5f85cfad9dbe.avif"
-              ]
+                "https://img.intothefray.xyz/cards/fr/42001c.088da57e257a.avif"
+              ],
+              "size": "std"
             }
           }
         }
