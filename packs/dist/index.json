@@ -1308,7 +1308,7 @@
       "name": "Enchantress",
       "pack": "tt",
       "image": "https://img.intothefray.xyz/cards/en/55001.7ec371478083.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "trickster_magic"
       ],
@@ -1323,10 +1323,15 @@
       "name": "God of Lies",
       "pack": "tt",
       "image": "https://img.intothefray.xyz/cards/en/55027a.788c7e18579c.avif",
-      "supported": false,
+      "supported": true,
       "recommended": [
         "trickster_magic"
-      ]
+      ],
+      "localized": {
+        "fr": {
+          "name": "Dieu des Mensonges"
+        }
+      }
     },
     {
       "id": "iron_man_leader",
@@ -2651,7 +2656,12 @@
       "code": "trickster_magic",
       "name": "Trickster Magic",
       "pack": "tt",
-      "kind": "modular"
+      "kind": "modular",
+      "localized": {
+        "fr": {
+          "name": "Magie du Filou"
+        }
+      }
     },
     {
       "code": "atlanteans",

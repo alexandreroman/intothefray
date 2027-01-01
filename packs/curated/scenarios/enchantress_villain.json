@@ -1,0 +1,66 @@
+{
+  "id": "enchantress_villain",
+  "villainSet": "enchantress_villain",
+  "decks": [
+    {
+      "key": "hypnotic_gaze",
+      "label": "Hypnotic Gaze",
+      "cards": [
+        "55007",
+        "55008",
+        "55009",
+        "55010",
+        "55011"
+      ],
+      "discard": "none"
+    }
+  ],
+  "piles": [
+    {
+      "key": "villain",
+      "label": "Villain",
+      "cards": [
+        "55001",
+        "55002",
+        "55003"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "55004",
+        "55005"
+      ]
+    }
+  ],
+  "setAside": [
+    "55006"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "villain": {
+          "card": "55001",
+          "face": 0
+        },
+        "scheme": {
+          "card": "55004",
+          "face": 0
+        }
+      }
+    },
+    "expert": {
+      "top": {
+        "villain": {
+          "card": "55002",
+          "face": 0
+        },
+        "scheme": {
+          "card": "55004",
+          "face": 0
+        }
+      }
+    }
+  }
+}
