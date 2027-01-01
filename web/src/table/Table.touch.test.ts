@@ -44,6 +44,11 @@ const FACES: Record<string, Partial<PackFace>[]> = {
     { name: 'Spider-Man', images: ['spider-man.png'] },
   ],
   '01094': [{ name: 'Rhino', stage: 'I' }],
+  '12001': [
+    { name: 'Ant-Man', images: ['hero.png'] },
+    { name: 'Scott Lang', images: ['alter-ego.png'] },
+    { name: 'Ant-Man', images: ['second-hero.png'] },
+  ],
   '01003': [{ name: 'Web-Shooter' }],
   '01097': [{ name: 'Bomb Scare', size: 'land', images: ['bomb-scare.png'] }],
 };
@@ -646,6 +651,25 @@ describe('the inspector, decoding ahead the face a Flip turns the card to', () =
 
     expect(decoded()).toEqual(['peter-parker.png']);
   });
+
+  it.each([
+    { kind: 'an identity', identity: true, face: 1, next: 'hero.png' },
+    { kind: 'an identity', identity: true, face: 0, next: 'second-hero.png' },
+    { kind: 'an identity', identity: true, face: 2, next: 'alter-ego.png' },
+    { kind: 'any other card', identity: false, face: 0, next: 'alter-ego.png' },
+    { kind: 'any other card', identity: false, face: 1, next: 'second-hero.png' },
+    { kind: 'any other card', identity: false, face: 2, next: 'hero.png' },
+  ])(
+    'decodes $next for $kind with three faces, on face $face',
+    async ({ identity, face, next }) => {
+      const three = card('three', { code: '12001', x: 400, face, identity });
+      await renderTable(makeView([card('mine'), three, ...OTHERS]));
+
+      await tap(placed('three'));
+
+      expect(decoded()).toEqual([next]);
+    },
+  );
 
   it('decodes nothing for a face-down card, nor for a card with a single face', async () => {
     const down = card('down', { code: '01002', faceDown: true, x: 400 });

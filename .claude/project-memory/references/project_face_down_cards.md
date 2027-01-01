@@ -10,6 +10,12 @@ type: project
   it: face up turns face down, face down turns face up, without end.
 - A card with several faces turns face up on its current face when face
   down, and shows its next face when face up.
+- An identity goes through its faces backward: alter-ego (B), base hero
+  (A), second hero form (C), alter-ego. It matters for the three-faced
+  ones, Angel, Ant-Man and Wasp: A to B takes two flips, C to B one.
+  Every other card goes forward, three-faced villains included. Face
+  indexes follow the a/b/c card codes, so the order lives in the flip,
+  never in the order of `faces` in the packs.
 - An identity card and the card a stage shows never turn face down: a
   single-faced identity has no Flip (the server treats it as a no-op).
   Flip on the card a stage shows turns it over, never changes it: a card
@@ -51,10 +57,14 @@ type: project
 **Why:** user decision: a hidden deck keeps its cards secret until a
 player chooses to show one. Play is explicit, the card played becomes
 visible; a drag and drop leaves the card as it was, face down.
+The A and B sides of a three-faced identity are the two sides of the
+folded card and C is its inside, so B turns to A and A opens into C.
 
 **How to apply:** the rules live in `turnsFaceDown` (action.go) and
 `landsFaceDown` (apply.go) in internal/game, and in `canFlip`
-(web/src/table/actions.ts); keep the server and the web in step. The
+(web/src/table/actions.ts); the flip order lives in `nextFace`
+(action.go) and `inspectorNextImages` (web/src/table/Table.svelte), which
+decodes the next face ahead. Keep the server and the web in step. The
 Play command sends `faceUp` on its play action (`playAction` in
 web/src/table/boxes.ts), which `applyPlay` honours; drags send none.
 `faceDownPlayEvent` (narrate.go) words a face-down play without naming
