@@ -17,7 +17,9 @@ type: project
   `localized.fr.images` from the French entry of
   `packs/images/manifest.json` (see [[project_image_cdn]]). A face
   without a French scan has no French image override and shows its
-  English image.
+  English image. So does a face with the curated `englishImage` override
+  (Archangel): a face has one size for all languages, which the server
+  uses too, so a scan of another layout cannot be shown.
 - The client tries the localized images first, then the English ones,
   URL by URL; a missing override falls back to English.
 - The card language is the `itf-lang` pref, English by default. The

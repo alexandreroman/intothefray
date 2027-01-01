@@ -64,6 +64,12 @@ type: reference
   (`card-art-locales/es`). Cerebro holds every Elektra and Iron Fist
   face; it files Elektra's Sai (63012, two printings) as `63012A`, which
   a `cerebro` override names.
+- An `englishImage: true` override in `packs/curated/cards.json` (face
+  codes only) makes a face show its English image in every language,
+  French name aside. Archangel (`42001c`) uses it: the official card is a
+  landscape double-size one (`dland`), as Cerebro has it, while OCTGN
+  (EN and FR) and mc4db hold only a fan-made portrait layout ("MC Custom
+  Content By: Elessar010"). No source has a French landscape scan.
 - Hand-written records (`packs/curated/records/<pack>.json`) describe
   official cards neither marvelcdb nor mc4db holds: the pack, its sets and
   each card's type, quantity, stage and faces, with an image URL template.
