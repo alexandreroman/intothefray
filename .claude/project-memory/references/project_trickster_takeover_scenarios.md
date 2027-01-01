@@ -28,8 +28,10 @@ type: project
 - A table holds one group (the rules' Single Group Mode): The Mangog and
   Door Between Worlds stay in the encounter deck. Epic Multiplayer Mode
   is out of scope.
-- Shatter the Illusion, the rules card Fading Figment refers to, is in no
-  card source: the app does not have it.
+- Shatter the Illusion, the rules card Fading Figment refers to, has no
+  record in marvelcdb, mc4db or Cerebro, so the app does not have it. The
+  OCTGN packs, English and French, hold its scan: the file whose name ends
+  in `055067`, `055068` being its other side, Epic Multiplayer Reminder.
 - Trickster Magic, the recommended set of both, sets its four Linked
   allies aside in any scenario (see [[project_set_setup]]).
 - French names misspelled by the sources are curated from the scans.
