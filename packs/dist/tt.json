@@ -278,7 +278,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "L'illusion de l'Avarice",
+              "name": "L'Illusion de l'Avarice",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55008b.cf1be8d84f7b.avif"
               ]
@@ -322,7 +322,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "L'illusion de l'Orgueil",
+              "name": "L'Illusion de l'Orgueil",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55009b.b073bb288561.avif"
               ]
@@ -582,7 +582,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Brute Envoûté",
+              "name": "Brute Envoûtée",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55018.936c2691eb0c.avif"
               ]
@@ -708,7 +708,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "\"Obéis à mes Ordres",
+              "name": "« Obéis à mes Ordres »",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55023.77e63dc709b8.avif"
               ]
@@ -805,7 +805,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Loki, Dieux des Mensonges",
+              "name": "Loki, Dieu des Mensonges",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55027a.19fbda5fc965.avif"
               ]
@@ -822,7 +822,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Loki, Dieux des Mensonges",
+              "name": "Loki, Dieu des Mensonges",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55027b.b05a96f79065.avif"
               ]
@@ -1035,7 +1035,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Lokie le Misérable",
+              "name": "Loki le Misérable",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55032a.eb586a834b2d.avif"
               ]
@@ -1222,7 +1222,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Compère Daugr",
+              "name": "Compère Draugr",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55037.b0357771097b.avif"
               ]
@@ -1292,7 +1292,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Le Minotaure",
+              "name": "Minotaure",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55040.334d5f199481.avif"
               ]
@@ -1470,7 +1470,7 @@
           },
           "localized": {
             "fr": {
-              "name": "Frandes Ambitions",
+              "name": "Grandes Ambitions",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55047.983da674d693.avif"
               ]
@@ -1546,7 +1546,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Mauvais tour",
+              "name": "Mauvais Tour",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55050.2fa0089a2f43.avif"
               ]
@@ -1570,7 +1570,7 @@
           ],
           "localized": {
             "fr": {
-              "name": "Mensonses et Légendes",
+              "name": "Mensonges et Légendes",
               "images": [
                 "https://img.intothefray.xyz/cards/fr/55051.b748618e9805.avif"
               ]
@@ -1948,6 +1948,50 @@
       "set": "trickster_magic",
       "back": "encounter",
       "quantity": 1
+    },
+    {
+      "code": "55067",
+      "faces": [
+        {
+          "name": "Shatter the Illusion",
+          "type": "rules",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/55067a.887c21ef5723.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Briser l'Illusion",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/55067a.3c268e2e16cf.avif"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Epic Multiplayer Reminder",
+          "type": "rules",
+          "size": "std",
+          "images": [
+            "https://img.intothefray.xyz/cards/en/55067b.4ba4a717fb12.avif"
+          ],
+          "localized": {
+            "fr": {
+              "name": "Mode Multijoueur Épique",
+              "images": [
+                "https://img.intothefray.xyz/cards/fr/55067b.4d386b5390f0.avif"
+              ]
+            }
+          }
+        }
+      ],
+      "set": "god_of_lies",
+      "back": "encounter",
+      "quantity": 1,
+      "aliases": [
+        "55067a",
+        "55067b"
+      ]
     }
   ],
   "sets": [
@@ -2017,7 +2061,8 @@
         "55052",
         "55053",
         "55054",
-        "55055"
+        "55055",
+        "55067"
       ]
     },
     {
@@ -2036,6 +2081,216 @@
         "55064",
         "55065",
         "55066"
+      ],
+      "setAside": [
+        "55063",
+        "55064",
+        "55065",
+        "55066"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "enchantress_villain",
+      "name": "Enchantress",
+      "pack": "tt",
+      "villainSet": "enchantress_villain",
+      "piles": [
+        {
+          "key": "villain",
+          "label": "Villain",
+          "cards": [
+            "55001",
+            "55002",
+            "55003"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "55004",
+            "55005"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "scheme": {
+              "card": "55004",
+              "face": 0
+            },
+            "villain": {
+              "card": "55002",
+              "face": 0
+            }
+          }
+        },
+        "standard": {
+          "top": {
+            "scheme": {
+              "card": "55004",
+              "face": 0
+            },
+            "villain": {
+              "card": "55001",
+              "face": 0
+            }
+          }
+        }
+      },
+      "setAside": [
+        "55006"
+      ],
+      "recommended": [
+        "trickster_magic"
+      ],
+      "decks": [
+        {
+          "key": "hypnotic_gaze",
+          "label": "Hypnotic Gaze",
+          "cards": [
+            "55007",
+            "55008",
+            "55009",
+            "55010",
+            "55011"
+          ],
+          "discard": "none"
+        }
+      ]
+    },
+    {
+      "id": "god_of_lies",
+      "name": "God of Lies",
+      "pack": "tt",
+      "villainSet": "god_of_lies",
+      "piles": [
+        {
+          "key": "avatar",
+          "label": "Avatar of Loki",
+          "cards": [
+            "55029",
+            "55030",
+            "55031",
+            "55032"
+          ]
+        },
+        {
+          "key": "scheme",
+          "label": "Main scheme",
+          "cards": [
+            "55033"
+          ]
+        },
+        {
+          "key": "loki",
+          "label": "Loki, God of Lies",
+          "cards": [
+            "55027"
+          ]
+        },
+        {
+          "key": "worlds",
+          "label": "Worlds Collide",
+          "cards": [
+            "55028"
+          ]
+        }
+      ],
+      "start": {
+        "expert": {
+          "top": {
+            "avatar": {
+              "card": "55029",
+              "face": 0
+            },
+            "loki": {
+              "card": "55027",
+              "face": 0
+            },
+            "scheme": {
+              "card": "55033",
+              "face": 0
+            },
+            "worlds": {
+              "card": "55028",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "55034",
+              "face": 0,
+              "with": "avatar"
+            },
+            {
+              "card": "55052",
+              "face": 0
+            },
+            {
+              "card": "55053",
+              "face": 0
+            },
+            {
+              "card": "55054",
+              "face": 0
+            },
+            {
+              "card": "55055",
+              "face": 0
+            }
+          ]
+        },
+        "standard": {
+          "top": {
+            "avatar": {
+              "card": "55029",
+              "face": 0
+            },
+            "loki": {
+              "card": "55027",
+              "face": 0
+            },
+            "scheme": {
+              "card": "55033",
+              "face": 0
+            },
+            "worlds": {
+              "card": "55028",
+              "face": 0
+            }
+          },
+          "inPlay": [
+            {
+              "card": "55052",
+              "face": 0
+            },
+            {
+              "card": "55053",
+              "face": 0
+            },
+            {
+              "card": "55054",
+              "face": 0
+            },
+            {
+              "card": "55055",
+              "face": 0
+            }
+          ],
+          "setAside": [
+            "55034"
+          ]
+        }
+      },
+      "setAside": [
+        "55067"
+      ],
+      "recommended": [
+        "trickster_magic"
       ]
     }
   ]

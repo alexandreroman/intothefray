@@ -153,8 +153,8 @@ func TestEmbeddedCoreSet(t *testing.T) {
 				supported++
 			}
 		}
-		if supported != 60 {
-			t.Errorf("supported scenarios = %d, want 60", supported)
+		if supported != 62 {
+			t.Errorf("supported scenarios = %d, want 62", supported)
 		}
 	})
 }
@@ -2547,6 +2547,14 @@ func TestEmbeddedAgeOfApocalypse(t *testing.T) {
 // others in the encounter deck.
 func checkModularSetupCards(t *testing.T, cat *pack.Catalog, setCode string, setupCards ...string) {
 	t.Helper()
+	checkModularCardPlaces(t, cat, setCode, "table", setupCards...)
+}
+
+// checkModularCardPlaces checks that the set setCode, picked as a modular set of
+// Rhino, starts the cards codes in the given place, as placesOf reports it, at
+// both difficulties and the others in the encounter deck.
+func checkModularCardPlaces(t *testing.T, cat *pack.Catalog, setCode, place string, codes ...string) {
+	t.Helper()
 	for _, difficulty := range []pack.Difficulty{pack.Standard, pack.Expert} {
 		t.Run("modular "+setCode+"/"+string(difficulty), func(t *testing.T) {
 			cfg := game.DefaultConfig(cat, "rhino")
@@ -2555,8 +2563,8 @@ func checkModularSetupCards(t *testing.T, cat *pack.Catalog, setCode string, set
 			table := startEmbeddedGame(t, cat, cfg, "01001a").Table
 
 			places := encounterPlaces(t, cat, []string{setCode})
-			for _, code := range setupCards {
-				places[code] = []string{"table"}
+			for _, code := range codes {
+				places[code] = []string{place}
 			}
 			for code, want := range places {
 				if got := placesOf(table, code); !slices.Equal(got, want) {
@@ -2773,6 +2781,67 @@ func TestEmbeddedAgentsOfShield(t *testing.T) {
 	checkModularSetupCards(t, cat, "s.h.i.e.l.d._executive_board", board...)
 }
 
+// TestEmbeddedTricksterTakeover checks the two scenarios of Trickster Takeover:
+// their stages, the cards they start in play and set aside, Enchantress's
+// Hypnotic Gaze deck, God of Lies' Intense Focus, in play in Expert only, its
+// rules card, Shatter the Illusion, set aside at both difficulties, and the
+// Linked allies of Trickster Magic set aside wherever its set is used.
+func TestEmbeddedTricksterTakeover(t *testing.T) {
+	cat := packstest.Catalog(t)
+	linkedAllies := []string{"55063", "55064", "55065", "55066"}
+	enchantressTops := func(villain string) map[string]pack.FaceRef {
+		return map[string]pack.FaceRef{"villain": {Card: villain}, "scheme": {Card: "55004"}}
+	}
+	// Players pick the random Avatar of Loki by hand.
+	godOfLiesTops := map[string]pack.FaceRef{
+		"avatar": {Card: "55029"}, "scheme": {Card: "55033"}, "loki": {Card: "55027"}, "worlds": {Card: "55028"},
+	}
+	synergies := []pack.FaceRef{{Card: "55052"}, {Card: "55053"}, {Card: "55054"}, {Card: "55055"}}
+	intenseFocus := pack.FaceRef{Card: "55034", With: "avatar"}
+
+	checkScenarioSetups(t, cat, "tt", []scenarioSetup{
+		{
+			// Each player takes a Hypnotic Gaze from the deck and attaches it.
+			scenario:    "enchantress_villain",
+			recommended: []string{"trickster_magic"},
+			stages: []pack.Pile{
+				{Key: "villain", Label: "Villain", Cards: []string{"55001", "55002", "55003"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"55004", "55005"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: enchantressTops("55001")},
+				pack.Expert:   {tops: enchantressTops("55002")},
+			},
+			setAside:     []string{"55006"},
+			setsSetAside: linkedAllies,
+			decks: []pack.ScenarioDeck{{
+				Key: "hypnotic_gaze", Label: "Hypnotic Gaze",
+				Cards: []string{"55007", "55008", "55009", "55010", "55011"}, Discard: pack.DiscardNone,
+			}},
+		},
+		{
+			// The Mangog and Door Between Worlds stay in the encounter deck: the
+			// only group of the pod is the table's.
+			scenario:    "god_of_lies",
+			recommended: []string{"trickster_magic"},
+			stages: []pack.Pile{
+				{Key: "avatar", Label: "Avatar of Loki", Cards: []string{"55029", "55030", "55031", "55032"}},
+				{Key: "scheme", Label: "Main scheme", Cards: []string{"55033"}},
+				{Key: "loki", Label: "Loki, God of Lies", Cards: []string{"55027"}},
+				{Key: "worlds", Label: "Worlds Collide", Cards: []string{"55028"}},
+			},
+			levels: map[pack.Difficulty]setupLevel{
+				pack.Standard: {tops: godOfLiesTops, inPlay: synergies, setAside: []string{intenseFocus.Card}},
+				pack.Expert:   {tops: godOfLiesTops, inPlay: slices.Concat([]pack.FaceRef{intenseFocus}, synergies)},
+			},
+			setAside:     []string{"55067"},
+			setsSetAside: linkedAllies,
+		},
+	})
+
+	checkModularCardPlaces(t, cat, "trickster_magic", game.PileScenarioAside, linkedAllies...)
+}
+
 // checkHorsemenRow verifies the villain's row of the Four Horsemen: the four
 // villains, whose stage keys are horsemen, then the main scheme, the active
 // counter under the leftmost villain. It returns the keys of the villains from
@@ -2801,11 +2870,13 @@ func checkHorsemenRow(t *testing.T, table *game.Table, horsemen []string) []stri
 }
 
 // setupLevel is the setup of a scenario at one difficulty: the card each stage
-// starts on, by stage key, the cards in play and the starts of the decks.
+// starts on, by stage key, the cards in play, the starts of the decks and the
+// cards set aside at this difficulty only, one code per copy.
 type setupLevel struct {
-	tops   map[string]pack.FaceRef
-	inPlay []pack.FaceRef
-	decks  map[string]pack.DeckStart
+	tops     map[string]pack.FaceRef
+	inPlay   []pack.FaceRef
+	decks    map[string]pack.DeckStart
+	setAside []string
 }
 
 // scenarioSetup is what checkScenarioSetups expects of a scenario, whose id is
@@ -2824,8 +2895,12 @@ type scenarioSetup struct {
 	// setsInPlay lists the Setup cards the required and recommended sets start
 	// in play, at both difficulties.
 	setsInPlay []pack.FaceRef
-	setsAside  []string
-	decks      []pack.ScenarioDeck
+	// setsSetAside lists the cards the required and recommended sets set aside,
+	// at both difficulties, one code per copy.
+	setsSetAside []string
+	// setsAside lists the sets set aside whole.
+	setsAside []string
+	decks     []pack.ScenarioDeck
 }
 
 // checkScenarioSetups checks the scenarios of the pack with code packCode, none
@@ -2866,8 +2941,8 @@ func checkScenarioSetups(t *testing.T, cat *pack.Catalog, packCode string, tests
 			for difficulty, want := range tt.levels {
 				start := scenario.Start[difficulty]
 				if !maps.Equal(start.Top, want.tops) || !slices.Equal(start.InPlay, want.inPlay) ||
-					!maps.Equal(start.Decks, want.decks) || len(start.SetAside) != 0 {
-					t.Errorf("%s start = %+v, want %+v and no card set aside", difficulty, start, want)
+					!maps.Equal(start.Decks, want.decks) || !slices.Equal(start.SetAside, want.setAside) {
+					t.Errorf("%s start = %+v, want %+v", difficulty, start, want)
 				}
 			}
 		})
@@ -2912,10 +2987,11 @@ func checkScenarioSetups(t *testing.T, cat *pack.Catalog, packCode string, tests
 				for _, ref := range inPlay {
 					places[ref.Card] = []string{"table"}
 				}
-				for _, code := range tt.setAside {
+				setAside := slices.Concat(tt.setAside, want.setAside, tt.setsSetAside)
+				for _, code := range setAside {
 					delete(places, code)
 				}
-				for _, code := range tt.setAside {
+				for _, code := range setAside {
 					places[code] = append(places[code], game.PileScenarioAside)
 				}
 				for _, setCode := range tt.setsAside {

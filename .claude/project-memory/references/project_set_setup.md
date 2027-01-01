@@ -39,8 +39,10 @@ pile, every copy, out of the encounter deck. Dreadpool (Deadpool pack) sets
 aside 44038 to 44042: only Crisis of Infinite Deadpools (44037) goes into the
 encounter deck, and it brings the rest out when revealed. The players add the
 Dreadpool modular set themselves when someone plays the 'Pool aspect, once
-per game: pack data carries no aspect, so no deck triggers it. Cards a source
-puts in the wrong set are a separate matter (see [[project_set_exclude]]).
+per game: pack data carries no aspect, so no deck triggers it. Trickster Magic
+sets aside its four Linked allies (55063 to 55066), which enter play when the
+minion of the same name is defeated. Cards a source puts in the wrong set are
+a separate matter (see [[project_set_exclude]]).
 
 **Why:** these rules come from the card text (marvelcdb, 44037 for
 Dreadpool); the PvP set belongs to Civil War's player-vs-player mode, which

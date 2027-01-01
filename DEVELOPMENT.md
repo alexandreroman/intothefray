@@ -89,10 +89,11 @@ them in `packs/.cache`, merges the hand-written files of
 `packs/curated/`, and writes `packs/dist/`. Commit the regenerated files
 with the change that caused them; never edit `packs/dist/` by hand.
 `packs/curated/records/`, optional, holds hand-written card records for
-the packs the sources lack; marvelcdb and mc4db win as soon as they hold a
+the cards the sources lack; marvelcdb and mc4db win as soon as they hold a
 card. The report lists the superseded records to delete, and apart from them
 the records kept for their images: a source record without an image
-still borrows the hand-written one.
+still borrows the hand-written one, if any. A file without an image URL
+template relies on the `octgn` overrides of `packs/curated/cards.json`.
 
 Card images are served from `https://img.intothefray.xyz`.
 `make sources` lists the candidate images of every face in

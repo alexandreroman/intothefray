@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/alexandreroman/intothefray/internal/packgen/cdn"
 	"github.com/alexandreroman/intothefray/internal/packgen/curated"
 	"github.com/alexandreroman/intothefray/internal/packgen/marvelcdb"
 )
@@ -302,6 +303,67 @@ func TestSourcesListsCuratedFaces(t *testing.T) {
 	}
 	sourceOf(t, faces, "65001b")
 	sourceOf(t, faces, "65005")
+}
+
+// rulesRecords returns a record file without an image template: a two-face
+// rules card, 55067.
+func rulesRecords() []curated.RecordPack {
+	return []curated.RecordPack{{
+		Source: "Test scans",
+		Pack:   curated.RecordPackInfo{Code: "tt", Name: "Trickster Takeover", Position: 56},
+		Sets:   map[string]curated.RecordSet{"god_of_lies": {Name: "God of Lies", Type: "villain"}},
+		Cards: []curated.RecordCard{{
+			Code: "55067", Set: "god_of_lies", Type: "rules",
+			Faces: []curated.RecordFace{
+				{Name: "Shatter the Illusion"},
+				{Name: "Epic Multiplayer Reminder"},
+			},
+		}},
+	}}
+}
+
+func TestSourcesAppliesOctgnOverrideToCuratedFaces(t *testing.T) {
+	in := Inputs{Curated: curated.Curated{
+		Records: rulesRecords(),
+		Cards:   map[string]curated.CardOverride{"55067a": {Octgn: "stem-67"}, "55067b": {Octgn: "stem-68"}},
+	}}
+
+	got := sourcesOf(t, in)
+
+	want := []cdn.SourceFace{{Code: "55067a", Octgn: "stem-67"}, {Code: "55067b", Octgn: "stem-68"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Sources = %+v, want %+v", got, want)
+	}
+}
+
+func TestBuildCuratedCardWithoutRecordImage(t *testing.T) {
+	in := withManifest(t, Inputs{Curated: curated.Curated{Records: rulesRecords()}})
+
+	result, err := Build(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cards := result.Packs[0].Cards
+	if len(cards) != 1 || cards[0].Code != "55067" || len(cards[0].Faces) != 2 {
+		t.Fatalf("cards = %+v, want the two-face card 55067", cards)
+	}
+	if got := cards[0].Faces[0].Type; got != "rules" {
+		t.Errorf("type = %q, want rules", got)
+	}
+}
+
+func TestWithCuratedLendsNoMissingImage(t *testing.T) {
+	mc := []marvelcdb.Card{{Code: "55067a", TypeCode: "rules", PackCode: "tt"}}
+
+	cards, _, merge := withCurated(mc, nil, rulesRecords())
+
+	if !reflect.DeepEqual(cards, mc) {
+		t.Errorf("records = %+v, want them unchanged %+v", cards, mc)
+	}
+	if !slices.Equal(merge.superseded, []string{"55067"}) || len(merge.imageOnly) != 0 {
+		t.Errorf("superseded = %v, image only = %v, want [55067] and none", merge.superseded, merge.imageOnly)
+	}
 }
 
 func TestBuildReportsCuratedRecords(t *testing.T) {

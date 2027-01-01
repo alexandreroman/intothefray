@@ -1,6 +1,6 @@
 // Package curated holds the hand-written data that completes the card sources:
 // scenario setups, card and set overrides, translated names, and card records
-// for the packs the sources do not hold yet.
+// for the cards the sources do not hold yet.
 package curated
 
 import (
@@ -29,8 +29,9 @@ type CardOverride struct {
 	// (Elektra's Sai). It is only valid on the code of a face.
 	Cerebro string `json:"cerebro,omitempty"`
 	// Octgn is the OCTGN image file stem to use for the face instead of the
-	// one derived from its octgn_id, for cards whose source records carry a
-	// wrong OCTGN id. It is only valid on the code of a face.
+	// one derived from its octgn_id, for cards whose records carry a wrong
+	// OCTGN id, or none as the hand-written ones. It is only valid on the code
+	// of a face.
 	Octgn string `json:"octgn,omitempty"`
 	// Image is the absolute https URL of an image of the face, listed as its
 	// source record image instead of the record's own, for faces whose

@@ -76,14 +76,17 @@ type: reference
 - Hand-written records (`packs/curated/records/<pack>.json`) describe
   official cards neither marvelcdb nor mc4db holds: the pack, its sets and
   each card's type, quantity, stage and faces, with an image URL template.
+  A file may leave the template out when the OCTGN packs hold the scans:
+  `octgn` overrides in `packs/curated/cards.json` then name each face's
+  file. Rules cards, which the sources leave out, take the type `rules`.
   They join after the mc4db fallback, a card only while no source holds
   its base code (all faces from one source); a source record without an
   image borrows the hand-written face's image. The packgen report lists
   the records taken, the superseded ones to delete, and those kept only
-  because a source record borrows their images. The directory is
-  optional: no pack needs it while marvelcdb and mc4db cover every
-  official pack. Card data of a hand-written record is read from scans,
-  never copied from an AGPL fan repository.
+  because a source record borrows their images. Only Shatter the Illusion
+  needs one ([[project_trickster_takeover_scenarios]]). Card data of a
+  hand-written record is read from scans, never copied from an AGPL fan
+  repository.
 - mc4db serves French scans (WebP, a semi-transparent logo watermarked
   in the card's centre) at the path of the English scan in the FR folder:
   `/bundles/cards/EN/<pack>/<code>.webp` becomes `/bundles/cards/FR/…`.

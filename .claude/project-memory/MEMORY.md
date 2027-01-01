@@ -65,6 +65,7 @@
 - [NeXt Evolution scenarios](references/project_next_evolution_scenarios.md) — five curated; Marauders villain deck; Hope in play
 - [Age of Apocalypse scenarios](references/project_age_of_apocalypse_scenarios.md) — five curated; Horsemen in random order; Prelate deck
 - [Agents of S.H.I.E.L.D. scenarios](references/project_agents_of_shield_scenarios.md) — five curated; Zemo's evidence drawn in secret; Thunderbolts deck
+- [Trickster Takeover scenarios](references/project_trickster_takeover_scenarios.md) — two curated; Hypnotic Gaze deck; Avatar of Loki by hand
 - [Once and Future Kang scenario](references/project_once_and_future_kang_scenario.md) — Kang II/III aside per level; Stage 3 deck; no obligations
 - [The Hood scenario](references/project_the_hood_scenario.md) — insert ranks 1–7 preselected; each modular set in its own set-aside pile and chip
 - [Encounter cards in a player's cards](references/project_encounter_cards_in_player_cards.md) — deck, hand, discard hold encounter cards

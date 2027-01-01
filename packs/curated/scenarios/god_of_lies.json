@@ -1,0 +1,126 @@
+{
+  "id": "god_of_lies",
+  "villainSet": "god_of_lies",
+  "piles": [
+    {
+      "key": "avatar",
+      "label": "Avatar of Loki",
+      "cards": [
+        "55029",
+        "55030",
+        "55031",
+        "55032"
+      ]
+    },
+    {
+      "key": "scheme",
+      "label": "Main scheme",
+      "cards": [
+        "55033"
+      ]
+    },
+    {
+      "key": "loki",
+      "label": "Loki, God of Lies",
+      "cards": [
+        "55027"
+      ]
+    },
+    {
+      "key": "worlds",
+      "label": "Worlds Collide",
+      "cards": [
+        "55028"
+      ]
+    }
+  ],
+  "setAside": [
+    "55067"
+  ],
+  "start": {
+    "standard": {
+      "top": {
+        "avatar": {
+          "card": "55029",
+          "face": 0
+        },
+        "scheme": {
+          "card": "55033",
+          "face": 0
+        },
+        "loki": {
+          "card": "55027",
+          "face": 0
+        },
+        "worlds": {
+          "card": "55028",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "55052",
+          "face": 0
+        },
+        {
+          "card": "55053",
+          "face": 0
+        },
+        {
+          "card": "55054",
+          "face": 0
+        },
+        {
+          "card": "55055",
+          "face": 0
+        }
+      ],
+      "setAside": [
+        "55034"
+      ]
+    },
+    "expert": {
+      "top": {
+        "avatar": {
+          "card": "55029",
+          "face": 0
+        },
+        "scheme": {
+          "card": "55033",
+          "face": 0
+        },
+        "loki": {
+          "card": "55027",
+          "face": 0
+        },
+        "worlds": {
+          "card": "55028",
+          "face": 0
+        }
+      },
+      "inPlay": [
+        {
+          "card": "55034",
+          "face": 0,
+          "with": "avatar"
+        },
+        {
+          "card": "55052",
+          "face": 0
+        },
+        {
+          "card": "55053",
+          "face": 0
+        },
+        {
+          "card": "55054",
+          "face": 0
+        },
+        {
+          "card": "55055",
+          "face": 0
+        }
+      ]
+    }
+  }
+}
