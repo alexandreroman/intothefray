@@ -306,6 +306,7 @@ func TestLocalizedIsZero(t *testing.T) {
 		{"name", Localized{Name: "Le Rhino"}, false},
 		{"subname", Localized{Subname: "Bruce Banner"}, false},
 		{"images", Localized{Images: []string{"https://example.com/01097.webp"}}, false},
+		{"size", Localized{Size: SizeStd}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

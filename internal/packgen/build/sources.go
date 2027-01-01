@@ -26,10 +26,11 @@ const (
 // and the curated image overrides, which replace the record image of faces
 // whose sources have none or a low-resolution one. A face of the code of an
 // official mc4db record also lists that record's French scan, whatever source
-// its own record comes from. Like Build, it fails when
-// an override is not keyed by the code of a face, links it to anything but
-// another face of its card, names an image Cerebro does not have, or gives an
-// image that is not an absolute https URL.
+// its own record comes from. A curated French size tells the orientation of a
+// French scan that differs from the face's. Like Build, it fails when an
+// override is not keyed by the code of a face, links it to anything but another
+// face of its card, names an image Cerebro does not have, gives an image that
+// is not an absolute https URL, or gives an invalid localized size.
 func Sources(in Inputs) ([]cdn.SourceFace, error) {
 	merged, err := mergeRecords(in)
 	if err != nil {
@@ -47,16 +48,33 @@ func Sources(in Inputs) ([]cdn.SourceFace, error) {
 			size := faceSize(entry, override)
 			sharedID := octgnFaces[octgnGroupOf(entry)] > 1
 			faces = append(faces, cdn.SourceFace{
-				Code:      entry.Code,
-				Landscape: size == pack.SizeLand || size == pack.SizeDoubleLand,
-				Cerebro:   cerebroImage(entry, override.Cerebro, cerebroIDs),
-				Record:    cmp.Or(override.Image, recordImage(entry)),
-				Octgn:     octgnStem(entry, override.Octgn, sharedID),
-				RecordFr:  frenchScans[entry.Code],
+				Code:        entry.Code,
+				Landscape:   isLandscape(size),
+				LandscapeFr: frenchLandscape(size, override.LocalizedSize[french]),
+				Cerebro:     cerebroImage(entry, override.Cerebro, cerebroIDs),
+				Record:      cmp.Or(override.Image, recordImage(entry)),
+				Octgn:       octgnStem(entry, override.Octgn, sharedID),
+				RecordFr:    frenchScans[entry.Code],
 			})
 		}
 	}
 	return faces, nil
+}
+
+// isLandscape reports whether a face of the given size is wider than high.
+func isLandscape(size pack.Size) bool {
+	return size == pack.SizeLand || size == pack.SizeDoubleLand
+}
+
+// frenchLandscape tells whether the French scan of a face is landscape, nil
+// when it has the orientation of the face. frenchSize is the curated size of
+// the scan, "" when it has the size of the face.
+func frenchLandscape(size, frenchSize pack.Size) *bool {
+	if frenchSize == "" || isLandscape(frenchSize) == isLandscape(size) {
+		return nil
+	}
+	landscape := isLandscape(frenchSize)
+	return &landscape
 }
 
 // frenchScanURLs maps the code of each official mc4db record to the absolute

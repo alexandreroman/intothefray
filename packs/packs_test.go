@@ -58,6 +58,7 @@ func TestEmbeddedCoreSet(t *testing.T) {
 			want pack.Size
 		}{
 			{"12001c", pack.SizeDoubleStd},
+			{"13001c", pack.SizeDoubleStd},
 			{"42001c", pack.SizeDoubleLand},
 		}
 		for _, tt := range tests {
@@ -3660,9 +3661,9 @@ func TestEmbeddedImagesOnCDN(t *testing.T) {
 	}
 }
 
-// TestEmbeddedArchangelEnglishImage checks that Archangel, a landscape face whose only French scan is a portrait card,
-// shows its English image in French too, while the two other faces of Angel's card keep their French scans.
-func TestEmbeddedArchangelEnglishImage(t *testing.T) {
+// TestEmbeddedArchangelFrenchSize checks that Archangel, a landscape double-size face, has the standard size in French,
+// whose only scan is a portrait card, while the two other faces of Angel's card have the same size in both languages.
+func TestEmbeddedArchangelFrenchSize(t *testing.T) {
 	card, _, err := packstest.Catalog(t).Card("42001")
 	if err != nil {
 		t.Fatal(err)
@@ -3679,12 +3680,17 @@ func TestEmbeddedArchangelEnglishImage(t *testing.T) {
 	if len(archangel.Images) == 0 {
 		t.Error("Archangel has no English image")
 	}
-	if images := archangel.Localized["fr"].Images; len(images) > 0 {
-		t.Errorf("Archangel has French images %v, want none", images)
+	if got := archangel.Localized["fr"].Size; got != pack.SizeStd {
+		t.Errorf("Archangel has French size %q, want %q", got, pack.SizeStd)
 	}
-	for _, face := range card.Faces[:2] {
+	for _, face := range card.Faces {
 		if len(face.Localized["fr"].Images) == 0 {
 			t.Errorf("%s has no French image", face.Name)
+		}
+	}
+	for _, face := range card.Faces[:2] {
+		if got := face.Localized["fr"].Size; got != "" {
+			t.Errorf("%s has French size %q, want none", face.Name, got)
 		}
 	}
 }

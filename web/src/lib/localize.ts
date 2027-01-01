@@ -10,8 +10,8 @@ import type { PackFace, PackLocalized } from './types';
 const localizedFaces = new WeakMap<PackFace, Map<Lang, PackFace>>();
 
 /**
- * The face as the language shows it: its overridden name and subname, and its localized images
- * tried before the English ones. English, or a face with no override, is the face itself.
+ * The face as the language shows it: its overridden name, subname and size, and its localized
+ * images tried before the English ones. English, or a face with no override, is the face itself.
  */
 export function localizedFace(face: PackFace, lang: Lang): PackFace {
   const override = face.localized?.[lang];
@@ -29,11 +29,19 @@ export function localizedFace(face: PackFace, lang: Lang): PackFace {
       ...face,
       name: override.name ?? face.name,
       subname: override.subname ?? face.subname,
-      images: [...(override.images ?? []), ...face.images],
+      size: override.size ?? face.size,
+      images: localizedImages(face, override),
     };
     byLang.set(lang, localized);
   }
   return localized;
+}
+
+/** The images to try in order for a face with an override. */
+function localizedImages(face: PackFace, override: PackLocalized): string[] {
+  const images = override.images ?? [];
+  // A size of its own means another layout: the English images would be distorted in that box.
+  return override.size === undefined ? [...images, ...face.images] : images;
 }
 
 /** The name of a pack, a scenario or a set of the index in the language, else in English. */

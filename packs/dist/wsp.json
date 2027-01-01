@@ -42,7 +42,7 @@
         {
           "name": "Wasp",
           "type": "hero",
-          "size": "std",
+          "size": "dstd",
           "images": [
             "https://img.intothefray.xyz/cards/en/13001c.049c64b2a7c1.avif"
           ],

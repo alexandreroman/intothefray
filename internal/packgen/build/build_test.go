@@ -948,7 +948,10 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 		{"unknown face code", "01001c", curated.CardOverride{Cerebro: "01001A"}},
 		{"card code of a multi-face card", "01001", curated.CardOverride{Size: pack.SizeLand}},
 		{"image on the card code", "01001", curated.CardOverride{Image: "https://example.test/01001.png"}},
-		{"English image on the card code", "01001", curated.CardOverride{EnglishImage: true}},
+		{
+			"localized size on the card code", "01001",
+			curated.CardOverride{LocalizedSize: map[string]pack.Size{"fr": pack.SizeStd}},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -963,9 +966,49 @@ func TestBuildRejectsOverrideOfNoFace(t *testing.T) {
 			_, err := Build(in)
 
 			want := "curated card " + tt.code +
-				": size, Cerebro, OCTGN, image and English image overrides need the code of a face"
+				": size, localized size, Cerebro, OCTGN and image overrides need the code of a face"
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("got error %v, want one containing %q", err, want)
+			}
+		})
+	}
+}
+
+func TestRejectsInvalidLocalizedSize(t *testing.T) {
+	tests := []struct {
+		name  string
+		sizes map[string]pack.Size
+		want  string
+	}{
+		{
+			"unknown language",
+			map[string]pack.Size{"de": pack.SizeStd},
+			`curated card 01001a: localized size: language "de" is not localized`,
+		},
+		{
+			"unknown size",
+			map[string]pack.Size{"fr": "portrait"},
+			`curated card 01001a: localized size: unknown fr size "portrait"`,
+		},
+		{
+			"empty size",
+			map[string]pack.Size{"fr": ""},
+			`curated card 01001a: localized size: unknown fr size ""`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := withManifest(t, Inputs{MC: setsFixture(t), MCPacks: corePacks})
+			// Set after withManifest, whose Sources call refuses the override too.
+			in.Curated.Cards = map[string]curated.CardOverride{"01001a": {LocalizedSize: tt.sizes}}
+
+			_, buildErr := Build(in)
+			_, sourcesErr := Sources(in)
+
+			for step, err := range map[string]error{"Build": buildErr, "Sources": sourcesErr} {
+				if err == nil || !strings.Contains(err.Error(), tt.want) {
+					t.Errorf("%s error = %v, want one containing %q", step, err, tt.want)
+				}
 			}
 		})
 	}

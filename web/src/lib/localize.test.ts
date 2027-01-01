@@ -42,6 +42,21 @@ describe('localizedFace', () => {
     });
   });
 
+  it('takes the size of a localized scan with another layout, without the English images', () => {
+    const archangel = face({
+      size: 'dland',
+      localized: { fr: { images: ['fr.webp'], size: 'std' } },
+    });
+
+    const localized = localizedFace(archangel, 'fr');
+
+    expect(localized.size).toBe('std');
+    expect(localized.images).toEqual(['fr.webp']);
+    expect(localizedFace(archangel, 'fr')).toBe(localized);
+    expect(localizedFace(archangel, 'en')).toBe(archangel);
+    expect(archangel.size).toBe('dland');
+  });
+
   it('is the face itself in English or without an override', () => {
     const localized = face({ localized: { fr: { name: 'Araignée' } } });
     const english = face();

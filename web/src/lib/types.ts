@@ -24,7 +24,8 @@ export interface PackFace {
 export interface PackLocalized {
   name?: string;
   subname?: string;
-  images?: string[]; // tried before the English images
+  images?: string[]; // tried before the English images, or instead of them with a size
+  size?: Size; // face only: set when the localized scan has another layout than the English card
 }
 
 export interface PackCard {
