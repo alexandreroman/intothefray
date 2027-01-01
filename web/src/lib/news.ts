@@ -19,6 +19,7 @@ import mojoMania from '../assets/news/2026-12-22-mojo-mania.webp';
 import nextEvolution from '../assets/news/2026-12-22-next-evolution.webp';
 import ageOfApocalypse from '../assets/news/2026-12-23-age-of-apocalypse.webp';
 import agentsOfShield from '../assets/news/2026-12-31-agents-of-shield.webp';
+import tricksterTakeover from '../assets/news/2027-01-01-trickster-takeover.webp';
 
 /** One piece of news: a feature the players can use. */
 export interface NewsEntry {
@@ -37,6 +38,14 @@ export interface NewsEntry {
 
 /** Every entry, newest first (news.test.ts checks it). */
 export const NEWS: NewsEntry[] = [
+  {
+    id: '2027-01-01-trickster-takeover',
+    title: 'The Trickster Takeover scenarios',
+    text:
+      'Resist the Enchantress before her Hypnotic Gaze turns into a trance no one can foresee, then shatter ' +
+      "Loki's four avatars, one illusion after another, to bring down the God of Lies himself.",
+    image: { src: tricksterTakeover, alt: 'The Enchantress villain card on the table' },
+  },
   {
     id: '2026-12-31-agents-of-shield',
     title: 'The Agents of S.H.I.E.L.D. scenarios',
