@@ -2586,6 +2586,50 @@ describe('Table animations', () => {
     }
   });
 
+  it('a double-size card turned over opens out of its old side, and closes back on an undo', async () => {
+    vi.mocked(knownCard).mockImplementation(
+      infoFrom({
+        '42030': [{ name: 'Archangel' }, { name: 'Archangel, unfolded', size: 'dland' }],
+      }),
+    );
+    const session = fakeSession();
+    const closed = makeView([card('a', { code: '42030', x: 40 })]);
+    const open = makeView([card('a', { code: '42030', x: 40, face: 1 })], {
+      log: [START, line('flipped Archangel')],
+    });
+    const { rerender, container } = render(Table, { session, view: closed });
+    await settle();
+    const copies = () =>
+      [...container.querySelectorAll<HTMLElement>('.surface .card[aria-hidden="true"]')].map(
+        (copy) => copy.style.width,
+      );
+    const turns = () =>
+      animationsOf('.surface .card[data-id="a"]').filter(
+        ([[first]]) => first?.transform !== undefined || first?.clipPath !== undefined,
+      );
+
+    await rerender({ session, view: open });
+    await waitFor(() => expect(copies()).toEqual(['112px', '224px']));
+    expect(turns()).toHaveLength(1);
+    expect(turns()[0]?.[1]).toMatchObject({ duration: 480, direction: 'normal' });
+    expect(motion.isTurning('a')).toBe(true);
+
+    // Undone while it opens: the opening stops, and it closes from its double side.
+    animate.mockClear();
+    await rerender({ session, view: closed });
+    await waitFor(() => expect(copies()).toEqual(['224px', '224px']));
+    expect(turns()).toHaveLength(1);
+    expect(turns()[0]?.[1]).toMatchObject({ duration: 480, direction: 'reverse' });
+    expect(motion.isTurning('a')).toBe(true);
+
+    for (const animation of started) {
+      animation.finish();
+    }
+    await settle();
+    expect(copies()).toEqual([]);
+    expect(motion.isTurning('a')).toBe(false);
+  });
+
   it('a card come face up from a deck onto the table slides out of it and turns in', async () => {
     // The server never lists a deck's cards: the card shows up on the table as the deck shrinks.
     const session = fakeSession();

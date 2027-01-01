@@ -22,6 +22,7 @@
   import { dockMode } from './dockMode';
   import { DOCK_SCALE, dockCardBox } from './dockLayout';
   import { isHidden, SCHEME_TYPES } from './face';
+  import { creaseOf } from './fold';
   import { interaction } from './interaction.svelte';
   import { cardBox, SLOT_GAP } from './layout';
   import { LIFT_SCALE, LIFT_SHADE, motion } from './motion.svelte';
@@ -53,6 +54,9 @@
   const hidden = $derived(isHidden(card));
   const box = $derived(cardBox(face?.size ?? 'std', { faceDown: hidden, onPile: !!card.onPile }));
   const landscape = $derived(!box.rotated && box.w > box.h);
+  // Drawn at its double size, it is a card folded in two: turned over, it opens or closes (fold.ts).
+  // On a pile, it turns over as any card.
+  const crease = $derived(hidden || card.onPile ? undefined : creaseOf(face?.size ?? 'std'));
   // In dock mode the card is drawn whole at a smaller scale, from its top-left
   // corner, which the table hands already projected (dockLayout.ts). The element is the drawn box: it
   // takes the presses and the drops, the rings go round it, it tilts about its middle and the flights
@@ -132,6 +136,7 @@
   class="card counters"
   role="presentation"
   data-id={card.id}
+  data-crease={crease}
   class:exhausted={card.exhausted}
   class:highlighted={interaction.highlighted.has(card.id)}
   class:hovered
