@@ -1738,9 +1738,10 @@
   }
 
   /**
-   * The face a Flip turns the inspected card to, for the inspector to decode ahead: a face-up card's
-   * next face, back to the first after the last (resolveFlip, internal/game). None for a pile, a
-   * card the viewer may not see, or a card with a single face, which turns face down to its back.
+   * The face a Flip turns the inspected card to, for the inspector to decode ahead: an identity card
+   * steps back one face, any other card steps forward, both around the ends (nextFace,
+   * internal/game/action.go). None for a pile, a card the viewer may not see, or a card with a single
+   * face, which turns face down to its back.
    */
   function inspectorNextImages(element: TableElement): string[] {
     const card = element.kind === 'card' ? cardsById.get(element.id) : undefined;
@@ -1751,7 +1752,8 @@
     if (faces.length < 2) {
       return [];
     }
-    return faces[(card.face + 1) % faces.length]!.images;
+    const step = card.identity ? faces.length - 1 : 1;
+    return faces[(card.face + step) % faces.length]!.images;
   }
 
   /**

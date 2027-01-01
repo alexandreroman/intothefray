@@ -512,8 +512,8 @@ func locked(c *Card) bool {
 }
 
 // resolveFlip records the side the card ends on: a face-down card turns face
-// up, a single-faced card turns face down (see turnsFaceDown), any other goes
-// to its next face.
+// up on its current face, a single-faced card turns face down (see
+// turnsFaceDown), any other goes to the face nextFace gives.
 func resolveFlip(t *Table, who actor, a Action) (Action, error) {
 	c, err := usableTableCard(t, who, a.Card)
 	if err != nil {
@@ -526,10 +526,22 @@ func resolveFlip(t *Table, who actor, a Action) (Action, error) {
 	case turnsFaceDown(t, c):
 		a.FaceDown = new(true)
 	default:
-		a.Face = (c.Face + 1) % faceCount(c)
+		a.Face = nextFace(c)
 		a.FaceDown = new(false)
 	}
 	return a, nil
+}
+
+// nextFace returns the face a flip turns c to, face up: an identity card steps
+// back one face, any other card steps forward, both around the ends. Hero and
+// alter-ego, faces 0 and 1, are the two sides of a folded identity card, and a
+// second hero form, face 2, is inside: the alter-ego turns to the hero first.
+func nextFace(c *Card) int {
+	faces := faceCount(c)
+	if c.Identity {
+		return (c.Face + faces - 1) % faces
+	}
+	return (c.Face + 1) % faces
 }
 
 // turnsFaceDown reports whether flipping c, face up, turns it face down: a

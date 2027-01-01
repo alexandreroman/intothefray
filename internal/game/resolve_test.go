@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+
+	"github.com/alexandreroman/intothefray/packs/packstest"
 )
 
 // resolveFixture is a started two-player game with a card in p0's hand, one in
@@ -424,31 +426,36 @@ func TestResolveRecordsTheResultingState(t *testing.T) {
 	}
 }
 
-// TestFlipSides checks the side each flip leads to, from face 0 face up: a
+// TestFlipSides checks the side each flip leads to, from a card face up: a
 // single-faced card turns face down and up again, a card with several faces
-// goes through them. Whether a player or nobody owns the card changes nothing.
+// goes through them, forward, or backward for an identity. Whether a player or
+// nobody owns the card changes nothing.
 func TestFlipSides(t *testing.T) {
 	type side struct {
 		face     int
 		faceDown bool
 	}
 	tests := []struct {
-		name  string
-		owner int
-		faces int
-		want  []side // after each flip
+		name     string
+		owner    int
+		identity bool
+		faces    int
+		start    int    // the face shown before the first flip
+		want     []side // after each flip
 	}{
-		{"single-faced encounter card", NoOwner, 1, []side{{0, true}, {0, false}, {0, true}}},
-		{"double-faced encounter card", NoOwner, 2, []side{{1, false}, {0, false}, {1, false}}},
-		{"double-faced player card", 0, 2, []side{{1, false}, {0, false}}},
-		{"single-faced player card", 0, 1, []side{{0, true}, {0, false}, {0, true}}},
+		{"single-faced encounter card", NoOwner, false, 1, 0, []side{{0, true}, {0, false}, {0, true}}},
+		{"double-faced encounter card", NoOwner, false, 2, 0, []side{{1, false}, {0, false}, {1, false}}},
+		{"three-faced encounter card", NoOwner, false, 3, 0, []side{{1, false}, {2, false}, {0, false}}},
+		{"double-faced player card", 0, false, 2, 0, []side{{1, false}, {0, false}}},
+		{"single-faced player card", 0, false, 1, 0, []side{{0, true}, {0, false}, {0, true}}},
+		{"double-faced identity", 0, true, 2, 1, []side{{0, false}, {1, false}}},
+		{"three-faced identity", 0, true, 3, 1, []side{{0, false}, {2, false}, {1, false}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			f := newResolveFixture(t)
-			// The fixture's table card is p0's identity, which never turns face down.
 			c := f.g.Table.Cards[f.ownTable]
-			c.Owner, c.Face, c.FaceDown, c.Identity = tt.owner, 0, false, false
+			c.Owner, c.Face, c.FaceDown, c.Identity = tt.owner, tt.start, false, tt.identity
 			c.Shapes = slices.Repeat([]FaceShape{portraitShape}, tt.faces)
 
 			for i, want := range tt.want {
@@ -462,6 +469,58 @@ func TestFlipSides(t *testing.T) {
 						i+1, got.face, got.faceDown, want.face, want.faceDown)
 				}
 			}
+		})
+	}
+}
+
+// TestFlipThreeFacedIdentities checks the order in which the identities with a
+// second hero form show their faces in a game: from the alter-ego to the hero,
+// then to the second hero form, then back to the alter-ego.
+func TestFlipThreeFacedIdentities(t *testing.T) {
+	cat := packstest.Catalog(t)
+	tests := []struct {
+		identity   string
+		hero       string
+		alterEgo   string
+		secondForm string
+	}{
+		{"42001", "Angel", "Warren Worthington III", "Archangel"},
+		{"12001", "Ant-Man", "Scott Lang", "Ant-Man"},
+		{"13001", "Wasp", "Nadia Van Dyne", "Wasp"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.hero, func(t *testing.T) {
+			f := startedWith(t, rhinoConfig(), heroDeck(t, cat, tt.identity, tt.hero))
+			card := identityOf(t, f.g, 0)
+			def, _, err := cat.Card(tt.identity)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// The two hero forms of Ant-Man and of Wasp share a name: the face
+			// index tells them apart.
+			want := []struct {
+				face     int
+				name     string
+				faceType string
+			}{
+				{1, tt.alterEgo, "alter_ego"}, // as set up
+				{0, tt.hero, "hero"},
+				{2, tt.secondForm, "hero"},
+				{1, tt.alterEgo, "alter_ego"},
+			}
+			for flips, w := range want {
+				if flips > 0 {
+					f.mustDo(t, "h", Action{Kind: ActFlip, Card: card}, at(flips))
+				}
+				face := f.g.Table.Cards[card].Face
+				shown := def.Faces[face]
+				if face != w.face || shown.Name != w.name || shown.Type != w.faceType {
+					t.Errorf("after %d flips: face %d, %s (%s); want face %d, %s (%s)",
+						flips, face, shown.Name, shown.Type, w.face, w.name, w.faceType)
+				}
+			}
+			checkReplay(t, f)
 		})
 	}
 }
